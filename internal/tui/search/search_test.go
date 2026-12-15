@@ -205,3 +205,37 @@ func TestManyResults(t *testing.T) {
 		t.Errorf("typing took %v", d)
 	}
 }
+
+// TestMarkedResultIsGone lets Git say late that the result a person has marked is ignored.
+func TestMarkedResultIsGone(t *testing.T) {
+	const gone = "The marked result is no longer in the list."
+	f := host(t)
+	s := start(t, f, 80, search.Kind, false)
+	s.Type("config")
+	s.Press("down", "tab")
+	s.Has("> src/config.go")
+	must(t, f.Remove(t.Context(), "/srv/app/src/config.go"))
+	s.Press("R")
+	s.Has("config/main.yaml")
+	s.Lacks("src/config.go", "> ")
+	for _, key := range []string{"enter", "O"} {
+		s.Press(key)
+		s.Has(gone, "find in app")
+	}
+	must(t, f.Create(t.Context(), "/srv/app/src/config.go", 0o644, strings.NewReader("package main\n")))
+	s.Press("R")
+	s.Has("> src/config.go")
+	must(t, f.Remove(t.Context(), "/srv/app/src/config.go"))
+	s.Press("R", "down")
+	s.Has("> config/")
+	s.Lacks(gone)
+	s.Press("R", "O")
+	s.Has("> [ ]   config/", "web1 / srv / app")
+
+	// Another query starts over, as does one the person has not moved in.
+	s = start(t, f, 80, search.Kind, false)
+	s.Type("main")
+	s.Press("down")
+	s.Type(" yaml")
+	s.Has("> config/main.yaml")
+}

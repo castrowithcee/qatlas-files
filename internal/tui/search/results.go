@@ -29,8 +29,10 @@ type row struct {
 // results is the list of what was found.
 type results struct {
 	rows []row
-	// mark is the marked row, and top the first one on the screen.
+	// mark is the marked row, -1 while lost, the path of the one the person marked, is not among the rows, and top is the
+	// first one on the screen.
 	mark, top int
+	lost      string
 	// chosen says that the person moved the mark, which then stays on its result while others come.
 	chosen bool
 	height int
@@ -39,21 +41,23 @@ type results struct {
 // set shows other rows.
 func (l *results) set(rows []row) {
 	was, ok := l.marked()
-	l.rows = rows
-	if ok && l.chosen {
-		for i, r := range rows {
-			if r.path == was.path {
-				l.mark = i
-				l.follow()
-				return
-			}
-		}
+	if l.lost != "" {
+		was.path, ok = l.lost, true
 	}
-	l.mark, l.top, l.chosen = 0, 0, false
+	l.rows, l.lost = rows, ""
+	if !ok || !l.chosen {
+		l.mark, l.top, l.chosen = 0, 0, false
+		return
+	}
+	l.mark = slices.IndexFunc(rows, func(r row) bool { return r.path == was.path })
+	if l.mark < 0 {
+		l.lost = was.path
+	}
+	l.follow()
 }
 
 func (l *results) marked() (row, bool) {
-	if l.mark >= len(l.rows) {
+	if l.mark < 0 || l.mark >= len(l.rows) {
 		return row{}, false
 	}
 	return l.rows[l.mark], true
@@ -61,7 +65,7 @@ func (l *results) marked() (row, bool) {
 
 func (l *results) move(by int) {
 	l.mark = min(max(l.mark+by, 0), max(len(l.rows)-1, 0))
-	l.chosen = true
+	l.chosen, l.lost = true, ""
 	l.follow()
 }
 

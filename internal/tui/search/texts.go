@@ -42,6 +42,7 @@ const (
 	textUnreadable kit.TextID = "search.unreadable"
 	textFailed     kit.TextID = "search.failed"
 	textNoResult   kit.TextID = "search.noresult"
+	textGone       kit.TextID = "search.gone"
 )
 
 func texts() i18n.Catalogs[kit.TextID] {
@@ -89,6 +90,7 @@ func english() map[kit.TextID]string {
 		textUnreadable: "folders without permission: %d",
 		textFailed:     "Could not search here: %s",
 		textNoResult:   "No result is marked.",
+		textGone:       "The marked result is no longer in the list. Mark another one.",
 	}
 }
 
@@ -126,5 +128,6 @@ func german() map[kit.TextID]string {
 		textUnreadable: "Ordner ohne Zugriffsrecht: %d",
 		textFailed:     "Hier ließ sich nicht suchen: %s",
 		textNoResult:   "Kein Treffer ist markiert.",
+		textGone:       "Der markierte Treffer steht nicht mehr in der Liste. Markiere einen anderen.",
 	}
 }

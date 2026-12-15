@@ -71,10 +71,14 @@ func actions(s *tui.Shell, o Options) []tui.Action {
 	find.Help, find.Explain = textFind, textExplainFind
 	inFolder := add(letter(actInFolder, "O", textInFolder), "show in folder", 8, 3, textExplainInFolder, (*Tab).showInFolder)
 	inFolder.Ready = func(t tui.Tab) kit.TextID {
-		if _, ok := t.(*Tab).list.marked(); !ok {
-			return textNoResult
+		l := &t.(*Tab).list
+		if _, ok := l.marked(); ok {
+			return ""
 		}
-		return ""
+		if l.lost != "" {
+			return textGone
+		}
+		return textNoResult
 	}
 	return []tui.Action{
 		{Action: find, Command: "find file", Does: kit.CommandGo, Button: 6, Priority: 2, Run: func(t tui.Tab) tea.Cmd {

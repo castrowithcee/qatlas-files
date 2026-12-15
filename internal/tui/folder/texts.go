@@ -36,6 +36,7 @@ const (
 	textPreview kit.TextID = "folder.preview"
 	textView    kit.TextID = "folder.view"
 	textNoFile  kit.TextID = "folder.nofile"
+	textGone    kit.TextID = "folder.gone"
 	textStop    kit.TextID = "folder.stop"
 	textOther   kit.TextID = "folder.other"
 
@@ -103,6 +104,7 @@ func english() map[kit.TextID]string {
 		textPreview: "preview",
 		textView:    "view",
 		textNoFile:  "No file is marked.",
+		textGone:    "The marked entry is not in the list. Mark another one.",
 		textStop:    "stop",
 		textOther:   "other folder",
 
@@ -151,6 +153,7 @@ func german() map[kit.TextID]string {
 		textPreview: "Vorschau",
 		textView:    "Ansehen",
 		textNoFile:  "Keine Datei ist markiert.",
+		textGone:    "Der markierte Eintrag steht nicht in der Liste. Markiere einen anderen.",
 		textStop:    "Abbrechen",
 		textOther:   "Anderer Ordner",
 

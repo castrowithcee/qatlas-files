@@ -68,7 +68,10 @@ func (p *pane) surround(msg looked) tea.Cmd {
 	}
 	p.looking, p.around, p.unmarked = false, msg.around, len(p.infos) > 0
 	var visit tea.Cmd
-	if p.listed {
+	switch {
+	case p.listed && p.again:
+		visit = p.renew()
+	case p.listed:
 		visit = p.finish()
 	}
 	if p.tab.shell.Active() == tui.Tab(p.tab) && !p.reportGit() {

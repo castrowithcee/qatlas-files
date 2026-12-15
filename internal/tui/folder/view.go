@@ -106,6 +106,7 @@ func (p *pane) draw(styles kit.Styles, width, height int, active bool) ([]string
 		}
 		return lines, []kit.Target{{Rect: kit.Rect{Width: width, Height: height}, Zone: kit.ZoneRows}}
 	}
+	p.height = height - 1
 	p.browser.SetFocused(active)
 	view, targets := p.browser.View(styles, width, height-1)
 	return append(strings.Split(view, "\n"), p.status(styles, width, active)), targets
@@ -123,6 +124,8 @@ func (p *pane) status(styles kit.Styles, width int, active bool) string {
 		}
 	case !active:
 		text = p.tab.text(textDestination)
+	case p.lost != "" && !p.browser.Loading():
+		text, style = p.tab.text(textGone), kit.StyleWarn
 	default:
 		if _, info, ok := p.marked(); ok && !info.NameOnly {
 			text = fileinfo.Rights(info.Mode) + " " + fileinfo.Owner(info) + ":" + fileinfo.Group(info)
