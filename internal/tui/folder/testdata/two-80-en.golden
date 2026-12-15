@@ -1,0 +1,24 @@
+qfiles                                                              web1: folder
+  [▤ srv · web1 ×]  ▾                                                           
+────────────────────────────────────────────────────────────────────────────────
+          [ p preview ] [ w split ] [ g path ] [ B forward ] [ b back ] [ u up ]
+  web1 / srv                           │  this device / srv / data              
+        NAME ▲  SIZE  MODIFIED         │        NAME ▲              SIZE        
+        ────────────────────────────── │        ────────────────────────        
+> [ ]   data/         2026-05-17 09:30 │  [ ]   archive/                        
+  [ ]   logs/         2026-05-17 09:30 │  [ ]   app.conf         1.3 KiB        
+                                       │  [ ]   backup.sh          220 B        
+                                       │  [ ] r locked.txt          12 B        
+                                       │  [ ]   report 2026.csv  2.0 MiB        
+                                       │                                        
+                                       │                                        
+                                       │                                        
+                                       │                                        
+                                       │                                        
+                                       │                                        
+  0 selected · range · clear selection │  0 selected · range · clear selection  
+  sort: name · ▲ ascending             │  sort: name · ▲ ascending              
+  [x] folders first                    │  [x] folders first · [ ] hidden entries
+  [ ] hidden entries · columns         │  columns                               
+  rwxr-xr-x user:user                  │  Copies and moves go here              
+enter choose  space toggle  / search  esc back  : commands  ? help  q quit      

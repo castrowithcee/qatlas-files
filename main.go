@@ -2,14 +2,18 @@
 package main
 
 import (
+	"context"
+	"fmt"
 	"os"
 
 	"golang.org/x/term"
 
 	"github.com/castrowithcee/qatlas-files/internal/cli"
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
-	"github.com/castrowithcee/qatlas-files/internal/tui/place"
+	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
 )
 
@@ -35,6 +39,14 @@ func openTUI(host, path string) error {
 		Root:  os.Geteuid() == 0,
 		Newer: cli.NewerRelease(),
 		Start: tui.Target{Host: host, Path: path},
-		Areas: []func(*tui.Shell) tui.Area{place.Area, settings.Area(files)},
+		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: connect, View: files.FolderView}), settings.Area(files)},
 	})
+}
+
+// connect reaches this device only, as long as qfiles has no way to others.
+func connect(_ context.Context, host string) (fsys.FS, error) {
+	if host != "" {
+		return nil, fmt.Errorf("qfiles cannot reach %s: other hosts are not supported yet", host)
+	}
+	return local.New(), nil
 }
