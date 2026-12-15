@@ -34,6 +34,10 @@ const (
 	textWorkStops   kit.TextID = "files.leave.workstops"
 	textQuitStop    kit.TextID = "files.leave.quitstop"
 
+	textNoCaller        kit.TextID = "files.refuse.caller"
+	textKeyQuitStay     kit.TextID = "files.key.quit.stay"
+	textExplainQuitStay kit.TextID = "files.explain.quit.stay"
+
 	textKeyTheme    kit.TextID = "files.key.theme"
 	textKeyLanguage kit.TextID = "files.key.language"
 	textKeyTabNew   kit.TextID = "files.key.tab.new"
@@ -87,6 +91,10 @@ func frameEnglish() map[kit.TextID]string {
 		textWorkStops:   "What is complete by then stays. The rest is not done.",
 		textQuitStop:    "stop and quit",
 
+		textNoCaller:        "The calling shell does not follow qfiles. See qfiles help shell.",
+		textKeyQuitStay:     "quit here",
+		textExplainQuitStay: "Quits qfiles and leaves the calling shell in its folder.",
+
 		textKeyTheme:    "theme",
 		textKeyLanguage: "language",
 		textKeyTabNew:   "new tab",
@@ -136,6 +144,10 @@ func frameGerman() map[kit.TextID]string {
 		textLeaveWork:   "Es laufen noch Jobs. Abbrechen und beenden?",
 		textWorkStops:   "Was bis dahin fertig ist, bleibt. Der Rest geschieht nicht.",
 		textQuitStop:    "Abbrechen und beenden",
+
+		textNoCaller:        "Die aufrufende Shell folgt qfiles nicht. Siehe qfiles help shell.",
+		textKeyQuitStay:     "Hier beenden",
+		textExplainQuitStay: "Beendet qfiles und lässt die aufrufende Shell in ihrem Ordner.",
 
 		textKeyTheme:    "Theme",
 		textKeyLanguage: "Sprache",

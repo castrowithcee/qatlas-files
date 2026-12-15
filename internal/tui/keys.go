@@ -18,6 +18,7 @@ const (
 	ActTheme        kit.ActionID = "theme"
 	ActLanguage     kit.ActionID = "language"
 	ActAnswer       kit.ActionID = "answer"
+	ActQuitStay     kit.ActionID = "quit.stay"
 )
 
 // The keys parts of the kit read, the same in every area.
@@ -87,6 +88,8 @@ func (s *Shell) programActions() []Action {
 		{Action: letter(ActTheme, "T", textKeyTheme, textExplainTheme), Command: "theme", Does: kit.CommandDo, Priority: 9, Run: do(s.stepTheme)},
 		{Action: letter(ActLanguage, "L", textKeyLanguage, textExplainLanguage), Command: "language", Does: kit.CommandDo, Priority: 9, Run: do(s.switchLanguage)},
 		{Action: quit, Command: "quit", Aliases: []string{"exit"}, Does: kit.CommandDo, Run: do(s.requestQuit)},
+		{Action: letter(ActQuitStay, "Q", textKeyQuitStay, textExplainQuitStay), Command: "stay and quit", Does: kit.CommandDo,
+			Priority: 9, Run: do(s.quitStaying), Ready: s.needsCaller},
 		{Action: answer, Command: "answer", Does: kit.CommandDo, Button: 9, Run: do(s.answerHeld), Ready: s.needsQuestion},
 	}
 }
@@ -118,6 +121,13 @@ func (s *Shell) tabActions() []Action {
 		several(tab(ActTabMoveLeft, "alt+shift+left", "move tab left", textKeyTabLeft, textExplainTabLeft, line(ActTabMoveLeft))),
 		several(tab(ActTabMoveRight, "alt+shift+right", "move tab right", textKeyTabRight, textExplainTabRight, line(ActTabMoveRight))),
 	}
+}
+
+func (s *Shell) needsCaller(Tab) kit.TextID {
+	if s.opts.Leave == nil {
+		return textNoCaller
+	}
+	return ""
 }
 
 func (s *Shell) needsQuestion(Tab) kit.TextID {

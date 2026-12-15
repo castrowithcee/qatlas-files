@@ -233,6 +233,11 @@ func (s *Shell) draw() {
 		return
 	}
 	s.syncTabs()
+	if w, ok := s.Active().(Worker); ok {
+		if at, ok := w.Workplace(); ok && at.Host == "" {
+			s.lastFolder = at.Dir
+		}
+	}
 	spec := kit.FrameSpec{
 		Width: s.width, Height: s.height, FooterRows: s.prefs.FooterRows, Product: s.text.Lookup(textProduct),
 		Status: s.marks(), DocTabs: s.docs, Input: s.input(), Message: s.message, Footer: s.hints(), Bar: s.buttons(),

@@ -42,6 +42,13 @@ qfiles          # open the current folder
 qfiles --help   # all commands
 ```
 
+To let your shell go to the last open folder when you quit, add one line to its configuration. For bash this is
+`~/.bashrc`:
+
+```sh
+eval "$(qfiles shell-init bash)"   # or zsh; qfiles help shell covers fish too
+```
+
 ## License
 
 [AGPL-3.0](LICENSE)
