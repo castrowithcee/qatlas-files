@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -17,6 +18,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/projects"
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/commands"
 	"github.com/castrowithcee/qatlas-files/internal/tui/editor"
@@ -90,9 +92,11 @@ func options(t *testing.T, root string, kind tui.Kind) tui.Options {
 	connect := func(context.Context, string) (fsys.FS, error) { return local.New(), nil }
 	files := tuitest.Store(t, t.TempDir())
 	pins := projects.Pins{Files: files}
+	background := &jobs.Queue{}
+	t.Cleanup(func() { background.Close(testwait.Scaled(5 * time.Second)) })
 	return tui.Options{Store: files, Start: tui.Target{Kind: kind, Path: root}, Areas: []func(*tui.Shell) tui.Area{
-		folder.Area(folder.Options{Connect: connect, View: files.FolderView, Projects: pins, Journal: &fileops.Journal{}, Jobs: &jobs.Queue{}, Project: project.ActOpen}),
-		project.Area(project.Options{Connect: connect, Projects: pins, File: viewer.Kind, Shell: commands.ActShell}),
+		folder.Area(folder.Options{Connect: connect, View: files.FolderView, Projects: pins, Journal: &fileops.Journal{}, Jobs: background, Project: project.ActOpen}),
+		project.Area(project.Options{Connect: connect, Jobs: background, Projects: pins, File: viewer.Kind, Shell: commands.ActShell}),
 		viewer.Area(viewer.Options{Connect: connect}),
 		editor.Area(editor.Options{Connect: connect}), // it reads the same keys of the kit as a commit message
 		commands.Area(commands.Options{Connect: connect, Shell: func(context.Context, string, string) (tea.ExecCommand, error) { return nil, nil },

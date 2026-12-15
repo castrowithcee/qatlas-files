@@ -23,7 +23,7 @@ func (t *Tab) idle() kit.TextID {
 	switch {
 	case t.form != nil:
 		return textInCommit
-	case t.busy:
+	case t.busy || t.pulls():
 		return textBusy
 	}
 	return ""

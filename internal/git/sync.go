@@ -136,14 +136,16 @@ func Pull(ctx context.Context, files fsys.FS, root, branch string, r Report) err
 		rebase, known = set["pull.rebase"]
 	}
 	args := []string{"pull", "--progress"}
-	if _, ff := set["pull.ff"]; !known && !ff {
-		// Older versions of git would merge.
-		args = append(args, "--ff-only")
+	_, ff := set["pull.ff"]
+	undecided := !known && !ff
+	if undecided {
+		// Older versions of git would merge. The advice speaks of commands that nobody can type here.
+		args = []string{"-c", "advice.diverging=false", "pull", "--progress", "--ff-only"}
 	}
 	err = act(ctx, files, root, r, nil, args...)
 	var refused *Error
 	if errors.As(err, &refused) {
-		explainPull(ctx, files, root, r, refused, len(args) == 3, !isFalse(rebase) && isFalse(set["rebase.autostash"]))
+		explainPull(ctx, files, root, r, refused, undecided, !isFalse(rebase) && isFalse(set["rebase.autostash"]))
 	}
 	return err
 }
@@ -190,7 +192,8 @@ func Push(ctx context.Context, files fsys.FS, root, branch string, r Report) err
 	if err != nil {
 		return err
 	}
-	args := []string{"push", "--porcelain", "--progress"}
+	// ErrRejected takes the place of the advice.
+	args := []string{"-c", "advice.pushUpdateRejected=false", "push", "--porcelain", "--progress"}
 	if fresh {
 		args = append(args, "--set-upstream")
 	}

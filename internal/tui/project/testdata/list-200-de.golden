@@ -1,7 +1,7 @@
 qfiles                                                                                                                                                                             dieses Gerät: Projekt
   [◆ shop ×]  ▾                                                                                                                                                                                         
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-                                                                                                   [ : Befehle ] [ t Neuer Tab ] [ h Verlauf ] [ R Neu laden ] [ e Öffnen ] [ K Commit ] [ s Vormerken ]
+                                                                         [ : Befehle ] [ t Neuer Tab ] [ h Verlauf ] [ b Branches ] [ P Push ] [ R Neu laden ] [ e Öffnen ] [ K Commit ] [ s Vormerken ]
           DATEI                                        ORDNER                   │  @@ -1,7 +1,7 @@                                                                                                      
           ───────────────────────────────────────────────────────────           │   1   package main                                           1   package main                                         
     shop  main  kein Remote-Branch                                              │   2                                                          2                                                        
@@ -21,4 +21,4 @@ qfiles                                                                          
                                                                                 │                                                                                                                       
                                                                                 │                                                                                                                       
                                                                                 │                                                                                                                       
-enter Auswählen  space Umschalten  / Suchen  esc Zurück  tab Liste oder Vergleich  k Aktionen  ? Hilfe  q Beenden  ctrl+] Tab schließen  F3 alle Tabs  d Verwerfen  G Projekt  A Ändern  $ Shell        
+enter Auswählen  space Umschalten  / Suchen  esc Zurück  tab Liste oder Vergleich  k Aktionen  ? Hilfe  q Beenden  ctrl+] Tab schließen  n Neuer Branch  d Verwerfen  F Fetch  G Projekt  A Ändern      

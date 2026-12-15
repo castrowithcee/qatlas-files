@@ -1,6 +1,6 @@
 ---
 title: Projekte und Commits
-keywords: [Git, Projekt, Änderungen, Diff, Vergleich, Vormerken, Zurücknehmen, Commit, Amend, Hook, Konflikt]
+keywords: [Git, Projekt, Änderungen, Diff, Vergleich, Vormerken, Zurücknehmen, Commit, Amend, Hook, Konflikt, Branch, Wechseln, Fetch, Pull, Push, Remote, Upstream]
 ---
 # Was die Liste zeigt
 
@@ -22,6 +22,20 @@ keywords: [Git, Projekt, Änderungen, Diff, Vergleich, Vormerken, Zurücknehmen,
 - Eine Datei im Konflikt vorzumerken heißt, dass der Konflikt gelöst ist.
 - In einem Vergleich wählt {toggle} oder ein Klick eine Zeile aus und auf der Zeile mit `@@` den ganzen Abschnitt. {project.stage} merkt dann nur diese Zeilen vor, und {project.unstage} nimmt sie zurück. Ohne Auswahl gilt das für den markierten Abschnitt. Die Datei selbst bleibt, wie sie ist.
 - {delete} verwirft nach einer Rückfrage, was in einer Datei nicht vorgemerkt ist. Ihr Inhalt geht vorher in den Papierkorb ihres Hosts.
+
+# Branches
+
+- {project.branches} listet die Branches hier und auf dem Remote. {enter} wechselt zum markierten, und ein Branch vom Remote bekommt hier einen, der ihm folgt.
+- {new} erstellt einen Branch am letzten Commit und wechselt dorthin.
+- Geänderte Dateien kommen mit. Ginge bei einem Wechsel eine Änderung verloren, lehnt Git ab und nennt die Dateien.
+
+# Fetch, Pull und Push
+
+- {project.fetch} holt, was auf allen Remotes neu ist, und ändert nichts bei dir. {project.pull} bringt es in deinen Branch, und {project.push} bringt deine Commits auf das Remote. Der erste Push eines neuen Branches legt ihn auch dort an.
+- Alle drei laufen im Hintergrund. {jobs} zeigt, was Git meldet, und bricht sie ab.
+- Ein Pull folgt den Einstellungen von Git. Haben beide Seiten neue Commits und sagt keine Einstellung, wie sie zusammenkommen, ändert sich nichts.
+- Ein Push überschreibt nie. Sind auf dem Remote Commits, die dir fehlen, bietet qfiles an, sie zu holen.
+- Git nutzt die Zugangsdaten, die es auf dem Host des Repositorys hat. qfiles fragt sie nicht ab und speichert sie nicht. Fehlen sie, bietet es eine Shell im Repository an.
 
 # Committen
 

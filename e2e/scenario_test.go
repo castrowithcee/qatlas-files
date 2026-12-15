@@ -27,6 +27,8 @@ var register = []section{
 	{name: "project-hosts", hosts: true, run: sectionProjectHosts},
 	{name: "clone", run: sectionClone},
 	{name: "clone-hosts", hosts: true, run: sectionCloneHosts},
+	{name: "sync", run: sectionSync},
+	{name: "sync-hosts", hosts: true, run: sectionSyncHosts},
 	{name: "hosts", hosts: true, run: sectionHosts},
 	{name: "ssh", hosts: true, run: sectionSSH},
 	{name: "keys", hosts: true, run: sectionKeys},

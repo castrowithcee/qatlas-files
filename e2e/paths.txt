@@ -9,6 +9,7 @@
 ^(e2e/(fakerelease/|hosts/|update\.sh$|section_update)|internal/(release|releasefake|transitions)/|internal/cli/update|go\.mod$) update update-hosts
 ^(e2e/section_git|internal/(git|projects)/|internal/tui/folder/project) git git-hosts
 ^(e2e/section_project|main\.go$|internal/(git|projects|command|trash)/|internal/tui/(project|commands)/) project project-hosts
+^(e2e/section_sync|main\.go$|internal/(git|projects|jobs|command)/|internal/tui/(project|jobs)/) sync sync-hosts
 ^(e2e/section_clone|internal/(git|projects|jobs)/|internal/tui/(form\.go$|folder/(clone|project))) clone clone-hosts
 ^(main\.go$|internal/(fileops|fsys|tui)/) files
 ^(e2e/section_shell|main\.go$|internal/(command|cli/shellinit|fsys/local/shell|tui/(commands|run|open)))|^internal/fsys/ssh/ shell shell-hosts

@@ -42,6 +42,9 @@ type Tab struct {
 	// places are the folders a discard changes, for the other tabs.
 	places map[fsys.Location]bool
 
+	// shellAt is the repository a shell opens in, where that is not the one of the mark.
+	shellAt string
+
 	// form is the open commit. drafts keep the messages of those that were left.
 	form   *form
 	drafts map[string]string
@@ -172,6 +175,10 @@ func (t *Tab) Workplace() (tui.Workplace, bool) {
 		return tui.Workplace{}, false
 	}
 	out := tui.Workplace{Host: t.at.Host, Dir: t.at.Path}
+	if t.shellAt != "" {
+		out.Dir = t.shellAt
+		return out, true
+	}
 	if t.form != nil {
 		out.Dir = t.form.repo.root
 	} else if r, ok := t.repo(); ok {
@@ -247,6 +254,8 @@ func (t *Tab) handle(msg tea.Msg) tea.Cmd {
 		if t.concerns(msg) {
 			return t.Reload()
 		}
+	case switched:
+		return t.settleSwitch(msg)
 	case prepared:
 		return t.edited(msg)
 	case hookLines:
@@ -290,7 +299,7 @@ func (t *Tab) concerns(msg tea.Msg) bool {
 			return true
 		}
 	}
-	return false
+	return c.Below != nil && slices.ContainsFunc(t.repos, func(r repo) bool { return c.Has(t.place(r.root)) })
 }
 
 func (t *Tab) take(msg looked) tea.Cmd {
@@ -363,7 +372,9 @@ func (a *area) reason(err error) string {
 	for _, known := range []struct {
 		kind error
 		text kit.TextID
-	}{{git.ErrMissing, textGitMissing}, {git.ErrBlocked, textBlocked}, {git.ErrFiltered, textFiltered}, {git.ErrNoLines, textWholeOnly}, {trash.ErrNone, textNoTrash}} {
+	}{{git.ErrMissing, textGitMissing}, {git.ErrBlocked, textBlocked}, {git.ErrFiltered, textFiltered}, {git.ErrNoLines, textWholeOnly}, {trash.ErrNone, textNoTrash},
+		{git.ErrRejected, textRejected}, {git.ErrDiverged, textDiverged}, {git.ErrNoRemote, textNoRemote}, {git.ErrWhichRemote, textWhichRemote},
+		{git.ErrNoUpstream, textFollowsNone}, {git.ErrOtherName, textOtherName}, {git.ErrMoved, textMoved}} {
 		if errors.Is(err, known.kind) {
 			return a.text(known.text)
 		}
