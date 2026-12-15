@@ -1,0 +1,176 @@
+package e2e
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/castrowithcee/qatlas-kit/ptytest"
+
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
+)
+
+// stepTimeout bounds each wait and each helper command before scaling.
+const stepTimeout = 15 * time.Second
+
+// agentOnly is the suffix of a second configuration that names no key file. An option cannot do that, since ssh
+// adds key files up.
+const agentOnly = "-agent"
+
+// client is the machine a section works on: a home of its own with its own SSH configuration and agent.
+type client struct {
+	home string
+	env  []string // the complete environment of every program it starts
+}
+
+// newClient makes an empty home. With hosts, ssh reaches each of them under its name.
+func newClient(t *testing.T, h *hosts) *client {
+	t.Helper()
+	// t.TempDir is too long for the path of a Unix socket.
+	home, err := os.MkdirTemp("", "qf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(home) })
+	bin := filepath.Join(home, "bin")
+	c := &client{home: home, env: []string{
+		"HOME=" + home, "PATH=" + bin + ":/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+		"SHELL=/bin/sh", "TERM=xterm-256color", "LANG=C.UTF-8", "TZ=UTC",
+	}}
+	if h != nil {
+		c.setUpSSH(t, h, bin)
+	}
+	return c
+}
+
+func (c *client) setUpSSH(t *testing.T, h *hosts, bin string) {
+	t.Helper()
+	dir := filepath.Join(c.home, ".ssh")
+	config, known := filepath.Join(dir, "config"), filepath.Join(dir, "known_hosts")
+	var cfg, keys strings.Builder
+	for _, host := range h.all {
+		fmt.Fprintf(&cfg, "Host %s\n  HostName 127.0.0.1\n  Port %s\n", host.name, host.port)
+		for _, key := range host.keys {
+			fmt.Fprintf(&keys, "[127.0.0.1]:%s %s\n", host.port, key)
+		}
+	}
+	fmt.Fprintf(&cfg, "Host *\n  User %s\n  UserKnownHostsFile %s\n"+
+		"  GlobalKnownHostsFile /dev/null\n  StrictHostKeyChecking yes\n  IdentityFile ", userPassword, known)
+	// ssh takes the home from the account and not from $HOME, so only -F keeps it away from the real one.
+	wrapper := fmt.Sprintf("#!/bin/sh\nexec /usr/bin/ssh -F '%s' \"$@\"\n", config)
+	for _, d := range []string{dir, bin} {
+		if err := os.MkdirAll(d, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeFile(t, config, cfg.String()+h.fileKey+"\n", 0o600)
+	writeFile(t, config+agentOnly, cfg.String()+"none\n", 0o600)
+	writeFile(t, known, keys.String(), 0o600)
+	writeFile(t, filepath.Join(bin, "ssh"), wrapper, 0o700)
+	c.startAgent(t, h.agentKey)
+}
+
+// startAgent runs an ssh-agent that holds only the key.
+func (c *client) startAgent(t *testing.T, key string) {
+	t.Helper()
+	sock := filepath.Join(c.home, "agent.sock")
+	agent := exec.Command("ssh-agent", "-D", "-a", sock)
+	agent.Env = c.env
+	if err := agent.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = agent.Process.Kill(); _ = agent.Wait() })
+	c.env = append(c.env, "SSH_AUTH_SOCK="+sock)
+	testwait.Until(t, stepTimeout, "the ssh-agent", func() bool { _, err := os.Stat(sock); return err == nil })
+	if out, err := c.run(t, "", "ssh-add", "-q", key); err != nil {
+		t.Fatalf("ssh-add: %v\n%s", err, out)
+	}
+}
+
+// run runs a program without a terminal and returns its standard output, with its standard error in err.
+func (c *client) run(t *testing.T, stdin, name string, args ...string) (string, error) {
+	t.Helper()
+	return runCommand(t, c.env, stdin, name, args...)
+}
+
+// terminal is a program at a pseudo-terminal. Its methods fail the test instead of returning an error.
+type terminal struct {
+	t    *testing.T
+	term *ptytest.Terminal
+}
+
+// start runs a program, given by its path or its name in the bin folder of the client, at a terminal.
+func (c *client) start(t *testing.T, name string, args ...string) *terminal {
+	t.Helper()
+	if !filepath.IsAbs(name) {
+		name = filepath.Join(c.home, "bin", name)
+	}
+	term, err := ptytest.Start(ptytest.Command{Path: name, Args: args, Env: c.env, Dir: c.home,
+		Size: ptytest.Size{Columns: 100, Rows: 30}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = term.Close() })
+	return &terminal{t: t, term: term}
+}
+
+// waitFor waits until the output contains text.
+func (p *terminal) waitFor(text string) {
+	p.t.Helper()
+	if err := p.term.WaitForText(testwait.Scaled(stepTimeout), text); err != nil {
+		p.t.Fatalf("waiting for %q: %v\n%q", text, err, p.term.Output())
+	}
+}
+
+// send types text; the Enter key is "\r".
+func (p *terminal) send(text string) {
+	p.t.Helper()
+	if _, err := p.term.Write([]byte(text)); err != nil {
+		p.t.Fatal(err)
+	}
+}
+
+// answerSecret types a secret once the program asks for it and no longer echoes input.
+func (p *terminal) answerSecret(prompt, secret string) {
+	p.t.Helper()
+	p.waitFor(prompt)
+	testwait.Until(p.t, stepTimeout, "echo to be off", func() bool { on, err := p.term.Echo(); return err == nil && !on })
+	p.send(secret + "\r")
+}
+
+// exit waits for the end of the program and fails on another exit code.
+func (p *terminal) exit(code int) {
+	p.t.Helper()
+	if got, err := p.term.Wait(testwait.Scaled(stepTimeout)); err != nil || got != code {
+		p.t.Fatalf("exit code %d, want %d, err %v\n%q", got, code, err, p.term.Output())
+	}
+}
+
+func writeFile(t *testing.T, path, text string, mode os.FileMode) {
+	t.Helper()
+	if err := os.WriteFile(path, []byte(text), mode); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func runCommand(t *testing.T, env []string, stdin, name string, args ...string) (string, error) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), testwait.Scaled(stepTimeout))
+	defer cancel()
+	cmd := exec.CommandContext(ctx, name, args...)
+	cmd.Env, cmd.Stdin = env, strings.NewReader(stdin)
+	// A process left in the background may keep the output open.
+	cmd.WaitDelay = time.Second
+	var out, errOut bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &out, &errOut
+	if err := cmd.Run(); err != nil {
+		return out.String(), fmt.Errorf("%s: %w: %s", name, err, strings.TrimSpace(errOut.String()))
+	}
+	return out.String(), nil
+}
