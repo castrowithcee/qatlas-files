@@ -99,6 +99,12 @@ func (d *door) enter(ctx context.Context, name string) (*session, error) {
 	return a.session, a.err
 }
 
+func (d *door) isRoot() bool {
+	d.keeper.mu.Lock()
+	defer d.keeper.mu.Unlock()
+	return d.root
+}
+
 func (d *door) refusal(ctx context.Context) error {
 	switch {
 	case d.keeper.closed:

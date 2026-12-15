@@ -150,7 +150,7 @@ func (q *Queue) start(j *job) {
 			j.state = Stopped
 		case err != nil:
 			j.state, j.err = Failed, err
-		case j.progress.failed():
+		case j.progress.Failed():
 			j.state = Failed
 		default:
 			j.state = Done

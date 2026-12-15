@@ -1,0 +1,24 @@
+qfiles                                                                           this device: folder
+  [▤ srv ×]  ▾                                                                                      
+────────────────────────────────────────────────────────────────────────────────────────────────────
+   [ t new tab ] [ R reload ] [ p preview ] [ w split ] [ g path ] [ B forward ] [ b back ] [ u up ]
+  this device / srv                                                                                 
+        NAME ▲  SIZE  MODIFIED          RIGHTS     OWNER                                            
+        ────────────────────────────────────────────────                                            
+> [ ]   logs/         2026-05-17 09:30  rwx------  user                                             
+                  ╔═ Undo ═══════════════════════════════════════════════════════╗                  
+                  ║ ⚠ Undo the last operation: delete backup.sh?                 ║                  
+                  ║                                                              ║                  
+                  ║ It goes back to /srv.                                        ║                  
+                  ║                                                              ║                  
+                  ║ [ undo ]  [ cancel ]                                         ║                  
+                  ║ y undo  esc cancel                                           ║                  
+                  ╚══════════════════════════════════════════════════════════════╝                  
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+  0 selected · range · clear selection · sort: name · ▲ ascending · [x] folders first               
+  [ ] hidden entries · columns                                                                      
+  rwx------ user:user                                                                               
+enter choose  space toggle  / search  esc back  : commands  k actions  ? help  q quit               

@@ -33,6 +33,8 @@ var register = []section{
 	{name: "shell-hosts", hosts: true, run: sectionShellHosts},
 	{name: "copy", run: sectionCopy},
 	{name: "copy-hosts", hosts: true, run: sectionCopyHosts},
+	{name: "trash", run: sectionTrash},
+	{name: "trash-hosts", hosts: true, run: sectionTrashHosts},
 	{name: "search", run: sectionSearch},
 	{name: "search-hosts", hosts: true, run: sectionSearchHosts},
 	{name: "viewer", run: sectionViewer},
