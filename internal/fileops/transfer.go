@@ -134,6 +134,8 @@ type run struct {
 
 // Run transfers everything that is not at its destination yet. It is the Run of a job.
 func (t *Transfer) Run(ctx context.Context, p *jobs.Progress) error {
+	ctx, end := fsys.AsOne(ctx)
+	defer end()
 	inner, abort := context.WithCancelCause(ctx)
 	defer abort(nil)
 	r := &run{Transfer: t, ctx: inner, abort: abort, progress: p, commands: make(chan struct{}, 2)}
