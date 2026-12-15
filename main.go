@@ -31,6 +31,7 @@ import (
 	guardtab "github.com/castrowithcee/qatlas-files/internal/tui/guard"
 	remote "github.com/castrowithcee/qatlas-files/internal/tui/hosts"
 	jobstab "github.com/castrowithcee/qatlas-files/internal/tui/jobs"
+	"github.com/castrowithcee/qatlas-files/internal/tui/project"
 	"github.com/castrowithcee/qatlas-files/internal/tui/quick"
 	searchtab "github.com/castrowithcee/qatlas-files/internal/tui/search"
 	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
@@ -104,9 +105,10 @@ func openTUI(host, path string) error {
 		Start: tui.Target{Host: host, Path: path},
 		Leave: leave(),
 		Areas: []func(*tui.Shell) tui.Area{
-			folder.Area(folder.Options{Connect: reach, View: files.FolderView, Projects: projects.Pins{Files: files}, Visit: places.Visit, Missing: places.Missing, Journal: &fileops.Journal{}, Jobs: background}),
+			folder.Area(folder.Options{Connect: reach, View: files.FolderView, Projects: projects.Pins{Files: files}, Visit: places.Visit, Missing: places.Missing, Journal: &fileops.Journal{}, Jobs: background, Project: project.ActOpen}),
 			commands.Area(commands.Options{Connect: reach, Shell: shell(hosts)}),
 			places.Area, viewer.Area(viewer.Options{Connect: reach}),
+			project.Area(project.Options{Connect: reach, Projects: projects.Pins{Files: files}, File: viewer.Kind, Shell: commands.ActShell}),
 			searchtab.Area(searchtab.Options{Connect: reach, Folder: folder.Kind, File: viewer.Kind}),
 			trashtab.Area(trashtab.Options{Connect: reach, Jobs: background, Root: func(host string) bool { return rights.State(host).Open }}),
 			jobstab.Area(background), remote.Area(hosts), settings.Area(files), door.Area, sudotab.Area(rights), guardtab.Area(system),

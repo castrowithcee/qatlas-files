@@ -185,6 +185,17 @@ func TestRunsNothingFromTheRepository(t *testing.T) {
 	write(t, root, map[string]string{"file.txt": "2", "other": "2"})
 	s := read(t, root, root)
 	check(t, s, map[string]git.State{"file.txt": git.Changed, "other": git.Changed})
+	write(t, root, map[string]string{"new": "2"})
+	for _, c := range look(t, root).Changes {
+		for _, staged := range []bool{false, true} {
+			if _, err := git.Compare(t.Context(), local.New(), root, c, staged); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if _, err := git.LastCommit(t.Context(), local.New(), root); err != nil {
+		t.Fatal(err)
+	}
 	if said, err := os.ReadFile(proof); err == nil {
 		t.Fatalf("the repository ran something: %s", said)
 	}

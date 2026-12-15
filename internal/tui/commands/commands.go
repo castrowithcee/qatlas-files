@@ -20,7 +20,8 @@ import (
 const Kind tui.Kind = "output"
 
 const (
-	actShell kit.ActionID = "shell"
+	// ActShell opens a shell in the folder of the tab.
+	ActShell kit.ActionID = "shell"
 	actRun   kit.ActionID = "command.run"
 )
 
@@ -69,7 +70,7 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 		return tui.Area{
 			Kinds: []tui.KindSpec{{Kind: Kind, Name: textOutput, Icon: "›", Open: a.open}},
 			Actions: []tui.Action{
-				{Action: letter(actShell, "$", textShell, textExplainShell), Command: "shell", Aliases: []string{"terminal"}, Does: kit.CommandGo,
+				{Action: letter(ActShell, "$", textShell, textExplainShell), Command: "shell", Aliases: []string{"terminal"}, Does: kit.CommandGo,
 					Priority: 7, Ready: needsFolder, Run: a.startShell},
 				{Action: letter(actRun, "!", textRun, textExplainRun), Command: "run command", Does: kit.CommandDo,
 					Priority: 7, Ready: needsFolder, Run: a.ask},
