@@ -253,6 +253,9 @@ func (t *Tab) refresh(msg changed) tea.Cmd {
 }
 
 func (t *Tab) changeReason(err error) string {
+	if errors.Is(err, fsys.ErrDeclined) {
+		return t.text(textDeclined)
+	}
 	if errors.Is(err, fsys.ErrExist) || errors.Is(err, fs.ErrExist) {
 		return t.text(textTakenMeanwhile)
 	}
