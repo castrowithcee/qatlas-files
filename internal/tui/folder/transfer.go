@@ -170,11 +170,11 @@ func (t *Tab) transfer(h held, to fsys.Location) {
 		Hosts: slices.Compact([]string{h.host, to.Host}), Run: work.Run}, places)
 }
 
-// reread reads the folders at places again.
-func (t *Tab) reread(places map[fsys.Location]bool) tea.Cmd {
+// reread reads the folders that changed again.
+func (t *Tab) reread(changed tui.FoldersChanged) tea.Cmd {
 	var cmds []tea.Cmd
 	for _, p := range t.panes {
-		if p.browser != nil && places[p.at.location()] {
+		if p.browser != nil && changed.Has(p.at.location()) {
 			cmds = append(cmds, p.show(p.at.dir, p.spot().mark))
 		}
 	}

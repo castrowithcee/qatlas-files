@@ -9,6 +9,7 @@ screens: [jobs]
 - Copying and moving run as jobs, while every tab stays usable. The header counts them, and {jobs} lists them from everywhere.
 - Two jobs at once work on the same host. Further ones wait for their turn.
 - {jobs.stop} stops the marked job. Files that are complete stay, and half files go.
+- A fetch, pull or push shows below the list what Git says, and {enter} shows all of it.
 - When you quit, qfiles asks before it stops a job.
 
 # When something fails

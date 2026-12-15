@@ -33,19 +33,19 @@ type Tab struct {
 	repos   []repo
 	err     error
 
-	list    *kit.List
+	pair
 	entries map[kit.ItemID]entry
 	// broken is why a part of the kit cannot be built, which is a mistake in this package.
 	broken error
 	// busy says that git changes something.
 	busy bool
+	// stale says that another branch is checked out than the repositories show, until they are read again.
+	stale bool
 	// places are the folders a discard changes, for the other tabs.
 	places map[fsys.Location]bool
 
-	// side is the comparison beside the list, and inSide says that the keys move in it.
-	side   compare
-	inSide bool
-	wide   bool
+	// shellAt is the repository a shell opens in, where that is not the one of the mark.
+	shellAt string
 
 	// form is the open commit. drafts keep the messages of those that were left.
 	form   *form
@@ -177,6 +177,10 @@ func (t *Tab) Workplace() (tui.Workplace, bool) {
 		return tui.Workplace{}, false
 	}
 	out := tui.Workplace{Host: t.at.Host, Dir: t.at.Path}
+	if t.shellAt != "" {
+		out.Dir = t.shellAt
+		return out, true
+	}
 	if t.form != nil {
 		out.Dir = t.form.repo.root
 	} else if r, ok := t.repo(); ok {
@@ -206,10 +210,10 @@ func (t *Tab) Input() kit.InputFocus {
 	switch {
 	case t.form != nil:
 		return t.form.input()
-	case t.broken != nil || t.inSide:
+	case t.broken != nil:
 		return kit.InputNavigation
 	}
-	return t.list.Input()
+	return t.pair.input()
 }
 
 // Hints implements tui.Tab.
@@ -220,16 +224,7 @@ func (t *Tab) Hints() []kit.Hint {
 	if t.broken != nil {
 		return nil
 	}
-	var out []kit.Hint
-	if t.inSide {
-		out = t.side.hints()
-	} else {
-		out = t.list.Hints()
-	}
-	if t.wide {
-		out = append(out, kit.Hint{Action: tui.ActNext, Label: textOther, Priority: 2})
-	}
-	return out
+	return t.pair.hints()
 }
 
 // Update implements tui.Tab.
@@ -261,6 +256,8 @@ func (t *Tab) handle(msg tea.Msg) tea.Cmd {
 		if t.concerns(msg) {
 			return t.Reload()
 		}
+	case switched:
+		return t.settleSwitch(msg)
 	case prepared:
 		return t.edited(msg)
 	case hookLines:
@@ -304,14 +301,14 @@ func (t *Tab) concerns(msg tea.Msg) bool {
 			return true
 		}
 	}
-	return false
+	return c.Below != nil && slices.ContainsFunc(t.repos, func(r repo) bool { return c.Has(t.place(r.root)) })
 }
 
 func (t *Tab) take(msg looked) tea.Cmd {
 	if msg.read != t.reads {
 		return nil
 	}
-	t.loading, t.err = false, msg.err
+	t.loading, t.stale, t.err = false, false, msg.err
 	if msg.err != nil {
 		if len(t.repos) > 0 {
 			t.complain(msg.err)
@@ -340,66 +337,10 @@ func (t *Tab) input(msg tea.Msg) tea.Cmd {
 	if t.broken != nil {
 		return nil
 	}
-	var opened kit.ItemID
-	switch msg := msg.(type) {
-	case tea.KeyPressMsg:
-		opened = t.key(msg)
-	case tea.PasteMsg:
-		if !t.inSide {
-			t.list.Paste(msg.Content)
-		}
-	case kit.ActionID:
-		switch {
-		case msg == tui.ActNext:
-			t.inSide = !t.inSide
-		case t.inSide:
-			t.side.act(msg)
-		default:
-			opened, _ = t.list.Act(msg)
-		}
-	case kit.MouseResult:
-		opened = t.mouse(msg)
-	}
-	if opened != "" {
+	if t.pair.update(t.area.shell.Keys(Kind), msg) != "" {
 		return t.openDiff()
 	}
 	return nil
-}
-
-func (t *Tab) key(msg tea.KeyPressMsg) kit.ItemID {
-	keys := t.area.shell.Keys(Kind)
-	is := func(id kit.ActionID) bool {
-		return t.Input() == kit.InputNavigation && keys.Is(msg, id, kit.InputNavigation)
-	}
-	switch {
-	case t.wide && (is(tui.ActNext) || is(tui.ActPrevious)):
-		t.inSide = !t.inSide
-	case !t.inSide:
-		opened, _ := t.list.Update(msg)
-		return opened
-	case !t.side.key(keys, msg) && is(kit.ActionBack):
-		t.inSide = false
-	}
-	return ""
-}
-
-func (t *Tab) mouse(r kit.MouseResult) kit.ItemID {
-	if strings.HasPrefix(r.Item, rowItem) {
-		if r.WheelSteps != 0 {
-			t.side.scroll(r.WheelSteps * kit.WheelTextLines)
-		} else {
-			t.side.click(r.Item, !t.inSide)
-			t.inSide = true
-		}
-		return ""
-	}
-	if r.WheelSteps != 0 {
-		t.list.Wheel(r.WheelSteps)
-		return ""
-	}
-	t.inSide = false
-	opened, _ := t.list.Click(r)
-	return opened
 }
 
 // complain shows one error in the line for messages and several as a list.
@@ -433,7 +374,9 @@ func (a *area) reason(err error) string {
 	for _, known := range []struct {
 		kind error
 		text kit.TextID
-	}{{git.ErrMissing, textGitMissing}, {git.ErrBlocked, textBlocked}, {git.ErrFiltered, textFiltered}, {git.ErrNoLines, textWholeOnly}, {trash.ErrNone, textNoTrash}} {
+	}{{git.ErrMissing, textGitMissing}, {git.ErrBlocked, textBlocked}, {git.ErrFiltered, textFiltered}, {git.ErrNoLines, textWholeOnly}, {trash.ErrNone, textNoTrash},
+		{git.ErrRejected, textRejected}, {git.ErrDiverged, textDiverged}, {git.ErrNoRemote, textNoRemote}, {git.ErrWhichRemote, textWhichRemote},
+		{git.ErrNoUpstream, textFollowsNone}, {git.ErrOtherName, textOtherName}, {git.ErrMoved, textMoved}} {
 		if errors.Is(err, known.kind) {
 			return a.text(known.text)
 		}

@@ -19,11 +19,15 @@ var ErrMissing = errors.New("git is not installed")
 
 // Error is a refusal of git, such as a repository that belongs to someone else.
 type Error struct {
-	// Text is what git said, in the language of the host.
+	// Text is what git said, in the language of the host. That of Fetch, Pull, Push, Switch and NewBranch has several lines.
 	Text string
+	// Kind is the reason where this package knows it, such as ErrRejected, else nil.
+	Kind error
+	code int
 }
 
 func (e *Error) Error() string { return e.Text }
+func (e *Error) Unwrap() error { return e.Kind }
 
 // environment keeps a git that started qfiles from naming the repository, and git from writing, asking and fetching.
 // A fetch would run the ssh command of the repository. Older versions know only GIT_ALLOW_PROTOCOL against it.

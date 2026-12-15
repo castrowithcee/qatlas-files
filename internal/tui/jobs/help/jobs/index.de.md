@@ -7,6 +7,7 @@ keywords: [Kopieren, Verschieben, Fortschritt, Hintergrund, Abbrechen, Fortsetze
 - Kopieren und Verschieben laufen als Jobs, und alle Tabs bleiben bedienbar. Die Kopfzeile zählt sie, und {jobs} zeigt sie von überall.
 - Zwei Jobs arbeiten gleichzeitig auf demselben Host. Weitere warten, bis sie an der Reihe sind.
 - {jobs.stop} bricht den markierten Job ab. Fertige Dateien bleiben, halbe verschwinden.
+- Bei Fetch, Pull und Push steht unter der Liste, was Git meldet, und {enter} zeigt alles.
 - Beim Beenden fragt qfiles, bevor es einen Job abbricht.
 
 # Wenn etwas fehlschlägt

@@ -48,7 +48,7 @@ func (t *diffTab) load() tea.Cmd {
 		defer stop()
 		files, err := connect(ctx, s.host)
 		out := reached{files: files, change: s.change, err: err}
-		if err != nil || !again {
+		if err != nil || !again || s.commit != "" {
 			return out
 		}
 		work, err := git.Look(ctx, files, s.root)
@@ -117,12 +117,17 @@ func (t *diffTab) reach(msg reached) tea.Cmd {
 func (t *diffTab) Draw(r tui.Room) (string, []kit.Target) {
 	side := textSideTree
 	switch {
+	case t.subject.commit != "":
+		side = textSideCommit
 	case t.subject.change.Unmerged:
 		side = textSideOurs
 	case t.subject.staged:
 		side = textSideIndex
 	}
 	title := t.area.text(side, t.subject.change.Path)
+	if side == textSideCommit {
+		title = t.area.text(side, t.subject.commit[:min(len(t.subject.commit), shortID)], t.subject.change.Path)
+	}
 	lines := []string{" " + r.Styles.Render(kit.StyleTitle, r.Styles.Truncate(kit.Escape(title), max(r.Width-2, 0))), ""}
 	targets := []kit.Target{{Rect: kit.Rect{Width: r.Width, Height: r.Height}, Zone: kit.ZoneRows}}
 	if t.failed != nil {

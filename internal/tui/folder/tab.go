@@ -184,7 +184,7 @@ func (t *Tab) handle(msg tea.Msg) tea.Cmd {
 	case kit.MouseResult:
 		return t.mouse(msg)
 	case tui.FoldersChanged:
-		return t.reread(msg.Places)
+		return t.reread(msg)
 	case tui.LanguageChanged:
 		var cmds []tea.Cmd
 		for _, p := range t.panes {
