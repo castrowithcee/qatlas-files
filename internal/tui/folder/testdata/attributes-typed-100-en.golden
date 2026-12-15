@@ -1,0 +1,40 @@
+qfiles                                                                           this device: folder
+  [▤ data ×]  ▾                                                                                     
+────────────────────────────────────────────────────────────────────────────────────────────────────
+   [ t new tab ] [ R reload ] [ p preview ] [ w split ] [ g path ] [ B forward ] [ b back ] [ u up ]
+  this device / sr╔═ Permissions and owner ══════════════════════════════════════╗                  
+        NAME ▲    ║ Owner                                                        ║                  
+        ──────────║         ╭──────────────────────────────────────────────────╮ ║                  
+  [ ]   archive/  ║   Owner │ user                                             │ ║                  
+  [x]   app.conf  ║         ╰──────────────────────────────────────────────────╯ ║7 09:30:00        
+> [x]   backup.sh ║         ╭──────────────────────────────────────────────────╮ ║                  
+  [ ] r locked.txt║   Group │ user                                             │ ║                  
+  [ ]   report 202║         ╰──────────────────────────────────────────────────╯ ║                  
+                  ║ Permissions of files ⚠                                       ║                  
+                  ║           ╔════════════════════════════════════════════════╗ ║xxxxxxxxxxxxxxxxx 
+                  ║ > Octal   ║ 06?0_                                          ║ ║                  
+                  ║           ╚════════════════════════════════════════════════╝ ║                  
+                  ║           Such as 0640. A ? leaves the digit as it is.       ║                  
+                  ║           ╭────────────────────────────────────────────────╮ ║                  
+                  ║   Owner   │  [x] read  [x] write  [ ] execute              │ ║                  
+                  ║           ╰────────────────────────────────────────────────╯ ║                  
+                  ║           ╭────────────────────────────────────────────────╮ ║                  
+                  ║   Group   │  [x] read  [ ] write  [ ] execute              │ ║                  
+                  ║           ╰────────────────────────────────────────────────╯ ║                  
+                  ║           ⚠ mixed, stays: execute                            ║                  
+                  ║           ╭────────────────────────────────────────────────╮ ║                  
+                  ║   Others  │  [ ] read  [ ] write  [ ] execute              │ ║                  
+                  ║           ╰────────────────────────────────────────────────╯ ║                  
+                  ║           ╭────────────────────────────────────────────────╮ ║                  
+                  ║   Special │  [ ] setuid  [ ] setgid  [ ] sticky            │ ║                  
+                  ║           ╰────────────────────────────────────────────────╯ ║                  
+                  ║                                                              ║                  
+                  ║ [ F2 apply ]  [ esc cancel ]                                 ║                  
+                  ║                                                              ║                  
+                  ║ F2 save             tab next field  shift+tab previous field ║                  
+                  ╚══════════════════════════════════════════════════════════════╝                  
+  2 selected · range · clear selection · sort: name        │                                        
+  ▲ ascending · [x] folders first · [ ] hidden entries     │                                        
+  columns                                                  │                                        
+  2 selected, 1.5 KiB                                      │                                        
+enter choose  space toggle  / search  esc back  : commands  k actions  ? help  q quit               

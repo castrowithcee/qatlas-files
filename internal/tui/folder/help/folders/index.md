@@ -1,7 +1,7 @@
 ---
 title: Folders
 order: 2
-keywords: [git, project, branch, pin, files, columns, sort, select, preview, host, path]
+keywords: [git, project, branch, pin, files, columns, sort, select, preview, host, path, permissions, owner, chmod, chown]
 screens: [folder]
 ---
 # Moving around
@@ -45,6 +45,13 @@ screens: [folder]
 - Where a name is taken, qfiles asks whether to skip the entry, to rename it, to replace what is there or to merge two folders.
 - Links stay links. Rights and times stay as they are, the owner only where you may set it.
 - Everything runs in the background. The tab with the jobs shows how far it is.
+
+# Permissions and owner
+
+- {folder.attributes} changes permissions, owner and group of the selected entries. The boxes and the octal value follow each other.
+- Where the entries differ, the octal value shows a `?`. What you do not touch stays as it is.
+- With the content of folders, folders and files have values of their own, and qfiles says how many entries it will change. Links stay out.
+- qfiles warns before anything changes in a system folder such as `/etc`, also where a link leads there. You can turn the warning off for that folder until you quit.
 
 # Two folders
 

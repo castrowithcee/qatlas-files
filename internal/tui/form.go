@@ -14,6 +14,8 @@ import (
 type FormPrompt struct {
 	Title  kit.TextID
 	Fields []kit.FormField
+	// Sections are the ones the fields name, if any.
+	Sections []kit.FormSection
 	// Yes is the word on the button that takes the values.
 	Yes kit.TextID
 	// Complete answers what a path field asks while someone types. It runs outside the event loop, and ctx ends
@@ -22,6 +24,11 @@ type FormPrompt struct {
 	// Check says what is wrong with the values, by field. It runs after every change on the event loop, and a yes
 	// waits until nothing is wrong. Nil takes everything.
 	Check func(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]string
+	// Follow returns new values for fields that go with others. It runs after every change on the event loop, before
+	// Check, and leaves out the field someone types in.
+	Follow func(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]kit.FormValue
+	// Note says something about fields that stops no yes, by field.
+	Note func(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]string
 	// Replace is how many characters at the start of the first field the first typed text replaces, such as a file
 	// name before its ending. The cursor stands behind them.
 	Replace int
@@ -54,7 +61,7 @@ type formMsg struct {
 func (s *Shell) AskForm(p FormPrompt) tea.Cmd {
 	keys := kit.FormKeys{Up: ActUp, Down: ActDown, Next: ActNext, Prev: ActPrevious, PageUp: ActPageUp, PageDown: ActPageDown,
 		Left: ActLeft, Right: ActRight, First: ActFirst, Last: ActLast, Enter: ActEnter, Toggle: ActToggle, Save: kit.ActionSave, Back: kit.ActionBack}
-	form, err := kit.NewForm(kit.FormSpec{Title: p.Title, Fields: p.Fields, Keys: keys, CloseOutside: true,
+	form, err := kit.NewForm(kit.FormSpec{Title: p.Title, Fields: p.Fields, Sections: p.Sections, Keys: keys, CloseOutside: true,
 		Buttons: []kit.FormButton{{Action: kit.ActionSave, Label: p.Yes, Primary: true}, {Action: kit.ActionBack, Label: textCancel}}}, s.Keys(formPage), s.text)
 	o := &formOverlay{Form: form, s: s, prompt: p, fresh: p.Replace > 0, stop: func() {}}
 	if cmd := s.show(o, err); err != nil {
@@ -131,21 +138,31 @@ func (o *formOverlay) take(id kit.ActionID, _ bool) tea.Cmd {
 
 // changed follows the last key or click.
 func (o *formOverlay) changed() tea.Cmd {
+	if o.prompt.Follow != nil {
+		for id, v := range o.prompt.Follow(o.Values()) {
+			_ = o.SetValue(id, v) // the prompt knows its own fields
+		}
+	}
 	o.check()
 	return o.suggest()
 }
 
 // check shows what is wrong and returns it. An empty field is no mistake before a yes.
 func (o *formOverlay) check() map[kit.FieldID]string {
-	if o.prompt.Check == nil {
-		return nil
-	}
 	values := o.Values()
-	wrong := o.prompt.Check(values)
+	var wrong, notes map[kit.FieldID]string
+	if o.prompt.Check != nil {
+		wrong = o.prompt.Check(values)
+	}
+	if o.prompt.Note != nil {
+		notes = o.prompt.Note(values)
+	}
 	var warnings []kit.FormWarning
 	for _, f := range o.prompt.Fields {
 		if text := wrong[f.ID]; text != "" && (o.refused || values[f.ID].Text != "") {
 			warnings = append(warnings, kit.FormWarning{Field: f.ID, Text: text})
+		} else if notes[f.ID] != "" {
+			warnings = append(warnings, kit.FormWarning{Field: f.ID, Text: notes[f.ID]})
 		}
 	}
 	o.SetWarnings(warnings)
