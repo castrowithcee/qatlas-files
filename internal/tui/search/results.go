@@ -1,0 +1,125 @@
+package search
+
+import (
+	"strconv"
+	"strings"
+	"unicode"
+
+	"github.com/charmbracelet/x/ansi"
+
+	kit "github.com/castrowithcee/qatlas-kit/tui"
+)
+
+// row is one result. Path is relative to the root of the search.
+type row struct {
+	path string
+	dir  bool
+	// text is what shows, and marks are the bytes of it that match.
+	text  string
+	marks [][2]int
+}
+
+// results is the list of what was found.
+type results struct {
+	rows []row
+	// mark is the marked row, and top the first one on the screen.
+	mark, top int
+	// chosen says that the person moved the mark, which then stays on its result while others come.
+	chosen bool
+	height int
+}
+
+// set shows other rows.
+func (l *results) set(rows []row) {
+	was, ok := l.marked()
+	l.rows = rows
+	if ok && l.chosen {
+		for i, r := range rows {
+			if r.path == was.path {
+				l.mark = i
+				l.follow()
+				return
+			}
+		}
+	}
+	l.mark, l.top, l.chosen = 0, 0, false
+}
+
+func (l *results) marked() (row, bool) {
+	if l.mark >= len(l.rows) {
+		return row{}, false
+	}
+	return l.rows[l.mark], true
+}
+
+func (l *results) move(by int) {
+	l.mark = min(max(l.mark+by, 0), max(len(l.rows)-1, 0))
+	l.chosen = true
+	l.follow()
+}
+
+// follow keeps the mark on the screen.
+func (l *results) follow() {
+	l.top = max(min(l.top, l.mark), l.mark-max(l.height, 1)+1)
+}
+
+func (l *results) draw(styles kit.Styles, width, height int) ([]string, []kit.Target) {
+	l.height = height
+	l.follow()
+	l.top = max(min(l.top, len(l.rows)-height), 0)
+	var lines []string
+	targets := []kit.Target{{Rect: kit.Rect{Width: width, Height: height}, Zone: kit.ZoneRows}}
+	for i := l.top; i < min(len(l.rows), l.top+height); i++ {
+		targets = append(targets, kit.Target{Rect: kit.Rect{Y: len(lines), Width: width, Height: 1}, Zone: kit.ZoneRows, Item: strconv.Itoa(i)})
+		lines = append(lines, styles.Row(l.rows[i].draw(styles, max(width-2, 0)), width, i == l.mark))
+	}
+	return lines, targets
+}
+
+// clicked is the row a click hit.
+func (l *results) clicked(r kit.MouseResult) (int, bool) {
+	i, err := strconv.Atoi(r.Item)
+	return i, err == nil && i >= 0 && i < len(l.rows)
+}
+
+// draw writes the row in at most width cells. A long one loses its beginning, since the name stands at its end.
+func (r row) draw(styles kit.Styles, width int) string {
+	type cell struct {
+		text   string
+		marked bool
+		width  int
+	}
+	var cells []cell
+	total, next := 0, 0
+	for at, c := range r.text {
+		for next < len(r.marks) && at >= r.marks[next][1] {
+			next++
+		}
+		text := string(c)
+		if c == unicode.ReplacementChar || !unicode.IsPrint(c) {
+			text = kit.Escape(text)
+		}
+		one := cell{text, next < len(r.marks) && at >= r.marks[next][0], ansi.StringWidth(text)}
+		cells = append(cells, one)
+		total += one.width
+	}
+	var b strings.Builder
+	if total > width {
+		for len(cells) > 0 && total > width-1 {
+			total -= cells[0].width
+			cells = cells[1:]
+		}
+		b.WriteString(styles.Render(kit.StyleHint, styles.Glyph(kit.GlyphEllipsis)))
+	}
+	for i := 0; i < len(cells); {
+		part, marked := "", cells[i].marked
+		for ; i < len(cells) && cells[i].marked == marked; i++ {
+			part += cells[i].text
+		}
+		if marked {
+			part = styles.Render(kit.StyleActive, part)
+		}
+		b.WriteString(part)
+	}
+	return b.String()
+}

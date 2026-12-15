@@ -10,3 +10,4 @@
 ^(main\.go$|internal/(fileops|fsys|tui)/) files
 ^(main\.go$|internal/(fileops|jobs|fsys)/|internal/tui/(folder|jobs)/) copy copy-hosts
 ^(main\.go$|internal/(excerpt|fsys|tui)/) viewer
+^(main\.go$|internal/(search|fsys)/|internal/tui/search/) search search-hosts
