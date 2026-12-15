@@ -208,10 +208,7 @@ func (r *run) copyOnHost(it *item, temp string) (fsys.Info, error) {
 	case strings.Contains(complaint.String(), "No space left"):
 		return fsys.Info{}, &fsys.Error{Op: fsys.OpCreate, Path: it.dst, Kind: fsys.ErrNoSpace}
 	case code != 0:
-		// The way through qfiles either works or names the reason.
-		r.progress.Add(-it.copied.Swap(0))
-		_ = r.to.Remove(r.ctx, temp)
-		return fsys.Info{}, errNoCommand
+		return r.giveUpCommand(it, temp)
 	}
 	if err := r.checkSource(it, before); err != nil {
 		return fsys.Info{}, err
@@ -224,14 +221,49 @@ func (r *run) copyOnHost(it *item, temp string) (fsys.Info, error) {
 		return fsys.Info{}, &fsys.Error{Op: fsys.OpCreate, Path: it.dst, Kind: fsys.ErrChanged}
 	}
 	if r.spec.Move {
-		code, err := r.command(r.to, fsys.Command{Args: []string{"cmp", "-s", "--", it.src, temp}, Dir: "/"})
-		if err != nil || code != 0 {
-			return fsys.Info{}, errors.Join(err, &fsys.Error{Op: fsys.OpCreate, Path: it.dst, Kind: fsys.ErrChanged})
+		same, err := r.sameOnHost(it.src, temp)
+		if errors.Is(err, errNoCommand) {
+			return r.giveUpCommand(it, temp)
+		}
+		if err != nil {
+			return fsys.Info{}, err
+		}
+		if !same {
+			return fsys.Info{}, &fsys.Error{Op: fsys.OpCreate, Path: it.dst, Kind: fsys.ErrChanged}
 		}
 	}
 	r.progress.Add(size(it) - it.copied.Swap(size(it)))
 	it.info = before
 	return made, nil
+}
+
+// giveUpCommand makes room for the way through qfiles, which either works or names the reason.
+func (r *run) giveUpCommand(it *item, temp string) (fsys.Info, error) {
+	r.progress.Add(-it.copied.Swap(0))
+	if err := r.to.Remove(r.ctx, temp); err != nil && !errors.Is(err, fsys.ErrNotExist) {
+		return fsys.Info{}, err
+	}
+	return fsys.Info{}, errNoCommand
+}
+
+// sameOnHost lets the host compare two files with what it has for that.
+func (r *run) sameOnHost(a, b string) (bool, error) {
+	code, err := r.command(r.to, fsys.Command{Args: []string{"cmp", "-s", "--", a, b}, Dir: "/"})
+	if !errors.Is(err, fsys.ErrNotExist) {
+		return code == 0, err
+	}
+	var out strings.Builder
+	code, err = r.command(r.to, fsys.Command{Args: []string{"sha256sum", "--", a, b}, Dir: "/", Stdout: &out})
+	// A backslash leads a line whose name needed one. Line breaks in names are written as such too.
+	lines := strings.Split(out.String(), "\n")
+	if errors.Is(err, fsys.ErrNotExist) || err == nil && (code != 0 || len(lines) < 2) {
+		return false, errNoCommand
+	}
+	if err != nil {
+		return false, err
+	}
+	sum := func(line string) string { word, _, _ := strings.Cut(strings.TrimPrefix(line, `\`), " "); return word }
+	return len(sum(lines[0])) == 2*sha256.Size && sum(lines[0]) == sum(lines[1]), nil
 }
 
 // watch counts what a command has written to temp until the returned function is called.

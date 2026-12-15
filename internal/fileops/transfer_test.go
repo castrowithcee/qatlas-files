@@ -200,6 +200,9 @@ func TestTransferTree(t *testing.T) {
 		{name: "move to another file system", move: true, local: true, prepare: (*world).otherFileSystem},
 		{name: "copy by command", local: true, prepare: (*world).commands},
 		{name: "move by command", local: true, move: true, prepare: func(w *world) { w.otherFileSystem(); w.commands() }},
+		{name: "move by command without cmp", local: true, move: true, prepare: func(w *world) { w.otherFileSystem(); w.commands(); w.without("cmp") }},
+		{name: "move by command without a way to compare", local: true, move: true,
+			prepare: func(w *world) { w.otherFileSystem(); w.commands(); w.without("cmp", "sha256sum") }},
 		{name: "move with a sum on the host", move: true, prepare: (*world).commands},
 	} {
 		t.Run(c.name, func(t *testing.T) {
@@ -279,11 +282,31 @@ func (w *world) commands() {
 					return 1, nil
 				}
 			case args[0] == "sha256sum":
-				fmt.Fprintf(cmd.Stdout, "%x  %s\n", sha256.Sum256(content(path.Join(cmd.Dir, args[1]))), args[1])
+				for _, name := range args[1:] {
+					if at := path.Join(cmd.Dir, name); name != "--" {
+						if path.IsAbs(name) {
+							at = name
+						}
+						fmt.Fprintf(cmd.Stdout, "%x  %s\n", sha256.Sum256(content(at)), name)
+					}
+				}
 			default:
 				return 0, fsys.ErrNotExist
 			}
 			return 0, nil
+		}
+	}
+}
+
+// without takes programs off the hosts again.
+func (w *world) without(programs ...string) {
+	for _, f := range []*memfs.FS{w.a, w.b} {
+		run := f.Command
+		f.Command = func(ctx context.Context, cmd fsys.Command) (int, error) {
+			if slices.Contains(programs, cmd.Args[0]) {
+				return 0, fsys.ErrNotExist
+			}
+			return run(ctx, cmd)
 		}
 	}
 }
