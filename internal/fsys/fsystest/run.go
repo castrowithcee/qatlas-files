@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
 // run returns exit code, output and error output of a command.
@@ -131,7 +132,7 @@ func checkRunCancelled(k *kit) {
 		if out.String() != "up\n" {
 			k.Errorf("output %q", out.String())
 		}
-		if took := time.Since(start); took > time.Minute {
+		if took := time.Since(start); took > testwait.Scaled(time.Minute) {
 			k.Errorf("the command ended after %v", took)
 		}
 	}

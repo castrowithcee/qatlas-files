@@ -35,7 +35,7 @@ func rules() []archtest.Rule {
 		{
 			Name:  "fsys-knows-no-domain",
 			Files: archtest.Files{Under: []string{"internal/fsys"}, Tests: archtest.WithTests},
-			Check: archtest.AllowImports("internal/fsys/..."),
+			Check: archtest.AllowImports("internal/fsys/...", "internal/testwait"),
 			Hint:  "the file access stands alone, so that other programs can use it",
 		},
 		{

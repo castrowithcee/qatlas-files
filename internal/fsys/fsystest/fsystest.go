@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
 // Target is a way to check, with what the contract needs from outside of it. A nil function leaves out the
@@ -67,7 +68,7 @@ func Run(t *testing.T, open func(t *testing.T) Target) {
 	}
 	for _, c := range checks {
 		t.Run(c.name, func(t *testing.T) {
-			ctx, cancel := context.WithTimeout(t.Context(), patience)
+			ctx, cancel := context.WithTimeout(t.Context(), testwait.Scaled(patience))
 			defer cancel()
 			c.check(&kit{T: t, Target: open(t), ctx: ctx})
 		})

@@ -64,7 +64,7 @@ type Writer interface {
 	//
 	// A file whose state is not expected stays untouched and gives ErrChanged. The new content is read back
 	// before Replace succeeds. An error that is ErrIncomplete as well means the file may hold a mix of old and
-	// new content; after any other error it holds the old one. Keep content until Replace succeeds.
+	// new content; after any other error path leads to none of the new content. Keep content until Replace succeeds.
 	Replace(ctx context.Context, path string, content Content, expected Version) (Info, error)
 	// Rename moves from to to and never replaces anything: that is ErrExist. A change of only the letter case
 	// works on file systems that ignore case. Another file system is ErrUnsupported.
