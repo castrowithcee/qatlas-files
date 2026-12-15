@@ -1,0 +1,24 @@
+qfiles                                                               web1: Notiz
+  ╔═ Hilfe ══════════════════════════════════════════════════════════════════╗  
+──║ Tabs und Aktionen                                                        ║──
+  ║                                                                          ║ ]
+no║ Tabs                                                                     ║  
+  ║ Jeder Tab zeigt einen Ort auf einem Host. Die Kopfzeile nennt Art und    ║  
+  ║ Host des aktiven Tabs, eine Marke am Tab steht für ungespeicherte        ║  
+  ║ Änderungen.                                                              ║  
+  ║                                                                          ║  
+  ║ • t öffnet den markierten Eintrag oder den aktuellen Ort noch einmal in  ║  
+  ║   einem neuen Tab.                                                       ║  
+  ║ • ctrl+pgup und ctrl+pgdown wechseln den Tab, alt+shift+left und         ║  
+  ║   alt+shift+right verschieben ihn. F3 zeigt alle.                        ║  
+  ║ • ctrl+] schließt den Tab. Ungespeicherte Änderungen gehen nie ohne      ║  
+  ║   Rückfrage verloren.                                                    ║  
+  ║                                                                          ║  
+  ║ Aktionen                                                                 ║  
+  ║ Jede Aktion hat eine Taste, eine Stelle zum Klicken und einen Namen.     ║  
+  ║                                                                          ║  
+  ║ Zeilen 1-17 von 31                                                       ║  
+  ║                                                                          ║  
+  ║ o Übersicht  / Suchen  ←/→/tab/shift+tab Thema  esc/? Schließen          ║  
+  ╚══════════════════════════════════════════════════════════════════════════╝  
+k Aktionen  ? Hilfe  q Beenden  ctrl+] Tab schließen  F3 alle Tabs              

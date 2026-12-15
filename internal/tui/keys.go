@@ -1,0 +1,127 @@
+package tui
+
+import (
+	tea "charm.land/bubbletea/v2"
+
+	kit "github.com/castrowithcee/qatlas-kit/tui"
+)
+
+// The actions of the frame, beside those of kit.StandardActions it uses.
+const (
+	ActTabNew       kit.ActionID = "tab.new"
+	ActTabClose     kit.ActionID = "tab.close"
+	ActTabPrev      kit.ActionID = "tab.prev"
+	ActTabNext      kit.ActionID = "tab.next"
+	ActTabMoveLeft  kit.ActionID = "tab.move.left"
+	ActTabMoveRight kit.ActionID = "tab.move.right"
+	ActTabList      kit.ActionID = "tab.list"
+	ActTheme        kit.ActionID = "theme"
+	ActLanguage     kit.ActionID = "language"
+)
+
+// The keys parts of the kit read, the same in every area.
+const (
+	ActUp       kit.ActionID = "up"
+	ActDown     kit.ActionID = "down"
+	ActLeft     kit.ActionID = "left"
+	ActRight    kit.ActionID = "right"
+	ActPageUp   kit.ActionID = "page.up"
+	ActPageDown kit.ActionID = "page.down"
+	ActFirst    kit.ActionID = "first"
+	ActLast     kit.ActionID = "last"
+	ActEnter    kit.ActionID = "enter"
+	ActNext     kit.ActionID = "next"
+	ActPrevious kit.ActionID = "previous"
+	ActConfirm  kit.ActionID = "confirm"
+	ActOutline  kit.ActionID = "help.outline"
+)
+
+// ListKeys are the keys of a list in any area.
+func ListKeys() kit.ListKeys {
+	return kit.ListKeys{Up: ActUp, Down: ActDown, PageUp: ActPageUp, PageDown: ActPageDown, First: ActFirst, Last: ActLast,
+		Left: ActLeft, Right: ActRight, Enter: ActEnter, Search: kit.ActionSearch, Back: kit.ActionBack}
+}
+
+// frameArea holds what the frame itself brings.
+func (s *Shell) frameArea() Area {
+	return Area{Actions: append(s.programActions(), s.tabActions()...), Keys: frameKeys(), Texts: frameTexts()}
+}
+
+func frameKeys() []kit.Action {
+	move := func(id kit.ActionID, help kit.TextID, key string) kit.Action {
+		return kit.Action{ID: id, Level: kit.LevelMove, DefaultKeys: []string{key}, Help: help}
+	}
+	forceQuit := Standard(kit.ActionForceQuit)
+	forceQuit.Explain, forceQuit.SecondWayOf = textExplainQuit, kit.ActionQuit
+	return []kit.Action{
+		forceQuit, Standard(kit.ActionHelpF9), Standard(kit.ActionActionsF4), Standard(kit.ActionBack), Standard(kit.ActionSearch),
+		move(ActUp, kit.TextKeyUp, "up"), move(ActDown, kit.TextKeyDown, "down"),
+		move(ActLeft, kit.TextKeyLeft, "left"), move(ActRight, kit.TextKeyRight, "right"),
+		move(ActPageUp, kit.TextKeyPageUp, "pgup"), move(ActPageDown, kit.TextKeyPageDown, "pgdown"),
+		move(ActFirst, kit.TextKeyFirst, "home"), move(ActLast, kit.TextKeyLast, "end"),
+		move(ActEnter, kit.TextKeyEnter, "enter"),
+		move(ActNext, kit.TextKeyNext, "tab"), move(ActPrevious, kit.TextKeyPrevious, "shift+tab"),
+		{ID: ActConfirm, Level: kit.LevelConfirm, DefaultKeys: []string{"y"}, Help: kit.TextKeyYes},
+		{ID: ActOutline, Level: kit.LevelHelp, DefaultKeys: []string{"o"}, Help: kit.TextHelpOutline},
+	}
+}
+
+func (s *Shell) programActions() []Action {
+	do := func(f func() tea.Cmd) func(Tab) tea.Cmd { return func(Tab) tea.Cmd { return f() } }
+	quit := Standard(kit.ActionQuit)
+	quit.Explain = textExplainQuit
+	letter := func(id kit.ActionID, key string, help, explain kit.TextID) kit.Action {
+		return kit.Action{ID: id, Level: kit.LevelLetter, DefaultKeys: []string{key}, Help: help, Explain: explain}
+	}
+	return []Action{
+		{Action: Standard(kit.ActionCommand), Command: "commands", Does: kit.CommandGo, Button: 1, Run: do(s.openCommands)},
+		{Action: Standard(kit.ActionActions), Command: "actions", Aliases: []string{"keys"}, Does: kit.CommandGo, Run: do(s.openActions)},
+		{Action: Standard(kit.ActionHelp), Command: "help", Does: kit.CommandGo, Run: do(s.openHelp)},
+		{Action: letter(ActTheme, "T", textKeyTheme, textExplainTheme), Command: "theme", Does: kit.CommandDo, Priority: 9, Run: do(s.stepTheme)},
+		{Action: letter(ActLanguage, "L", textKeyLanguage, textExplainLanguage), Command: "language", Does: kit.CommandDo, Priority: 9, Run: do(s.switchLanguage)},
+		{Action: quit, Command: "quit", Aliases: []string{"exit"}, Does: kit.CommandDo, Run: do(s.requestQuit)},
+	}
+}
+
+func (s *Shell) tabActions() []Action {
+	tab := func(id kit.ActionID, key, command string, help, explain kit.TextID, run func(Tab) tea.Cmd) Action {
+		return Action{
+			Action:  kit.Action{ID: id, Level: kit.LevelGlobal, DefaultKeys: []string{key}, Help: help, Explain: explain},
+			Command: command, Does: kit.CommandDo, Priority: 5, Run: run, Ready: needsTab,
+		}
+	}
+	line := func(id kit.ActionID) func(Tab) tea.Cmd {
+		return func(Tab) tea.Cmd {
+			req, _ := s.docs.Act(id)
+			return s.tabRequest(req)
+		}
+	}
+	several := func(a Action) Action { a.Ready = s.needsSeveral; return a }
+	open := tab(ActTabNew, "t", "new tab", textKeyTabNew, textExplainTabNew, func(Tab) tea.Cmd { return s.newTab() })
+	open.Level, open.Ready, open.Button, open.Priority = kit.LevelLetter, nil, 2, 1
+	list := tab(ActTabList, "f3", "tabs", kit.TextDocTabsAll, textExplainTabList, func(Tab) tea.Cmd { return s.openTabList() })
+	list.Does = kit.CommandGo
+	closing := tab(ActTabClose, "ctrl+]", "close tab", textKeyTabClose, textExplainTabClose, line(ActTabClose))
+	closing.Priority = 2
+	return []Action{
+		open, closing, list,
+		several(tab(ActTabPrev, "ctrl+pgup", "previous tab", kit.TextDocTabsPrev, textExplainTabPrev, line(ActTabPrev))),
+		several(tab(ActTabNext, "ctrl+pgdown", "next tab", kit.TextDocTabsNext, textExplainTabNext, line(ActTabNext))),
+		several(tab(ActTabMoveLeft, "alt+shift+left", "move tab left", textKeyTabLeft, textExplainTabLeft, line(ActTabMoveLeft))),
+		several(tab(ActTabMoveRight, "alt+shift+right", "move tab right", textKeyTabRight, textExplainTabRight, line(ActTabMoveRight))),
+	}
+}
+
+func needsTab(t Tab) kit.TextID {
+	if t == nil {
+		return textNoTab
+	}
+	return ""
+}
+
+func (s *Shell) needsSeveral(Tab) kit.TextID {
+	if len(s.tabs) < 2 {
+		return textOneTab
+	}
+	return ""
+}
