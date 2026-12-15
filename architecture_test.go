@@ -63,6 +63,9 @@ func exceptions() []archtest.Exception {
 	for _, item := range []string{"os.MkdirTemp", "os.ReadFile", "os.RemoveAll"} {
 		out = append(out, archtest.Exception{Rule: "files-only-through-fsys", File: "internal/cli/manpage.go", Item: item, Reason: reason})
 	}
+	out = append(out,
+		archtest.Exception{Rule: "files-only-through-fsys", File: "internal/releasegate/main.go", Item: "os.OpenFile",
+			Reason: "a tool of the release workflow, which takes its output from a file"})
 	return append(out, archtest.Exception{Rule: "files-only-through-fsys", File: "internal/cli/manpage_tree.go", Item: "os.WriteFile", Reason: reason})
 }
 
