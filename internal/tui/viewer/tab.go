@@ -226,7 +226,7 @@ func (t *Tab) take(ex *excerpt.Excerpt, to goal) tea.Cmd {
 	}
 	name := t.at.Path
 	return tea.Batch(t.fill(), t.shell.For(t, func() tea.Msg {
-		return colored{ex: ex, colors: Colors.Highlight(name, string(ex.Data)), name: Colors.Language(name, string(ex.Data))}
+		return colored{ex: ex, colors: colors.Highlight(name, string(ex.Data)), name: colors.Language(name, string(ex.Data))}
 	}))
 }
 

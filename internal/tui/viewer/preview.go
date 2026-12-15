@@ -127,7 +127,7 @@ func peek(ctx context.Context, files fsys.FS, name string, mode fs.FileMode) con
 	}
 	page := pager{ex: ex, hex: excerpt.Binary(ex.Data)}
 	if !page.hex {
-		page.colors = Colors.Highlight(name, string(ex.Data))
+		page.colors = colors.Highlight(name, string(ex.Data))
 	}
 	return content{page: page}
 }

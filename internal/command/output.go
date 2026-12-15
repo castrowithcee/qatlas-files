@@ -69,7 +69,8 @@ func (o *Output) wake() {
 	}
 }
 
-func (o *Output) end() {
+// End says that nothing more comes.
+func (o *Output) End() {
 	o.mu.Lock()
 	defer o.mu.Unlock()
 	if len(o.open) > 0 {
