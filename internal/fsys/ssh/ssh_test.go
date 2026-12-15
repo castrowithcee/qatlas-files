@@ -34,6 +34,9 @@ const patience = 10 * time.Second
 func TestMain(m *testing.M) {
 	switch {
 	case filepath.Base(os.Args[0]) == "ssh":
+		if slices.Contains(os.Args, "ControlMaster=no") {
+			os.Exit(fakeSession(os.Args[1:]))
+		}
 		os.Exit(fakeSSH(os.Args[1:]))
 	case Helping():
 		os.Exit(Help(os.Args[1:], os.Stdout))
@@ -99,6 +102,44 @@ func fakeSSH(args []string) int {
 		return fail("ssh: Could not resolve hostname " + name + ": Name or service not known")
 	}
 	return serveSessions(args)
+}
+
+// fakeSession is a session over the socket of fakeSSH, which ends with it. As on a host, a command runs in a session
+// of its own and goes on when the ssh on this side ends.
+func fakeSession(args []string) int {
+	record(args)
+	conn, err := net.Dial("unix", args[slices.Index(args, "-S")+1])
+	if err != nil {
+		return 255
+	}
+	go func() { _, _ = conn.Read(make([]byte, 1)); os.Exit(255) }()
+	if slices.Contains(args, "check") {
+		return 0
+	}
+	cmd := exec.Command("/bin/sh", "-c", args[len(args)-1])
+	if slices.Contains(args, "-s") {
+		cmd = exec.Command(sftpServer())
+	}
+	// A start file of the user may write something.
+	if !slices.Contains(args, "-s") {
+		fmt.Println("Welcome to this host")
+	}
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	cmd.Dir, cmd.SysProcAttr = os.Getenv("HOME"), &syscall.SysProcAttr{Setsid: true}
+	_ = cmd.Run()
+	if cmd.ProcessState == nil {
+		return 255
+	}
+	return max(cmd.ProcessState.ExitCode(), 0) | map[bool]int{true: 255}[cmd.ProcessState.ExitCode() < 0]
+}
+
+func sftpServer() string {
+	for _, path := range []string{"/usr/lib/openssh/sftp-server", "/usr/libexec/openssh/sftp-server", "/usr/libexec/sftp-server", "/usr/lib/ssh/sftp-server"} {
+		if _, err := os.Stat(path); err == nil {
+			return path
+		}
+	}
+	return ""
 }
 
 func record(args []string) {

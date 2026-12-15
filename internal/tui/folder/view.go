@@ -58,7 +58,7 @@ func (t *Tab) Draw(r tui.Room) (string, []kit.Target) {
 		x += width + 1
 	}
 	if preview > 0 {
-		blocks = append(blocks, fit(t.preview(r.Styles, preview), preview, r.Height))
+		blocks = append(blocks, fit(t.drawPreview(r.Styles, preview, r.Height), preview, r.Height))
 	}
 	line := r.Styles.Render(kit.StyleHint, "│")
 	if r.Styles.Charset() == kit.CharsetASCII {
@@ -132,13 +132,16 @@ func (p *pane) status(styles kit.Styles, width int, active bool) string {
 			if p.me.readOnly(info) {
 				text += "  " + p.tab.text(fileinfo.TextReadOnly)
 			}
+			if _, word := p.gitState(info.Name); word != "" {
+				text += "  Git: " + p.tab.text(word)
+			}
 		}
 	}
 	return "  " + styles.Render(style, styles.Truncate(kit.Escape(text), max(width-2, 0)))
 }
 
-// preview describes the marked entry.
-func (t *Tab) preview(styles kit.Styles, width int) []string {
+// drawPreview describes the marked entry and shows the start of its content.
+func (t *Tab) drawPreview(styles kit.Styles, width, height int) []string {
 	p := t.here()
 	_, info, ok := p.marked()
 	if !ok {
@@ -146,7 +149,15 @@ func (t *Tab) preview(styles kit.Styles, width int) []string {
 	}
 	room := max(width-2, 0)
 	lines := []string{" " + styles.Render(kit.StyleTitle, styles.Truncate(kit.Escape(info.Name), room)), ""}
-	for _, line := range fileinfo.Draw(styles, t.shell.Text(), info, p.me.readOnly(info), room) {
+	var git []fileinfo.Fact
+	if _, word := p.gitState(info.Name); word != "" {
+		git = append(git, fileinfo.Fact{Label: textGit, Value: t.text(word)})
+	}
+	for _, line := range fileinfo.Draw(styles, t.shell.Text(), info, p.me.readOnly(info), room, git...) {
+		lines = append(lines, " "+line)
+	}
+	lines = append(lines, "")
+	for _, line := range t.preview.Draw(styles, t.shell.Text(), t.shell.Hosts(), room, height-len(lines)) {
 		lines = append(lines, " "+line)
 	}
 	return lines

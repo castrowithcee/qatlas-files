@@ -36,6 +36,8 @@ type Info struct {
 	Title  string
 	// Changed marks unsaved changes. Such a tab never closes without a question.
 	Changed bool
+	// Marks stand in the header beside the host while the tab is active.
+	Marks []kit.StatusMark
 }
 
 // Room is the part of the screen a tab draws in.
@@ -50,7 +52,7 @@ type Tab interface {
 	Info() Info
 	// Update takes what reaches the tab: a tea.KeyPressMsg no action of the frame or the area has taken, a
 	// tea.PasteMsg, a kit.MouseResult of a target Draw returned or of the wheel, a kit.ActionID for a click on one
-	// of its Hints, LanguageChanged, and the messages of its commands.
+	// of its Hints, LanguageChanged, Resized, and the messages of its commands.
 	Update(msg tea.Msg) tea.Cmd
 	// Draw returns the lines of the tab and their click targets, with the origin at the top left of the room.
 	Draw(Room) (string, []kit.Target)
@@ -78,6 +80,9 @@ type Selector interface {
 
 // LanguageChanged tells a tab to build its parts again, since the parts of the kit keep their texts.
 type LanguageChanged struct{}
+
+// Resized tells the active tab that it has been drawn in a room of another size.
+type Resized struct{}
 
 // KindSpec is a kind of tab an area brings.
 type KindSpec struct {

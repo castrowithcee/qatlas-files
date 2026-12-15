@@ -20,6 +20,7 @@ import (
 	jobstab "github.com/castrowithcee/qatlas-files/internal/tui/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
 	"github.com/castrowithcee/qatlas-files/internal/tui/tuitest"
+	"github.com/castrowithcee/qatlas-files/internal/tui/viewer"
 )
 
 // hosts are the hosts of a test by name, "" for this device.
@@ -87,7 +88,7 @@ func startIn(t *testing.T, h hosts, files *store.Store, width, height int, at tu
 	t.Helper()
 	journal, queue := &fileops.Journal{}, &jobs.Queue{}
 	return screen{tuitest.New(t, tuitest.Plain, width, height, tui.Options{Store: files, Start: at,
-		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: h.connect, View: files.FolderView, Journal: journal, Jobs: queue}), jobstab.Area(queue), settings.Area(files)}}), files, journal}
+		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: h.connect, View: files.FolderView, Journal: journal, Jobs: queue}), jobstab.Area(queue), viewer.Area(viewer.Options{Connect: h.connect}), settings.Area(files)}}), files, journal}
 }
 
 var data = tui.Target{Path: "/srv/data"}
@@ -151,7 +152,7 @@ func TestLinksAndFiles(t *testing.T) {
 	s.Press("enter")
 	s.Has("It does not exist.")
 	s.Press("down", "enter")
-	s.Has("cannot show the content of files")
+	s.Has("this device /srv/data/logs/syslog", "xxxx")
 
 	s = start(t, hosts{"": f}, 100, 24, tui.Target{Path: "/srv/data/locked.txt"})
 	s.Has("> [ ] r locked.txt")
@@ -238,10 +239,10 @@ func TestTwoFoldersOnTwoHosts(t *testing.T) {
 	s.Has("1 selected, 0 B")
 	// The click goes to the folder it hits, and the first one only takes the focus.
 	s.Click("syslog")
-	s.Lacks("content of files")
+	s.Lacks("web1 /srv/logs/syslog")
 	s.Click("syslog")
-	s.Has("content of files")
-	s.Press("b")
+	s.Has("web1 /srv/logs/syslog")
+	s.Press("ctrl+pgup", "b")
 	s.Has("this device / srv / data")
 	s.Press("w")
 	s.Lacks("Copies and moves go here")

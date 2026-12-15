@@ -6,7 +6,7 @@ import (
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
-	"github.com/castrowithcee/qatlas-files/internal/tui/fileinfo"
+	"github.com/castrowithcee/qatlas-files/internal/tui/viewer"
 )
 
 const (
@@ -15,7 +15,6 @@ const (
 	textFailed        kit.TextID = "folder.failed"
 	textStopped       kit.TextID = "folder.stopped"
 	textNoSearch      kit.TextID = "folder.nosearch"
-	textNoViewer      kit.TextID = "folder.noviewer"
 	textNoBack        kit.TextID = "folder.noback"
 	textNoForward     kit.TextID = "folder.noforward"
 	textNoParent      kit.TextID = "folder.noparent"
@@ -55,9 +54,11 @@ const (
 
 func texts() i18n.Catalogs[kit.TextID] {
 	en, de := english(), german()
-	about := fileinfo.Texts()
+	about := viewer.Texts()
 	maps.Copy(en, about[i18n.English])
 	maps.Copy(de, about[i18n.German])
+	maps.Copy(en, projectEnglish())
+	maps.Copy(de, projectGerman())
 	maps.Copy(en, changeEnglish())
 	maps.Copy(en, transferEnglish())
 	maps.Copy(de, transferGerman())
@@ -72,7 +73,6 @@ func english() map[kit.TextID]string {
 		textFailed:        "Could not open this place: %s {reload} tries again.",
 		textStopped:       "Stopped.",
 		textNoSearch:      "qfiles cannot search below a folder yet.",
-		textNoViewer:      "qfiles cannot show the content of files yet.",
 		textNoBack:        "There is no folder to go back to.",
 		textNoForward:     "There is no folder to go forward to.",
 		textNoParent:      "There is no folder above this one.",
@@ -118,7 +118,6 @@ func german() map[kit.TextID]string {
 		textFailed:        "Der Ort ließ sich nicht öffnen: %s {reload} versucht es noch einmal.",
 		textStopped:       "Abgebrochen.",
 		textNoSearch:      "qfiles kann noch nicht unter einem Ordner suchen.",
-		textNoViewer:      "qfiles kann den Inhalt von Dateien noch nicht zeigen.",
 		textNoBack:        "Es gibt keinen Ordner, zu dem es zurück geht.",
 		textNoForward:     "Es gibt keinen Ordner, zu dem es vorwärts geht.",
 		textNoParent:      "Über diesem Ordner liegt keiner.",

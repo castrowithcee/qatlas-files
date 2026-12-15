@@ -7,21 +7,25 @@ import (
 	"fmt"
 	"io/fs"
 	"strconv"
+	"strings"
+
+	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
 
 const (
-	// TextReadOnly marks an entry its permissions keep the user from changing, and TextTarget is the label of what a
-	// link leads to.
+	// TextReadOnly marks an entry its permissions keep the user from changing, TextTarget is the label of what a link
+	// leads to, and TextFolder is the kind of a folder.
 	TextReadOnly kit.TextID = "file.readonly"
 	TextTarget   kit.TextID = "file.target"
+	TextFolder   kit.TextID = "file.kind.folder"
 
 	textKind         kit.TextID = "file.kind"
-	textKindFolder   kit.TextID = "file.kind.folder"
 	textKindLink     kit.TextID = "file.kind.link"
 	textKindFile     kit.TextID = "file.kind.file"
 	textKindSpecial  kit.TextID = "file.kind.special"
@@ -37,7 +41,7 @@ func Texts() i18n.Catalogs[kit.TextID] {
 			TextReadOnly:     "read-only",
 			TextTarget:       "Leads to",
 			textKind:         "Kind",
-			textKindFolder:   "folder",
+			TextFolder:       "folder",
 			textKindLink:     "link",
 			textKindFile:     "file",
 			textKindSpecial:  "device, pipe or socket",
@@ -49,7 +53,7 @@ func Texts() i18n.Catalogs[kit.TextID] {
 			TextReadOnly:     "schreibgeschützt",
 			TextTarget:       "Führt zu",
 			textKind:         "Art",
-			textKindFolder:   "Ordner",
+			TextFolder:       "Ordner",
 			textKindLink:     "Link",
 			textKindFile:     "Datei",
 			textKindSpecial:  "Gerät, Pipe oder Socket",
@@ -60,8 +64,13 @@ func Texts() i18n.Catalogs[kit.TextID] {
 	}
 }
 
-// Reason is err as a sentence.
-func Reason(text kit.Translator, err error) string {
+// Reason is err as a sentence, or in several lines where hosts, which may be nil, knows why a connection failed.
+func Reason(text kit.Translator, hosts tui.Hosts, err error) string {
+	if hosts != nil {
+		if why := hosts.Explain(err); why != "" {
+			return why
+		}
+	}
 	for _, known := range []struct {
 		kind error
 		text kit.TextID
@@ -73,44 +82,55 @@ func Reason(text kit.Translator, err error) string {
 	return err.Error()
 }
 
-// Draw lists what is known of an entry in lines of at most width cells. A width under 12 has no room for it.
-func Draw(styles kit.Styles, text kit.Translator, info fsys.Info, readOnly bool, width int) []string {
+// Wrap breaks a text of several lines at width and escapes it.
+func Wrap(say string, width int) []string {
+	var out []string
+	for line := range strings.SplitSeq(strings.TrimSpace(say), "\n") {
+		out = append(out, strings.Split(ansi.Wrap(kit.Escape(line), max(width, 1), ""), "\n")...)
+	}
+	return out
+}
+
+// Draw lists what is known of an entry, with more behind its kind, in lines of at most width cells. A width under 12 has no room for it.
+func Draw(styles kit.Styles, text kit.Translator, info fsys.Info, readOnly bool, width int, more ...Fact) []string {
 	var lines []string
-	for _, f := range facts(text, info, readOnly) {
-		label := kit.Pad(text.Lookup(f.label), 11)
-		lines = append(lines, styles.Render(kit.StyleHint, label)+" "+styles.Truncate(kit.Escape(f.value), max(width-12, 0)))
+	for _, f := range facts(text, info, readOnly, more) {
+		label := kit.Pad(text.Lookup(f.Label), 11)
+		lines = append(lines, styles.Render(kit.StyleHint, label)+" "+styles.Truncate(kit.Escape(f.Value), max(width-12, 0)))
 	}
 	return lines
 }
 
-type fact struct {
-	label kit.TextID
-	value string
+// Fact is one thing known of an entry.
+type Fact struct {
+	Label kit.TextID
+	Value string
 }
 
-func facts(text kit.Translator, info fsys.Info, readOnly bool) []fact {
-	out := []fact{{textKind, text.Lookup(kindText(info))}}
+func facts(text kit.Translator, info fsys.Info, readOnly bool, more []Fact) []Fact {
+	out := []Fact{{textKind, text.Lookup(kindText(info))}}
 	if info.NameOnly {
 		return out
 	}
+	out = append(out, more...)
 	if info.Link != "" {
-		out = append(out, fact{TextTarget, info.Link})
+		out = append(out, Fact{TextTarget, info.Link})
 	}
 	if info.Mode.IsRegular() {
-		out = append(out, fact{kit.TextFileColSize, Size(info.Size)})
+		out = append(out, Fact{kit.TextFileColSize, Size(info.Size)})
 	}
 	access := Rights(info.Mode)
 	if readOnly {
 		access += ", " + text.Lookup(TextReadOnly)
 	}
-	return append(out, fact{kit.TextFileColModified, info.ModTime.Local().Format("2006-01-02 15:04:05")},
-		fact{kit.TextFileColRights, access}, fact{kit.TextFileColOwner, Owner(info)}, fact{kit.TextFileColGroup, Group(info)})
+	return append(out, Fact{kit.TextFileColModified, info.ModTime.Local().Format("2006-01-02 15:04:05")},
+		Fact{kit.TextFileColRights, access}, Fact{kit.TextFileColOwner, Owner(info)}, Fact{kit.TextFileColGroup, Group(info)})
 }
 
 func kindText(info fsys.Info) kit.TextID {
 	switch Kind(info.Mode) {
 	case kit.FileDir:
-		return textKindFolder
+		return TextFolder
 	case kit.FileLink:
 		return textKindLink
 	}

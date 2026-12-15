@@ -26,10 +26,12 @@ wait "$ssh"`
 type master struct {
 	host   string
 	socket string
-	cmd    *exec.Cmd
-	life   *os.File
-	said   tail
-	ended  chan struct{}
+	// agent says that sessions may use the ssh-agent of this device, as the configuration wants it.
+	agent bool
+	cmd   *exec.Cmd
+	life  *os.File
+	said  tail
+	ended chan struct{}
 }
 
 // startMaster starts ssh in a session of its own, so it has no terminal to ask at. The socket appears once the login
@@ -37,7 +39,7 @@ type master struct {
 func startMaster(program, host, socket string, set Settings, env []string) (*master, error) {
 	args := append([]string{"-c", guard, "sh", program, "-N", "-T", "-x",
 		"-S", strings.ReplaceAll(socket, "%", "%%"), "-o", "ControlMaster=yes", "-o", "ControlPersist=no"}, set.options()...)
-	m := &master{host: host, socket: socket, ended: make(chan struct{})}
+	m := &master{host: host, socket: socket, agent: set.agent, ended: make(chan struct{})}
 	m.cmd = exec.Command("/bin/sh", append(args, destination(host)...)...)
 	m.cmd.Env = env
 	m.cmd.Stderr = &m.said

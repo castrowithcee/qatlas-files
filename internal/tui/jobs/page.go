@@ -160,12 +160,7 @@ func (p *page) reason(err error) string {
 			return p.text(known.text)
 		}
 	}
-	if hosts := p.board.shell.Hosts(); hosts != nil {
-		if text := hosts.Explain(err); text != "" {
-			return strings.Join(strings.Fields(text), " ")
-		}
-	}
-	return fileinfo.Reason(p.board.shell.Text(), err)
+	return strings.Join(strings.Fields(fileinfo.Reason(p.board.shell.Text(), p.board.shell.Hosts(), err)), " ")
 }
 
 // open shows everything that went wrong with the marked job.

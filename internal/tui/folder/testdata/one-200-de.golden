@@ -10,15 +10,15 @@ qfiles                                                                          
                                                                                                                                            │ Besitzer    user                                           
                                                                                                                                            │ Gruppe      user                                           
                                                                                                                                            │                                                            
-                                                                                                                                           │                                                            
-                                                                                                                                           │                                                            
-                                                                                                                                           │                                                            
-                                                                                                                                           │                                                            
-                                                                                                                                           │                                                            
-                                                                                                                                           │                                                            
-                                                                                                                                           │                                                            
-                                                                                                                                           │                                                            
-                                                                                                                                           │                                                            
+                                                                                                                                           │ Einträge: 8                                                
+                                                                                                                                           │ .cache/                                                    
+                                                                                                                                           │ archive/                                                   
+                                                                                                                                           │ .env                                                       
+                                                                                                                                           │ app.conf                                                   
+                                                                                                                                           │ backup.sh                                                  
+                                                                                                                                           │ locked.txt                                                 
+                                                                                                                                           │ logs                                                       
+                                                                                                                                           │ report 2026.csv                                            
   0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name · ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten       │                                                            
   rwxr-xr-x user:user                                                                                                                      │                                                            
 enter Auswählen  space Umschalten  / Suchen  esc Zurück  k Aktionen  ? Hilfe  q Beenden  ctrl+] Tab schließen  F3 alle Tabs  n Neue Datei  N Neuer Ordner  l Neuer Link  r Umbenennen  , Einstellungen  

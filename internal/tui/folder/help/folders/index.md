@@ -1,12 +1,12 @@
 ---
 title: Folders
 order: 2
-keywords: [files, columns, sort, select, preview, host, path]
+keywords: [git, project, branch, pin, files, columns, sort, select, preview, host, path]
 screens: [folder]
 ---
 # Moving around
 
-- {enter} or a second click opens the marked folder. {folder.parent} goes to the folder above, and so does a click on the path.
+- {enter} or a second click opens the marked folder or file. {folder.parent} goes to the folder above, and so does a click on the path.
 - {folder.back} and {folder.forward} go through the folders you have seen.
 - {folder.go} asks for a path. `host:/path` opens a folder on another host.
 - {back} stops a folder that is still loading, and {reload} reads it again.
@@ -18,6 +18,13 @@ screens: [folder]
 - {folder.hidden} shows hidden entries and {folder.columns} chooses the columns. qfiles keeps all of this for the next start.
 - An `r` before a name marks an entry that its permissions keep you from changing.
 - A `⧵` in a name stands for a backslash.
+
+# Projects and Git
+
+- In a Git repository the header names the branch, and a sign before a name shows its state: `M` changed, `+` new, `!` in conflict, `i` ignored. A folder shows the strongest state of what lies in it.
+- {reload} asks Git again. qfiles uses the `git` of the host, writes nothing and runs no code from the repository, so files that a text filter such as Git LFS converts may show as changed.
+- {folder.pin} pins the project of the folder under a name, or renames it, and lists the repositories in it. {folder.unpin} removes the pin and leaves the files alone.
+- qfiles offers once to pin a project it finds. {settings} switches that off.
 
 # Selecting
 
@@ -43,4 +50,4 @@ screens: [folder]
 
 - {folder.split} shows a second folder beside the first one. {next} or a click goes to the other.
 - Each can lie on a host of its own. The other folder is where copies and moves go.
-- {folder.preview} shows or hides the preview. It needs a wide terminal.
+- {folder.preview} shows or hides the preview with the start of the marked entry. It needs a wide terminal.

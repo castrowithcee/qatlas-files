@@ -12,6 +12,7 @@ screens: [settings]
 - **Standard editor:** a command such as nano. Empty is the editor of qfiles.
 - **Folder for clones:** where new clones of Git repositories go.
 - **Vault (minutes):** how long without use until the vault locks.
+- **Found projects:** whether qfiles offers once to pin a project it finds.
 - **Language and theme:** kept for this device only.
 
 # Files
