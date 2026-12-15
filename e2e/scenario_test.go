@@ -29,6 +29,8 @@ var register = []section{
 	{name: "sftp", hosts: true, run: sectionSFTP},
 	{name: "sudo", hosts: true, run: sectionSudo},
 	{name: "files", run: sectionFiles},
+	{name: "shell", run: sectionShell},
+	{name: "shell-hosts", hosts: true, run: sectionShellHosts},
 	{name: "copy", run: sectionCopy},
 	{name: "copy-hosts", hosts: true, run: sectionCopyHosts},
 	{name: "search", run: sectionSearch},

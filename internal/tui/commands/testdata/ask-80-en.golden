@@ -1,0 +1,24 @@
+qfiles                                                       this device: folder
+  [▤ srv ×]  ▾                                                                  
+────────────────────────────────────────────────────────────────────────────────
+          [ p preview ] [ w split ] [ g path ] [ B forward ] [ b back ] [ u up ]
+  this device / srv                                                             
+        NAME ▲   SIZE  MODIFIED          RIGHTS     OWNER                       
+        ─────────────────────────────────────────────────                       
+> [ ]   ╔═ Run a command ══════════════════════════════════════════════╗        
+  [ ]   ║ Command in /srv. {} stands for the selected entries (1),     ║        
+        ║ each as an argument of its own.                              ║        
+        ║ /srv/-rf                                                     ║        
+        ║                                                              ║        
+        ║ _                                                            ║        
+        ║                                                              ║        
+        ║ [ enter run ]  [ cancel ]                                    ║        
+        ║ enter run  esc cancel                                        ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
+                                                                                
+  0 selected · range · clear selection · sort: name · ▲ ascending               
+  [x] folders first · [ ] hidden entries · columns                              
+  rw-r--r-- user:user  0 B                                                      
+enter choose  space toggle  / search  esc back  : commands  ? help  q quit      

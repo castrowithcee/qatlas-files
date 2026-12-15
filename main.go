@@ -3,12 +3,14 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"sync"
 	"time"
 
+	tea "charm.land/bubbletea/v2"
 	"golang.org/x/term"
 
 	"github.com/castrowithcee/qatlas-files/internal/cli"
@@ -23,6 +25,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/projects"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
+	"github.com/castrowithcee/qatlas-files/internal/tui/commands"
 	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 	remote "github.com/castrowithcee/qatlas-files/internal/tui/hosts"
 	jobstab "github.com/castrowithcee/qatlas-files/internal/tui/jobs"
@@ -95,13 +98,44 @@ func openTUI(host, path string) error {
 		Root:  os.Geteuid() == 0,
 		Newer: cli.NewerRelease(),
 		Start: tui.Target{Host: host, Path: path},
+		Leave: leave(),
 		Areas: []func(*tui.Shell) tui.Area{
 			folder.Area(folder.Options{Connect: reach, View: files.FolderView, Projects: projects.Pins{Files: files}, Visit: places.Visit, Missing: places.Missing, Journal: &fileops.Journal{}, Jobs: background}),
+			commands.Area(commands.Options{Connect: reach, Shell: shell(hosts)}),
 			places.Area, viewer.Area(viewer.Options{Connect: reach}),
 			searchtab.Area(searchtab.Options{Connect: reach, Folder: folder.Kind, File: viewer.Kind}),
 			jobstab.Area(background), remote.Area(hosts), settings.Area(files), door.Area, sudotab.Area(rights),
 		},
 	})
+}
+
+// leave tells the function of shell-init where to go. It is nil where that function did not start qfiles.
+func leave() func(string) {
+	file := os.Getenv(cli.LastFolderEnv)
+	if file == "" {
+		return nil
+	}
+	return func(dir string) {
+		// The function made the file; without it there is nobody to tell.
+		f, err := os.OpenFile(file, os.O_WRONLY|os.O_TRUNC, 0)
+		if err == nil {
+			_, err = f.WriteString(dir)
+			err = errors.Join(err, f.Close())
+		}
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "qfiles: "+err.Error())
+		}
+	}
+}
+
+// shell returns the shell of the user in a folder of a host.
+func shell(hosts *ssh.Pool) func(context.Context, string, string) (tea.ExecCommand, error) {
+	return func(ctx context.Context, host, dir string) (tea.ExecCommand, error) {
+		if host == "" {
+			return local.Shell(dir), nil
+		}
+		return hosts.Host(host).Shell(ctx, dir)
+	}
 }
 
 // connect returns the access to a host, the same one for every tab.
