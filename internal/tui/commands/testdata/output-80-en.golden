@@ -19,6 +19,6 @@ qfiles                                                       this device: output
   line 27                                                                       
   line 28                                                                       
   line 29                                                                       
-[ F following ]  [ / search ]  [ w wrap lines on ]  [ z off ]  lines 15-30 of 30
+[ F following ]  [ / search ]  [ w wrap lines on ]  [ D off ]  lines 15-30 of 30
   Ended with code 0.                                                            
-/ search  F follow  w wrap lines  z timestamps  k actions  ? help  q quit       
+/ search  F follow  w wrap lines  D timestamps  k actions  ? help  q quit       
