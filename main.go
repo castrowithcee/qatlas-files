@@ -26,6 +26,7 @@ import (
 	remote "github.com/castrowithcee/qatlas-files/internal/tui/hosts"
 	jobstab "github.com/castrowithcee/qatlas-files/internal/tui/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/tui/quick"
+	searchtab "github.com/castrowithcee/qatlas-files/internal/tui/search"
 	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
 	vaulttab "github.com/castrowithcee/qatlas-files/internal/tui/vault"
 	"github.com/castrowithcee/qatlas-files/internal/tui/viewer"
@@ -87,7 +88,9 @@ func openTUI(host, path string) error {
 		Start: tui.Target{Host: host, Path: path},
 		Areas: []func(*tui.Shell) tui.Area{
 			folder.Area(folder.Options{Connect: reach, View: files.FolderView, Projects: projects.Pins{Files: files}, Visit: places.Visit, Missing: places.Missing, Journal: &fileops.Journal{}, Jobs: background}),
-			places.Area, viewer.Area(viewer.Options{Connect: reach}), jobstab.Area(background), remote.Area(hosts), settings.Area(files), vaulttab.New(secrets).Area,
+			places.Area, viewer.Area(viewer.Options{Connect: reach}),
+			searchtab.Area(searchtab.Options{Connect: reach, Folder: folder.Kind, File: viewer.Kind}),
+			jobstab.Area(background), remote.Area(hosts), settings.Area(files), vaulttab.New(secrets).Area,
 		},
 	})
 }
