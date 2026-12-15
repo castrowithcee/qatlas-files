@@ -96,13 +96,14 @@ func sectionExternalHosts(t *testing.T, s *scenario) {
 func editOutside(t *testing.T, c *client, s *scenario, p place) {
 	t.Helper()
 	p.run(t, `printf 'one\n' >notes; printf '\211PNG\000' >picture.png`)
-	term := c.start(t, s.qfiles, p.at+"/notes")
-	term.waitNext("> [ ]   notes")
-	edit := func(line string) {
+	// Every step has a qfiles of its own: only its first screen surely names the marked file.
+	begin := func() *terminal {
 		t.Helper()
+		term := c.start(t, s.qfiles, p.at+"/notes")
+		term.waitNext("> [ ]   notes")
 		term.send("\r")
 		term.waitNext("editor ready")
-		term.send(line + "\r")
+		return term
 	}
 	check := func(name, want string) {
 		t.Helper()
@@ -110,18 +111,16 @@ func editOutside(t *testing.T, c *client, s *scenario, p place) {
 			t.Errorf("%s holds %q, want %q", name, got, want)
 		}
 	}
-	edit("two")
-	term.waitNext("Saved: notes")
-	term.waitNext("> [ ]   notes")
-	check("notes", "one\ntwo\n")
-	for _, end := range []string{"fail", "kill"} {
-		edit(end)
-		term.waitNext("failed, and notes stays as it was")
+	for _, step := range []struct{ line, says string }{{"two", "Saved: notes"}, {"fail", "failed, and notes stays as it was"}, {"kill", "failed, and notes stays as it was"}} {
+		term := begin()
+		term.send(step.line + "\r")
+		term.waitNext(step.says)
 		check("notes", "one\ntwo\n")
+		term.send("\x03")
+		term.exit(0)
 	}
 
-	term.send("\r")
-	term.waitNext("editor ready")
+	term := begin()
 	p.run(t, "echo outside >notes")
 	term.send("three\r")
 	term.answer("has changed since it was read", "e")
