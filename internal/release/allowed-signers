@@ -1,3 +1,4 @@
 # Public keys that may sign a release, one per line: qfiles-release ssh-ed25519 <key>
 # The program, the installer and the release workflow all take them from here. Add a successor one release before a
 # rotation, so that installed programs already trust it. Without a key no release can be made.
+qfiles-release ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINFBoXIIDHqgOS6+c9gqgmlxZs4crMxbqCd2EYVgW3wI
