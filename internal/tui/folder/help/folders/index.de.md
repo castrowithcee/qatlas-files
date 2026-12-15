@@ -29,6 +29,14 @@ keywords: [Dateien, Spalten, Sortieren, Auswahl, Vorschau, Host, Pfad]
 - {rename} benennt den markierten Eintrag um. Der erste getippte Text ersetzt den Namen bis zur Endung.
 - Vorhandenes wird nie ersetzt.
 
+# Kopieren und verschieben
+
+- {folder.copy.over} kopiert die ausgewählten Einträge in den anderen Ordner, {folder.move.over} verschiebt sie dorthin. Ohne Auswahl gilt der markierte Eintrag.
+- {copy} merkt Einträge zum Kopieren und {folder.cut} zum Verschieben. {folder.paste} bringt sie dann in den Ordner, in dem du bist, auch in einem anderen Tab oder auf einem anderen Host.
+- Ist ein Name belegt, fragt qfiles, ob es den Eintrag auslässt, umbenennt, den vorhandenen ersetzt oder zwei Ordner zusammenführt.
+- Links bleiben Links. Rechte und Zeiten bleiben erhalten, der Besitzer nur, wo du ihn setzen darfst.
+- Alles läuft im Hintergrund. Der Tab mit den Jobs zeigt, wie weit es ist.
+
 # Zwei Ordner
 
 - {folder.split} zeigt einen zweiten Ordner neben dem ersten. {next} oder ein Klick wechselt zum anderen.

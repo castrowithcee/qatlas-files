@@ -14,13 +14,18 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
+	"github.com/castrowithcee/qatlas-files/internal/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
+	jobstab "github.com/castrowithcee/qatlas-files/internal/tui/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
 	vaulttab "github.com/castrowithcee/qatlas-files/internal/tui/vault"
 	"github.com/castrowithcee/qatlas-files/internal/vault"
 )
+
+// cleanupTime is how long jobs may remove their unfinished files when qfiles quits.
+const cleanupTime = 10 * time.Second
 
 func main() {
 	var open cli.Open
@@ -48,12 +53,14 @@ func openTUI(host, path string) error {
 		return err
 	}
 	defer secrets.Lock()
+	background := &jobs.Queue{}
+	defer background.Close(cleanupTime)
 	return tui.Run(os.Stdout, os.Environ(), tui.Options{
 		Store: files,
 		Root:  os.Geteuid() == 0,
 		Newer: cli.NewerRelease(),
 		Start: tui.Target{Host: host, Path: path},
-		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: connect, View: files.FolderView, Journal: &fileops.Journal{}}), settings.Area(files), vaulttab.New(secrets).Area},
+		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: connect, View: files.FolderView, Journal: &fileops.Journal{}, Jobs: background}), jobstab.Area(background), settings.Area(files), vaulttab.New(secrets).Area},
 	})
 }
 

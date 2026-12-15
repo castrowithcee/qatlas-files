@@ -3,6 +3,7 @@ package folder
 import (
 	"path"
 	"reflect"
+	"slices"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -17,6 +18,7 @@ import (
 type Tab struct {
 	shell *tui.Shell
 	opts  Options
+	shelf *shelf
 	// panes holds a second folder once there was one. It stays when only one shows.
 	panes  []*pane
 	active int
@@ -27,8 +29,9 @@ type Tab struct {
 	width int
 }
 
-func newTab(s *tui.Shell, o Options, loc fsys.Location) (*Tab, tea.Cmd) {
-	t := &Tab{shell: s, opts: o}
+func newTab(s *tui.Shell, o Options, shared *shelf, loc fsys.Location) (*Tab, tea.Cmd) {
+	t := &Tab{shell: s, opts: o, shelf: shared}
+	shared.tabs = append(shared.tabs, t)
 	// A file that cannot be read gives the defaults; the frame says so at the start.
 	t.view, _, _ = o.View.Load()
 	p := &pane{tab: t}
@@ -71,6 +74,7 @@ func (t *Tab) Destination() (fsys.Location, bool) {
 
 // Close implements tui.Tab.
 func (t *Tab) Close() {
+	t.shelf.tabs = slices.DeleteFunc(t.shelf.tabs, func(o *Tab) bool { return o == t })
 	for _, p := range t.panes {
 		p.close()
 	}

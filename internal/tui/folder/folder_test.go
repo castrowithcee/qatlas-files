@@ -13,9 +13,11 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
+	"github.com/castrowithcee/qatlas-files/internal/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
+	jobstab "github.com/castrowithcee/qatlas-files/internal/tui/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
 	"github.com/castrowithcee/qatlas-files/internal/tui/tuitest"
 )
@@ -83,9 +85,9 @@ func start(t *testing.T, h hosts, width, height int, at tui.Target) screen {
 
 func startIn(t *testing.T, h hosts, files *store.Store, width, height int, at tui.Target) screen {
 	t.Helper()
-	journal := &fileops.Journal{}
+	journal, queue := &fileops.Journal{}, &jobs.Queue{}
 	return screen{tuitest.New(t, tuitest.Plain, width, height, tui.Options{Store: files, Start: at,
-		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: h.connect, View: files.FolderView, Journal: journal}), settings.Area(files)}}), files, journal}
+		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: h.connect, View: files.FolderView, Journal: journal, Jobs: queue}), jobstab.Area(queue), settings.Area(files)}}), files, journal}
 }
 
 var data = tui.Target{Path: "/srv/data"}
