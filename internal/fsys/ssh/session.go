@@ -7,11 +7,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"os/exec"
 	"strconv"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
@@ -75,46 +73,37 @@ func (h *Host) Serve(ctx context.Context) (io.ReadWriteCloser, error) {
 	if err != nil {
 		return nil, err
 	}
-	s := &service{cmd: exec.Command(args[0], args[1:]...)}
-	s.cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
-	s.cmd.Stderr = &s.said
-	if s.in, err = s.cmd.StdinPipe(); err != nil {
+	s := &service{said: &tail{}}
+	s.ReadWriteCloser, err = local.Start(args, s.said)
+	return s, err
+}
+
+// Start runs script in the standard shell of the host and returns its input and output. What the start files of the
+// user write may come before its output. The host closes the input when the connection ends.
+func (h *Host) Start(ctx context.Context, script string, said io.Writer) (io.ReadWriteCloser, error) {
+	args, err := h.session(ctx, nil, shellLine(script))
+	if err != nil {
 		return nil, err
 	}
-	if s.Reader, err = s.cmd.StdoutPipe(); err != nil {
-		return nil, err
-	}
-	if err := s.cmd.Start(); err != nil {
-		return nil, err
-	}
-	s.stop = sync.OnceFunc(func() {
-		_ = s.in.Close()
-		_ = syscall.Kill(-s.cmd.Process.Pid, syscall.SIGKILL)
-		go func() { _ = s.cmd.Wait() }()
-	})
-	return s, nil
+	return local.Start(args, said)
 }
 
 // service is a running SFTP session.
 type service struct {
-	io.Reader
-	cmd  *exec.Cmd
-	in   io.WriteCloser
-	said tail
-	stop func()
+	io.ReadWriteCloser
+	said *tail
 }
 
 // Read ends with what ssh says about the reason.
 func (s *service) Read(p []byte) (int, error) {
-	n, err := s.Reader.Read(p)
-	if said := lastLines(s.said.String()); err != nil && said != "" {
-		err = errors.New(said)
+	n, err := s.ReadWriteCloser.Read(p)
+	if err != nil {
+		if said := lastLines(s.said.String()); said != "" {
+			err = errors.New(said)
+		}
 	}
 	return n, err
 }
-
-func (s *service) Write(p []byte) (int, error) { return s.in.Write(p) }
-func (s *service) Close() error                { s.stop(); return nil }
 
 // Run implements fsys.Runner.
 func (h *Host) Run(ctx context.Context, c fsys.Command) (int, error) {
@@ -267,11 +256,16 @@ func remoteCommand(mark string, c fsys.Command) (string, error) {
 	if strings.ContainsRune(p.String(), 0) {
 		return "", errors.New("an argument holds a zero byte")
 	}
-	line := `exec /bin/sh -c 'eval "$(printf %b "$1")"' sh '` + encode(p.String()) + "'"
+	line := shellLine(p.String())
 	if len(line) > maxCommandLine {
 		return "", errors.New("the arguments are too long")
 	}
 	return line, nil
+}
+
+// shellLine is the line for the shell of the user that runs script in the standard shell.
+func shellLine(script string) string {
+	return `exec /bin/sh -c 'eval "$(printf %b "$1")"' sh '` + encode(script) + "'"
 }
 
 func quote(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'" }
