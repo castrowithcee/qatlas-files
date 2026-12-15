@@ -10,8 +10,11 @@ import (
 
 const keyPassphrase = "e2e pass phrase"
 
-// connected is what a tab shows once its host is connected: the home directory, where all names are hidden.
-const connected = "This folder is empty."
+// The tabs open an empty folder in the home directory, which says so once the host is connected.
+const (
+	emptyFolder = "empty"
+	connected   = "This folder is empty."
+)
 
 // sectionSSH connects qfiles to every host in every way a person logs in.
 func sectionSSH(t *testing.T, s *scenario) {
@@ -19,6 +22,7 @@ func sectionSSH(t *testing.T, s *scenario) {
 		t.Run(h.name, func(t *testing.T) {
 			c := newClient(t, s.hosts)
 			known := c.setUpLogins(t, s.hosts, h)
+			h.run(t, "mkdir", "/home/"+userPassword+"/"+emptyFolder)
 
 			checkPassword(t, c, s, h)
 			checkKeys(t, c, s, known)
@@ -30,19 +34,19 @@ func sectionSSH(t *testing.T, s *scenario) {
 func checkKeys(t *testing.T, c *client, s *scenario, known string) {
 	t.Helper()
 	for _, name := range []string{"agent", "jump"} {
-		term := c.start(t, s.qfiles, name+":")
+		term := c.start(t, s.qfiles, name+":"+emptyFolder)
 		term.waitNext(connected)
 		term.send("q")
 		term.exit(0)
 	}
-	term := c.start(t, s.qfiles, "passphrase:")
+	term := c.start(t, s.qfiles, "passphrase:"+emptyFolder)
 	term.answer("Enter passphrase", "wrong\r")
 	term.answer("The last answer was wrong", keyPassphrase+"\r")
 	term.waitNext(connected)
 	term.send("q")
 	term.exit(0)
 
-	term = c.start(t, s.qfiles, "new:")
+	term = c.start(t, s.qfiles, "new:"+emptyFolder)
 	term.answer("SHA256:", "y")
 	term.waitNext(connected)
 	term.send("q")
@@ -51,7 +55,7 @@ func checkKeys(t *testing.T, c *client, s *scenario, known string) {
 		t.Errorf("ssh remembers %q, %v", keys, err)
 	}
 
-	term = c.start(t, s.qfiles, "changed:")
+	term = c.start(t, s.qfiles, "changed:"+emptyFolder)
 	term.waitNext("shows another key")
 	term.send("q")
 	term.exit(0)
@@ -63,7 +67,7 @@ func checkKeys(t *testing.T, c *client, s *scenario, known string) {
 // checkPassword also opens a second tab and loses the connection.
 func checkPassword(t *testing.T, c *client, s *scenario, h *host) {
 	t.Helper()
-	term := c.start(t, s.qfiles, "pw:")
+	term := c.start(t, s.qfiles, "pw:"+emptyFolder)
 	term.answer("password:", "wrong\r")
 	term.answer("The last answer was wrong", s.hosts.password+"\r")
 	term.waitNext(connected)
