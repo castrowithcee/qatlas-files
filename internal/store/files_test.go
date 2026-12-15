@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -55,6 +56,7 @@ func TestDefaultsAndPrivateFiles(t *testing.T) {
 			return nil
 		}),
 		s.Appearance.Update(func(a *Appearance) error { a.Theme = "x"; return nil }),
+		s.FolderView.Update(func(v *FolderView) error { v.Sort, v.Columns = "size", []string{"owner"}; return nil }),
 	); err != nil {
 		t.Fatal(err)
 	}
@@ -83,9 +85,24 @@ func TestDefaultsAndPrivateFiles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for path, local := range map[string]bool{s.Config.Path(): false, s.Favorites.Path(): false, s.Projects.Path(): false, s.Appearance.Path(): true} {
+	for path, local := range map[string]bool{s.Config.Path(): false, s.Favorites.Path(): false, s.Projects.Path(): false, s.Appearance.Path(): true, s.FolderView.Path(): true} {
 		if strings.HasPrefix(path, s.Local()+string(filepath.Separator)) != local {
 			t.Errorf("%s: below local is not %v", path, local)
+		}
+	}
+}
+
+func TestFolderView(t *testing.T) {
+	s := open(t)
+	if err := s.FolderView.Update(func(v *FolderView) error { v.Sort, v.Columns = "size", []string{"owner"}; return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if view, _, err := s.FolderView.Load(); err != nil || view.Sort != "size" || !slices.Equal(view.Columns, []string{"owner"}) || !view.Preview {
+		t.Errorf("got %+v, %v", view, err)
+	}
+	for _, wrong := range []FolderView{{Sort: "colour"}, {Sort: "name", Columns: []string{"colour"}}} {
+		if err := s.FolderView.Update(func(v *FolderView) error { *v = wrong; return nil }); err == nil {
+			t.Errorf("%+v is accepted", wrong)
 		}
 	}
 }

@@ -1,12 +1,12 @@
 qfiles                                                        this device: hosts
-   ◆ srv ×  [⇄ hosts ×]  ▾                                                      
+   ▤ / ×  [⇄ hosts ×]  ▾                                                        
 ────────────────────────────────────────────────────────────────────────────────
                                    [ : commands ] [ t new tab ] [ n other host ]
   HOST     CONNECTION                                                           
-  ───────────────────                                                           
-> web1                                                                          
+  ──────────────────────                                                        
+> web1     not connected                                                        
   db1      connected                                                            
-  bastion                                                                       
+  bastion  not connected                                                        
                                                                                 
                                                                                 
                                                                                 

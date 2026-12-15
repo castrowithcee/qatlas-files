@@ -16,12 +16,7 @@ const (
 	textConnected    kit.TextID = "hosts.connected"
 	textConnecting   kit.TextID = "hosts.connecting"
 	textDisconnected kit.TextID = "hosts.disconnected"
-	textWaiting      kit.TextID = "hosts.waiting"
-	textAgain        kit.TextID = "hosts.again"
-	textNoHost       kit.TextID = "hosts.refuse.nohost"
-	textNotLost      kit.TextID = "hosts.refuse.notlost"
 
-	textNone       kit.TextID = "hosts.why.none"
 	textNoProgram  kit.TextID = "hosts.why.noprogram"
 	textKeyChanged kit.TextID = "hosts.why.keychanged"
 	textDeclined   kit.TextID = "hosts.why.declined"
@@ -43,12 +38,10 @@ const (
 	textTrustThen  kit.TextID = "hosts.trust.then"
 	textTrustYes   kit.TextID = "hosts.trust.yes"
 
-	textKeyOther       kit.TextID = "hosts.key.other"
-	textKeyConnect     kit.TextID = "hosts.key.connect"
-	textExplainOpen    kit.TextID = "hosts.explain.open"
-	textExplainOther   kit.TextID = "hosts.explain.other"
-	textExplainReload  kit.TextID = "hosts.explain.reload"
-	textExplainConnect kit.TextID = "hosts.explain.connect"
+	textKeyOther      kit.TextID = "hosts.key.other"
+	textExplainOpen   kit.TextID = "hosts.explain.open"
+	textExplainOther  kit.TextID = "hosts.explain.other"
+	textExplainReload kit.TextID = "hosts.explain.reload"
 )
 
 func texts() i18n.Catalogs[kit.TextID] {
@@ -67,15 +60,10 @@ func english() map[kit.TextID]string {
 		textConnected:    "connected",
 		textConnecting:   "connecting",
 		textDisconnected: "not connected",
-		textWaiting:      "Connecting to %s…",
-		textAgain:        "{hosts.connect} connects again.",
-		textNoHost:       "This tab shows this device, which needs no connection.",
-		textNotLost:      "The connection is already there or on its way.",
 
-		textNone:      "There is no connection to %s.",
 		textNoProgram: "This device has no ssh. Install the OpenSSH client to reach other hosts. This device works without it.",
 		textKeyChanged: "%s shows another key than the one ssh knows, so qfiles does not connect. The host was set up again, or someone else answers in its place. " +
-			"Compare the new fingerprint below with whoever runs the host. Only if it is right, remove the known key from the file named below and connect again.",
+			"Compare the new fingerprint below with whoever runs the host. Only if it is right, remove the known key from the file named below.",
 		textDeclined: "You cancelled the login to %s.",
 		textLogin:    "%s refused the login.",
 		textLost:     "The connection to %s is lost.",
@@ -95,12 +83,10 @@ func english() map[kit.TextID]string {
 		textTrustThen:  "ssh then remembers the key and connects. First compare the fingerprint with whoever runs the host.",
 		textTrustYes:   "trust",
 
-		textKeyOther:       "other host",
-		textKeyConnect:     "connect",
-		textExplainOpen:    "Lists the hosts of your SSH configuration.",
-		textExplainOther:   "Opens a host that is not in the list, such as user@host:port.",
-		textExplainReload:  "Reads the SSH configuration again.",
-		textExplainConnect: "Connects again to the host of this tab.",
+		textKeyOther:      "other host",
+		textExplainOpen:   "Lists the hosts of your SSH configuration.",
+		textExplainOther:  "Opens a host that is not in the list, such as user@host:port.",
+		textExplainReload: "Reads the SSH configuration again.",
 	}
 }
 
@@ -116,15 +102,10 @@ func german() map[kit.TextID]string {
 		textConnected:    "verbunden",
 		textConnecting:   "verbindet",
 		textDisconnected: "getrennt",
-		textWaiting:      "Verbindung zu %s wird aufgebaut…",
-		textAgain:        "{hosts.connect} verbindet erneut.",
-		textNoHost:       "Dieser Tab zeigt dieses Gerät, das keine Verbindung braucht.",
-		textNotLost:      "Die Verbindung besteht schon oder wird gerade aufgebaut.",
 
-		textNone:      "Es gibt keine Verbindung zu %s.",
 		textNoProgram: "Auf diesem Gerät fehlt ssh. Installiere den OpenSSH-Client, um andere Hosts zu erreichen. Dieses Gerät geht auch ohne.",
 		textKeyChanged: "%s zeigt einen anderen Schlüssel als den, den ssh kennt. Deshalb verbindet qfiles nicht. Der Host wurde neu eingerichtet, oder jemand anderes antwortet an seiner Stelle. " +
-			"Vergleiche den neuen Fingerprint unten mit dem Betreiber des Hosts. Nur wenn er stimmt, entferne den bekannten Schlüssel aus der unten genannten Datei und verbinde erneut.",
+			"Vergleiche den neuen Fingerprint unten mit dem Betreiber des Hosts. Nur wenn er stimmt, entferne den bekannten Schlüssel aus der unten genannten Datei.",
 		textDeclined: "Du hast die Anmeldung an %s abgebrochen.",
 		textLogin:    "%s hat die Anmeldung abgelehnt.",
 		textLost:     "Die Verbindung zu %s ist abgebrochen.",
@@ -144,11 +125,9 @@ func german() map[kit.TextID]string {
 		textTrustThen:  "ssh merkt sich dann den Schlüssel und verbindet. Vergleiche zuerst den Fingerprint mit dem Betreiber des Hosts.",
 		textTrustYes:   "Vertrauen",
 
-		textKeyOther:       "Anderer Host",
-		textKeyConnect:     "Verbinden",
-		textExplainOpen:    "Zeigt die Hosts deiner SSH-Konfiguration.",
-		textExplainOther:   "Öffnet einen Host, der nicht in der Liste steht, etwa user@host:port.",
-		textExplainReload:  "Liest die SSH-Konfiguration neu.",
-		textExplainConnect: "Verbindet erneut mit dem Host dieses Tabs.",
+		textKeyOther:      "Anderer Host",
+		textExplainOpen:   "Zeigt die Hosts deiner SSH-Konfiguration.",
+		textExplainOther:  "Öffnet einen Host, der nicht in der Liste steht, etwa user@host:port.",
+		textExplainReload: "Liest die SSH-Konfiguration neu.",
 	}
 }

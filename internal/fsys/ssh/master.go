@@ -93,12 +93,23 @@ func (m *master) failure() error {
 	said := m.said.String()
 	e := &Error{Host: m.host, Kind: ErrConnect, Detail: lastLines(said)}
 	switch {
-	case strings.Contains(said, "HOST IDENTIFICATION HAS CHANGED"):
+	case keyRefused(said) && strings.Contains(said, "HOST IDENTIFICATION HAS CHANGED"):
 		e.Kind, e.Detail = ErrKeyChanged, changedKey(said)
 	case strings.Contains(e.Detail, "Permission denied ("):
 		e.Kind = ErrLogin
 	}
 	return e
+}
+
+// keyRefused reports whether ssh ended over the key of the host. The host speaks only after that check, so it cannot
+// fake this with a banner. The ssh for a jump host says it first, and the one behind it only loses its connection.
+func keyRefused(said string) bool {
+	all := lines(said)
+	for len(all) > 0 && (strings.HasPrefix(all[len(all)-1], "kex_exchange_identification: ") ||
+		strings.HasPrefix(all[len(all)-1], "Connection closed by UNKNOWN ")) {
+		all = all[:len(all)-1]
+	}
+	return len(all) > 0 && all[len(all)-1] == "Host key verification failed."
 }
 
 // loss is why the connection ended.

@@ -1,0 +1,24 @@
+qfiles                                          web1: Ordner
+  [▤ srv · web1 ×]  ▾                                       
+────────────────────────────────────────────────────────────
+           [ g Pfad ] [ B Vorwärts ] [ b Zurück ] [ u Hoch ]
+  web1 / srv                 │  dieses Gerät / srv / data   
+        NAME ▲  GRÖßE        │        NAME ▲                
+        ─────────────        │        ───────────────       
+> [ ]   data/                │  [ ]   archive/              
+  [ ]   logs/                │  [ ]   app.conf              
+                             │  [ ]   backup.sh             
+                             │  [ ] r locked.txt            
+                             │  [ ]   report 2026.csv       
+                             │                              
+                             │                              
+                             │                              
+  0 ausgewählt · Bereich     │  0 ausgewählt · Bereich      
+  Auswahl aufheben           │  Auswahl aufheben            
+  Sortiert: Name             │  Sortiert: Name              
+  ▲ Aufsteigend              │  ▲ Aufsteigend               
+  [x] Ordner zuerst          │  [x] Ordner zuerst           
+  [ ] Versteckte Einträge    │  [ ] Versteckte Einträge     
+  Spalten                    │  Spalten                     
+  rwxr-xr-x user:user        │  Ziel für Kopieren und Versc…
+enter Auswählen  : Befehle  ? Hilfe  q Beenden              

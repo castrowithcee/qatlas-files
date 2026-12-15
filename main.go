@@ -2,16 +2,20 @@
 package main
 
 import (
+	"context"
+	"fmt"
 	"os"
 
 	"golang.org/x/term"
 
 	"github.com/castrowithcee/qatlas-files/internal/cli"
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
+	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 	remote "github.com/castrowithcee/qatlas-files/internal/tui/hosts"
-	"github.com/castrowithcee/qatlas-files/internal/tui/place"
 	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
 )
 
@@ -45,6 +49,20 @@ func openTUI(host, path string) error {
 		Root:  os.Geteuid() == 0,
 		Newer: cli.NewerRelease(),
 		Start: tui.Target{Host: host, Path: path},
-		Areas: []func(*tui.Shell) tui.Area{place.Area, remote.Area(hosts), settings.Area(files)},
+		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: connect(hosts), View: files.FolderView}),
+			remote.Area(hosts), settings.Area(files)},
 	})
+}
+
+// connect returns the access to a host. Others than this device show no files yet.
+func connect(hosts *ssh.Pool) func(context.Context, string) (fsys.FS, error) {
+	return func(ctx context.Context, host string) (fsys.FS, error) {
+		if host == "" {
+			return local.New(), nil
+		}
+		if err := hosts.Connect(ctx, host); err != nil {
+			return nil, err
+		}
+		return nil, fmt.Errorf("connected to %s, but qfiles cannot show the files there yet", host)
+	}
 }

@@ -14,7 +14,7 @@ import (
 type overlay interface {
 	key(tea.KeyPressMsg) tea.Cmd
 	click(kit.MouseResult) tea.Cmd
-	paste(text string)
+	paste(text string) tea.Cmd
 	Wheel(steps int)
 	Input() kit.InputFocus
 	Hints() []kit.Hint
@@ -24,7 +24,7 @@ type overlay interface {
 
 // top is the overlay that has the input, nil for the active tab. A prompt stands over everything else.
 func (s *Shell) top() overlay {
-	if i := slices.IndexFunc(s.asks, func(a *ask) bool { return !a.held }); i >= 0 {
+	if i := slices.IndexFunc(s.asks, func(a *ask) bool { return !s.held(a) }); i >= 0 {
 		return askOverlay{s.asks[i].dialog, s, s.asks[i]}
 	}
 	return s.over
@@ -60,7 +60,7 @@ func (s *Shell) openHelp() tea.Cmd {
 
 func (o helpOverlay) key(msg tea.KeyPressMsg) tea.Cmd { return o.take(o.Update(msg)) }
 func (o helpOverlay) click(r kit.MouseResult) tea.Cmd { return o.take(o.Click(r)) }
-func (o helpOverlay) paste(text string)               { o.Paste(text) }
+func (o helpOverlay) paste(text string) tea.Cmd       { o.Paste(text); return nil }
 func (o helpOverlay) take(id kit.ActionID, _ bool) tea.Cmd {
 	if id == kit.ActionBack || id == kit.ActionHelp {
 		o.s.over = nil
@@ -93,7 +93,7 @@ func (s *Shell) openActions() tea.Cmd {
 
 func (o actionsOverlay) key(msg tea.KeyPressMsg) tea.Cmd { return o.take(o.Update(msg)) }
 func (o actionsOverlay) click(r kit.MouseResult) tea.Cmd { return o.take(o.Click(r)) }
-func (o actionsOverlay) paste(string)                    {}
+func (o actionsOverlay) paste(string) tea.Cmd            { return nil }
 func (o actionsOverlay) take(id kit.ActionID, _ bool) tea.Cmd {
 	if id == "" {
 		return nil
@@ -119,7 +119,7 @@ func (s *Shell) openCommands() tea.Cmd {
 
 func (o commandsOverlay) key(msg tea.KeyPressMsg) tea.Cmd { return o.take(o.Update(msg)) }
 func (o commandsOverlay) click(r kit.MouseResult) tea.Cmd { return o.take(o.Click(r)) }
-func (o commandsOverlay) paste(text string)               { o.Paste(text) }
+func (o commandsOverlay) paste(text string) tea.Cmd       { o.Paste(text); return nil }
 func (o commandsOverlay) Input() kit.InputFocus           { return kit.InputText }
 func (o commandsOverlay) take(c kit.Command, done bool) tea.Cmd {
 	if !done {
@@ -147,7 +147,7 @@ func (o tabsOverlay) key(msg tea.KeyPressMsg) tea.Cmd {
 	return o.take(o.Update(msg, kit.InputText))
 }
 func (o tabsOverlay) click(r kit.MouseResult) tea.Cmd { return o.take(o.Click(r)) }
-func (o tabsOverlay) paste(text string)               { o.Paste(text) }
+func (o tabsOverlay) paste(text string) tea.Cmd       { o.Paste(text); return nil }
 func (o tabsOverlay) Wheel(steps int)                 { o.DocTabs.Wheel(steps) }
 func (o tabsOverlay) Input() kit.InputFocus           { return kit.InputText }
 func (o tabsOverlay) View(styles kit.Styles, width, height int) (string, []kit.Target) {

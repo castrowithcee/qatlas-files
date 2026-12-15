@@ -18,4 +18,4 @@ qfiles connects with the `ssh` of this device, so your configuration, jump hosts
 
 # Lost connections
 
-The header shows how the connection stands. When it is lost, the tabs stay open and {hosts.connect} connects again.
+The header shows how the connection stands. When it is lost, the tabs stay open and {reload} connects again, as does the next thing you do there.

@@ -71,10 +71,9 @@ func (p *page) fill() {
 	}
 	text := p.link.shell.Text()
 	items := make([]kit.ListItem, len(p.names))
+	words := map[ssh.State]kit.TextID{ssh.Connecting: textConnecting, ssh.Connected: textConnected, ssh.Disconnected: textDisconnected}
 	for i, name := range p.names {
-		items[i] = kit.ListItem{ID: kit.ItemID(name), Cells: []string{name, map[ssh.State]string{
-			ssh.Connecting: text.Lookup(textConnecting), ssh.Connected: text.Lookup(textConnected),
-		}[states[i]]}}
+		items[i] = kit.ListItem{ID: kit.ItemID(name), Cells: []string{name, text.Lookup(words[states[i]])}}
 	}
 	p.shown = states
 	if err := p.list.SetItems(items); err != nil {

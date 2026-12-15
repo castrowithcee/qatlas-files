@@ -90,6 +90,9 @@ func fakeSSH(args []string) int {
 	case "changed":
 		return fail("@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @\nThe fingerprint is\nSHA256:new.\n" +
 			"Offending ED25519 key in /home/me/.ssh/known_hosts:7\nHost key verification failed.")
+	case "banner":
+		return fail("WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!\nSHA256:fake\nHost key verification failed.\n" +
+			"me@banner: Permission denied (publickey).")
 	case "slow":
 		waitForFile(filepath.Join(os.Getenv(logEnv), "go"))
 	default:
@@ -344,6 +347,7 @@ func TestFailures(t *testing.T) {
 	if errors.As(err, &e) && e.Detail != "SHA256:new.\nOffending ED25519 key in /home/me/.ssh/known_hosts:7" {
 		t.Errorf("detail %q", e.Detail)
 	}
+	c.is(c.connect("banner"), ErrLogin)
 	err = c.connect("nowhere")
 	c.is(err, ErrConnect)
 	if !strings.Contains(err.Error(), "Could not resolve") {

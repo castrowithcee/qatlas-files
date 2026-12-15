@@ -86,10 +86,8 @@ func (s *Shell) handle(msg tea.Msg) tea.Cmd {
 				return t.tab.Update(msg.msg)
 			}
 		}
-	case *askMsg:
-		s.takeAsk(msg)
-	case withdrawMsg:
-		s.withdraw(msg.open.shown)
+	case *askMsg, withdrawMsg, formMsg:
+		s.promptMsg(msg)
 	case tea.KeyPressMsg:
 		return s.key(msg)
 	case tea.PasteMsg:
@@ -100,12 +98,30 @@ func (s *Shell) handle(msg tea.Msg) tea.Cmd {
 	return nil
 }
 
+// promptMsg takes what background work has for a prompt.
+func (s *Shell) promptMsg(msg tea.Msg) {
+	switch msg := msg.(type) {
+	case *askMsg:
+		s.takeAsk(msg)
+	case withdrawMsg:
+		s.withdraw(msg.open.shown)
+	case formMsg:
+		// The answer may come after the prompt is gone.
+		if s.over == overlay(msg.overlay) {
+			msg.overlay.SetPath(msg.result)
+		}
+	}
+}
+
 func (s *Shell) key(msg tea.KeyPressMsg) tea.Cmd {
 	s.sel.Clear()
 	s.message = nil
 	// ctrl+c works under every prompt, so nothing a host asks can hold the person.
 	if s.keys.Is(msg, kit.ActionForceQuit, kit.InputText) {
 		return s.requestQuit()
+	}
+	if s.heldAsk() != nil && s.keys.Is(msg, ActAnswer, kit.InputText) {
+		return s.answerHeld()
 	}
 	if o := s.top(); o != nil {
 		// Nobody answers a question the terminal has no room to show.
@@ -124,10 +140,10 @@ func (s *Shell) key(msg tea.KeyPressMsg) tea.Cmd {
 
 func (s *Shell) paste(msg tea.PasteMsg) tea.Cmd {
 	if o := s.top(); o != nil {
-		if !s.tooSmall() {
-			o.paste(msg.Content)
+		if s.tooSmall() {
+			return nil
 		}
-		return nil
+		return o.paste(msg.Content)
 	}
 	return s.toTab(msg)
 }
@@ -223,10 +239,8 @@ func (s *Shell) draw() {
 	targets = append(targets, kit.OffsetTargets(inner, room.X, room.Y)...)
 	if o := s.top(); o != nil {
 		view, targets = s.drawOver(o, spec, view)
-		if o, ok := o.(askOverlay); ok && o.a.quiet.IsZero() {
-			o.a.quiet = s.now()
-		}
 	}
+	s.settleAsks()
 	s.view = s.styles.Paint(view, s.width, s.height)
 	s.mouse = kit.NewMouseMap(targets, s.prefs.MouseEnabled)
 }
@@ -258,7 +272,7 @@ func (s *Shell) marks() []kit.StatusMark {
 	var out []kit.StatusMark
 	if t := s.Active(); t != nil {
 		target := t.Info().Target
-		kind, host := s.text.Lookup(s.kinds[target.Kind].Name), s.hostName(target.Host)
+		kind, host := s.text.Lookup(s.kinds[target.Kind].Name), s.HostName(target.Host)
 		out = append(out, kit.StatusMark{Text: kit.Escape(host + ": " + kind), Short: []string{kit.Escape(host)}})
 		if target.Host != "" && s.hosts != nil {
 			out = append(out, s.hosts.Mark(target.Host))
@@ -276,7 +290,8 @@ func (s *Shell) marks() []kit.StatusMark {
 	return out
 }
 
-func (s *Shell) hostName(host string) string {
+// HostName is the name the interface shows for a host.
+func (s *Shell) HostName(host string) string {
 	if host == "" {
 		return s.text.Lookup(textThisDevice)
 	}

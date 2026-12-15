@@ -1,11 +1,11 @@
-qfiles                                                 web1: place  ● connecting
-   ◆ srv ×  [◆ ~ · web1 ×]  ▾                                                   
+qfiles                                                web1: folder  ● connecting
+   ▤ / ×  [▤ ~ · web1 ×]  ▾                                                     
 ────────────────────────────────────────────────────────────────────────────────
-                                                    [ : commands ] [ t new tab ]
-        ╔═ New host ═══════════════════════════════════════════════════╗        
-~       ║ ⚠ Trust this new host key?                                   ║        
-        ║                                                              ║        
-Connecti║ ssh then remembers the key and connects. First compare the   ║        
+          [ p preview ] [ w split ] [ g path ] [ B forward ] [ b back ] [ u up ]
+  web1 ~╔═ New host ═══════════════════════════════════════════════════╗        
+        ║ ⚠ Trust this new host key?                                   ║        
+  Openin║                                                              ║        
+        ║ ssh then remembers the key and connects. First compare the   ║        
         ║ fingerprint with whoever runs the host.                      ║        
         ║ For the connection to web1.                                  ║        
         ║ The authenticity of host 'web1 (192.0.2.7)' can't be         ║        
@@ -21,4 +21,4 @@ Connecti║ ssh then remembers the key and connects. First compare the   ║
                                                                                 
                                                                                 
                                                                                 
-k actions  ? help  q quit  ctrl+] close tab  F3 all tabs  H hosts               
+esc stop  : commands  k actions  ? help  q quit  t new tab  ctrl+] close tab    

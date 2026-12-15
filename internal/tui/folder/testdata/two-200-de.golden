@@ -1,0 +1,24 @@
+qfiles                                                                                                                                                                                      web1: Ordner
+  [▤ srv · web1 ×]  ▾                                                                                                                                                                                   
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                             [ : Befehle ] [ t Neuer Tab ] [ R Neu laden ] [ p Vorschau ] [ w Teilen ] [ g Pfad ] [ B Vorwärts ] [ b Zurück ] [ u Hoch ]
+  web1 / srv                                                              │  dieses Gerät / srv / data                                               │ data                                             
+        NAME ▲  GRÖßE  GEÄNDERT          RECHTE     BESITZER              │        NAME ▲             GRÖßE  GEÄNDERT          RECHTE     BESITZER   │                                                  
+        ────────────────────────────────────────────────────              │        ───────────────────────────────────────────────────────────────   │ Art         Ordner                               
+> [ ]   data/          2026-05-17 09:30  rwxr-xr-x  user                  │  [ ]   archive/                  2026-05-17 09:30  rwxr-xr-x  user       │ Geändert    2026-05-17 09:30:00                  
+  [ ]   logs/          2026-05-17 09:30  rwxr-xr-x  user                  │  [ ]   app.conf         1.3 KiB  2026-05-17 09:30  rw-r--r--  user       │ Rechte      rwxr-xr-x                            
+                                                                          │  [ ]   backup.sh          220 B  2026-05-17 09:30  rwxr-xr-x  user       │ Besitzer    user                                 
+                                                                          │  [ ] r locked.txt          12 B  2026-05-17 09:30  r--r--r--  user       │ Gruppe      user                                 
+                                                                          │  [ ]   report 2026.csv  2.0 MiB  2026-05-17 09:30  rw-r-----  user       │                                                  
+                                                                          │                                                                          │                                                  
+                                                                          │                                                                          │                                                  
+                                                                          │                                                                          │                                                  
+                                                                          │                                                                          │                                                  
+                                                                          │                                                                          │                                                  
+                                                                          │                                                                          │                                                  
+                                                                          │                                                                          │                                                  
+                                                                          │                                                                          │                                                  
+  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name              │  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name              │                                                  
+  ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten   │  ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten   │                                                  
+  rwxr-xr-x user:user                                                     │  Ziel für Kopieren und Verschieben                                       │                                                  
+enter Auswählen  space Umschalten  / Suchen  esc Zurück  tab Anderer Ordner  k Aktionen  ? Hilfe  q Beenden  ctrl+] Tab schließen  F3 alle Tabs  x Bereich  X Auswahl aufheben  , Einstellungen         

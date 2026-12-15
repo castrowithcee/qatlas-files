@@ -414,14 +414,24 @@ func TestSuddenQuestionTakesNoStrayKey(t *testing.T) {
 	}
 	s.Lacks("question: F8")
 
+	// Once nothing takes the text any more, it shows by itself.
+	s, w = plain(t)
+	w.tabs[0].typing = true
+	got = askTrust(s, w)
+	w.tabs[0].typing = false
+	s.Wait(time.Minute)
+	s.Press("x")
+	s.Has("Trust web1?")
+	s.Press("y")
+	unanswered(t, got)
+
 	// The same over something else that is open.
 	s, w = plain(t)
 	s.Press(":")
 	got = askTrust(s, w)
 	s.Press("y")
 	unanswered(t, got)
-	s.Press("esc")
-	s.Click("question: F8")
+	s.Press("f8")
 	s.Press("y")
 	if err := <-got; err != nil {
 		t.Error(err)

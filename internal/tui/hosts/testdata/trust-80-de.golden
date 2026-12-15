@@ -1,11 +1,11 @@
-qfiles                                                    web1: Ort  ● verbindet
-   ◆ srv ×  [◆ ~ · web1 ×]  ▾                                                   
+qfiles                                                 web1: Ordner  ● verbindet
+   ▤ / ×  [▤ ~ · web1 ×]  ▾                                                     
 ────────────────────────────────────────────────────────────────────────────────
-                                                   [ : Befehle ] [ t Neuer Tab ]
-        ╔═ Neuer Host ═════════════════════════════════════════════════╗        
-~       ║ ⚠ Diesem neuen Host-Schlüssel vertrauen?                     ║        
-        ║                                                              ║        
-Verbindu║ ssh merkt sich dann den Schlüssel und verbindet. Vergleiche  ║        
+   [ p Vorschau ] [ w Teilen ] [ g Pfad ] [ B Vorwärts ] [ b Zurück ] [ u Hoch ]
+  web1 ~╔═ Neuer Host ═════════════════════════════════════════════════╗        
+        ║ ⚠ Diesem neuen Host-Schlüssel vertrauen?                     ║        
+  Öffnet║                                                              ║        
+        ║ ssh merkt sich dann den Schlüssel und verbindet. Vergleiche  ║        
         ║ zuerst den Fingerprint mit dem Betreiber des Hosts.          ║        
         ║ Für die Verbindung zu web1.                                  ║        
         ║ The authenticity of host 'web1 (192.0.2.7)' can't be         ║        
@@ -21,4 +21,4 @@ Verbindu║ ssh merkt sich dann den Schlüssel und verbindet. Vergleiche  ║
                                                                                 
                                                                                 
                                                                                 
-k Aktionen  ? Hilfe  q Beenden  ctrl+] Tab schließen  F3 alle Tabs  H Hosts     
+esc Abbrechen  : Befehle  k Aktionen  ? Hilfe  q Beenden  t Neuer Tab           

@@ -41,15 +41,13 @@ type answer struct {
 	text string
 }
 
-// ask is a prompt in the queue. Only the first one that is not held shows.
+// ask is a prompt in the queue. Only the first one that is not held shows, see Shell.held.
 type ask struct {
 	dialog *kit.Dialog
 	done   func(answer) tea.Cmd
 	// sudden marks a prompt that came up by itself, and quiet is since when the person has pressed no key under it.
 	sudden bool
 	quiet  time.Time
-	// held keeps the prompt off the screen until the person asks for it with ActAnswer.
-	held bool
 }
 
 // settle is how long a prompt that came up by itself ignores keys and clicks after it appeared and after every
@@ -57,7 +55,9 @@ type ask struct {
 const settle = 700 * time.Millisecond
 
 // early reports whether an input comes too soon to be meant for the prompt.
-func (a *ask) early(now time.Time) bool { return a.sudden && now.Sub(a.quiet) < settle }
+func (a *ask) early(now time.Time) bool {
+	return a.sudden && (a.quiet.IsZero() || now.Sub(a.quiet) < settle)
+}
 
 // Confirm asks p and runs yes after a yes. It is for the event loop; a command uses Ask.
 func (s *Shell) Confirm(p Prompt, yes func() tea.Cmd) tea.Cmd {
@@ -84,7 +84,7 @@ func (s *Shell) AskText(p Prompt, then func(text string) tea.Cmd) tea.Cmd {
 
 // Ask shows p and waits for the answer, the typed text for an input. Commands and background work such as an SSH
 // connection call it, never the event loop. Prompts of several callers show one after the other. While the person
-// types text or has something else open over the tab, the prompt waits for ActAnswer. Ask returns ErrDeclined for a no
+// types text or has something else open over the tab, the prompt waits for that to end or for ActAnswer. Ask returns ErrDeclined for a no
 // and the cause of ctx once that ends, which also takes the prompt off the screen.
 func (s *Shell) Ask(ctx context.Context, p Prompt) (string, error) {
 	return s.AskWith(ctx, func() Prompt { return p })
@@ -124,22 +124,38 @@ func (s *Shell) takeAsk(m *askMsg) {
 	})
 	if m.shown != nil {
 		m.shown.sudden = true
-		m.shown.held = s.over != nil || s.input() == kit.InputText
 	}
 }
 
-// heldAsk is the first prompt that waits for ActAnswer, or nil.
+// held reports whether a stays off the screen, because keys now belong to something else.
+func (s *Shell) held(a *ask) bool {
+	return a.sudden && (s.over != nil || s.input() == kit.InputText)
+}
+
+// heldAsk is the first prompt that waits off the screen, or nil.
 func (s *Shell) heldAsk() *ask {
-	if i := slices.IndexFunc(s.asks, func(a *ask) bool { return a.held }); i >= 0 {
+	if i := slices.IndexFunc(s.asks, s.held); i >= 0 {
 		return s.asks[i]
 	}
 	return nil
 }
 
+// settleAsks starts the pause of the prompt that has just come on the screen.
+func (s *Shell) settleAsks() {
+	o, _ := s.top().(askOverlay)
+	for _, a := range s.asks {
+		if a != o.a {
+			a.quiet = time.Time{}
+		} else if a.quiet.IsZero() {
+			a.quiet = s.now()
+		}
+	}
+}
+
 // answerHeld shows the first held prompt. The person asked for it, so it takes keys at once.
 func (s *Shell) answerHeld() tea.Cmd {
 	if a := s.heldAsk(); a != nil {
-		a.held, a.sudden = false, false
+		a.sudden = false
 	}
 	return nil
 }
@@ -218,10 +234,11 @@ func (o askOverlay) click(r kit.MouseResult) tea.Cmd {
 	return o.take(o.Click(r))
 }
 
-func (o askOverlay) paste(text string) {
+func (o askOverlay) paste(text string) tea.Cmd {
 	if !o.a.early(o.s.now()) {
 		o.Paste(text)
 	}
+	return nil
 }
 
 func (o askOverlay) take(id kit.ActionID, _ bool) tea.Cmd {

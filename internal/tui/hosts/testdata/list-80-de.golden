@@ -1,12 +1,12 @@
 qfiles                                                       dieses Gerät: Hosts
-   ◆ srv ×  [⇄ Hosts ×]  ▾                                                      
+   ▤ / ×  [⇄ Hosts ×]  ▾                                                        
 ────────────────────────────────────────────────────────────────────────────────
                                 [ : Befehle ] [ t Neuer Tab ] [ n Anderer Host ]
   HOST     VERBINDUNG                                                           
   ───────────────────                                                           
-> web1                                                                          
+> web1     getrennt                                                             
   db1      verbunden                                                            
-  bastion                                                                       
+  bastion  getrennt                                                             
                                                                                 
                                                                                 
                                                                                 

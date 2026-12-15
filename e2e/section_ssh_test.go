@@ -11,7 +11,7 @@ import (
 const keyPassphrase = "e2e pass phrase"
 
 // connected is what a tab shows once its host is connected.
-const connected = "does not show the content"
+const connected = "cannot show the files there"
 
 // sectionSSH connects qfiles to every host in every way a person logs in.
 func sectionSSH(t *testing.T, s *scenario) {
@@ -75,7 +75,7 @@ func checkPassword(t *testing.T, c *client, s *scenario, h *host) {
 	if n := strings.Count(term.term.Output(), "SSH login"); n != 2 {
 		t.Errorf("%d questions for one login with a wrong answer and a second tab, want 2", n)
 	}
-	term.send("O")
+	term.send("R")
 	term.answer("password:", s.hosts.password+"\r")
 	term.waitNext(connected)
 	term.send("q")

@@ -2,5 +2,5 @@
 # One rule per line: <extended regex without spaces> <sections...>.
 ^(e2e/|scripts/test-run$|justfile$|\.github/workflows/ci\.yml$) basics hosts ssh
 ^(main\.go$|internal/cli/) basics
-^(main\.go$|internal/fsys/ssh/|internal/tui/(hosts/|prompt\.go$)) ssh
+^(main\.go$|internal/fsys/ssh/|internal/tui/(folder/|hosts/|prompt\.go$)) ssh
 ^(e2e/(fakerelease/|hosts/|update\.sh$|section_update)|internal/(release|releasefake|transitions)/|internal/cli/update|go\.mod$) update update-hosts

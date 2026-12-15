@@ -1,24 +1,24 @@
-qfiles                                                     web1: Ort  ● getrennt
-   ◆ srv ×  [◆ ~ · web1 ×]  ▾                                                   
+qfiles                                                  web1: Ordner  ● getrennt
+   ▤ / ×  [▤ ~ · web1 ×]  ▾                                                     
 ────────────────────────────────────────────────────────────────────────────────
-                                   [ : Befehle ] [ t Neuer Tab ] [ O Verbinden ]
+   [ p Vorschau ] [ w Teilen ] [ g Pfad ] [ B Vorwärts ] [ b Zurück ] [ u Hoch ]
+  web1 ~                                                                        
                                                                                 
-~                                                                               
-                                                                                
-web1 zeigt einen anderen Schlüssel als den, den ssh kennt. Deshalb verbindet    
-qfiles nicht. Der Host wurde neu eingerichtet, oder jemand anderes antwortet an 
-seiner Stelle. Vergleiche den neuen Fingerprint unten mit dem Betreiber des     
-Hosts. Nur wenn er stimmt, entferne den bekannten Schlüssel aus der unten       
-genannten Datei und verbinde erneut.                                            
-                                                                                
-SHA256:Vbn4bQ5n9hZ6v1wBqJ3r7uKcXo2TtYf8sLmPdRaEgHi                              
-Offending ED25519 key in /home/me/.ssh/known_hosts:7                            
-                                                                                
-O verbindet erneut.                                                             
+  Der Ort ließ sich nicht öffnen: web1 zeigt einen anderen Schlüssel als den,   
+  den ssh kennt. Deshalb verbindet qfiles nicht. Der Host wurde neu             
+  eingerichtet, oder jemand anderes antwortet an seiner Stelle. Vergleiche den  
+  neuen Fingerprint unten mit dem Betreiber des Hosts. Nur wenn er stimmt,      
+  entferne den bekannten Schlüssel aus der unten genannten Datei.               
+  SHA256:Vbn4bQ5n9hZ6v1wBqJ3r7uKcXo2TtYf8sLmPdRaEgHi                            
+  Offending ED25519 key in /home/me/.ssh/known_hosts:7                          
+  R versucht es noch einmal.                                                    
                                                                                 
                                                                                 
                                                                                 
                                                                                 
                                                                                 
                                                                                 
-k Aktionen  ? Hilfe  q Beenden  ctrl+] Tab schließen  F3 alle Tabs  H Hosts     
+                                                                                
+                                                                                
+                                                                                
+: Befehle  k Aktionen  ? Hilfe  q Beenden  t Neuer Tab  ctrl+] Tab schließen    

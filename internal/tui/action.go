@@ -40,7 +40,7 @@ type Area struct {
 	Actions []Action
 	// Keys are keys the parts of the area read themselves, and second ways of its actions. They are in no list.
 	Keys []kit.Action
-	// Hosts connects to remote hosts. One area brings it, the others leave it nil.
+	// Hosts knows the connections to remote hosts. One area brings it, the others leave it nil.
 	Hosts Hosts
 	// Texts are English and German.
 	Texts i18n.Catalogs[kit.TextID]
@@ -180,7 +180,8 @@ func (s *Shell) hints() []kit.Hint {
 			continue
 		}
 		h := kit.Hint{Action: a.ID, Label: a.Help, Priority: a.Priority}
-		if a.ID == kit.ActionHelp || a.ID == kit.ActionQuit {
+		// The commands hold every action, so a click reaches each of them at every width.
+		if a.ID == kit.ActionHelp || a.ID == kit.ActionQuit || a.ID == kit.ActionCommand {
 			h.Kind = kit.HintAlways
 		}
 		out = append(out, h)
