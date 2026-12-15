@@ -260,6 +260,9 @@ func (s *Shell) marks() []kit.StatusMark {
 		target := t.Info().Target
 		kind, host := s.text.Lookup(s.kinds[target.Kind].Name), s.hostName(target.Host)
 		out = append(out, kit.StatusMark{Text: kit.Escape(host + ": " + kind), Short: []string{kit.Escape(host)}})
+		if target.Host != "" && s.hosts != nil {
+			out = append(out, s.hosts.Mark(target.Host))
+		}
 	}
 	if s.heldAsk() != nil {
 		out = append(out, kit.StatusMark{Kind: kit.StatusWarn, Text: s.text.Lookup(textQuestionWaits), Rank: kit.MarkAlways, Action: ActAnswer})

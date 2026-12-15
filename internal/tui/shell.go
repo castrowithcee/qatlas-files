@@ -76,7 +76,8 @@ type Shell struct {
 	sel           kit.TextSelection
 	view          string
 
-	now func() time.Time
+	hosts Hosts
+	now   func() time.Time
 
 	// send reaches the event loop from other goroutines, and ended closes with it.
 	send  func(tea.Msg)
@@ -133,6 +134,9 @@ func (s *Shell) register() error {
 			}
 		}
 		table = append(table, area.Keys...)
+		if area.Hosts != nil {
+			s.hosts = area.Hosts
+		}
 		if area.Help != nil {
 			s.help = append(s.help, area.Help)
 		}
@@ -168,6 +172,9 @@ func (s *Shell) setTexts() error {
 	s.text, s.docs = text, docs
 	return nil
 }
+
+// Hosts is how the tabs reach remote hosts, nil where no area brings it.
+func (s *Shell) Hosts() Hosts { return s.hosts }
 
 // Text returns the texts of the language in force.
 func (s *Shell) Text() kit.Translator { return s.text }

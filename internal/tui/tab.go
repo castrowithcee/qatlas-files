@@ -1,6 +1,8 @@
 package tui
 
 import (
+	"context"
+
 	tea "charm.land/bubbletea/v2"
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
@@ -60,6 +62,17 @@ type Tab interface {
 	Hints() []kit.Hint
 	// Close releases what the tab holds. It is called once, after every question is answered.
 	Close()
+}
+
+// Hosts connects to remote hosts for every tab.
+type Hosts interface {
+	// Connect returns once host is connected and asks the person meanwhile what the login needs. It never runs on the
+	// event loop. Several tabs may call it at once and share one login, which ends when all of them give up.
+	Connect(ctx context.Context, host string) error
+	// Mark stands in the header and says how the connection to host stands.
+	Mark(host string) kit.StatusMark
+	// Report says in plain text why a tab cannot show host now and what to do, and "" while host is connected.
+	Report(host string) string
 }
 
 // Selector is a Tab with a marked entry, which the action for a new tab then opens.

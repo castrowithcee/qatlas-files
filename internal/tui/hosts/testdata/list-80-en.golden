@@ -1,0 +1,24 @@
+qfiles                                                        this device: hosts
+   ◆ srv ×  [⇄ hosts ×]  ▾                                                      
+────────────────────────────────────────────────────────────────────────────────
+                                   [ : commands ] [ t new tab ] [ n other host ]
+  HOST     CONNECTION                                                           
+  ───────────────────                                                           
+> web1                                                                          
+  db1      connected                                                            
+  bastion                                                                       
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+deploy@web1-internal:22 via bastion                                             
+enter choose  / search  esc back  k actions  ? help  q quit  R reload           

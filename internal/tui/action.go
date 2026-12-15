@@ -40,6 +40,8 @@ type Area struct {
 	Actions []Action
 	// Keys are keys the parts of the area read themselves, and second ways of its actions. They are in no list.
 	Keys []kit.Action
+	// Hosts connects to remote hosts. One area brings it, the others leave it nil.
+	Hosts Hosts
 	// Texts are English and German.
 	Texts i18n.Catalogs[kit.TextID]
 	// Help holds one folder of Markdown pages per topic, as HelpPages returns it; nil for none.
