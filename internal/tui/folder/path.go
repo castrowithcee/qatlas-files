@@ -74,13 +74,18 @@ func suggest(ctx context.Context, known map[string]fsys.FS, from fsys.Location, 
 		at = loc
 	}
 	files := known[at.Host]
-	if files == nil || strings.Contains(typed, "*") {
+	if files == nil {
 		return nil
 	}
 	dir, err := absolute(ctx, files, at.Path)
 	if err != nil {
 		return nil
 	}
+	return matching(ctx, files, dir, lead, begin)
+}
+
+// matching are the entries of dir that start with begin, written behind lead. Hidden ones need a typed dot.
+func matching(ctx context.Context, files fsys.FS, dir, lead, begin string) []kit.Suggestion {
 	listing, err := files.List(ctx, dir)
 	if err != nil {
 		return nil

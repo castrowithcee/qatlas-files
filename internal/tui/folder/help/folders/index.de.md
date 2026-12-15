@@ -30,6 +30,12 @@ keywords: [Git, Projekt, Branch, Anheften, Dateien, Spalten, Sortieren, Auswahl,
 - {folder.range} beginnt einen Bereich beim markierten Eintrag und beendet ihn beim zweiten Mal.
 - Die Zeile unter der Liste zählt die Auswahl mit ihrer Größe. Der Inhalt von Ordnern ist nicht enthalten.
 
+# Anlegen und umbenennen
+
+- {new} legt eine Datei an, {folder.new.folder} einen Ordner und {folder.new.link} einen symbolischen Link. Ein Name wie `a/b` legt auch den Ordner `a` an.
+- {rename} benennt den markierten Eintrag um. Der erste getippte Text ersetzt den Namen bis zur Endung.
+- Vorhandenes wird nie ersetzt.
+
 # Zwei Ordner
 
 - {folder.split} zeigt einen zweiten Ordner neben dem ersten. {next} oder ein Klick wechselt zum anderen.

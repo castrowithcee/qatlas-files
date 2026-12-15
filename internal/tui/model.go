@@ -44,7 +44,7 @@ func (m Model) Init() tea.Cmd {
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	cmd := m.s.handle(msg)
+	cmd := tea.Batch(m.s.handle(msg), m.s.dropAsks())
 	m.s.draw()
 	return m, cmd
 }
@@ -74,6 +74,8 @@ func (s *Shell) handle(msg tea.Msg) tea.Cmd {
 	case tea.BackgroundColorMsg:
 		s.bg = kit.ColorOf(msg.Color)
 		s.restyle()
+	case thenMsg:
+		return msg()
 	case newerMsg:
 		s.newer = string(msg)
 	case tabMsg:
@@ -268,6 +270,11 @@ func (s *Shell) marks() []kit.StatusMark {
 		kind, host := s.text.Lookup(s.kinds[target.Kind].Name), s.HostName(target.Host)
 		out = append(out, kit.StatusMark{Text: kit.Escape(host + ": " + kind), Short: []string{kit.Escape(host)}})
 		out = append(out, info.Marks...)
+	}
+	for _, mark := range s.areaMarks {
+		if m, ok := mark(); ok {
+			out = append(out, m)
+		}
 	}
 	if s.newer != "" {
 		out = append(out, kit.StatusMark{Kind: kit.StatusOK, Text: s.text.Lookup(textNewer, s.newer), Short: []string{s.newer}, NoGlyph: true})

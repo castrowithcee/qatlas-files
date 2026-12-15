@@ -23,6 +23,7 @@ var register = []section{
 	{name: "basics", run: sectionBasics},
 	{name: "git", run: sectionGit},
 	{name: "hosts", hosts: true, run: sectionHosts},
+	{name: "files", run: sectionFiles},
 	{name: "update", run: sectionUpdate},
 	{name: "update-hosts", hosts: true, run: sectionUpdateHosts},
 }

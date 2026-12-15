@@ -99,6 +99,8 @@ func (t *Tab) Update(msg tea.Msg) tea.Cmd {
 		return msg.pane.showPin(msg)
 	case linkRead:
 		return msg.pane.followed(msg)
+	case changed:
+		return t.refresh(msg)
 	case tea.KeyPressMsg:
 		return t.key(msg)
 	case tea.PasteMsg:

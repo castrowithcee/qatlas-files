@@ -19,6 +19,7 @@ const (
 	fieldEditor   kit.FieldID = "editor"
 	fieldClone    kit.FieldID = "clone"
 	fieldSuggest  kit.FieldID = "suggest"
+	fieldVault    kit.FieldID = "vault"
 	fieldLanguage kit.FieldID = "language"
 	fieldTheme    kit.FieldID = "theme"
 	fieldFile     kit.FieldID = "file"
@@ -59,6 +60,7 @@ func (p *page) spec() kit.FormSpec {
 			{ID: fieldMinutes, Section: general, Kind: kit.FieldText, Label: textMinutes, Hint: textMinutesHint, Value: kit.FormValue{Text: strconv.Itoa(minutes)}},
 			{ID: fieldEditor, Section: general, Kind: kit.FieldText, Label: textEditor, Hint: textEditorHint, Value: kit.FormValue{Text: c.Editor}},
 			{ID: fieldClone, Section: general, Kind: kit.FieldText, Label: textClone, Hint: textCloneHint, Value: kit.FormValue{Text: c.CloneDir}},
+			{ID: fieldVault, Section: general, Kind: kit.FieldText, Label: textVault, Hint: textVaultHint, Value: kit.FormValue{Text: strconv.Itoa(c.VaultMinutes)}},
 			{ID: fieldSuggest, Section: general, Kind: kit.FieldChoice, Label: textSuggest, Hint: textSuggestHint, Value: kit.FormValue{Choice: suggest},
 				Choices: []kit.Choice{{ID: suggestYes, Label: textSuggestYes}, {ID: suggestNo, Label: textSuggestNo}}},
 			{ID: fieldFile, Section: general, Kind: kit.FieldReadOnly, Label: textFile, Value: kit.FormValue{Text: short(p.files.Config.Path())}},
@@ -112,6 +114,11 @@ func (p *page) entered() (state, bool) {
 		wrong(fieldClone, textCloneWrong, textCloneHint)
 	}
 	next.config.SuggestProjects = values[fieldSuggest].Choice == suggestYes
+	minutes, err := strconv.Atoi(strings.TrimSpace(values[fieldVault].Text))
+	if err != nil || store.CheckVaultMinutes(minutes) != nil {
+		wrong(fieldVault, textMinutesWrong, textVaultHint)
+	}
+	next.config.VaultMinutes = minutes
 	next.look = store.Appearance{Theme: string(values[fieldTheme].Choice), Language: string(values[fieldLanguage].Choice)}
 	p.form.SetProblems(problems)
 	return next, len(problems) == 0
@@ -155,6 +162,8 @@ const (
 	textSuggestHint   kit.TextID = "settings.suggest.hint"
 	textSuggestYes    kit.TextID = "settings.suggest.yes"
 	textSuggestNo     kit.TextID = "settings.suggest.no"
+	textVault         kit.TextID = "settings.vault"
+	textVaultHint     kit.TextID = "settings.vault.hint"
 	textFile          kit.TextID = "settings.file"
 	textLanguage      kit.TextID = "settings.language"
 	textSystem        kit.TextID = "settings.language.system"
@@ -180,6 +189,7 @@ func texts() i18n.Catalogs[kit.TextID] {
 			textClone: "Folder for clones", textCloneHint: "Begins with / or ~/.", textCloneWrong: "This is no full path.",
 			textSuggest: "Found projects", textSuggestHint: "Whether qfiles offers once to pin a project it finds.",
 			textSuggestYes: "offer to pin", textSuggestNo: "say nothing",
+			textVault: "Vault (minutes)", textVaultHint: "Locks after 0 to 1440 minutes without use; 0 keeps it open until qfiles ends.",
 			textFile: "File", textLanguage: "Language", textSystem: "as the system", textTheme: "Theme",
 		},
 		i18n.German: {
@@ -199,6 +209,7 @@ func texts() i18n.Catalogs[kit.TextID] {
 			textClone: "Ordner für Klone", textCloneHint: "Beginnt mit / oder ~/.", textCloneWrong: "Das ist kein vollständiger Pfad.",
 			textSuggest: "Gefundene Projekte", textSuggestHint: "Ob qfiles einmal anbietet, ein gefundenes Projekt anzuheften.",
 			textSuggestYes: "Anheften anbieten", textSuggestNo: "nichts sagen",
+			textVault: "Tresor (Minuten)", textVaultHint: "Sperrt nach 0 bis 1440 Minuten ohne Nutzung, 0 lässt ihn offen, bis qfiles endet.",
 			textFile: "Datei", textLanguage: "Sprache", textSystem: "wie das System", textTheme: "Theme",
 		},
 	}

@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"go.yaml.in/yaml/v3"
 )
@@ -42,7 +43,7 @@ func read(t *testing.T, path string) string {
 func TestDefaultsAndPrivateFiles(t *testing.T) {
 	s := open(t)
 	config, _, err := s.Config.Load()
-	if err != nil || config != (Config{Sudo: Minutes(5), CloneDir: "~/repos", SuggestProjects: true}) {
+	if err != nil || config != (Config{Sudo: Minutes(5), CloneDir: "~/repos", SuggestProjects: true, VaultMinutes: 15}) {
 		t.Fatalf("got %+v, %v", config, err)
 	}
 	if err := errors.Join(
@@ -89,6 +90,14 @@ func TestDefaultsAndPrivateFiles(t *testing.T) {
 		if strings.HasPrefix(path, s.Local()+string(filepath.Separator)) != local {
 			t.Errorf("%s: below local is not %v", path, local)
 		}
+	}
+}
+
+func TestFileOfAnEarlierReleaseHasTheTimeOfTheVault(t *testing.T) {
+	s := open(t)
+	write(t, s.Config.Path(), "version: 1\nsudo_duration: 1h\n")
+	if c, _, err := s.Config.Load(); err != nil || c.VaultIdle() != 15*time.Minute {
+		t.Errorf("a file without the time of the vault gives %v, %v", c.VaultIdle(), err)
 	}
 }
 
@@ -211,6 +220,7 @@ func TestBrokenFilesGiveDefaultsAndStayUntouched(t *testing.T) {
 		"sudo seconds":   {"sudo_duration: 30s\n", 1},
 		"sudo negative":  {"sudo_duration: -5m\n", 1},
 		"clone folder":   {"editor: vi\nclone_dir: repos\n", 2},
+		"vault minutes":  {"editor: vi\nvault_lock_minutes: 1441\n", 2},
 		"version":        {"editor: vi\nversion: one\n", 2},
 		"twice":          {"editor: vi\neditor: nano\n", 2},
 		"no mapping":     {"- a\n", 1},

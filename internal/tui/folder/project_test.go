@@ -67,7 +67,7 @@ var states = []string{"# branch.oid 0123456789", "# branch.head main", "1 .M N..
 func startProjects(t *testing.T, h hosts, width int, at tui.Target) screen {
 	t.Helper()
 	files := tuitest.Store(t, t.TempDir())
-	return screen{tuitest.New(t, tuitest.Plain, width, 24, projectOptions(files, h, at)), files}
+	return screen{Screen: tuitest.New(t, tuitest.Plain, width, 24, projectOptions(files, h, at)), files: files}
 }
 
 func projectOptions(files *store.Store, h hosts, at tui.Target) tui.Options {

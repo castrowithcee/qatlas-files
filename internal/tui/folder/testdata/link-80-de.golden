@@ -1,0 +1,30 @@
+qfiles                                                      dieses Gerät: Ordner
+  [▤ data ×]  ▾                                                                 
+────────────────────────────────────────────────────────────────────────────────
+   [ p Vorschau ] [ w Teilen ] [ g Pfad ] [ B Vorwärts ] [ b Zurück ] [ u Hoch ]
+  dieses Gerät / srv / data                                                     
+        NAME ▲             GRÖßE  GEÄNDERT          RECHTE     BESITZER         
+        ───────────────────────────────────────────────────────────────         
+  [ ]   archive/                  2026-05-17 09:30  rwxr-xr-x  user             
+  [ ]   ╔═ Neuer Link ═════════════════════════════════════════════════╗        
+  [ ]   ║            ╔═══════════════════════════════════════════════╗ ║        
+  [ ] r ║ > Name     ║ app.conf_                                     ║ ║        
+> [ ]   ║            ╚═══════════════════════════════════════════════╝ ║        
+        ║            a/b legt auch den Ordner a an                     ║        
+        ║            ⚠ Dieser Name ist vergeben.                       ║        
+        ║            ╭───────────────────────────────────────────────╮ ║        
+        ║   Führt zu │ report 2026.csv                               │ ║        
+        ║            ╰───────────────────────────────────────────────╯ ║        
+        ║                                                              ║        
+        ║ [ F2 Anlegen ]  [ esc Abbrechen ]                            ║        
+        ║                                                              ║        
+        ║ F2 Speichern       tab Nächstes Feld  shift+tab Voriges Feld ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name · ▲ Aufsteigend    
+  [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten                         
+  rw-r----- user:user  2.0 MiB                                                  
+enter Auswählen  space Umschalten  / Suchen  : Befehle  ? Hilfe  q Beenden      

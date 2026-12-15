@@ -30,6 +30,8 @@ type Prompt struct {
 	Yes kit.TextID
 	// Danger marks a yes that destroys something.
 	Danger bool
+	// While, where not nil, takes the prompt off the screen as a no once it returns false.
+	While func() bool
 
 	// urgent puts the prompt before those that wait.
 	urgent bool
@@ -44,6 +46,7 @@ type answer struct {
 type ask struct {
 	dialog *kit.Dialog
 	done   func(answer) tea.Cmd
+	while  func() bool
 }
 
 // Confirm asks p and runs yes after a yes. It is for the event loop; a command uses Ask.
@@ -51,6 +54,18 @@ func (s *Shell) Confirm(p Prompt, yes func() tea.Cmd) tea.Cmd {
 	s.ask(p, func(a answer) tea.Cmd {
 		if a.ok {
 			return yes()
+		}
+		return nil
+	})
+	return nil
+}
+
+// AskText asks p, which has an Input or a Secret, and runs then with the text. It is for the event loop; a command
+// uses Ask.
+func (s *Shell) AskText(p Prompt, then func(text string) tea.Cmd) tea.Cmd {
+	s.ask(p, func(a answer) tea.Cmd {
+		if a.ok {
+			return then(a.text)
 		}
 		return nil
 	})
@@ -93,6 +108,18 @@ func (s *Shell) takeAsk(m *askMsg) {
 	})
 }
 
+// dropAsks ends the prompts whose While is over.
+func (s *Shell) dropAsks() tea.Cmd {
+	var cmds []tea.Cmd
+	for _, a := range slices.Clone(s.asks) {
+		if a.while != nil && !a.while() {
+			s.withdraw(a)
+			cmds = append(cmds, a.done(answer{}))
+		}
+	}
+	return tea.Batch(cmds...)
+}
+
 func (s *Shell) withdraw(a *ask) {
 	s.asks = slices.DeleteFunc(s.asks, func(b *ask) bool { return a == b })
 }
@@ -105,7 +132,7 @@ func (s *Shell) ask(p Prompt, done func(answer) tea.Cmd) *ask {
 		done(answer{})
 		return nil
 	}
-	a := &ask{dialog: d, done: done}
+	a := &ask{dialog: d, done: done, while: p.While}
 	if p.urgent {
 		s.asks = slices.Insert(s.asks, 0, a)
 	} else {

@@ -1,0 +1,24 @@
+qfiles                                          this device: vault  ● vault open
+   ▤ srv ×  [■ vault ×]  ▾                                                      
+────────────────────────────────────────────────────────────────────────────────
+       [ t new tab ] [ d delete ] [ g new recovery key ] [ p change passphrase ]
+      NAME                 CHANGED                                              
+      ────────────────────────────────────────                                  
+  ▾ ■ SSH keys (1)                                                              
+>     id_web               2000-01-01 00:00:00                                  
+  ▾ ■ Unsaved changes (1)                                                       
+      web1:/etc/hosts      2000-01-01 00:00:00                                  
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+The vault is open.                                                              
+enter choose  / search  esc back  : commands  k actions  ? help  q quit         

@@ -32,6 +32,12 @@ screens: [folder]
 - {folder.range} starts a range at the marked entry, and once more ends it.
 - The line under the list counts the selection with its size. The content of folders is not part of it.
 
+# Creating and renaming
+
+- {new} creates a file, {folder.new.folder} a folder and {folder.new.link} a symbolic link. A name such as `a/b` creates the folder `a` as well.
+- {rename} renames the marked entry. The first typed text replaces the name up to its ending.
+- Nothing that exists is ever replaced.
+
 # Two folders
 
 - {folder.split} shows a second folder beside the first one. {next} or a click goes to the other.
