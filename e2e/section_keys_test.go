@@ -192,6 +192,14 @@ func checkForwarded(t *testing.T, c *client, h *host, v *vaultKeys) {
 	}
 }
 
+// close closes a dialog. The page below it may be on the screen already, and the escape key waits a moment for what
+// could follow it, so there is nothing to wait for but time.
+func (p *terminal) close() {
+	p.t.Helper()
+	p.send("\x1b")
+	time.Sleep(time.Second)
+}
+
 // checkKeysInQfiles makes a vault and a key in the interface and logs in with it.
 func checkKeysInQfiles(t *testing.T, s *scenario, h *host) {
 	c := newClient(t, s.hosts)
@@ -206,8 +214,7 @@ func checkKeysInQfiles(t *testing.T, s *scenario, h *host) {
 	term.waitNext("once more")
 	term.send(vaultPassphrase + "\r")
 	term.waitNext("Write down the recovery key")
-	term.send("\x1b")
-	term.waitNext("empty")
+	term.close()
 	term.send("n")
 	term.waitNext("Hosts")
 	term.send("web\t" + h.name + "\r")
@@ -220,15 +227,15 @@ func checkKeysInQfiles(t *testing.T, s *scenario, h *host) {
 	_, public, _ := strings.Cut(string(text), "public: ")
 	public, _, _ = strings.Cut(public, "\n")
 	h.allow(t, public)
-	term.send("\x1b")
-	// The escape key waits a moment for what could follow it.
-	time.Sleep(time.Second)
+	term.close()
 	term.send("q")
 	term.exit(0)
 
-	term = c.start(t, s.qfiles, h.name)
+	const empty = "empty-keys"
+	h.run(t, "mkdir", "/home/"+userPassword+"/"+empty)
+	term = c.start(t, s.qfiles, h.name+":"+empty)
 	term.answer("Passphrase or recovery key", vaultPassphrase+"\r")
-	term.waitNext("connected")
+	term.waitNext(connected)
 	term.send("q")
 	term.exit(0)
 	noPrivateKey(t, c.home)
