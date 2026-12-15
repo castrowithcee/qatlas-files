@@ -28,6 +28,8 @@ type Screen struct {
 	t     *testing.T
 	model tea.Model
 	inbox chan tea.Msg
+	// async runs commands beside the test, see NewAsync.
+	async bool
 	// Quit is set once the program would end.
 	Quit bool
 	// Raw is what was written to the terminal past the screen, such as the clipboard.
@@ -40,6 +42,18 @@ var Plain = tui.Terminal{Profile: kit.ProfileNone, Charset: kit.CharsetUnicode}
 // New starts the interface in width by height cells. Without a Store it gets one in a folder of the test.
 func New(t *testing.T, term tui.Terminal, width, height int, opts tui.Options) *Screen {
 	t.Helper()
+	return start(t, term, width, height, opts, false)
+}
+
+// NewAsync is New for commands that wait, such as those for a slow host. They run in the background, and their
+// messages reach the interface only through Receive and WaitFor.
+func NewAsync(t *testing.T, term tui.Terminal, width, height int, opts tui.Options) *Screen {
+	t.Helper()
+	return start(t, term, width, height, opts, true)
+}
+
+func start(t *testing.T, term tui.Terminal, width, height int, opts tui.Options, async bool) *Screen {
+	t.Helper()
 	if opts.Store == nil {
 		opts.Store = Store(t, t.TempDir())
 	}
@@ -47,7 +61,7 @@ func New(t *testing.T, term tui.Terminal, width, height int, opts tui.Options) *
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := &Screen{t: t, model: m, inbox: make(chan tea.Msg, 64)}
+	s := &Screen{t: t, model: m, inbox: make(chan tea.Msg, 64), async: async}
 	m.Attach(func(msg tea.Msg) { s.inbox <- msg })
 	t.Cleanup(m.Close)
 	s.do(m.Init())
@@ -80,7 +94,20 @@ func (s *Screen) do(cmd tea.Cmd) {
 	if cmd == nil {
 		return
 	}
-	switch msg := cmd().(type) {
+	if s.async {
+		go func() {
+			select {
+			case s.inbox <- cmd():
+			case <-s.t.Context().Done():
+			}
+		}()
+		return
+	}
+	s.handle(cmd())
+}
+
+func (s *Screen) handle(msg tea.Msg) {
+	switch msg := msg.(type) {
 	case nil:
 	case tea.BatchMsg:
 		for _, one := range msg {
@@ -103,7 +130,7 @@ func (s *Screen) Receive() {
 	s.t.Helper()
 	select {
 	case msg := <-s.inbox:
-		s.Send(msg)
+		s.handle(msg)
 	case <-time.After(testwait.Scaled(5 * time.Second)):
 		s.t.Fatalf("no message of background work arrives:\n%s", s.Text())
 	}
@@ -118,9 +145,11 @@ func (s *Screen) WaitFor(text string) {
 }
 
 var named = map[string]tea.Key{
-	"enter": {Code: tea.KeyEnter}, "esc": {Code: tea.KeyEscape}, "tab": {Code: tea.KeyTab}, "backspace": {Code: tea.KeyBackspace},
+	"enter": {Code: tea.KeyEnter}, "esc": {Code: tea.KeyEscape}, "tab": {Code: tea.KeyTab}, "backspace": {Code: tea.KeyBackspace}, "delete": {Code: tea.KeyDelete},
 	"up": {Code: tea.KeyUp}, "down": {Code: tea.KeyDown}, "left": {Code: tea.KeyLeft}, "right": {Code: tea.KeyRight},
 	"home": {Code: tea.KeyHome}, "end": {Code: tea.KeyEnd}, "space": {Code: tea.KeySpace, Text: " "},
+	"pgup": {Code: tea.KeyPgUp}, "pgdown": {Code: tea.KeyPgDown},
+	"alt+left": {Code: tea.KeyLeft, Mod: tea.ModAlt}, "alt+right": {Code: tea.KeyRight, Mod: tea.ModAlt},
 	"f2": {Code: tea.KeyF2}, "f3": {Code: tea.KeyF3}, "f4": {Code: tea.KeyF4}, "f9": {Code: tea.KeyF9},
 	"ctrl+c": {Code: 'c', Mod: tea.ModCtrl}, "ctrl+l": {Code: 'l', Mod: tea.ModCtrl}, "ctrl+]": {Code: ']', Mod: tea.ModCtrl},
 	"ctrl+pgup": {Code: tea.KeyPgUp, Mod: tea.ModCtrl}, "ctrl+pgdown": {Code: tea.KeyPgDown, Mod: tea.ModCtrl},

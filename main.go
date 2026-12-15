@@ -2,6 +2,8 @@
 package main
 
 import (
+	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"time"
@@ -9,9 +11,12 @@ import (
 	"golang.org/x/term"
 
 	"github.com/castrowithcee/qatlas-files/internal/cli"
+	"github.com/castrowithcee/qatlas-files/internal/fileops"
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
-	"github.com/castrowithcee/qatlas-files/internal/tui/place"
+	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
 	vaulttab "github.com/castrowithcee/qatlas-files/internal/tui/vault"
 	"github.com/castrowithcee/qatlas-files/internal/vault"
@@ -48,6 +53,14 @@ func openTUI(host, path string) error {
 		Root:  os.Geteuid() == 0,
 		Newer: cli.NewerRelease(),
 		Start: tui.Target{Host: host, Path: path},
-		Areas: []func(*tui.Shell) tui.Area{place.Area, settings.Area(files), vaulttab.New(secrets).Area},
+		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: connect, View: files.FolderView, Journal: &fileops.Journal{}}), settings.Area(files), vaulttab.New(secrets).Area},
 	})
+}
+
+// connect reaches this device only, as long as qfiles has no way to others.
+func connect(_ context.Context, host string) (fsys.FS, error) {
+	if host != "" {
+		return nil, fmt.Errorf("qfiles cannot reach %s: other hosts are not supported yet", host)
+	}
+	return local.New(), nil
 }

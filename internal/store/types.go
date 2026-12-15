@@ -3,6 +3,7 @@ package store
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 	"unicode"
@@ -71,6 +72,24 @@ type Appearance struct {
 	Theme    string `yaml:"theme,omitempty"`
 	Language string `yaml:"language,omitempty"`
 }
+
+// FolderView is how folders show on this device.
+type FolderView struct {
+	// Sort is one of FolderSorts.
+	Sort         string `yaml:"sort"`
+	Descending   bool   `yaml:"descending"`
+	FoldersFirst bool   `yaml:"folders_first"`
+	Hidden       bool   `yaml:"hidden"`
+	// Columns are some of FolderColumns.
+	Columns []string `yaml:"columns,flow"`
+	Preview bool     `yaml:"preview"`
+}
+
+// FolderSorts and FolderColumns are the words of FolderView, in the order of the interface.
+var (
+	FolderSorts   = []string{"name", "size", "modified", "type"}
+	FolderColumns = []string{"size", "modified", "rights", "owner", "group"}
+)
 
 // SudoDuration is how long sudo stays open: for minutes, for one operation or until qfiles ends.
 type SudoDuration time.Duration
@@ -239,4 +258,20 @@ var (
 		identity: []string{"host", "path"},
 	}
 	appearanceFormat = format[Appearance]{defaults: func() Appearance { return Appearance{} }}
+	folderViewFormat = format[FolderView]{
+		defaults: func() FolderView {
+			return FolderView{Sort: "name", FoldersFirst: true, Columns: []string{"size", "modified", "rights", "owner"}, Preview: true}
+		},
+		check: func(v FolderView) error {
+			if !slices.Contains(FolderSorts, v.Sort) {
+				return fmt.Errorf("sort must be one of %s", strings.Join(FolderSorts, ", "))
+			}
+			for _, c := range v.Columns {
+				if !slices.Contains(FolderColumns, c) {
+					return fmt.Errorf("columns may hold %s", strings.Join(FolderColumns, ", "))
+				}
+			}
+			return nil
+		},
+	}
 )

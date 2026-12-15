@@ -1,0 +1,376 @@
+package folder
+
+import (
+	"context"
+	"errors"
+	"io/fs"
+	"path"
+	"slices"
+	"strings"
+
+	tea "charm.land/bubbletea/v2"
+
+	kit "github.com/castrowithcee/qatlas-kit/tui"
+
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
+)
+
+// step says how a move changes the way back.
+type step uint8
+
+const (
+	stepNew step = iota
+	stepBack
+	stepForward
+	// stepStay is the same folder again.
+	stepStay
+)
+
+// pane shows one folder.
+type pane struct {
+	tab *Tab
+	// wanted is the place as it was asked for, shown until the host has answered.
+	wanted fsys.Location
+	// browser, files and at are set once the first folder is found; before, err may say why there is none.
+	browser *kit.FileBrowser
+	files   fsys.FS
+	me      user
+	at      place
+	err     error
+
+	asked int
+	// opening ends the search for a place, nil while none runs, and loading the list of the folder.
+	opening, loading context.CancelFunc
+	load             kit.FileLoad
+	// reads counts the lists read; only parts of the last one are of use. whole says that it came to its end.
+	reads int
+	whole bool
+	// infos are the entries of the folder by their shown names.
+	infos         map[string]fsys.Info
+	back, forward []place
+	picked        picked
+}
+
+// picked sums up the selected entries.
+type picked struct {
+	// files holds the size of each selected file, folders the other selected entries, by path.
+	files   map[string]int64
+	folders map[string]bool
+	size    int64
+}
+
+func (p *pane) close() {
+	p.stopOpening()
+	if p.loading != nil {
+		p.loading()
+	}
+}
+
+func (p *pane) stopOpening() {
+	if p.opening != nil {
+		p.opening()
+		p.opening = nil
+	}
+}
+
+// open goes to a place that may need a connection, a look at its kind or both. Until it is found the pane shows
+// what it has.
+func (p *pane) open(loc fsys.Location, how step) tea.Cmd { return p.openMarked(loc, "", how) }
+
+// openMarked is open with an entry to mark in the folder loc.
+func (p *pane) openMarked(loc fsys.Location, mark string, how step) tea.Cmd {
+	p.stopOpening()
+	ctx, stop := context.WithCancel(context.Background())
+	p.opening, p.err = stop, nil
+	p.asked++
+	if p.browser == nil {
+		p.wanted = loc
+	}
+	asked, connect := p.asked, p.tab.opts.Connect
+	return p.run(func() tea.Msg {
+		at, files, me, err := resolve(ctx, connect, loc)
+		if at.mark == "" {
+			at.mark = mark
+		}
+		return arrived{pane: p, asked: asked, place: at, how: how, files: files, me: me, err: err}
+	})
+}
+
+// run brings the messages of cmd back to the tab of p.
+func (p *pane) run(cmd tea.Cmd) tea.Cmd { return p.tab.shell.For(p.tab, cmd) }
+
+func (p *pane) arrive(msg arrived) tea.Cmd {
+	if msg.asked != p.asked || p.opening == nil {
+		return nil
+	}
+	p.stopOpening()
+	if msg.err != nil {
+		if p.browser == nil {
+			p.err = msg.err
+		} else {
+			p.tab.shell.Notify(kit.MessageError, p.tab.reason(msg.err))
+		}
+		return nil
+	}
+	view := p.tab.view
+	if p.browser != nil {
+		view = viewOf(p.browser, view)
+		p.remember(p.spot(), msg.how)
+	}
+	// The list knows no hosts: on another one it would keep the name and a selection that is not there.
+	if p.browser == nil || p.at.host != msg.place.host {
+		if err := p.build(msg.place.host, view); err != nil {
+			p.err = err
+			return nil
+		}
+		p.picked = picked{}
+	}
+	p.files, p.me, p.at = msg.files, msg.me, msg.place
+	return p.show(msg.place.dir, msg.place.mark)
+}
+
+// spot is where the pane is now, with the marked entry.
+func (p *pane) spot() place {
+	at := p.at
+	if p.browser != nil {
+		if e, ok := p.browser.Selected(); ok {
+			at.mark = nameReal.Replace(e.Name)
+		}
+	}
+	return at
+}
+
+// remember keeps was for the way back, or forward after a step back.
+func (p *pane) remember(was place, how step) {
+	switch how {
+	case stepNew:
+		p.back, p.forward = append(p.back, was), nil
+	case stepBack:
+		p.back, p.forward = p.back[:len(p.back)-1], append(p.forward, was)
+	case stepForward:
+		p.back, p.forward = append(p.back, was), p.forward[:len(p.forward)-1]
+	}
+}
+
+// turn goes one step back or forward.
+func (p *pane) turn(how step) tea.Cmd {
+	way, none := p.back, textNoBack
+	if how == stepForward {
+		way, none = p.forward, textNoForward
+	}
+	if p.browser == nil || len(way) == 0 {
+		p.tab.shell.Notify(kit.MessageStatus, p.tab.text(none))
+		return nil
+	}
+	to := way[len(way)-1]
+	if to.host != p.at.host {
+		return p.openMarked(to.location(), to.mark, how)
+	}
+	p.stopOpening()
+	p.remember(p.spot(), how)
+	return p.show(to.dir, to.mark)
+}
+
+// parent goes one folder up and marks the one it came from.
+func (p *pane) parent() tea.Cmd {
+	if p.browser == nil || p.at.dir == "/" {
+		p.tab.shell.Notify(kit.MessageStatus, p.tab.text(textNoParent))
+		return nil
+	}
+	return p.enter(path.Dir(p.at.dir), path.Base(p.at.dir))
+}
+
+// enter goes to a folder of the same host.
+func (p *pane) enter(dir, mark string) tea.Cmd {
+	p.stopOpening()
+	p.remember(p.spot(), stepNew)
+	return p.show(dir, mark)
+}
+
+// show loads dir, an absolute path on the host of the pane, and marks an entry once it comes.
+func (p *pane) show(dir, mark string) tea.Cmd {
+	return p.start(loadMarked(p.browser, dir, mark))
+}
+
+// start answers a request of the list.
+func (p *pane) start(load kit.FileLoad) tea.Cmd {
+	if p.loading != nil {
+		p.loading()
+	}
+	ctx, stop := context.WithCancel(context.Background())
+	p.loading, p.load, p.infos, p.whole = stop, load, map[string]fsys.Info{}, false
+	p.reads++
+	p.at.dir, p.at.mark = join(load.Dir), ""
+	return p.run(take(list(ctx, p.files, p.at.dir, part{pane: p, read: p.reads})))
+}
+
+func (p *pane) receive(msg part) tea.Cmd {
+	if msg.read != p.reads {
+		return nil
+	}
+	entries := make([]kit.FileEntry, len(msg.infos))
+	for i, info := range msg.infos {
+		entries[i] = entry(info, p.me)
+		p.infos[entries[i].Name] = info
+	}
+	current, err := p.browser.AddEntries(p.load, entries)
+	switch {
+	case !current || err != nil:
+		p.loading()
+		return nil
+	case msg.err != nil:
+		p.browser.SetError(p.load, errors.New(p.tab.reason(msg.err)))
+		return nil
+	case msg.done:
+		p.browser.EndEntries(p.load)
+		p.whole = true
+		p.sum()
+		return nil
+	}
+	return p.run(take(msg.more))
+}
+
+// stop ends what still runs and reports whether there was something.
+func (p *pane) stop() bool {
+	switch {
+	case p.opening != nil:
+		p.stopOpening()
+		if p.browser == nil {
+			p.err = errors.New(p.tab.text(textStopped))
+		}
+	case p.browser != nil && p.browser.Loading():
+		p.loading()
+		p.browser.SetError(p.load, errors.New(p.tab.text(textStopped)))
+	default:
+		return false
+	}
+	return true
+}
+
+// busy reports whether the pane waits for its host.
+func (p *pane) busy() bool { return p.opening != nil || p.browser != nil && p.browser.Loading() }
+
+// act runs an action of the list.
+func (p *pane) act(id kit.ActionID) tea.Cmd {
+	if p.browser == nil {
+		if id == kit.ActionReload {
+			return p.open(p.wanted, stepStay)
+		}
+		return nil
+	}
+	return p.do(func(b *kit.FileBrowser) (kit.FileResult, bool) { return b.Act(id) })
+}
+
+// do lets the list read an event and does what it asks for.
+func (p *pane) do(event func(*kit.FileBrowser) (kit.FileResult, bool)) tea.Cmd {
+	if p.browser == nil {
+		return nil
+	}
+	was := p.spot()
+	count := p.browser.SelectionCount()
+	res, _ := event(p.browser)
+	if p.browser.SelectionCount() != count {
+		p.sum()
+	}
+	p.tab.keepView(p.browser)
+	switch {
+	case res.Load != nil:
+		return p.move(*res.Load, was)
+	case res.Search != nil:
+		p.browser.SetSearchError(*res.Search, errors.New(p.tab.text(textNoSearch)))
+	case res.Action != nil && res.Action.HasEntry:
+		return p.enterEntry(res.Action.Entry)
+	}
+	return nil
+}
+
+// move follows the list into the folder it already shows.
+func (p *pane) move(load kit.FileLoad, was place) tea.Cmd {
+	p.stopOpening()
+	dir := join(load.Dir)
+	if dir == was.dir {
+		return p.start(load)
+	}
+	p.remember(was, stepNew)
+	// Up the path, the folder it came from gets the mark.
+	if below, ok := strings.CutPrefix(was.dir, strings.TrimSuffix(dir, "/")+"/"); ok {
+		mark, _, _ := strings.Cut(below, "/")
+		return p.show(dir, mark)
+	}
+	return p.start(load)
+}
+
+// enterEntry opens what is no folder: only the host knows where a link leads.
+func (p *pane) enterEntry(e kit.FileEntry) tea.Cmd {
+	at := path.Join(p.at.dir, nameReal.Replace(e.Name))
+	if e.Kind != kit.FileLink {
+		return p.tab.openFile(fsys.Location{Host: p.at.host, Path: at})
+	}
+	p.stopOpening()
+	ctx, stop := context.WithCancel(context.Background())
+	p.opening = stop
+	p.asked++
+	return p.run(follow(ctx, p.files, linkRead{pane: p, asked: p.asked, path: at}))
+}
+
+func (p *pane) followed(msg linkRead) tea.Cmd {
+	if msg.asked != p.asked || p.opening == nil {
+		return nil
+	}
+	p.stopOpening()
+	switch {
+	case msg.err != nil:
+		p.tab.shell.Notify(kit.MessageError, p.tab.reason(msg.err))
+		return nil
+	case msg.mode.IsDir():
+		return p.enter(msg.path, "")
+	}
+	return p.tab.openFile(fsys.Location{Host: p.at.host, Path: msg.path})
+}
+
+// marked is the marked entry with its path.
+func (p *pane) marked() (fsys.Location, fsys.Info, bool) {
+	if p.browser == nil {
+		return fsys.Location{}, fsys.Info{}, false
+	}
+	e, ok := p.browser.Selected()
+	if !ok {
+		return fsys.Location{}, fsys.Info{}, false
+	}
+	info := p.infos[e.Name]
+	return fsys.Location{Host: p.at.host, Path: path.Join(p.at.dir, info.Name)}, info, true
+}
+
+// sum counts the selection. An entry of another folder keeps the size it had when it was selected.
+func (p *pane) sum() {
+	old := p.picked
+	p.picked = picked{files: map[string]int64{}, folders: map[string]bool{}}
+	here := parts(p.at.dir)
+	for _, names := range p.browser.Selection() {
+		at := join(names)
+		size, isFile := old.files[at]
+		last := len(names) - 1
+		if info, ok := p.infos[names[last]]; ok && slices.Equal(names[:last], here) {
+			size, isFile = info.Size, info.Mode.IsRegular()
+		}
+		if !isFile {
+			p.picked.folders[at] = true
+			continue
+		}
+		p.picked.files[at] = size
+		p.picked.size += size
+	}
+}
+
+// reason is err as a sentence.
+func (t *Tab) reason(err error) string {
+	for _, known := range []struct {
+		kind error
+		text kit.TextID
+	}{{fsys.ErrPermission, textDenied}, {fsys.ErrNotExist, textMissing}, {fs.ErrNotExist, textMissing}, {fsys.ErrDisconnected, textDisconnected}} {
+		if errors.Is(err, known.kind) {
+			return t.text(known.text)
+		}
+	}
+	return err.Error()
+}

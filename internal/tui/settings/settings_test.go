@@ -1,21 +1,25 @@
 package settings_test
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"testing"
 
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
-	"github.com/castrowithcee/qatlas-files/internal/tui/place"
+	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
 	"github.com/castrowithcee/qatlas-files/internal/tui/tuitest"
 )
 
 func start(t *testing.T, files *store.Store, width, height int) *tuitest.Screen {
 	t.Helper()
+	connect := func(context.Context, string) (fsys.FS, error) { return memfs.New(), nil }
 	return tuitest.New(t, tuitest.Plain, width, height, tui.Options{Store: files, Start: tui.Target{Path: "/srv"},
-		Areas: []func(*tui.Shell) tui.Area{place.Area, settings.Area(files)}})
+		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: connect, View: files.FolderView}), settings.Area(files)}})
 }
 
 func write(t *testing.T, path, text string) {

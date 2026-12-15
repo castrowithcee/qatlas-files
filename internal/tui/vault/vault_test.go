@@ -10,8 +10,10 @@ import (
 	"testing/synctest"
 	"time"
 
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
-	"github.com/castrowithcee/qatlas-files/internal/tui/place"
+	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 	"github.com/castrowithcee/qatlas-files/internal/tui/tuitest"
 	vaulttab "github.com/castrowithcee/qatlas-files/internal/tui/vault"
 	"github.com/castrowithcee/qatlas-files/internal/vault"
@@ -44,8 +46,10 @@ func created(t *testing.T) (*vault.Vault, string) {
 func start(t *testing.T, v *vault.Vault, width int) (*tuitest.Screen, *vaulttab.Door) {
 	t.Helper()
 	d := vaulttab.New(v)
-	return tuitest.New(t, tuitest.Plain, width, 24, tui.Options{Start: tui.Target{Path: "/srv"},
-		Areas: []func(*tui.Shell) tui.Area{place.Area, d.Area}}), d
+	files := tuitest.Store(t, t.TempDir())
+	connect := func(context.Context, string) (fsys.FS, error) { return memfs.New(), nil }
+	return tuitest.New(t, tuitest.Plain, width, 24, tui.Options{Store: files, Start: tui.Target{Path: "/srv"},
+		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: connect, View: files.FolderView}), d.Area}}), d
 }
 
 func answer(s *tuitest.Screen, text string) {

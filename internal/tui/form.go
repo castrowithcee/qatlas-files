@@ -1,0 +1,172 @@
+package tui
+
+import (
+	"context"
+	"maps"
+
+	tea "charm.land/bubbletea/v2"
+
+	kit "github.com/castrowithcee/qatlas-kit/tui"
+)
+
+// FormPrompt asks for some values over the screen. It suits what a Prompt cannot ask, such as a path with
+// suggestions.
+type FormPrompt struct {
+	Title  kit.TextID
+	Fields []kit.FormField
+	// Yes is the word on the button that takes the values.
+	Yes kit.TextID
+	// Complete answers what a path field asks while someone types. It runs outside the event loop, and ctx ends
+	// with the next change.
+	Complete func(ctx context.Context, load kit.PathLoad) kit.PathResult
+	// Check says what is wrong with the values, by field. It runs after every change on the event loop, and a yes
+	// waits until nothing is wrong. Nil takes everything.
+	Check func(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]string
+	// Replace is how many characters at the start of the first field the first typed text replaces, such as a file
+	// name before its ending. The cursor stands behind them.
+	Replace int
+	// Done runs on the event loop after a yes, which closes the prompt.
+	Done func(values map[kit.FieldID]kit.FormValue) tea.Cmd
+}
+
+// formPage is the page of the key table for every FormPrompt.
+const formPage = "prompt"
+
+// formOverlay is the open FormPrompt.
+type formOverlay struct {
+	*kit.Form
+	s      *Shell
+	prompt FormPrompt
+	// fresh is true until the first key, while typed text still replaces the start of the first field. refused says
+	// that a yes came too early, so an empty field counts as wrong too.
+	fresh, refused bool
+	// stop ends the suggestions that are still due.
+	stop context.CancelFunc
+}
+
+// formMsg brings the suggestions for a path field of one prompt.
+type formMsg struct {
+	overlay *formOverlay
+	result  kit.PathResult
+}
+
+// AskForm shows p.
+func (s *Shell) AskForm(p FormPrompt) tea.Cmd {
+	keys := kit.FormKeys{Up: ActUp, Down: ActDown, Next: ActNext, Prev: ActPrevious, PageUp: ActPageUp, PageDown: ActPageDown,
+		Left: ActLeft, Right: ActRight, First: ActFirst, Last: ActLast, Enter: ActEnter, Toggle: ActToggle, Save: kit.ActionSave, Back: kit.ActionBack}
+	form, err := kit.NewForm(kit.FormSpec{Title: p.Title, Fields: p.Fields, Keys: keys, CloseOutside: true,
+		Buttons: []kit.FormButton{{Action: kit.ActionSave, Label: p.Yes, Primary: true}, {Action: kit.ActionBack, Label: textCancel}}}, s.Keys(formPage), s.text)
+	o := &formOverlay{Form: form, s: s, prompt: p, fresh: p.Replace > 0, stop: func() {}}
+	if cmd := s.show(o, err); err != nil {
+		return cmd
+	}
+	if o.fresh {
+		o.Act(ActFirst)
+		for range p.Replace {
+			o.Act(ActRight)
+		}
+	}
+	return o.changed()
+}
+
+// replace deletes what the first typed or pasted text replaces.
+func (o *formOverlay) replace(text string) {
+	if o.fresh && text != "" {
+		o.Update(tea.KeyPressMsg{Code: 'u', Mod: tea.ModCtrl})
+	}
+	o.fresh = false
+}
+
+// key reads enter in a line of text as a yes, unless a suggestion is marked: then it takes that first.
+func (o *formOverlay) key(msg tea.KeyPressMsg) tea.Cmd {
+	o.replace(msg.Text)
+	field := o.Focused()
+	if _, onButton := o.FocusedButton(); onButton || o.Input() != kit.InputText || !o.s.keys.Is(msg, ActEnter, kit.InputText) {
+		return o.take(o.Update(msg))
+	}
+	before := o.Values()[field].Text
+	o.Act(ActNext)
+	o.Focus(field)
+	if o.Values()[field].Text != before {
+		return o.changed()
+	}
+	return o.take(o.Act(kit.ActionSave))
+}
+
+func (o *formOverlay) click(r kit.MouseResult) tea.Cmd {
+	o.fresh = false
+	if r.Action != "" && r.Item == "" {
+		return o.take(o.Act(r.Action))
+	}
+	return o.take(o.Click(r))
+}
+
+func (o *formOverlay) paste(text string) tea.Cmd {
+	o.replace(text)
+	o.Paste(text)
+	return o.changed()
+}
+
+func (o *formOverlay) take(id kit.ActionID, _ bool) tea.Cmd {
+	switch id {
+	case kit.ActionSave:
+		o.refused = true
+		if wrong := o.check(); len(wrong) > 0 {
+			for _, f := range o.prompt.Fields {
+				if wrong[f.ID] != "" {
+					o.Focus(f.ID)
+					break
+				}
+			}
+			return nil
+		}
+		o.close()
+		return o.prompt.Done(maps.Clone(o.Values()))
+	case kit.ActionBack:
+		o.close()
+		return nil
+	}
+	return o.changed()
+}
+
+// changed follows the last key or click.
+func (o *formOverlay) changed() tea.Cmd {
+	o.check()
+	return o.suggest()
+}
+
+// check shows what is wrong and returns it. An empty field is no mistake before a yes.
+func (o *formOverlay) check() map[kit.FieldID]string {
+	if o.prompt.Check == nil {
+		return nil
+	}
+	values := o.Values()
+	wrong := o.prompt.Check(values)
+	var warnings []kit.FormWarning
+	for _, f := range o.prompt.Fields {
+		if text := wrong[f.ID]; text != "" && (o.refused || values[f.ID].Text != "") {
+			warnings = append(warnings, kit.FormWarning{Field: f.ID, Text: text})
+		}
+	}
+	o.SetWarnings(warnings)
+	return wrong
+}
+
+func (o *formOverlay) close() {
+	o.stop()
+	o.s.over = nil
+}
+
+// suggest asks for the suggestions the last change needs.
+func (o *formOverlay) suggest() tea.Cmd {
+	load, ok := o.TakePathLoad()
+	if !ok || o.prompt.Complete == nil {
+		return nil
+	}
+	o.stop()
+	ctx, stop := context.WithCancel(context.Background())
+	o.stop = stop
+	return func() tea.Msg {
+		return formMsg{o, o.prompt.Complete(ctx, load)}
+	}
+}
