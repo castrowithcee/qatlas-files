@@ -86,7 +86,7 @@ func pins(t *testing.T) projects.Pins {
 
 func TestPins(t *testing.T) {
 	p := pins(t)
-	here, web := projects.Place{Home: "/home/me", Path: "/home/me/ops"}, projects.Place{Host: "web1", Home: "/root", Path: "/srv/app"}
+	here, web := store.Place{Home: "/home/me", Path: "/home/me/ops"}, store.Place{Host: "web1", Home: "/root", Path: "/srv/app"}
 	if err := errors.Join(p.Pin(here, "ops"), p.Pin(web, "Shop")); err != nil {
 		t.Fatal(err)
 	}
@@ -107,7 +107,7 @@ func TestPins(t *testing.T) {
 		t.Errorf("got %+v at %+v, %v", one, at, ok)
 	}
 	// The same path on another host or below another home is another project.
-	for _, other := range []projects.Place{{Host: "web2", Home: "/root", Path: "/srv/app"}, {Home: "/home/you", Path: "/home/me/ops"}} {
+	for _, other := range []store.Place{{Host: "web2", Home: "/root", Path: "/srv/app"}, {Home: "/home/you", Path: "/home/me/ops"}} {
 		if _, ok := p.At(other); ok {
 			t.Errorf("%+v is pinned", other)
 		}
@@ -125,26 +125,26 @@ func TestPins(t *testing.T) {
 
 func TestSuggestOnce(t *testing.T) {
 	p := pins(t)
-	at := projects.Place{Home: "/home/me", Path: "/home/me/ops"}
+	at := store.Place{Home: "/home/me", Path: "/home/me/ops"}
 	for i, want := range []bool{true, false} {
 		if yes, err := p.Suggest(at); yes != want || err != nil {
 			t.Errorf("time %d: got %v, %v", i, yes, err)
 		}
 	}
-	if yes, _ := p.Suggest(projects.Place{Host: "web1", Home: "/home/me", Path: "/home/me/ops"}); !yes {
+	if yes, _ := p.Suggest(store.Place{Host: "web1", Home: "/home/me", Path: "/home/me/ops"}); !yes {
 		t.Error("the same path on another host is not suggested")
 	}
-	pinned := projects.Place{Path: "/srv/a"}
+	pinned := store.Place{Path: "/srv/a"}
 	if err := p.Pin(pinned, ""); err != nil {
 		t.Fatal(err)
 	}
-	if yes, _ := p.Suggest(projects.Place{Path: "/srv/a/inner"}); yes {
+	if yes, _ := p.Suggest(store.Place{Path: "/srv/a/inner"}); yes {
 		t.Error("a project inside a pinned one is suggested")
 	}
 	if err := p.Files.Config.Update(func(c *store.Config) error { c.SuggestProjects = false; return nil }); err != nil {
 		t.Fatal(err)
 	}
-	if yes, _ := p.Suggest(projects.Place{Path: "/srv/b"}); yes {
+	if yes, _ := p.Suggest(store.Place{Path: "/srv/b"}); yes {
 		t.Error("a project is suggested although that is off")
 	}
 }

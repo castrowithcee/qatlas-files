@@ -15,6 +15,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/git"
 	"github.com/castrowithcee/qatlas-files/internal/projects"
+	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
 
@@ -104,8 +105,8 @@ func (p *pane) suggest() {
 	}
 }
 
-func (p *pane) place(dir string) projects.Place {
-	return projects.Place{Host: p.at.host, Home: p.me.home, Path: dir}
+func (p *pane) place(dir string) store.Place {
+	return store.Place{Host: p.at.host, Home: p.me.home, Path: dir}
 }
 
 // gitState is the state of an entry and the sign and word for it.

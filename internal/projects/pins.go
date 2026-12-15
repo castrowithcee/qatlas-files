@@ -5,7 +5,6 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 )
 
@@ -14,31 +13,22 @@ type Pins struct {
 	Files *store.Store
 }
 
-// Place is a folder on a host, with the home directory there.
-type Place struct {
-	Host, Home, Path string
-}
-
-func (p Place) is(loc store.Location) bool {
-	return loc.Host == p.Host && path.Clean(fsys.ExpandHome(p.Home, loc.Path)) == path.Clean(p.Path)
-}
-
 // Around returns the innermost pinned project p lies in or is.
-func (s Pins) Around(p Place) (store.Project, Place, bool) {
+func (s Pins) Around(p store.Place) (store.Project, store.Place, bool) {
 	list, _, _ := s.Files.Projects.Load()
 	for at := path.Clean(p.Path); ; at = path.Dir(at) {
-		here := Place{p.Host, p.Home, at}
+		here := store.Place{Host: p.Host, Home: p.Home, Path: at}
 		if i := find(list, here); i >= 0 {
 			return list.Projects[i], here, true
 		}
 		if at == "/" || at == "." {
-			return store.Project{}, Place{}, false
+			return store.Project{}, store.Place{}, false
 		}
 	}
 }
 
 // At returns the pinned project at p.
-func (s Pins) At(p Place) (store.Project, bool) {
+func (s Pins) At(p store.Place) (store.Project, bool) {
 	list, _, _ := s.Files.Projects.Load()
 	if i := find(list, p); i >= 0 {
 		return list.Projects[i], true
@@ -46,12 +36,12 @@ func (s Pins) At(p Place) (store.Project, bool) {
 	return store.Project{}, false
 }
 
-func find(list store.Projects, p Place) int {
-	return slices.IndexFunc(list.Projects, func(one store.Project) bool { return p.is(one.Location) })
+func find(list store.Projects, p store.Place) int {
+	return slices.IndexFunc(list.Projects, func(one store.Project) bool { return p.Is(one.Location) })
 }
 
 // Pin pins p under name, or renames it where it is pinned. The name of the folder is kept as no name.
-func (s Pins) Pin(p Place, name string) error {
+func (s Pins) Pin(p store.Place, name string) error {
 	name = strings.TrimSpace(name)
 	if name == path.Base(p.Path) {
 		name = ""
@@ -61,21 +51,21 @@ func (s Pins) Pin(p Place, name string) error {
 			list.Projects[i].Name = name
 			return nil
 		}
-		list.Projects = append(list.Projects, store.Project{Location: p.kept(), Name: name})
+		list.Projects = append(list.Projects, store.Project{Location: p.Kept(), Name: name})
 		return nil
 	})
 }
 
 // Unpin removes every entry for p.
-func (s Pins) Unpin(p Place) error {
+func (s Pins) Unpin(p store.Place) error {
 	return s.Files.Projects.Update(func(list *store.Projects) error {
-		list.Projects = slices.DeleteFunc(list.Projects, func(one store.Project) bool { return p.is(one.Location) })
+		list.Projects = slices.DeleteFunc(list.Projects, func(one store.Project) bool { return p.Is(one.Location) })
 		return nil
 	})
 }
 
 // Suggest reports whether someone should hear that p can be pinned, and remembers that it was said.
-func (s Pins) Suggest(p Place) (bool, error) {
+func (s Pins) Suggest(p store.Place) (bool, error) {
 	if config, _, err := s.Files.Config.Load(); err != nil || !config.SuggestProjects {
 		return false, err
 	}
@@ -86,14 +76,9 @@ func (s Pins) Suggest(p Place) (bool, error) {
 		return false, err
 	}
 	return true, s.Files.Suggested.Update(func(list *store.Projects) error {
-		list.Projects = append(list.Projects, store.Project{Location: p.kept()})
+		list.Projects = append(list.Projects, store.Project{Location: p.Kept()})
 		return nil
 	})
-}
-
-// kept is p as the files write it, so that a file shared between devices fits every home.
-func (p Place) kept() store.Location {
-	return store.Location{Host: p.Host, Path: fsys.ShortenHome(p.Home, p.Path)}
 }
 
 // Name is the name of p to show.
