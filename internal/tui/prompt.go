@@ -29,8 +29,12 @@ type Prompt struct {
 	Notice bool
 	// Yes is the word on the button that agrees; empty is "yes", or "ok" for an input.
 	Yes kit.TextID
+	// No is the word on the button that refuses; empty is "cancel".
+	No kit.TextID
 	// Danger marks a yes that destroys something.
 	Danger bool
+	// Choices are the answers in place of one yes, for AskChoice.
+	Choices []Choice
 	// While, where not nil, takes the prompt off the screen as a no once it returns false.
 	While func() bool
 
@@ -41,12 +45,18 @@ type Prompt struct {
 type answer struct {
 	ok   bool
 	text string
+	// choice and all are for AskChoice.
+	choice kit.ActionID
+	all    bool
 }
 
 // ask is a prompt in the queue. Only the first one that is not held shows, see Shell.held.
 type ask struct {
 	dialog *kit.Dialog
-	done   func(answer) tea.Cmd
+	prompt Prompt
+	// all says that the answer counts for every further question of this kind.
+	all  bool
+	done func(answer) tea.Cmd
 	// sudden marks a prompt that came up by itself, and quiet is since when the person has pressed no key under it.
 	sudden bool
 	quiet  time.Time
@@ -90,20 +100,25 @@ func (s *Shell) AskText(p Prompt, then func(text string) tea.Cmd) tea.Cmd {
 // types text or has something else open over the tab, the prompt waits for that to end or for ActAnswer. Ask returns ErrDeclined for a no
 // and the cause of ctx once that ends, which also takes the prompt off the screen.
 func (s *Shell) Ask(ctx context.Context, p Prompt) (string, error) {
+	a, err := s.await(ctx, p)
+	return a.text, err
+}
+
+func (s *Shell) await(ctx context.Context, p Prompt) (answer, error) {
 	got := make(chan answer, 1)
 	open := &askMsg{prompt: p, got: got}
 	s.send(open)
 	select {
 	case a := <-got:
 		if !a.ok {
-			return "", ErrDeclined
+			return answer{}, ErrDeclined
 		}
-		return a.text, nil
+		return a, nil
 	case <-ctx.Done():
 		s.send(withdrawMsg{open})
-		return "", context.Cause(ctx)
+		return answer{}, context.Cause(ctx)
 	case <-s.ended:
-		return "", ErrDeclined
+		return answer{}, ErrDeclined
 	}
 }
 
@@ -182,7 +197,7 @@ func (s *Shell) ask(p Prompt, done func(answer) tea.Cmd) *ask {
 		done(answer{})
 		return nil
 	}
-	a := &ask{dialog: d, done: done, while: p.While}
+	a := &ask{dialog: d, prompt: p, done: done, while: p.While}
 	if p.urgent {
 		s.asks = slices.Insert(s.asks, 0, a)
 	} else {
@@ -197,7 +212,7 @@ func (p Prompt) spec() kit.DialogSpec {
 	for _, line := range p.Details {
 		spec.Details = append(spec.Details, kit.DialogLine{Text: line})
 	}
-	no := kit.Answer{Action: kit.ActionBack, Label: textCancel}
+	no := kit.Answer{Action: kit.ActionBack, Label: orText(p.No, textCancel)}
 	switch {
 	case p.Notice:
 		no.Label = kit.TextHelpClose
@@ -206,6 +221,8 @@ func (p Prompt) spec() kit.DialogSpec {
 		spec.Input = &kit.DialogInput{Masked: p.Secret, Value: p.Value}
 		spec.Answers = []kit.Answer{{Action: ActEnter, Label: orText(p.Yes, textOK)}, no}
 		spec.Default = ActEnter
+	case len(p.Choices) > 0:
+		p.choices(&spec, no)
 	default:
 		spec.Answers = []kit.Answer{{Action: ActConfirm, Label: orText(p.Yes, kit.TextKeyYes)}, no}
 		if p.Danger {
@@ -254,9 +271,14 @@ func (o askOverlay) paste(text string) tea.Cmd {
 func (o askOverlay) take(id kit.ActionID, _ bool) tea.Cmd {
 	switch id {
 	case ActConfirm, ActEnter, kit.ActionBack:
-	default:
+	case ActForAll:
+		o.a.turnAll(o.s)
 		return nil
+	default:
+		if !o.a.prompt.offers(id) {
+			return nil
+		}
 	}
 	o.s.withdraw(o.a)
-	return o.a.done(answer{ok: id != kit.ActionBack, text: o.Value()})
+	return o.a.done(answer{ok: id != kit.ActionBack, text: o.Value(), choice: id, all: o.a.all})
 }

@@ -17,17 +17,22 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys/sftp"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/sudo"
+	"github.com/castrowithcee/qatlas-files/internal/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/projects"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 	remote "github.com/castrowithcee/qatlas-files/internal/tui/hosts"
+	jobstab "github.com/castrowithcee/qatlas-files/internal/tui/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
 	sudotab "github.com/castrowithcee/qatlas-files/internal/tui/sudo"
 	vaulttab "github.com/castrowithcee/qatlas-files/internal/tui/vault"
 	"github.com/castrowithcee/qatlas-files/internal/tui/viewer"
 	"github.com/castrowithcee/qatlas-files/internal/vault"
 )
+
+// cleanupTime is how long jobs may remove their unfinished files when qfiles quits.
+const cleanupTime = 10 * time.Second
 
 func main() {
 	if ssh.Helping() {
@@ -68,6 +73,8 @@ func openTUI(host, path string) error {
 		return time.Duration(config.Sudo)
 	})
 	defer rights.Close()
+	background := &jobs.Queue{}
+	defer background.Close(cleanupTime)
 	reach := connect(hosts, rights)
 	return tui.Run(os.Stdout, os.Environ(), tui.Options{
 		Store: files,
@@ -75,8 +82,8 @@ func openTUI(host, path string) error {
 		Newer: cli.NewerRelease(),
 		Start: tui.Target{Host: host, Path: path},
 		Areas: []func(*tui.Shell) tui.Area{
-			folder.Area(folder.Options{Connect: reach, View: files.FolderView, Projects: projects.Pins{Files: files}, Journal: &fileops.Journal{}}),
-			viewer.Area(viewer.Options{Connect: reach}), remote.Area(hosts), settings.Area(files), vaulttab.New(secrets).Area, sudotab.Area(rights),
+			folder.Area(folder.Options{Connect: reach, View: files.FolderView, Projects: projects.Pins{Files: files}, Journal: &fileops.Journal{}, Jobs: background}),
+			viewer.Area(viewer.Options{Connect: reach}), jobstab.Area(background), remote.Area(hosts), settings.Area(files), vaulttab.New(secrets).Area, sudotab.Area(rights),
 		},
 	})
 }

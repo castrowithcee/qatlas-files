@@ -1,0 +1,126 @@
+package jobs
+
+import (
+	"slices"
+	"sync"
+	"time"
+)
+
+// Count is how far a job is.
+type Count struct {
+	// Total is what the job has to do, as far as it knows yet. Planned says that it knows all of it.
+	Files, TotalFiles int
+	Bytes, TotalBytes int64
+	Planned           bool
+	// Now is the path of the entry in work.
+	Now string
+}
+
+// Share is how much is done, from 0 to 1.
+func (c Count) Share() float64 {
+	done, total := float64(c.Bytes), float64(c.TotalBytes)
+	if total == 0 {
+		done, total = float64(c.Files), float64(c.TotalFiles)
+	}
+	if total == 0 || !c.Planned {
+		return 0
+	}
+	return min(max(done/total, 0), 1)
+}
+
+// Failure is an entry a job left out.
+type Failure struct {
+	Path string
+	Err  error
+}
+
+// maxFailures is how many failures a job lists at most.
+const maxFailures = 1000
+
+// Progress takes how far a job is. Its methods are safe for concurrent use.
+type Progress struct {
+	mu       sync.Mutex
+	count    Count
+	failures []Failure
+	// mark is when the speed was measured last, at markBytes.
+	mark      time.Time
+	markBytes int64
+	speed     int64
+}
+
+// Plan adds to what the job has to do.
+func (p *Progress) Plan(files int, bytes int64) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.count.TotalFiles += files
+	p.count.TotalBytes += bytes
+}
+
+// Planned says that the job now knows everything it has to do.
+func (p *Progress) Planned() {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.count.Planned = true
+}
+
+// Work names the entry in work.
+func (p *Progress) Work(path string) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.count.Now = path
+}
+
+// File counts one entry as done.
+func (p *Progress) File() {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.count.Files++
+}
+
+// Add counts bytes as done, or takes them back where n is negative.
+func (p *Progress) Add(n int64) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.count.Bytes += n
+	if p.mark.IsZero() {
+		p.mark = time.Now()
+		p.markBytes = p.count.Bytes - n
+	}
+	if time.Since(p.mark) >= time.Second {
+		p.measure()
+		p.mark, p.markBytes = time.Now(), p.count.Bytes
+	}
+}
+
+func (p *Progress) measure() {
+	p.speed = max(int64(float64(p.count.Bytes-p.markBytes)/time.Since(p.mark).Seconds()), 0)
+}
+
+// Fail notes an entry the job leaves out.
+func (p *Progress) Fail(path string, err error) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if len(p.failures) < maxFailures {
+		p.failures = append(p.failures, Failure{path, err})
+	}
+}
+
+func (p *Progress) failed() bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return len(p.failures) > 0
+}
+
+func (p *Progress) read(running bool) (Count, int64, []Failure) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	speed := int64(0)
+	if running && !p.mark.IsZero() {
+		// Nothing measures while nothing moves.
+		if time.Since(p.mark) > 3*time.Second {
+			p.measure()
+		}
+		speed = p.speed
+	}
+	return p.count, speed, slices.Clone(p.failures)
+}

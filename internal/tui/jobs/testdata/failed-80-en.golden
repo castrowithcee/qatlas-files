@@ -1,0 +1,24 @@
+qfiles                                                         this device: jobs
+  [⇄ jobs ×]  ▾                                                                 
+────────────────────────────────────────────────────────────────────────────────
+                      [ : commands ] [ t new tab ] [ X clear ended ] [ a retry ]
+  JOB                     STATE   DONE  SPEED                                   
+  ───────────────────────────────────────────                                   
+> copy site to web1:/srv  failed    0%                                          
+                                                                                
+                                                                                
+  copy site to web1:/srv                                                        
+  ▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖                  
+  12 of 300 files, 0 B of 4.0 GiB                                               
+                                                                                
+  /home/me/site/part 0: You have no permission for this.                        
+  /home/me/site/part 1: Something else changed it meanwhile.                    
+  /home/me/site/part 2: Devices, pipes and sockets cannot be copied.            
+  /home/me/site/part 3: It does not exist.                                      
+  /home/me/site/part 4: You have no permission for this.                        
+  /home/me/site/part 5: You have no permission for this.                        
+  /home/me/site/part 6: You have no permission for this.                        
+  /home/me/site/part 7: You have no permission for this.                        
+  /home/me/site/part 8: You have no permission for this.                        
+Not complete: copy site to web1:/srv. J shows why.                              
+enter choose  / search  esc back  k actions  ? help  q quit  ctrl+] close tab   
