@@ -251,7 +251,8 @@ func (t *Tab) heirs() []kit.ItemID {
 	return out
 }
 
-// idOf names an entry. The number of the repository begins it, and with that of the side it is the key of its group.
+// idOf names an entry. The number of the repository begins it, and with that of the side it is the key of its group. The
+// name is quoted because the list refuses an ID with a control character.
 func idOf(repo int, s side, name string) kit.ItemID {
-	return kit.ItemID(strconv.Itoa(repo) + " " + strconv.Itoa(int(s)) + " " + name)
+	return kit.ItemID(strconv.Itoa(repo) + " " + strconv.Itoa(int(s)) + " " + strconv.Quote(name))
 }
