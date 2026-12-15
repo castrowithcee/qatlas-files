@@ -22,6 +22,7 @@ type section struct {
 var register = []section{
 	{name: "basics", run: sectionBasics},
 	{name: "git", run: sectionGit},
+	{name: "git-hosts", hosts: true, run: sectionGitHosts},
 	{name: "hosts", hosts: true, run: sectionHosts},
 	{name: "ssh", hosts: true, run: sectionSSH},
 	{name: "sftp", hosts: true, run: sectionSFTP},
