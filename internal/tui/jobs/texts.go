@@ -54,6 +54,7 @@ const (
 	textNoSpace    kit.TextID = "jobs.why.nospace"
 	textNotEmpty   kit.TextID = "jobs.why.notempty"
 	textExists     kit.TextID = "jobs.why.exists"
+	textNoGit      kit.TextID = "jobs.why.nogit"
 	textNoOrigin   kit.TextID = "jobs.why.noorigin"
 	textUndone     kit.TextID = "jobs.why.undone"
 	textBusy       kit.TextID = "jobs.why.busy"
@@ -117,6 +118,7 @@ func english() map[kit.TextID]string {
 		textNoSpace:    "There is no space left at the destination.",
 		textNotEmpty:   "The folder got new entries meanwhile, so it stays.",
 		textExists:     "The name is taken.",
+		textNoGit:      "The host has no git.",
 		textNoOrigin:   "The trash does not say where it was.",
 		textUndone:     "It was undone, so it cannot go on.",
 		textBusy:       "The operation still runs.",
@@ -169,6 +171,7 @@ func german() map[kit.TextID]string {
 		textNoSpace:    "Am Ziel ist kein Platz mehr frei.",
 		textNotEmpty:   "Der Ordner hat inzwischen neue Einträge und bleibt deshalb.",
 		textExists:     "Der Name ist belegt.",
+		textNoGit:      "Auf dem Host fehlt git.",
 		textNoOrigin:   "Der Papierkorb nennt die Herkunft nicht.",
 		textUndone:     "Er wurde rückgängig gemacht und kann deshalb nicht weitergehen.",
 		textBusy:       "Die Operation läuft noch.",

@@ -29,6 +29,12 @@ type FormPrompt struct {
 	Follow func(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]kit.FormValue
 	// Note says something about fields that stops no yes, by field.
 	Note func(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]string
+	// Change answers a change of the values with new texts for some fields, such as a name that follows from another
+	// field. It runs on the event loop, before Check.
+	Change func(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]string
+	// Offer, where not nil, hears what the clipboard of the terminal holds, if the terminal tells, and answers as
+	// Change does.
+	Offer func(clipboard string, values map[kit.FieldID]kit.FormValue) map[kit.FieldID]string
 	// Replace is how many characters at the start of the first field the first typed text replaces, such as a file
 	// name before its ending. The cursor stands behind them.
 	Replace int
@@ -73,7 +79,29 @@ func (s *Shell) AskForm(p FormPrompt) tea.Cmd {
 			o.Act(ActRight)
 		}
 	}
+	if p.Offer != nil {
+		return tea.Batch(o.changed(), tea.ReadClipboard)
+	}
 	return o.changed()
+}
+
+// offer hands the clipboard to the prompt.
+func (o *formOverlay) offer(clipboard string) tea.Cmd {
+	if o.prompt.Offer == nil || clipboard == "" {
+		return nil
+	}
+	o.set(o.prompt.Offer(clipboard, o.Values()))
+	return o.changed()
+}
+
+func (o *formOverlay) set(texts map[kit.FieldID]string) {
+	for id, text := range texts {
+		v := o.Values()[id]
+		if v.Text != text {
+			v.Text = text
+			_ = o.SetValue(id, v) // only a mistake in the prompt names a field it lacks
+		}
+	}
 }
 
 // replace deletes what the first typed or pasted text replaces.
@@ -142,6 +170,9 @@ func (o *formOverlay) changed() tea.Cmd {
 		for id, v := range o.prompt.Follow(o.Values()) {
 			_ = o.SetValue(id, v) // the prompt knows its own fields
 		}
+	}
+	if o.prompt.Change != nil {
+		o.set(o.prompt.Change(o.Values()))
 	}
 	o.check()
 	return o.suggest()

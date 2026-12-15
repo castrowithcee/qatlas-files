@@ -24,6 +24,14 @@ keywords: [Git, Projekt, Branch, Anheften, Dateien, Spalten, Sortieren, Auswahl,
 - {folder.pin} heftet das Projekt des Ordners unter einem Namen an oder benennt es um und zeigt die Repositorys darin. {folder.unpin} löst es und lässt die Dateien unberührt.
 - qfiles bietet einmal an, ein gefundenes Projekt anzuheften. {settings} schaltet das ab.
 
+# Ein Repository klonen
+
+- {clone} klont ein Git-Repository auf den Host dieses Ordners. Füge die URL ein: `https://`, `ssh://` oder `user@host:pfad`.
+- Der Ordner kommt aus {settings}, der Name aus der URL. Beides lässt sich ändern, und Vorhandenes wird nie ersetzt.
+- Geklont wird als Job im Hintergrund. Danach ist das Projekt angeheftet und öffnet sich in einem neuen Tab. Nach einem Abbruch bleibt nichts zurück.
+- Ein Passwort in der URL gilt nur für dieses Klonen. qfiles zeigt und speichert es nicht. Muss Git danach fragen, klone in einer Shell.
+- Submodule werden nicht geholt.
+
 # Auswählen
 
 - {toggle} oder ein Klick auf das Kästchen wählt einen Eintrag aus. Die Auswahl bleibt, wenn du den Ordner wechselst.
