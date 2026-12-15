@@ -49,6 +49,9 @@ func texts() i18n.Catalogs[kit.TextID] {
 	for lang, preview := range viewer.Texts() {
 		maps.Copy(out[lang], preview)
 	}
+	for lang, content := range contentTexts() {
+		maps.Copy(out[lang], content)
+	}
 	return out
 }
 

@@ -1,8 +1,8 @@
 ---
 title: Finding files
 order: 3
-keywords: [find, search, fuzzy, name, ignored, hidden]
-screens: [search]
+keywords: [find, search, fuzzy, name, ignored, hidden, text, content, grep, regular expression]
+screens: [search, grep]
 ---
 # Finding by name
 
@@ -21,3 +21,16 @@ screens: [search]
 - {search.hidden} takes entries whose name begins with a dot.
 - {search.all} takes what Git ignores, as well as `.git`, `node_modules` and similar folders. Git has to be on the host for the first.
 - Links show, but qfiles never follows them. It searches at most a million entries and says so when there are more.
+
+# Finding text in files
+
+- {search.content} in a folder asks for a text and finds it in the files below. Every line with a match shows under the name of its file.
+- The options take a regular expression, tell large letters from small ones and take only whole words. The search can stay with some files: `*.conf *.yaml` takes those, `!old*` leaves files out, and a pattern with a `/` is for the path below the folder.
+- {enter} opens the file in a new tab at the match. {search} changes the search, and {back} stops it. What was found by then stays.
+- Files with other content than text are left out, as are lines of more than a megabyte. The search stops after 10,000 matches.
+
+# What searches
+
+- qfiles takes `rg` where the host has it, as the line under the text says. Without it, qfiles searches the files of this device itself, and on other hosts `grep` does. No file is copied to this device for a search.
+- For plain text all three find the same, except that `grep` reads a file only up to a match in a line that is not UTF-8.
+- Regular expressions differ. qfiles and `rg` know `\d` for a digit and `.*?` for the shortest match. `grep` follows the extended POSIX syntax: write `[0-9]` there, and expect the longest match. None of them looks over the end of a line. References such as `\1` work only with `grep`.

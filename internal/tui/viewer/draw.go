@@ -94,7 +94,7 @@ func (p *pager) drawLine(styles kit.Styles, at row, rows int) []string {
 		width = room
 	}
 	start := p.ex.Start + int64(line.Start)
-	paint := painter{matches: p.needle.All(text), current: excerpt.Span{Start: p.match.Start - start, End: p.match.End - start}}
+	paint := p.painter(text, start)
 	if int(line.Row) < len(p.colors) {
 		paint.colors = p.colors[line.Row]
 	}
@@ -203,7 +203,7 @@ func (p *pager) drawHex(styles kit.Styles) []string {
 		reach := int64(p.needle.Reach())
 		from, to := max(at-p.ex.Start-reach, 0), min(at+per-p.ex.Start+reach, int64(len(p.ex.Data)))
 		begin := p.ex.Start + from
-		paint := painter{matches: p.needle.All(p.ex.Data[from:to]), current: excerpt.Span{Start: p.match.Start - begin, End: p.match.End - begin}}
+		paint := p.painter(p.ex.Data[from:to], begin)
 		bytes, chars := segments{styles: styles}, segments{styles: styles}
 		for i, b := range data {
 			style := paint.style(int(at-begin)+i, 0)
@@ -222,6 +222,15 @@ func (p *pager) drawHex(styles kit.Styles) []string {
 		}
 		line := styles.Render(kit.StyleHint, fmt.Sprintf("%0*x", address, at)) + " " + bytes.end()
 		out = append(out, kit.Pad(line, hexWidth(per, address)-int(per))+chars.end())
+	}
+	return out
+}
+
+// painter is for data that begins at start in the file. A match that came from elsewhere shows without a needle.
+func (p *pager) painter(data []byte, start int64) painter {
+	out := painter{matches: p.needle.All(data), current: excerpt.Span{Start: p.match.Start - start, End: p.match.End - start}}
+	if p.needle == nil && p.match.End > p.match.Start && out.current.End > 0 && out.current.Start < int64(len(data)) {
+		out.matches = []excerpt.Span{out.current}
 	}
 	return out
 }

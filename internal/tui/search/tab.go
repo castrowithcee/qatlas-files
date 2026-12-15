@@ -56,7 +56,7 @@ type Tab struct {
 	stopped bool
 
 	previews bool
-	preview  viewer.Preview
+	preview  aside
 	width    int
 }
 
@@ -89,8 +89,11 @@ type tick struct{ reads int }
 func (t *Tab) open() tea.Cmd {
 	ctx, stop := context.WithCancel(context.Background())
 	t.stopReading, t.err = stop, nil
-	at, connect := t.at, t.opts.Connect
-	return t.shell.For(t, func() tea.Msg {
+	return t.shell.For(t, openRoot(ctx, t.opts.Connect, t.at))
+}
+
+func openRoot(ctx context.Context, connect func(context.Context, string) (fsys.FS, error), at fsys.Location) tea.Cmd {
+	return func() tea.Msg {
 		files, err := connect(ctx, at.Host)
 		if err == nil && !path.IsAbs(at.Path) {
 			var home string
@@ -98,7 +101,7 @@ func (t *Tab) open() tea.Cmd {
 			at.Path = path.Join(home, at.Path)
 		}
 		return opened{files, at.Path, err}
-	})
+	}
 }
 
 // again reads the tree anew.
@@ -285,22 +288,9 @@ func (t *Tab) key(msg tea.KeyPressMsg) tea.Cmd {
 }
 
 func (t *Tab) act(id kit.ActionID) tea.Cmd {
-	page := max(t.list.height-1, 1)
 	switch id {
 	case tui.ActEnter:
 		return t.openMarked()
-	case tui.ActUp:
-		t.list.move(-1)
-	case tui.ActDown:
-		t.list.move(1)
-	case tui.ActPageUp:
-		t.list.move(-page)
-	case tui.ActPageDown:
-		t.list.move(page)
-	case tui.ActFirst:
-		t.list.move(-len(t.list.rows))
-	case tui.ActLast:
-		t.list.move(len(t.list.rows))
 	case tui.ActNext, tui.ActPrevious:
 		t.typing = !t.typing
 	case kit.ActionSearch:
@@ -312,6 +302,8 @@ func (t *Tab) act(id kit.ActionID) tea.Cmd {
 			return nil
 		}
 		t.typing = false
+	default:
+		t.list.act(id)
 	}
 	return nil
 }
@@ -363,8 +355,8 @@ func (t *Tab) mouse(r kit.MouseResult) tea.Cmd {
 }
 
 // columns are the widths of the list and of the preview, 0 where it does not show.
-func (t *Tab) columns(width int) (list, preview int) {
-	if t.previews && width >= previewFrom {
+func columns(width int, previews bool) (list, preview int) {
+	if previews && width >= previewFrom {
 		preview = width * 2 / 5
 		return width - preview - 1, preview
 	}
@@ -374,7 +366,7 @@ func (t *Tab) columns(width int) (list, preview int) {
 // look lets the preview follow the marked result.
 func (t *Tab) look() tea.Cmd {
 	r, ok := t.list.marked()
-	if _, width := t.columns(t.width); !ok || width == 0 {
+	if _, width := columns(t.width, t.previews); !ok || width == 0 {
 		t.preview.Clear()
 		return nil
 	}
@@ -396,19 +388,28 @@ func (t *Tab) Draw(r tui.Room) (string, []kit.Target) {
 		}
 		return strings.Join(lines[:min(len(lines), r.Height)], "\n"), targets
 	}
-	width, preview := t.columns(r.Width)
+	width, preview := columns(r.Width, t.previews)
 	height := max(r.Height-len(lines), 1)
 	rows, inner := t.list.draw(r.Styles, width, height)
 	targets = append(targets, kit.OffsetTargets(inner, 0, len(lines))...)
-	if preview == 0 {
-		return strings.Join(append(lines, rows...), "\n"), targets
+	return strings.Join(append(lines, t.preview.beside(r.Styles, t.shell, rows, width, preview, height)...), "\n"), targets
+}
+
+// aside is the preview beside the rows of a list.
+type aside struct{ viewer.Preview }
+
+// beside puts the preview in width cells, 0 for none, next to rows of the width list.
+func (a *aside) beside(styles kit.Styles, s *tui.Shell, rows []string, list, width, height int) []string {
+	if width == 0 {
+		return rows
 	}
-	beside := t.preview.Draw(r.Styles, t.shell.Text(), t.shell.Hosts(), preview-1, height)
+	beside := a.Draw(styles, s.Text(), s.Hosts(), width-1, height)
 	border := "│"
-	if r.Styles.Charset() == kit.CharsetASCII {
+	if styles.Charset() == kit.CharsetASCII {
 		border = "|"
 	}
-	for y := range height {
+	lines := make([]string, height)
+	for y := range lines {
 		left, right := "", ""
 		if y < len(rows) {
 			left = rows[y]
@@ -416,9 +417,9 @@ func (t *Tab) Draw(r tui.Room) (string, []kit.Target) {
 		if y < len(beside) {
 			right = beside[y]
 		}
-		lines = append(lines, kit.Pad(left, width)+r.Styles.Render(kit.StyleHint, border)+" "+right)
+		lines[y] = kit.Pad(left, list) + styles.Render(kit.StyleHint, border) + " " + right
 	}
-	return strings.Join(lines, "\n"), targets
+	return lines
 }
 
 // state is the line under the query: how many results there are and how much of the tree was read.

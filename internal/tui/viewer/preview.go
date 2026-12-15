@@ -42,6 +42,7 @@ type subject struct {
 	host, path string
 	size       int64
 	modified   time.Time
+	match      excerpt.Span
 }
 
 // content is what was read: a part of a file, or the entries of a folder.
@@ -73,7 +74,12 @@ func (p *Preview) Clear() bool {
 // Show returns the command that reads the entry info at the place loc, or nil where it shows already. Its message is
 // a Previewed. What is neither a file nor a folder is never opened.
 func (p *Preview) Show(files fsys.FS, loc fsys.Location, info fsys.Info) tea.Cmd {
-	now := subject{loc.Host, loc.Path, info.Size, info.ModTime}
+	return p.ShowMatch(files, loc, info, excerpt.Span{})
+}
+
+// ShowMatch is Show for the part of a file around m.
+func (p *Preview) ShowMatch(files fsys.FS, loc fsys.Location, info fsys.Info, m excerpt.Span) tea.Cmd {
+	now := subject{loc.Host, loc.Path, info.Size, info.ModTime, m}
 	if now == p.shown {
 		return nil
 	}
@@ -94,7 +100,7 @@ func (p *Preview) Show(files fsys.FS, loc fsys.Location, info fsys.Info) tea.Cmd
 			case <-time.After(previewPause):
 			}
 		}
-		return Previewed{asked, peek(ctx, files, loc.Path, info.Mode)}
+		return Previewed{asked, peek(ctx, files, loc.Path, info.Mode, m)}
 	}
 }
 
@@ -106,8 +112,8 @@ func (p *Preview) Take(msg Previewed) {
 	}
 }
 
-// peek reads the start of what name leads to.
-func peek(ctx context.Context, files fsys.FS, name string, mode fs.FileMode) content {
+// peek reads the start of what name leads to, or the part around m.
+func peek(ctx context.Context, files fsys.FS, name string, mode fs.FileMode, m excerpt.Span) content {
 	if mode.Type() == fs.ModeSymlink {
 		info, err := files.Stat(ctx, name)
 		if err != nil {
@@ -121,13 +127,21 @@ func peek(ctx context.Context, files fsys.FS, name string, mode fs.FileMode) con
 	case !mode.IsRegular():
 		return content{}
 	}
-	ex, err := excerpt.Source{Files: files, Path: name}.Head(ctx, previewSize)
+	source := excerpt.Source{Files: files, Path: name}
+	read := func() (*excerpt.Excerpt, error) { return source.Head(ctx, previewSize) }
+	if m.Start > 0 {
+		read = func() (*excerpt.Excerpt, error) { return source.Around(ctx, m.Start) }
+	}
+	ex, err := read()
 	if err != nil {
 		return content{err: err}
 	}
 	page := pager{ex: ex, hex: excerpt.Binary(ex.Data)}
 	if !page.hex {
 		page.colors = colors.Highlight(name, string(ex.Data))
+	}
+	if page.holds(m.Start) && m != (excerpt.Span{}) {
+		page.toMatch(m)
 	}
 	return content{page: page}
 }

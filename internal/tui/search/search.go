@@ -14,8 +14,11 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
 
-// Kind is the kind of this tab.
-const Kind tui.Kind = "search"
+// Kind is the kind of the tab that finds names, and ContentKind that of the one that finds text in files.
+const (
+	Kind        tui.Kind = "search"
+	ContentKind tui.Kind = "grep"
+)
 
 //go:embed help
 var helpFiles embed.FS
@@ -34,6 +37,7 @@ const (
 	actHidden   kit.ActionID = "search.hidden"
 	actAll      kit.ActionID = "search.all"
 	actPreview  kit.ActionID = "search.preview"
+	actContent  kit.ActionID = "search.content"
 )
 
 // Area returns the area.
@@ -43,8 +47,11 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: "◎", Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
 				tab := newTab(s, o, fsys.Location{Host: t.Host, Path: t.Path})
 				return tab, tab.open()
+			}}, {Kind: ContentKind, Name: textContentName, Icon: "◉", Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
+				tab := newContentTab(s, o, fsys.Location{Host: t.Host, Path: t.Path})
+				return tab, tea.Batch(tab.open(), tab.ask())
 			}}},
-			Actions: actions(s, o),
+			Actions: append(actions(s, o), contentActions(s, o)...),
 			Texts:   texts(),
 			Help:    tui.HelpPages(helpFiles),
 		}
@@ -79,6 +86,41 @@ func actions(s *tui.Shell, o Options) []tui.Action {
 		add(letter(actAll, "a", textAll), "find ignored entries", 6, 5, textExplainAll, func(t *Tab) tea.Cmd { t.all = !t.all; return t.read() }),
 		add(letter(actPreview, "p", textPreview), "preview of results", 5, 6, textExplainPreview, func(t *Tab) tea.Cmd { t.previews = !t.previews; return nil }),
 		add(tui.Standard(kit.ActionReload), "search again", 4, 6, textExplainReload, (*Tab).again),
+	}
+}
+
+func contentActions(s *tui.Shell, o Options) []tui.Action {
+	letter := func(id kit.ActionID, key string, help, explain kit.TextID, pages ...tui.Kind) kit.Action {
+		a := kit.Action{ID: id, Level: kit.LevelLetter, DefaultKeys: []string{key}, Help: help, Explain: explain}
+		for _, page := range pages {
+			a.Pages = append(a.Pages, string(page))
+		}
+		return a
+	}
+	add := func(a kit.Action, command string, button, priority int, run func(*contentTab) tea.Cmd) tui.Action {
+		return tui.Action{Action: a, Command: command, Does: kit.CommandDo, Button: button, Priority: priority,
+			Run: func(t tui.Tab) tea.Cmd { return run(t.(*contentTab)) }}
+	}
+	inFolder := add(letter(actInFolder, "O", textInFolder, textExplainInFolder, ContentKind), "show in folder", 8, 3, (*contentTab).showInFolder)
+	inFolder.Ready = func(t tui.Tab) kit.TextID {
+		if _, _, ok := t.(*contentTab).target(); !ok {
+			return textNoResult
+		}
+		return ""
+	}
+	reload := tui.Standard(kit.ActionReload, ContentKind)
+	reload.Explain = textExplainAgain
+	return []tui.Action{
+		{Action: letter(actContent, "E", textContent, textExplainContent, o.Folder, Kind), Command: "find text in files", Does: kit.CommandGo, Button: 5, Priority: 2,
+			Run: func(t tui.Tab) tea.Cmd {
+				at := t.Info().Target
+				return s.Open(tui.Target{Kind: ContentKind, Host: at.Host, Path: at.Path}, tui.InNewTab)
+			}},
+		inFolder,
+		add(letter(actHidden, ".", kit.TextFileHidden, textExplainHidden, ContentKind), "find hidden entries", 7, 5, func(t *contentTab) tea.Cmd { t.hidden = !t.hidden; return t.again() }),
+		add(letter(actAll, "a", textAll, textExplainAll, ContentKind), "find ignored entries", 6, 5, func(t *contentTab) tea.Cmd { t.all = !t.all; return t.again() }),
+		add(letter(actPreview, "p", textPreview, textExplainPreview, ContentKind), "preview of results", 5, 6, func(t *contentTab) tea.Cmd { t.previews = !t.previews; return nil }),
+		add(reload, "search again", 4, 6, (*contentTab).again),
 	}
 }
 
