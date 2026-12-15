@@ -2,7 +2,6 @@ package folder
 
 import (
 	"context"
-	"fmt"
 	"io/fs"
 	"path"
 	"slices"
@@ -12,6 +11,7 @@ import (
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/tui/fileinfo"
 )
 
 // The list of the kit takes no backslash in a name, since it parts paths on Windows. A name shows "⧵" for it, and
@@ -41,14 +41,14 @@ func join(names []string) string {
 
 // entry is info as the list shows it.
 func entry(info fsys.Info, me user) kit.FileEntry {
-	e := kit.FileEntry{Name: nameShown.Replace(info.Name), Kind: kindOf(info.Mode), LinkTarget: info.Link, Size: -1, Unreadable: info.NameOnly}
+	e := kit.FileEntry{Name: nameShown.Replace(info.Name), Kind: fileinfo.Kind(info.Mode), LinkTarget: info.Link, Size: -1, Unreadable: info.NameOnly}
 	if info.NameOnly {
 		return e
 	}
 	if info.Mode.IsRegular() {
 		e.Size = info.Size
 	}
-	e.Rights, e.Owner, e.Group = rights(info.Mode), owner(info), group(info)
+	e.Rights, e.Owner, e.Group = fileinfo.Rights(info.Mode), fileinfo.Owner(info), fileinfo.Group(info)
 	if !info.ModTime.IsZero() {
 		e.Modified = info.ModTime.Local()
 	}
@@ -56,44 +56,6 @@ func entry(info fsys.Info, me user) kit.FileEntry {
 		e.Mark = kit.FileMark{Sign: "r", Style: kit.StyleWarn}
 	}
 	return e
-}
-
-func kindOf(mode fs.FileMode) kit.FileKind {
-	switch mode.Type() {
-	case fs.ModeDir:
-		return kit.FileDir
-	case fs.ModeSymlink:
-		return kit.FileLink
-	}
-	return kit.FileRegular
-}
-
-// rights writes the permissions as ls does.
-func rights(mode fs.FileMode) string {
-	out := []byte(mode.Perm().String()[1:])
-	special := func(bit fs.FileMode, at int, set, unset byte) {
-		switch {
-		case mode&bit == 0:
-		case out[at] == 'x':
-			out[at] = set
-		default:
-			out[at] = unset
-		}
-	}
-	special(fs.ModeSetuid, 2, 's', 'S')
-	special(fs.ModeSetgid, 5, 's', 'S')
-	special(fs.ModeSticky, 8, 't', 'T')
-	return string(out)
-}
-
-func owner(info fsys.Info) string { return nameOr(info.User, info.UID) }
-func group(info fsys.Info) string { return nameOr(info.Group, info.GID) }
-
-func nameOr(name string, id int) string {
-	if name == "" {
-		return strconv.Itoa(id)
-	}
-	return name
 }
 
 // user is who the rights on a host count for.
@@ -141,16 +103,4 @@ func (u user) readOnly(info fsys.Info) bool {
 		bit = 0o020
 	}
 	return info.Mode&bit == 0
-}
-
-// bytes writes n with a binary unit, as the list does.
-func bytes(n int64) string {
-	if n < 1024 {
-		return fmt.Sprintf("%d B", n)
-	}
-	size, units := float64(n)/1024, []string{"KiB", "MiB", "GiB", "TiB", "PiB"}
-	for size >= 1024 && len(units) > 1 {
-		size, units = size/1024, units[1:]
-	}
-	return fmt.Sprintf("%.1f %s", size, units[0])
 }
