@@ -64,12 +64,18 @@ func rules() []archtest.Rule {
 
 // exceptions lists each use outside the owners with its reason.
 func exceptions() []archtest.Exception {
-	const reason = "the manpage generator writes the pages into a directory of this device"
+	const manpage = "the manpage generator writes the pages into a directory of this device"
+	const golden = "the test support compares screens with the golden files of the repository"
 	var out []archtest.Exception
-	for _, item := range []string{"os.MkdirTemp", "os.ReadFile", "os.RemoveAll"} {
-		out = append(out, archtest.Exception{Rule: "files-only-through-fsys", File: "internal/cli/manpage.go", Item: item, Reason: reason})
+	add := func(file, reason string, items ...string) {
+		for _, item := range items {
+			out = append(out, archtest.Exception{Rule: "files-only-through-fsys", File: file, Item: item, Reason: reason})
+		}
 	}
-	return append(out, archtest.Exception{Rule: "files-only-through-fsys", File: "internal/cli/manpage_tree.go", Item: "os.WriteFile", Reason: reason})
+	add("internal/cli/manpage.go", manpage, "os.MkdirTemp", "os.ReadFile", "os.RemoveAll")
+	add("internal/cli/manpage_tree.go", manpage, "os.WriteFile")
+	add("internal/tui/tuitest/tuitest.go", golden, "os.MkdirAll", "os.ReadFile", "os.WriteFile")
+	return out
 }
 
 func TestArchitecture(t *testing.T) {

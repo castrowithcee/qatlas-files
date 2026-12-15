@@ -14,7 +14,7 @@ import (
 func run(t *testing.T, args ...string) (int, string, string) {
 	t.Helper()
 	var out, errOut bytes.Buffer
-	code := Run(args, &out, &errOut)
+	code := Run(args, &out, &errOut, nil)
 	return code, out.String(), errOut.String()
 }
 
@@ -40,9 +40,40 @@ func TestHelp(t *testing.T) {
 	}
 }
 
-func TestUnknownCommandIsUsageError(t *testing.T) {
-	if code, _, _ := run(t, "nope"); code != 2 {
-		t.Fatalf("code %d, want 2", code)
+func TestPlaceOpensTheInterface(t *testing.T) {
+	dir := t.TempDir()
+	t.Chdir(dir)
+	here, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		args       []string
+		code       int
+		host, path string
+	}{
+		{nil, 0, "", here},
+		{[]string{"sub/../file"}, 0, "", filepath.Join(here, "file")},
+		{[]string{"/etc"}, 0, "", "/etc"},
+		{[]string{"./a:b"}, 0, "", filepath.Join(here, "a:b")},
+		{[]string{"/a:b"}, 0, "", "/a:b"},
+		{[]string{"web1:/srv"}, 0, "web1", "/srv"},
+		{[]string{"root@web1:"}, 0, "root@web1", ""},
+		{[]string{"[::1]:logs"}, 0, "::1", "logs"},
+		{[]string{"--", "-oProxyCommand=x:/"}, 2, "", ""},
+		{[]string{":x"}, 2, "", ""},
+		{[]string{"a", "b"}, 2, "", ""},
+	} {
+		var out, errOut bytes.Buffer
+		var host, path string
+		opened := false
+		code := Run(c.args, &out, &errOut, func(h, p string) error { host, path, opened = h, p, true; return nil })
+		if code != c.code || opened != (c.code == 0) || host != c.host || path != c.path {
+			t.Errorf("%q: code %d, opened %v, host %q, path %q, stderr %q", c.args, code, opened, host, path, errOut.String())
+		}
+	}
+	if code, _, errOut := run(t, "/etc"); code != 2 || !strings.Contains(errOut, "terminal") {
+		t.Errorf("without a terminal: code %d, stderr %q", code, errOut)
 	}
 }
 

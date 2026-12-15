@@ -1,0 +1,24 @@
+qfiles  ╔═ Commands ═══════════════════════════════════════════════════╗b1: note
+   ◆ one║ : tab_                                                       ║        
+────────║                                                              ║────────
+        ║ > go tabs            Lists all open tabs to…              F3 ║e edit ]
+note /et║   do new tab         Opens the marked entry…               t ║        
+        ║   do close tab       Closes the tab and ask…          ctrl+] ║        
+        ║   do previous tab    Switches to the tab on…       ctrl+pgup ║        
+        ║   do next tab        Switches to the tab on…     ctrl+pgdown ║        
+        ║   do move tab left   Moves the tab one plac…  alt+shift+left ║        
+        ║   do move tab right  Moves the tab one plac… alt+shift+right ║        
+        ║                                                              ║        
+        ║ enter open or confirm  esc back                              ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+k actions  ? help  q quit  ctrl+] close tab  F3 all tabs  ctrl+pgup previous tab

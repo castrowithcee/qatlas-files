@@ -1,0 +1,262 @@
+package tui
+
+import (
+	"strings"
+
+	tea "charm.land/bubbletea/v2"
+
+	kit "github.com/castrowithcee/qatlas-kit/tui"
+)
+
+// minWidth and minHeight are the smallest terminal the frame is drawn in.
+const (
+	minWidth  = 40
+	minHeight = 10
+)
+
+// Model is the Shell as Bubble Tea runs it. Every message ends in one drawing that keeps its click targets, so a
+// click always meets the screen the person sees.
+type Model struct{ s *Shell }
+
+// New builds the interface for a terminal. Run does the rest; tests drive the Model themselves.
+func New(opts Options, term Terminal) (Model, error) {
+	s, err := newShell(opts, term)
+	return Model{s}, err
+}
+
+// Attach names the function that hands messages of background work to the event loop.
+func (m Model) Attach(send func(tea.Msg)) { m.s.send = send }
+
+// Close releases the tabs and everyone who still waits for an answer. Nothing may run after it.
+func (m Model) Close() {
+	close(m.s.ended)
+	for _, t := range m.s.tabs {
+		t.tab.Close()
+	}
+}
+
+func (m Model) Init() tea.Cmd {
+	return tea.Batch(m.s.askColors(), m.s.Open(m.s.opts.Start, InNewTab))
+}
+
+func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	cmd := m.s.handle(msg)
+	m.s.draw()
+	return m, cmd
+}
+
+func (m Model) View() tea.View {
+	v := tea.NewView(m.s.view)
+	v.AltScreen = true
+	if m.s.prefs.MouseEnabled {
+		v.MouseMode = tea.MouseModeCellMotion
+	}
+	return v
+}
+
+func (s *Shell) handle(msg tea.Msg) tea.Cmd {
+	switch msg := msg.(type) {
+	case kit.InputBatch:
+		var cmds []tea.Cmd
+		for _, one := range msg {
+			cmds = append(cmds, s.handle(one))
+		}
+		return tea.Batch(cmds...)
+	case tea.WindowSizeMsg:
+		s.width, s.height = msg.Width, msg.Height
+	case tea.ForegroundColorMsg:
+		s.fg = kit.ColorOf(msg.Color)
+		s.restyle()
+	case tea.BackgroundColorMsg:
+		s.bg = kit.ColorOf(msg.Color)
+		s.restyle()
+	case tabMsg:
+		for _, t := range s.tabs {
+			if t.tab == msg.tab {
+				return t.tab.Update(msg.msg)
+			}
+		}
+	case *askMsg:
+		s.takeAsk(msg)
+	case withdrawMsg:
+		s.withdraw(msg.open.shown)
+	case tea.KeyPressMsg:
+		return s.key(msg)
+	case tea.PasteMsg:
+		return s.paste(msg)
+	case tea.MouseMsg:
+		return s.mouseEvent(msg)
+	}
+	return nil
+}
+
+func (s *Shell) key(msg tea.KeyPressMsg) tea.Cmd {
+	s.sel.Clear()
+	s.message = nil
+	// ctrl+c works under every prompt, so nothing a host asks can hold the person.
+	if s.keys.Is(msg, kit.ActionForceQuit, kit.InputText) {
+		return s.requestQuit()
+	}
+	if o := s.top(); o != nil {
+		// Nobody answers a question the terminal has no room to show.
+		if s.tooSmall() {
+			return nil
+		}
+		return o.key(msg)
+	}
+	if id, ok := s.page().Match(msg, s.input()); ok {
+		if _, registered := s.action(id); registered {
+			return s.run(id)
+		}
+	}
+	return s.toTab(msg)
+}
+
+func (s *Shell) paste(msg tea.PasteMsg) tea.Cmd {
+	if o := s.top(); o != nil {
+		if !s.tooSmall() {
+			o.paste(msg.Content)
+		}
+		return nil
+	}
+	return s.toTab(msg)
+}
+
+// input says whether keys type text in the active tab.
+func (s *Shell) input() kit.InputFocus {
+	if t := s.Active(); t != nil {
+		return t.Input()
+	}
+	return kit.InputNavigation
+}
+
+// mouseEvent reads the selection of text first: it holds a press back until the release shows whether it was a
+// click or a drag.
+func (s *Shell) mouseEvent(msg tea.MouseMsg) tea.Cmd {
+	if text, copied := s.sel.Mouse(s.mouse, msg); copied {
+		return s.Copy(text)
+	}
+	if _, ok := msg.(tea.MouseClickMsg); ok && s.sel.Holds() {
+		return nil
+	}
+	if click, ok := s.sel.Replay(); ok {
+		msg = click
+	}
+	o := s.top()
+	if o == nil {
+		if req := s.docs.Drag(s.mouse, msg); req.Kind != kit.DocTabNone {
+			return s.tabRequest(req)
+		}
+	}
+	r := s.mouse.Handle(msg)
+	if !r.Handled {
+		return nil
+	}
+	if _, wheel := msg.(tea.MouseWheelMsg); wheel {
+		return s.wheel(o, r)
+	}
+	s.message = nil
+	if o != nil {
+		return o.click(r)
+	}
+	return s.click(r)
+}
+
+func (s *Shell) wheel(o overlay, r kit.MouseResult) tea.Cmd {
+	switch {
+	case o != nil:
+		o.Wheel(r.WheelSteps)
+		return nil
+	case r.Zone == kit.ZoneDocTabs:
+		return s.tabRequest(s.docs.Wheel(r.WheelSteps))
+	}
+	return s.toTab(r)
+}
+
+// click runs what the mouse hit exactly as its key would.
+func (s *Shell) click(r kit.MouseResult) tea.Cmd {
+	if req, ok := s.docs.Click(r); ok {
+		if s.docs.ChoiceOpen() {
+			return s.show(tabsOverlay{s.docs, s}, nil)
+		}
+		return s.tabRequest(req)
+	}
+	if r.Action != "" && r.Item == "" {
+		return s.run(r.Action)
+	}
+	return s.toTab(r)
+}
+
+func (s *Shell) tooSmall() bool { return s.width < minWidth || s.height < minHeight }
+
+// draw draws the screen once. The mouse map is off where the mouse is switched off and where the terminal is too
+// small.
+func (s *Shell) draw() {
+	if s.tooSmall() {
+		s.view, s.mouse = s.text.Lookup(textTooSmall), kit.NewMouseMap(nil, false)
+		return
+	}
+	s.syncTabs()
+	spec := kit.FrameSpec{
+		Width: s.width, Height: s.height, FooterRows: s.prefs.FooterRows, Product: s.text.Lookup(textProduct),
+		Status: s.marks(), DocTabs: s.docs, Input: s.input(), Message: s.message, Footer: s.hints(), Bar: s.buttons(),
+	}
+	frame := kit.NewFrame(s.page(), s.text)
+	room := frame.Workspace(spec)
+	var inner []kit.Target
+	if t := s.Active(); t != nil {
+		spec.Workspace, inner = t.Draw(Room{Styles: s.styles, Width: room.Width, Height: room.Height})
+	} else {
+		spec.Workspace = strings.Join([]string{"", s.text.Lookup(textEmpty)}, "\n")
+	}
+	view, targets := frame.Render(s.styles, spec)
+	targets = append(targets, kit.OffsetTargets(inner, room.X, room.Y)...)
+	if o := s.top(); o != nil {
+		view, targets = s.drawOver(o, spec, view)
+	}
+	s.view = s.styles.Paint(view, s.width, s.height)
+	s.mouse = kit.NewMouseMap(targets, s.prefs.MouseEnabled)
+}
+
+// drawOver draws o over the screen, or in place of the tab where the terminal is too small for that.
+func (s *Shell) drawOver(o overlay, spec kit.FrameSpec, screen string) (string, []kit.Target) {
+	whole := kit.Rect{Width: s.width, Height: s.height}
+	if view, targets, ok := o.Overlay(s.styles, screen, s.width, s.height, whole); ok {
+		return view, targets
+	}
+	spec.Footer, spec.Input, spec.Message, spec.Bar = o.Hints(), o.Input(), nil, nil
+	frame := kit.NewFrame(s.page(), s.text)
+	room := frame.Workspace(spec)
+	var inner []kit.Target
+	spec.Workspace, inner = o.View(s.styles, room.Width, room.Height)
+	view, targets := frame.Render(s.styles, spec)
+	// The tab line stays visible but takes no click.
+	footer := targets[:0]
+	for _, t := range targets {
+		if t.Action != "" && t.Item == "" && t.Zone == "" {
+			footer = append(footer, t)
+		}
+	}
+	return view, append(footer, kit.OffsetTargets(inner, room.X, room.Y)...)
+}
+
+// marks name the kind and host of the active tab, and say so while the person is root.
+func (s *Shell) marks() []kit.StatusMark {
+	var out []kit.StatusMark
+	if t := s.Active(); t != nil {
+		target := t.Info().Target
+		kind, host := s.text.Lookup(s.kinds[target.Kind].Name), s.hostName(target.Host)
+		out = append(out, kit.StatusMark{Text: kit.Escape(host + ": " + kind), Short: []string{kit.Escape(host)}})
+	}
+	if s.opts.Root {
+		out = append(out, kit.StatusMark{Kind: kit.StatusWarn, Text: s.text.Lookup(textRoot), Short: []string{"root"}, Rank: kit.MarkAlways})
+	}
+	return out
+}
+
+func (s *Shell) hostName(host string) string {
+	if host == "" {
+		return s.text.Lookup(textThisDevice)
+	}
+	return host
+}

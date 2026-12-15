@@ -3,19 +3,20 @@ module github.com/castrowithcee/qatlas-files
 go 1.26.0
 
 require (
+	charm.land/bubbletea/v2 v2.3.0
 	github.com/castrowithcee/qatlas-kit v0.45.0
+	github.com/charmbracelet/x/ansi v0.12.0
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
 	golang.org/x/sys v0.51.0
+	golang.org/x/term v0.49.0
 )
 
 require (
-	charm.land/bubbletea/v2 v2.3.0 // indirect
 	charm.land/lipgloss/v2 v2.1.1 // indirect
 	github.com/bits-and-blooms/bitset v1.24.6 // indirect
 	github.com/charmbracelet/colorprofile v0.4.3 // indirect
 	github.com/charmbracelet/ultraviolet v0.0.0-20261204153200-39a299002c94 // indirect
-	github.com/charmbracelet/x/ansi v0.12.0 // indirect
 	github.com/charmbracelet/x/term v0.2.2 // indirect
 	github.com/charmbracelet/x/termios v0.1.1 // indirect
 	github.com/charmbracelet/x/windows v0.2.2 // indirect
@@ -29,5 +30,4 @@ require (
 	github.com/xo/terminfo v1.0.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/sync v0.24.0 // indirect
-	golang.org/x/term v0.49.0 // indirect
 )
