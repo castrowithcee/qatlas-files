@@ -11,6 +11,9 @@ import (
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/sshkeys"
+	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/vault"
 )
@@ -32,6 +35,9 @@ const (
 // Door opens and locks the vault for the whole interface. An area that needs the vault open calls Need.
 type Door struct {
 	vault *vault.Vault
+	keys  *sshkeys.Keys
+	// files reach this device.
+	files fsys.FS
 	shell *tui.Shell
 	// page is the open tab, nil for none.
 	page *page
@@ -39,8 +45,16 @@ type Door struct {
 	turn chan struct{}
 }
 
-// New returns the Door for v. Its Area belongs to one interface.
-func New(v *vault.Vault) *Door { return &Door{vault: v, turn: make(chan struct{}, 1)} }
+// New returns the Door for v, with the index of its SSH keys and the way to the files of this device. Its Area belongs
+// to one interface.
+func New(v *vault.Vault, index *store.File[store.Keys], files fsys.FS) *Door {
+	d := &Door{vault: v, files: files, turn: make(chan struct{}, 1)}
+	d.keys = sshkeys.New(v, index, d.Need)
+	return d
+}
+
+// Keys are the SSH keys in the vault, for the logins of ssh.
+func (d *Door) Keys() *sshkeys.Keys { return d.keys }
 
 // Area is the area of the vault.
 func (d *Door) Area(s *tui.Shell) tui.Area {
@@ -51,7 +65,7 @@ func (d *Door) Area(s *tui.Shell) tui.Area {
 			d.page = newPage(d)
 			return d.page, d.page.load()
 		}}},
-		Actions: d.actions(),
+		Actions: append(d.actions(), d.keyActions()...),
 		Mark:    d.mark,
 		Texts:   texts(),
 		Help:    tui.HelpPages(helpFiles),

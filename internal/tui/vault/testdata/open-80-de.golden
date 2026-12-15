@@ -2,12 +2,12 @@ qfiles                                      dieses Gerät: Tresor  ● Tresor of
    ▤ srv ×  [■ Tresor ×]  ▾                                                     
 ────────────────────────────────────────────────────────────────────────────────
    [ d Löschen ] [ g Neuer Wiederherstellungsschlüssel ] [ p Passphrase ändern ]
-      NAME                           GEÄNDERT                                   
-      ──────────────────────────────────────────────────                        
+      NAME                           FÜR  GEÄNDERT                              
+      ───────────────────────────────────────────────────────                   
   ▾ ■ SSH-Schlüssel (1)                                                         
->     id_web                         2000-01-01 00:00:00                        
+>     id_web                              2000-01-01 00:00:00                   
   ▾ ■ Ungespeicherte Änderungen (1)                                             
-      web1:/etc/hosts                2000-01-01 00:00:00                        
+      web1:/etc/hosts                     2000-01-01 00:00:00                   
                                                                                 
                                                                                 
                                                                                 

@@ -80,6 +80,8 @@ func openTUI(host, path string) error {
 	background := &jobs.Queue{}
 	defer background.Close(cleanupTime)
 	reach := connect(hosts)
+	door := vaulttab.New(secrets, files.Keys, local.New())
+	hosts.AttachKeys(door.Keys())
 	return tui.Run(os.Stdout, os.Environ(), tui.Options{
 		Store: files,
 		Root:  os.Geteuid() == 0,
@@ -87,7 +89,7 @@ func openTUI(host, path string) error {
 		Start: tui.Target{Host: host, Path: path},
 		Areas: []func(*tui.Shell) tui.Area{
 			folder.Area(folder.Options{Connect: reach, View: files.FolderView, Projects: projects.Pins{Files: files}, Visit: places.Visit, Missing: places.Missing, Journal: &fileops.Journal{}, Jobs: background}),
-			places.Area, viewer.Area(viewer.Options{Connect: reach}), jobstab.Area(background), remote.Area(hosts), settings.Area(files), vaulttab.New(secrets).Area,
+			places.Area, viewer.Area(viewer.Options{Connect: reach}), jobstab.Area(background), remote.Area(hosts), settings.Area(files), door.Area,
 		},
 	})
 }
