@@ -122,7 +122,7 @@ func (t *Tab) switchTo(r repo, name string, do func(context.Context, fsys.FS) er
 }
 
 func (t *Tab) settleSwitch(msg switched) tea.Cmd {
-	t.busy = false
+	t.busy, t.stale = false, true
 	shell, at := t.area.shell, t.place(msg.root)
 	var refused *git.Error
 	switch {

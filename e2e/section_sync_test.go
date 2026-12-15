@@ -33,6 +33,7 @@ func syncRepo(t *testing.T, s *scenario, c *client, at string, sh func(string) (
 	term.waitFor("Name of the new branch in ledger")
 	term.send("feature\r")
 	term.waitFor("Now on feature.")
+	term.waitFor("no remote branch")
 	term.send("P")
 	term.waitFor("Done: push feature")
 	if out, err := sh(apartScript); err != nil {

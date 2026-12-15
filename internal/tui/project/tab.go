@@ -39,6 +39,8 @@ type Tab struct {
 	broken error
 	// busy says that git changes something.
 	busy bool
+	// stale says that another branch is checked out than the repositories show, until they are read again.
+	stale bool
 	// places are the folders a discard changes, for the other tabs.
 	places map[fsys.Location]bool
 
@@ -306,7 +308,7 @@ func (t *Tab) take(msg looked) tea.Cmd {
 	if msg.read != t.reads {
 		return nil
 	}
-	t.loading, t.err = false, msg.err
+	t.loading, t.stale, t.err = false, false, msg.err
 	if msg.err != nil {
 		if len(t.repos) > 0 {
 			t.complain(msg.err)

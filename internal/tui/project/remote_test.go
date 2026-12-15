@@ -171,3 +171,23 @@ func TestBranches(t *testing.T) {
 		t.Errorf("the file holds %q, %v", text, err)
 	}
 }
+
+// TestPushRightAfterASwitch presses the key before the changes of the new branch are read.
+func TestPushRightAfterASwitch(t *testing.T) {
+	root, _ := shared(t)
+	s := tuitest.NewAsync(t, tuitest.Plain, 120, 30, options(t, root, project.Kind))
+	s.WaitFor("shop  main")
+	mark(t, s, "shop  main")
+	s.Press("n")
+	s.Type("topic")
+	s.Press("enter")
+	s.WaitFor("Now on topic.")
+	s.Press("P")
+	s.Has("Git still works.")
+	s.WaitFor("shop  topic  no remote branch")
+	s.Press("P")
+	s.WaitFor("shop  topic  nothing to commit")
+	if got := run(t, filepath.Join(filepath.Dir(root), "far"), "branch", "--list", "topic"); got != "  topic\n" {
+		t.Errorf("the remote has %q", got)
+	}
+}
