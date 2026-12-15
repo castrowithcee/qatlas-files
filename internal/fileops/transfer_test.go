@@ -70,7 +70,7 @@ func contents(t *testing.T, f *memfs.FS, dir string) map[string]string {
 	ctx, out := context.Background(), map[string]string{}
 	var walk func(at, name string)
 	walk = func(at, name string) {
-		infos, err := entries(ctx, f, at)
+		infos, err := fsys.Entries(ctx, f, at)
 		check(t, err)
 		if len(infos) == 0 && name != "" {
 			out[name+"/"] = ""

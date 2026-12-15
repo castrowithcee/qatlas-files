@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/rand"
 	"errors"
-	"io/fs"
 	"path"
 	"slices"
 	"strings"
@@ -231,7 +230,7 @@ func (r *run) note(path string, err error) {
 
 // check looks at the chosen entries and returns those that still have to go.
 func (r *run) check() ([]*item, error) {
-	dir, err := realPath(r.ctx, r.to, r.spec.Dir)
+	dir, err := fsys.RealPath(r.ctx, r.to, r.spec.Dir)
 	if err != nil {
 		return nil, err
 	}
@@ -262,7 +261,7 @@ func (r *run) checkPlace(it *item, dir string) error {
 	if r.spec.FromHost != r.spec.ToHost {
 		return nil
 	}
-	parent, err := realPath(r.ctx, r.from, path.Dir(it.src))
+	parent, err := fsys.RealPath(r.ctx, r.from, path.Dir(it.src))
 	if err != nil {
 		return err
 	}
@@ -276,45 +275,6 @@ func (r *run) checkPlace(it *item, dir string) error {
 		it.apart = true
 	}
 	return nil
-}
-
-// realPath is name with every link in it followed.
-func realPath(ctx context.Context, files fsys.FS, name string) (string, error) {
-	at, todo := "/", strings.Split(path.Clean(name), "/")
-	for links := 0; len(todo) > 0; {
-		elem := todo[0]
-		todo = todo[1:]
-		if elem == "" || elem == "." {
-			continue
-		}
-		if elem == ".." {
-			at = path.Dir(at)
-			continue
-		}
-		next := path.Join(at, elem)
-		info, err := files.Lstat(ctx, next)
-		if err != nil {
-			return "", err
-		}
-		if info.Mode&fs.ModeSymlink == 0 {
-			at = next
-			continue
-		}
-		if links++; links > 40 {
-			return "", &fsys.Error{Op: fsys.OpReadLink, Path: name, Kind: fsys.ErrNotExist}
-		}
-		target := info.Link
-		if target == "" {
-			if target, err = files.ReadLink(ctx, next); err != nil {
-				return "", err
-			}
-		}
-		if strings.HasPrefix(target, "/") {
-			at = "/"
-		}
-		todo = append(strings.Split(target, "/"), todo...)
-	}
-	return at, nil
 }
 
 // temp returns a new name beside name and remembers it until keep or drop.

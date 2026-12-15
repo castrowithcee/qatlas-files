@@ -3,7 +3,6 @@ package fileops
 import (
 	"context"
 	"errors"
-	"io"
 	"path"
 	"slices"
 	"sync"
@@ -11,35 +10,9 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
 
-// entries reads a folder.
-func entries(ctx context.Context, files fsys.FS, dir string) (map[string]fsys.Info, error) {
-	listing, err := files.List(ctx, dir)
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = listing.Close() }()
-	out := map[string]fsys.Info{}
-	for {
-		part, err := listing.Next(ctx)
-		for _, info := range part {
-			// A host that sends a path for a name must not reach another folder with it.
-			if CheckName(info.Name) != OK {
-				return nil, &fsys.Error{Op: fsys.OpList, Path: path.Join(dir, info.Name), Kind: fsys.ErrInvalid}
-			}
-			out[info.Name] = info
-		}
-		if errors.Is(err, io.EOF) {
-			return out, nil
-		}
-		if err != nil {
-			return nil, err
-		}
-	}
-}
-
 // list fills the kids of a folder. Those an earlier run knows keep what it decided.
 func (r *run) list(it *item) error {
-	found, err := entries(r.ctx, r.from, it.src)
+	found, err := fsys.Entries(r.ctx, r.from, it.src)
 	if err != nil {
 		return err
 	}
@@ -140,7 +113,7 @@ func (r *run) renameOne(it *item, old *fsys.Info) (rest []*item) {
 
 // renameInto moves what a folder holds into one that is there.
 func (r *run) renameInto(it *item) (rest []*item) {
-	taken, err := entries(r.ctx, r.to, it.dst)
+	taken, err := fsys.Entries(r.ctx, r.to, it.dst)
 	if err == nil {
 		err = r.list(it)
 	}
@@ -262,7 +235,7 @@ func (r *run) walk(it *item, old *fsys.Info, files chan<- found) {
 		})
 	}
 	if ok && it.merging() {
-		taken, err = entries(r.ctx, r.to, it.dst)
+		taken, err = fsys.Entries(r.ctx, r.to, it.dst)
 	}
 	switch {
 	case err != nil:
@@ -393,7 +366,7 @@ func (r *run) deleteFiles(ctx context.Context, dir *item) {
 	if dir.gone {
 		return
 	}
-	now, err := entries(ctx, r.from, dir.src)
+	now, err := fsys.Entries(ctx, r.from, dir.src)
 	if err != nil {
 		r.note(dir.src, err)
 		return
