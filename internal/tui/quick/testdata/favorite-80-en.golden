@@ -1,0 +1,24 @@
+qfiles                                         this device: folder  quick access
+  [▤ srv ×]  ▾                                                                  
+────────────────────────────────────────────────────────────────────────────────
+          [ p preview ] [ w split ] [ g path ] [ B forward ] [ b back ] [ u up ]
+  this d╔═ Favorite ═══════════════════════════════════════════════════╗        
+        ║         ╔══════════════════════════════════════════════════╗ ║        
+        ║ > Place ║ /srv/www                                       ▾ ║ ║        
+> [ ]   ║         ╚══════════════════════════════════════════════════╝ ║        
+        ║         ╭──────────────────────────────────────────────────╮ ║        
+        ║   Name  │ empty                                            │ ║        
+        ║         ╰──────────────────────────────────────────────────╯ ║        
+        ║         ╭──────────────────────────────────────────────────╮ ║        
+        ║   Tags  │ empty                                            │ ║        
+        ║         ╰──────────────────────────────────────────────────╯ ║        
+        ║                                                              ║        
+        ║ [ F2 save ]  [ esc cancel ]                                  ║        
+        ║                                                              ║        
+        ║ enter choose  F2 save                         tab next field ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+  0 selected · range · clear selection · sort: name · ▲ ascending               
+  [x] folders first · [ ] hidden entries · columns                              
+  rwxr-xr-x user:user                                                           
+enter choose  space toggle  / search  esc back  : commands  ? help  q quit      

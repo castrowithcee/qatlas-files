@@ -15,6 +15,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/git"
 	"github.com/castrowithcee/qatlas-files/internal/projects"
+	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/fileinfo"
 )
@@ -66,16 +67,14 @@ func (p *pane) surround(msg looked) tea.Cmd {
 		return nil
 	}
 	p.looking, p.around, p.unmarked = false, msg.around, len(p.infos) > 0
+	var visit tea.Cmd
 	if p.listed {
-		p.finish()
+		visit = p.finish()
 	}
-	if p.tab.shell.Active() != tui.Tab(p.tab) {
-		return nil
-	}
-	if !p.reportGit() {
+	if p.tab.shell.Active() == tui.Tab(p.tab) && !p.reportGit() {
 		p.suggest()
 	}
-	return nil
+	return visit
 }
 
 // reportGit says once for each working tree why it shows no state.
@@ -106,8 +105,8 @@ func (p *pane) suggest() {
 	}
 }
 
-func (p *pane) place(dir string) projects.Place {
-	return projects.Place{Host: p.at.host, Home: p.me.home, Path: dir}
+func (p *pane) place(dir string) store.Place {
+	return store.Place{Host: p.at.host, Home: p.me.home, Path: dir}
 }
 
 // gitState is the state of an entry and the sign and word for it.

@@ -26,6 +26,8 @@ type arrived struct {
 	pane *pane
 	// asked counts the requests of the pane, those for a link too; only the answer to the last one is of use.
 	asked int
+	// loc is the place as it was asked for.
+	loc   fsys.Location
 	place place
 	how   step
 	files fsys.FS

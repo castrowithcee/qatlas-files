@@ -1,0 +1,24 @@
+qfiles                  dieses Gerät: Ordner  Schnellzugriff
+  ╔═ Schnellzugriff ═════════════════════════════════════╗  
+──║ Zum Suchen tippen                                    ║──
+  ║       NAME        ORT                         TAGS   ║ ]
+  ║       ─────────────────────────────────────────────  ║  
+  ║   ▾ Favoriten                                        ║ER
+  ║ >     nginx.conf  web1:/etc/nginx/nginx.conf  proxy  ║──
+> ║       My notes    ~/notes                            ║  
+  ║       gone        web1:~/gone                        ║  
+  ║   ▾ Projekte                                         ║  
+  ║       Shop        web1:/srv/www                      ║  
+  ║   ▾ Besucht                                          ║  
+  ║       etc         web1:/etc                          ║  
+  ║       srv         /srv                               ║  
+  ║   ▾ Hosts                                            ║  
+  ║       web1                                           ║  
+  ║       db.example                                     ║  
+  ║                                                      ║  
+  ║ [ F6 Neuer Tab ]  [ F7 Ändern ]                      ║  
+  ║ [ ctrl+x Entfernen ]                                 ║me
+  ║                                                      ║  
+  ║ enter Auswählen  esc Zurück         ↑ Hoch  ↓ Runter ║  
+  ╚══════════════════════════════════════════════════════╝  
+enter Auswählen  : Befehle  ? Hilfe  q Beenden              
