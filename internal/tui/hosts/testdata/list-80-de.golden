@@ -1,0 +1,24 @@
+qfiles                                                       dieses Gerät: Hosts
+   ▤ / ×  [⇄ Hosts ×]  ▾                                                        
+────────────────────────────────────────────────────────────────────────────────
+                                [ : Befehle ] [ t Neuer Tab ] [ n Anderer Host ]
+  HOST     VERBINDUNG                                                           
+  ───────────────────                                                           
+> web1     getrennt                                                             
+  db1      verbunden                                                            
+  bastion  getrennt                                                             
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+deploy@web1-internal:22 über bastion                                            
+enter Auswählen  / Suchen  esc Zurück  k Aktionen  ? Hilfe  q Beenden           

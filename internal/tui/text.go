@@ -18,6 +18,11 @@ const (
 	textOneTab     kit.TextID = "files.refuse.onetab"
 	textNoKind     kit.TextID = "files.refuse.kind"
 
+	textNoQuestion    kit.TextID = "files.refuse.noquestion"
+	textQuestionWaits kit.TextID = "files.question"
+	textKeyAnswer     kit.TextID = "files.key.answer"
+	textExplainAnswer kit.TextID = "files.explain.answer"
+
 	textOK          kit.TextID = "files.ok"
 	textCancel      kit.TextID = "files.cancel"
 	textLeaveTab    kit.TextID = "files.leave.tab"
@@ -61,6 +66,11 @@ func frameEnglish() map[kit.TextID]string {
 		textOneTab:     "Only one tab is open. Open another with {tab.new}.",
 		textNoKind:     "qfiles cannot open this here: %q",
 
+		textNoQuestion:    "No question waits for an answer.",
+		textQuestionWaits: "question: {answer}",
+		textKeyAnswer:     "answer",
+		textExplainAnswer: "Shows a question that came up while you were typing.",
+
 		textOK:          "ok",
 		textCancel:      "cancel",
 		textLeaveTab:    "%s has unsaved changes. Discard them?",
@@ -100,6 +110,11 @@ func frameGerman() map[kit.TextID]string {
 		textNoTab:      "Kein Tab ist offen. Öffne einen mit {tab.new}.",
 		textOneTab:     "Nur ein Tab ist offen. Öffne einen weiteren mit {tab.new}.",
 		textNoKind:     "qfiles kann das hier nicht öffnen: %q",
+
+		textNoQuestion:    "Keine Frage wartet auf eine Antwort.",
+		textQuestionWaits: "Frage: {answer}",
+		textKeyAnswer:     "Antworten",
+		textExplainAnswer: "Zeigt eine Frage, die während der Eingabe gekommen ist.",
 
 		textOK:          "OK",
 		textCancel:      "Abbrechen",

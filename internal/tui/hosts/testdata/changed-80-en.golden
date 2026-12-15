@@ -1,0 +1,24 @@
+qfiles                                             web1: folder  ● not connected
+   ▤ / ×  [▤ ~ · web1 ×]  ▾                                                     
+────────────────────────────────────────────────────────────────────────────────
+          [ p preview ] [ w split ] [ g path ] [ B forward ] [ b back ] [ u up ]
+  web1 ~                                                                        
+                                                                                
+  Could not open this place: web1 shows another key than the one ssh knows, so  
+  qfiles does not connect. The host was set up again, or someone else answers   
+  in its place. Compare the new fingerprint below with whoever runs the host.   
+  Only if it is right, remove the known key from the file named below.          
+  SHA256:Vbn4bQ5n9hZ6v1wBqJ3r7uKcXo2TtYf8sLmPdRaEgHi                            
+  Offending ED25519 key in /home/me/.ssh/known_hosts:7                          
+  R tries again.                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+: commands  k actions  ? help  q quit  t new tab  ctrl+] close tab  H hosts     
