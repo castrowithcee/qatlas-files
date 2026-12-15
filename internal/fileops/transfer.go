@@ -35,8 +35,7 @@ type TransferSpec struct {
 	Paths    []string
 	ToHost   string
 	Dir      string
-	// Connect returns the access to a host and may wait.
-	Connect func(ctx context.Context, host string) (fsys.FS, error)
+	Connect  Connect
 	// Ask decides a conflict; calls come one at a time. An error of it ends the transfer.
 	Ask     func(context.Context, Conflict) (Answer, error)
 	Journal *Journal
@@ -68,6 +67,8 @@ type Transfer struct {
 type item struct {
 	src  string
 	info fsys.Info
+	// as is its name at the destination, empty for the one it has.
+	as string
 	// dir is the folder it goes to and dst its path there, which holds once decided is set. apart gives it a name of
 	// its own there, and over is what it replaces or merges with.
 	dir, dst       string
@@ -84,6 +85,14 @@ type item struct {
 	// The rest is for folders. listed says that kids is complete, and made that the folder is new at the destination.
 	kids         []*item
 	listed, made bool
+}
+
+// name is what it is called at the destination, unless that is taken.
+func (it *item) name() string {
+	if it.as != "" {
+		return it.as
+	}
+	return path.Base(it.src)
 }
 
 // merging reports whether a folder takes the entries one by one into one that is there.
@@ -133,6 +142,10 @@ type run struct {
 
 // Run transfers everything that is not at its destination yet. It is the Run of a job.
 func (t *Transfer) Run(ctx context.Context, p *jobs.Progress) error {
+	if err := t.spec.Journal.begin(t.id, false); err != nil {
+		return err
+	}
+	defer t.spec.Journal.end(t.id)
 	inner, abort := context.WithCancelCause(ctx)
 	defer abort(nil)
 	r := &run{Transfer: t, ctx: inner, abort: abort, progress: p, commands: make(chan struct{}, 2)}
@@ -230,9 +243,16 @@ func (r *run) note(path string, err error) {
 
 // check looks at the chosen entries and returns those that still have to go.
 func (r *run) check() ([]*item, error) {
-	dir, err := fsys.RealPath(r.ctx, r.to, r.spec.Dir)
-	if err != nil {
-		return nil, err
+	dirs := map[string]string{}
+	for _, it := range r.roots {
+		if _, known := dirs[it.dir]; known || it.state != itemOpen {
+			continue
+		}
+		dir, err := fsys.RealPath(r.ctx, r.to, it.dir)
+		if err != nil {
+			return nil, err
+		}
+		dirs[it.dir] = dir
 	}
 	var open []*item
 	for _, it := range r.roots {
@@ -242,7 +262,7 @@ func (r *run) check() ([]*item, error) {
 		info, err := r.from.Lstat(r.ctx, it.src)
 		if err == nil {
 			it.info = info
-			err = r.checkPlace(it, dir)
+			err = r.checkPlace(it, dirs[it.dir])
 		}
 		if err != nil {
 			r.fail(it.src, err)
@@ -269,9 +289,9 @@ func (r *run) checkPlace(it *item, dir string) error {
 	switch {
 	case it.info.Mode.IsDir() && inside(dir, src):
 		return &fsys.Error{Op: fsys.OpRename, Path: it.src, Err: ErrIntoItself}
-	case parent == dir && r.spec.Move:
+	case parent == dir && r.spec.Move && it.name() == path.Base(it.src):
 		it.state = itemSkipped // it is there already
-	case parent == dir:
+	case parent == dir && !r.spec.Move:
 		it.apart = true
 	}
 	return nil
@@ -325,7 +345,10 @@ func (t *Transfer) record() {
 	add = func(it *item) {
 		if it.made || it.whole || it.state == itemDone && !it.info.Mode.IsDir() {
 			rec.Entries = append(rec.Entries, Entry{Path: it.dst, State: it.after, From: it.src, FromStays: !it.whole && !it.gone,
-				Replaced: it.over != nil})
+				Whole: it.whole && it.info.Mode.IsDir(), Replaced: it.over != nil})
+		}
+		if it.merging() && it.gone {
+			rec.Left = append(rec.Left, Entry{Path: it.src, State: it.info})
 		}
 		for _, kid := range it.kids {
 			add(kid)
@@ -334,7 +357,7 @@ func (t *Transfer) record() {
 	for _, it := range t.roots {
 		add(it)
 	}
-	if len(rec.Entries) > 0 {
+	if len(rec.Entries)+len(rec.Left) > 0 {
 		t.spec.Journal.add(rec)
 	}
 }

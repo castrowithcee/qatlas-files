@@ -37,9 +37,9 @@ func (r *run) list(it *item) error {
 }
 
 // each calls do for every item, some at once.
-func each(items []*item, do func(*item)) {
+func each[T any](items []T, do func(T)) {
 	var workers sync.WaitGroup
-	next := make(chan *item)
+	next := make(chan T)
 	for range min(parallel, len(items)) {
 		workers.Go(func() {
 			for it := range next {
@@ -73,7 +73,7 @@ func (r *run) standingFor(it *item) (*fsys.Info, error) {
 	if it.decided || it.apart {
 		return nil, nil
 	}
-	return r.standing(path.Join(it.dir, path.Base(it.src)))
+	return standing(r.ctx, r.to, path.Join(it.dir, it.name()))
 }
 
 func (r *run) renameOne(it *item, old *fsys.Info) (rest []*item) {

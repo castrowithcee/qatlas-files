@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/trash"
 )
 
 // Kind names an operation.
@@ -22,6 +23,7 @@ const (
 	Rename Kind = "rename"
 	Copy   Kind = "copy"
 	Move   Kind = "move"
+	Delete Kind = "delete"
 )
 
 // Record is one finished operation with what it takes to undo it.
@@ -34,10 +36,15 @@ type Record struct {
 	// FromHost is where the entries of a Copy or Move came from; they are on Host now.
 	FromHost string
 	// Entries are what the operation left behind: every new entry of a Create, Copy or Move, a folder before what is
-	// in it, or the one entry of a Rename under its new path. A folder that moved as a whole is one entry.
+	// in it, or the one entry of a Rename under its new path. Those of a Delete lie in the trash.
 	Entries []Entry
+	// Left are the folders on FromHost that a Move deleted after everything in them went into folders that were there
+	// already, a folder before what was in it.
+	Left []Entry
+	// Lost is how many entries a Delete deleted for good.
+	Lost int
 
-	// id is the number of the Transfer, which keeps one record over all its runs.
+	// id is the number of the operation, which keeps one record over all its runs.
 	id int
 }
 
@@ -50,8 +57,13 @@ type Entry struct {
 	// a Copy and after a Move that could not end.
 	From      string
 	FromStays bool
+	// Whole marks a folder that moved as one. What it holds is no entry of its own.
+	Whole bool
 	// Replaced says that the entry took the place of a file, which is gone.
 	Replaced bool
+
+	// item is the entry in the trash after a Delete.
+	item trash.Item
 }
 
 // maxRecords is how many operations a Journal keeps.
@@ -62,6 +74,49 @@ type Journal struct {
 	mu      sync.Mutex
 	records []Record
 	lastID  int
+	// busy are the operations that run, and undone those that were taken back, at least in part.
+	busy, undone map[int]bool
+}
+
+// What keeps an operation from starting.
+var (
+	// ErrBusy means that the operation still runs.
+	ErrBusy = errors.New("the operation still runs")
+	// ErrUndone means that the operation was taken back. Going on with it could delete what came back.
+	ErrUndone = errors.New("the operation was undone")
+)
+
+// begin marks an operation as running until end.
+func (j *Journal) begin(id int, undo bool) error {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	switch {
+	case j.busy[id]:
+		return ErrBusy
+	case j.undone[id] && !undo:
+		return ErrUndone
+	}
+	if j.busy == nil {
+		j.busy, j.undone = map[int]bool{}, map[int]bool{}
+	}
+	j.busy[id] = true
+	return nil
+}
+
+func (j *Journal) end(id int) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	delete(j.busy, id)
+}
+
+// takenBack notes that the operation is being undone, and with done that nothing of it is left.
+func (j *Journal) takenBack(id int, done bool) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	j.undone[id] = true
+	if done {
+		j.records = slices.DeleteFunc(j.records, func(r Record) bool { return r.id == id })
+	}
 }
 
 // Last is the newest operation.
@@ -78,7 +133,11 @@ func (j *Journal) add(r Record) {
 	j.mu.Lock()
 	defer j.mu.Unlock()
 	r.When = time.Now()
-	if i := slices.IndexFunc(j.records, func(old Record) bool { return r.id != 0 && old.id == r.id }); i >= 0 {
+	if r.id == 0 {
+		j.lastID++
+		r.id = j.lastID
+	}
+	if i := slices.IndexFunc(j.records, func(old Record) bool { return old.id == r.id }); i >= 0 {
 		j.records = slices.Delete(j.records, i, i+1)
 	}
 	j.records = append(j.records, r)
@@ -87,7 +146,7 @@ func (j *Journal) add(r Record) {
 	}
 }
 
-// newID returns a number for a Transfer.
+// newID returns a number for an operation that may run several times.
 func (j *Journal) newID() int {
 	j.mu.Lock()
 	defer j.mu.Unlock()
