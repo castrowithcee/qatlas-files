@@ -17,7 +17,7 @@ RUN sh /e2e/setup.sh
 CMD ["sh", "/e2e/start.sh"]
 
 FROM rockylinux/rockylinux:9@sha256:bb5755f96bec05ff26165e779ec843d7167544be9e50770508f307019a6d05c4 AS rocky
-RUN dnf install -y openssh-server sudo git && dnf clean all && rm -f /etc/ssh/ssh_host_*
+RUN dnf install -y openssh-server openssh-clients sudo git && dnf clean all && rm -f /etc/ssh/ssh_host_*
 COPY setup.sh start.sh /e2e/
 RUN sh /e2e/setup.sh
 CMD ["sh", "/e2e/start.sh"]

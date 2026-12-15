@@ -25,6 +25,8 @@ const (
 	logEnv = "QFILES_TEST_LOG"
 	// secretFile holds the password in the folder of logEnv.
 	secretFile = "password"
+	// settingsEnv holds more settings of the host "keys".
+	settingsEnv = "QFILES_TEST_SETTINGS"
 	// keepEnv makes the test binary connect and stay until it is killed.
 	keepEnv = "QFILES_TEST_KEEP"
 )
@@ -56,13 +58,13 @@ func fakeSSH(args []string) int {
 	record(args)
 	name := args[len(args)-1]
 	if args[0] == "-G" {
-		fmt.Printf("user me\nhostname %s.example\nport 22\nstricthostkeychecking %s\nserveraliveinterval 0\nconnecttimeout none\n",
-			name, map[bool]string{true: "false", false: "ask"}[name == "careless"])
-		return 0
+		return fakeSettings(args)
 	}
 	fail := func(text string) int { fmt.Fprintln(os.Stderr, text); return 255 }
 	switch name {
 	case "web1":
+	case "keys":
+		return useAgents(args)
 	case "password":
 		want, _ := os.ReadFile(filepath.Join(os.Getenv(logEnv), secretFile))
 		for range 3 {
@@ -83,13 +85,7 @@ func fakeSSH(args []string) int {
 			return fail("expected a no")
 		}
 	case "touch":
-		cmd := helper("Confirm user presence for key ED25519-SK", "none")
-		if cmd.Start() != nil {
-			return 1
-		}
-		waitForFile(filepath.Join(os.Getenv(logEnv), "touched"))
-		_ = cmd.Process.Signal(syscall.SIGTERM)
-		_ = cmd.Wait()
+		waitForTouch()
 	case "changed":
 		return fail("@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @\nThe fingerprint is\nSHA256:new.\n" +
 			"Offending ED25519 key in /home/me/.ssh/known_hosts:7\nHost key verification failed.")
@@ -102,6 +98,31 @@ func fakeSSH(args []string) int {
 		return fail("ssh: Could not resolve hostname " + name + ": Name or service not known")
 	}
 	return serveSessions(args)
+}
+
+// waitForTouch tells of a security key until the file "touched" is there.
+func waitForTouch() {
+	cmd := helper("Confirm user presence for key ED25519-SK", "none")
+	if cmd.Start() != nil {
+		return
+	}
+	waitForFile(filepath.Join(os.Getenv(logEnv), "touched"))
+	_ = cmd.Process.Signal(syscall.SIGTERM)
+	_ = cmd.Wait()
+}
+
+// fakeSettings prints what ssh would use for a host.
+func fakeSettings(args []string) int {
+	name := args[len(args)-1]
+	if slices.Contains(args, "host") {
+		return 0 // the question whether an option is known
+	}
+	if name == "keys" {
+		fmt.Print(os.Getenv(settingsEnv))
+	}
+	fmt.Printf("user me\nhostname %s.example\nport 22\nstricthostkeychecking %s\nserveraliveinterval 0\nconnecttimeout none\n",
+		name, map[bool]string{true: "false", false: "ask"}[name == "careless"])
+	return 0
 }
 
 // fakeSession is a session over the socket of fakeSSH, which ends with it. As on a host, a command runs in a session
