@@ -41,6 +41,10 @@ func TestGoldenWarning(t *testing.T) {
 		folder.Area(folder.Options{Connect: connect, View: files.FolderView, Journal: &fileops.Journal{}, Jobs: queue}), guardtab.Area(k),
 		jobstab.Area(queue), viewer.Area(viewer.Options{Connect: connect})}})
 	s.WaitFor("b.conf")
+	// The names show before the folder is read to its end.
+	for strings.Contains(s.Text(), "so far") {
+		s.Receive()
+	}
 	s.Press("d")
 	s.WaitFor("This changes something in /etc")
 	s.Golden("warning-80-en")

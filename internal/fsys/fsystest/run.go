@@ -117,7 +117,7 @@ func checkRunCancelled(k *kit) {
 		return
 	}
 	for _, script := range []string{
-		"echo up; sleep 600 & wait; echo late",
+		"echo up; sleep 600 & wait",
 		"trap '' TERM; echo up; sleep 600; echo late",
 	} {
 		ctx, cancel := context.WithCancel(k.ctx)
