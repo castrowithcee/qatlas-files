@@ -32,14 +32,7 @@ curl -fsSL https://github.com/castrowithcee/qatlas-files/releases/latest/downloa
 Update to the latest version at any time:
 
 ```sh
-qfiles update
-```
-
-## First steps
-
-```sh
-qfiles          # start
-qfiles --help   # all commands
+qfiles update   # with sudo, if it was installed for every user
 ```
 
 ## License

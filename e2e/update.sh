@@ -34,7 +34,8 @@ out=$(serve trusted "$qfiles" update --check) || fail "update --check failed"
 case $out in *"can be updated to v0.1.1"*) ;; *) fail "update --check said: $out" ;; esac
 installed v0.1.0 "after update --check"
 
-if serve foreign "$qfiles" update --yes; then fail "update took a release signed with a foreign key"; fi
+if out=$(serve foreign "$qfiles" update --yes 2>&1); then fail "update took a release signed with a foreign key"; fi
+case $out in *"is not trusted"*) ;; *) fail "a foreign signature said: $out" ;; esac
 installed v0.1.0 "after a foreign signature"
 
 serve trusted "$qfiles" update --yes || fail "update failed"
