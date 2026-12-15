@@ -1,0 +1,85 @@
+// Package git asks the git of a host about a repository. Looking at a folder never runs code from it: hooks, file
+// system monitors and text filters stay off, and git writes nothing.
+package git
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"strings"
+
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
+)
+
+// ErrMissing means that the host has no git.
+var ErrMissing = errors.New("git is not installed")
+
+// Error is a refusal of git, such as a repository that belongs to someone else.
+type Error struct {
+	// Text is what git said, in the language of the host.
+	Text string
+}
+
+func (e *Error) Error() string { return e.Text }
+
+// environment keeps a git that started qfiles from naming the repository, and git from writing, asking and fetching.
+var environment = []string{"env", "-u", "GIT_DIR", "-u", "GIT_WORK_TREE", "-u", "GIT_INDEX_FILE", "GIT_OPTIONAL_LOCKS=0",
+	"GIT_NO_LAZY_FETCH=1", "GIT_TERMINAL_PROMPT=0", "GIT_LITERAL_PATHSPECS=1"}
+
+// run starts git in dir and returns its output. Any exit code beside 0 is an *Error.
+func run(ctx context.Context, files fsys.FS, dir string, settings []string, args ...string) (string, error) {
+	var out, said bytes.Buffer
+	line := append([]string{}, environment...)
+	line = append(line, "git", "--no-pager", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null")
+	for _, s := range settings {
+		line = append(line, "-c", s)
+	}
+	code, err := files.Run(ctx, fsys.Command{Args: append(line, args...), Dir: dir, Stdout: &out, Stderr: &said})
+	switch {
+	case errors.Is(err, fsys.ErrNotExist) && (code == 127 || !missing(ctx, files, dir)):
+		return "", ErrMissing
+	case err != nil:
+		return "", err
+	case code != 0:
+		text := strings.Join(strings.Fields(said.String()), " ")
+		if text == "" {
+			text = fmt.Sprintf("git ended with code %d", code)
+		}
+		return "", &Error{Text: text}
+	}
+	return out.String(), nil
+}
+
+func missing(ctx context.Context, files fsys.FS, dir string) bool {
+	_, err := files.Stat(ctx, dir)
+	return errors.Is(err, fsys.ErrNotExist)
+}
+
+// noFilters are the settings that switch off every text filter the configuration names. An empty command is none.
+func noFilters(ctx context.Context, files fsys.FS, dir string) ([]string, error) {
+	// Without a match git ends with a code, so the one key that is always set by run stands in.
+	out, err := run(ctx, files, dir, nil, "config", "--null", "--name-only", "--get-regexp", `^(filter\..*|core\.hookspath)$`)
+	if err != nil {
+		return nil, err
+	}
+	var settings []string
+	seen := map[string]bool{}
+	for _, key := range strings.Split(out, "\x00") {
+		name, ok := strings.CutPrefix(key, "filter.")
+		end := strings.LastIndexByte(name, '.')
+		if !ok || end < 0 || seen[name[:end]] {
+			continue
+		}
+		name = name[:end]
+		seen[name] = true
+		if strings.Contains(name, "=") {
+			// -c ends the key at the first "=", so this filter could not be switched off.
+			return nil, &Error{Text: fmt.Sprintf("the name of the text filter %q is not supported", name)}
+		}
+		for _, off := range []string{".clean=", ".smudge=", ".process=", ".required=false"} {
+			settings = append(settings, "filter."+name+off)
+		}
+	}
+	return settings, nil
+}
