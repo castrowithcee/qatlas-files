@@ -11,7 +11,14 @@ func (o *Operation) After(f func()) { context.AfterFunc(o.over, f) }
 type (
 	operationKey struct{}
 	quietKey     struct{}
-	ownRightsKey struct{}
+	rightsKey    struct{}
+)
+
+type rights uint8
+
+const (
+	own rights = iota + 1
+	root
 )
 
 // AsOne makes all calls with the returned context one operation, until end. A way that has to ask the person for more
@@ -24,8 +31,8 @@ func AsOne(ctx context.Context) (one context.Context, end func()) {
 	return context.WithValue(ctx, operationKey{}, &Operation{over}), end
 }
 
-// OperationOf returns the operation ctx belongs to, or nil. It is for the implementations, as IsQuiet and
-// WithOwnRights are.
+// OperationOf returns the operation ctx belongs to, or nil. It is for the implementations, as IsQuiet, WithOwnRights
+// and WithRoot are.
 func OperationOf(ctx context.Context) *Operation {
 	o, _ := ctx.Value(operationKey{}).(*Operation)
 	return o
@@ -40,8 +47,15 @@ func IsQuiet(ctx context.Context) bool { return ctx.Value(quietKey{}) != nil }
 // OwnRights keeps calls to the rights of the user, also while a way has more. It is for a search and for what goes
 // with git, since the commands of both never have more.
 func OwnRights(ctx context.Context) context.Context {
-	return context.WithValue(ctx, ownRightsKey{}, true)
+	return context.WithValue(ctx, rightsKey{}, own)
 }
 
 // WithOwnRights reports whether ctx comes from OwnRights.
-func WithOwnRights(ctx context.Context) bool { return ctx.Value(ownRightsKey{}) != nil }
+func WithOwnRights(ctx context.Context) bool { return ctx.Value(rightsKey{}) == own }
+
+// AsRoot makes calls use the rights of root at once, where a way offers CanRoot. Other ways take no notice. Of OwnRights
+// and AsRoot the inner one counts.
+func AsRoot(ctx context.Context) context.Context { return context.WithValue(ctx, rightsKey{}, root) }
+
+// WithRoot reports whether ctx comes from AsRoot.
+func WithRoot(ctx context.Context) bool { return ctx.Value(rightsKey{}) == root }

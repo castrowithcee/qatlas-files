@@ -1,6 +1,7 @@
 package ssh
 
 import (
+	"bufio"
 	"context"
 	"errors"
 	"io"
@@ -88,5 +89,39 @@ func TestCommandsNeverLogIn(t *testing.T) {
 	cancel()
 	if _, err := declined.Serve(ctx); err == nil {
 		t.Error("a service without a connection")
+	}
+}
+
+// TestScriptTalks gives a script input in two steps.
+func TestScriptTalks(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	c := newClient(t, nil)
+	said := &tail{}
+	s, err := c.pool.Host("web1").Start(t.Context(), `read -r a; echo "it's $a" >&2; echo ready; cat`, said)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	out := bufio.NewReader(s)
+	expect := func(send, want string) {
+		t.Helper()
+		if _, err := io.WriteString(s, send); err != nil {
+			t.Fatal(err)
+		}
+		for {
+			line, err := out.ReadString('\n')
+			if err != nil {
+				t.Fatalf("%v before %q", err, want)
+			}
+			if line == want {
+				return
+			}
+		}
+	}
+	expect("100%\n", "ready\n")
+	expect("more\n", "more\n")
+	_ = s.Close()
+	if said.String() != "it's 100%\n" {
+		t.Errorf("the script said %q", said.String())
 	}
 }

@@ -343,7 +343,7 @@ type guarded struct {
 func (g *guarded) Can(c fsys.Capability) bool { return c == fsys.CanRoot || g.FS.Can(c) }
 
 func (g *guarded) allow(ctx context.Context, names ...string) error {
-	root := fsys.IsAsRoot(ctx) && !g.no
+	root := fsys.WithRoot(ctx) && !g.no
 	if root {
 		g.asked++
 	}

@@ -146,6 +146,8 @@ func (t *Transfer) Run(ctx context.Context, p *jobs.Progress) error {
 		return err
 	}
 	defer t.spec.Journal.end(t.id)
+	ctx, end := fsys.AsOne(ctx)
+	defer end()
 	inner, abort := context.WithCancelCause(ctx)
 	defer abort(nil)
 	r := &run{Transfer: t, ctx: inner, abort: abort, progress: p, commands: make(chan struct{}, 2)}

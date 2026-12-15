@@ -77,7 +77,7 @@ type folder struct {
 
 // Open finds the trash of the user. local says that files is the way to this device.
 func Open(ctx context.Context, files fsys.FS, local bool) (*Trash, error) {
-	ctx = fsys.AsUser(ctx)
+	ctx = fsys.OwnRights(ctx)
 	home, err := files.Home(ctx)
 	if err != nil {
 		return nil, err
@@ -98,9 +98,10 @@ func Open(ctx context.Context, files fsys.FS, local bool) (*Trash, error) {
 
 // OpenRoot finds the trash of root on a host that offers fsys.CanRoot.
 func OpenRoot(ctx context.Context, files fsys.FS, local bool) (*Trash, error) {
-	who := ask(fsys.AsUser(ctx), files)
+	// Every user may read what this takes. The first question for more rights then names the entry.
+	ctx = fsys.OwnRights(ctx)
+	who := ask(ctx, files)
 	who.uid = 0
-	ctx = fsys.AsRoot(ctx)
 	home, err := homeOfRoot(ctx, files)
 	if err != nil {
 		return nil, err
@@ -146,22 +147,22 @@ func (t *Trash) rights(ctx context.Context) context.Context {
 	if t.root {
 		return fsys.AsRoot(ctx)
 	}
-	return fsys.AsUser(ctx)
+	return fsys.OwnRights(ctx)
 }
 
 // Put moves the entry at name into the trash. An error that is ErrNone means that no trash takes it; any other one is
 // about the entry itself, such as fsys.ErrPermission.
 func (t *Trash) Put(ctx context.Context, name string) (Item, error) {
 	ctx = t.rights(ctx)
+	state, err := t.files.Lstat(ctx, name)
+	if err != nil {
+		return Item{}, err
+	}
 	parent, err := fsys.RealPath(ctx, t.files, path.Dir(name))
 	if err != nil {
 		return Item{}, err
 	}
 	src := path.Join(parent, path.Base(name))
-	state, err := t.files.Lstat(ctx, src)
-	if err != nil {
-		return Item{}, err
-	}
 	item, err := t.putInto(ctx, t.home, src, state)
 	other := errors.Is(err, fsys.ErrUnsupported)
 	if !other && (!errors.Is(err, ErrNone) || errors.Is(err, ErrInTrash)) {

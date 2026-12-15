@@ -82,7 +82,7 @@ func (p *Preview) Show(files fsys.FS, loc fsys.Location, info fsys.Info) tea.Cmd
 	if kind := info.Mode.Type(); kind&^(fs.ModeDir|fs.ModeSymlink) != 0 {
 		return nil
 	}
-	ctx, stop := context.WithCancel(context.Background())
+	ctx, stop := context.WithCancel(fsys.Quiet(context.Background()))
 	p.stop = stop
 	p.asked++
 	asked := p.asked

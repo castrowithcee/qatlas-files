@@ -242,7 +242,7 @@ func empty(ctx context.Context, files fsys.FS, dir string) error {
 	const all fs.FileMode = 0o700
 	if info.Mode&all != all {
 		// A folder without these rights keeps its entries, also from its owner. Where this fails, the next call says so.
-		_ = files.Chmod(fsys.AsUser(ctx), dir, info.Mode|all)
+		_ = files.Chmod(fsys.OwnRights(ctx), dir, info.Mode|all)
 	}
 	found, err := fsys.Entries(ctx, files, dir)
 	if err != nil {
