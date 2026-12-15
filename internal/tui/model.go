@@ -88,8 +88,8 @@ func (s *Shell) handle(msg tea.Msg) tea.Cmd {
 				return t.tab.Update(msg.msg)
 			}
 		}
-	case *askMsg, withdrawMsg, formMsg:
-		s.promptMsg(msg)
+	case *askMsg, withdrawMsg, formMsg, tea.ClipboardMsg:
+		return s.promptMsg(msg)
 	case tea.KeyPressMsg:
 		return s.key(msg)
 	case tea.PasteMsg:
@@ -108,8 +108,8 @@ func (s *Shell) resize(msg tea.WindowSizeMsg) tea.Cmd {
 	return nil
 }
 
-// promptMsg takes what background work has for a prompt.
-func (s *Shell) promptMsg(msg tea.Msg) {
+// promptMsg takes what background work or the terminal has for a prompt.
+func (s *Shell) promptMsg(msg tea.Msg) tea.Cmd {
 	switch msg := msg.(type) {
 	case *askMsg:
 		s.takeAsk(msg)
@@ -120,7 +120,12 @@ func (s *Shell) promptMsg(msg tea.Msg) {
 		if s.over == overlay(msg.overlay) {
 			msg.overlay.SetPath(msg.result)
 		}
+	case tea.ClipboardMsg:
+		if o, ok := s.over.(*formOverlay); ok {
+			return o.offer(msg.Content)
+		}
 	}
+	return nil
 }
 
 func (s *Shell) key(msg tea.KeyPressMsg) tea.Cmd {
