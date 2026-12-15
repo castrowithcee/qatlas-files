@@ -2,6 +2,7 @@ package project
 
 import (
 	"context"
+	"errors"
 	"path"
 	"strings"
 
@@ -11,6 +12,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/git"
+	"github.com/castrowithcee/qatlas-files/internal/trash"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/fileinfo"
 )
@@ -36,6 +38,8 @@ type Tab struct {
 	broken error
 	// busy says that git changes something.
 	busy bool
+	// places are the folders a discard changes, for the other tabs.
+	places map[fsys.Location]bool
 
 	// side is the comparison beside the list, and inSide says that the keys move in it.
 	side   compare
@@ -71,7 +75,7 @@ func (t *Tab) build() {
 	}
 	t.list, t.broken = kit.NewList(kit.ListSpec{
 		Columns: []kit.Column{{Title: textColumnFile, Tone: tone}, {Title: textColumnWhere, Flex: true, Dimmed: true, Optional: true}},
-		Keys:    tickKeys(), Ticks: true, Outline: true, Empty: textNoRepo,
+		Keys:    tickKeys(), Ticks: true, Outline: true, Empty: textAllCommitted,
 	}, t.area.shell.Keys(Kind), t.area.shell.Text())
 	if t.broken == nil {
 		t.list.SetGrouped(true)
@@ -255,7 +259,15 @@ func (t *Tab) handle(msg tea.Msg) tea.Cmd {
 		} else if msg.clear && t.broken == nil {
 			t.broken = t.list.SetTicked(nil)
 		}
+		if places := t.places; places != nil {
+			t.places = nil
+			return t.area.shell.Tell(tui.FoldersChanged{Places: places})
+		}
 		return t.Reload()
+	case tui.FoldersChanged:
+		if t.concerns(msg) {
+			return t.Reload()
+		}
 	case prepared:
 		return t.edited(msg)
 	case hookLines:
@@ -271,6 +283,16 @@ func (t *Tab) handle(msg tea.Msg) tea.Cmd {
 		return t.input(msg)
 	}
 	return nil
+}
+
+// concerns reports whether a change happened in the project.
+func (t *Tab) concerns(c tui.FoldersChanged) bool {
+	for at := range c.Places {
+		if at.Host == t.at.Host && (at.Path == t.at.Path || strings.HasPrefix(at.Path, strings.TrimSuffix(t.at.Path, "/")+"/")) {
+			return true
+		}
+	}
+	return false
 }
 
 func (t *Tab) take(msg looked) tea.Cmd {
@@ -367,8 +389,30 @@ func (t *Tab) mouse(r kit.MouseResult) kit.ItemID {
 	return opened
 }
 
+// complain shows one error in the line for messages and several as a list.
 func (t *Tab) complain(err error) {
-	t.area.shell.Notify(kit.MessageError, strings.Join(strings.Fields(t.area.reason(err)), " "))
+	var all []string
+	var add func(error)
+	add = func(err error) {
+		if several, ok := err.(interface{ Unwrap() []error }); ok {
+			for _, one := range several.Unwrap() {
+				add(one)
+			}
+			return
+		}
+		text := strings.Join(strings.Fields(t.area.reason(err)), " ")
+		var about *fileError
+		if errors.As(err, &about) {
+			text = about.name + ": " + text
+		}
+		all = append(all, text)
+	}
+	add(err)
+	if len(all) == 1 {
+		t.area.shell.Notify(kit.MessageError, all[0])
+		return
+	}
+	_ = t.area.shell.Confirm(tui.Prompt{Title: textErrorsTitle, Question: t.text(textErrors, len(all)), Details: all, Notice: true}, nil)
 }
 
 // reason is err as a sentence, or in several lines.
@@ -376,8 +420,8 @@ func (a *area) reason(err error) string {
 	for _, known := range []struct {
 		kind error
 		text kit.TextID
-	}{{git.ErrMissing, textGitMissing}, {git.ErrBlocked, textBlocked}} {
-		if err == known.kind {
+	}{{git.ErrMissing, textGitMissing}, {git.ErrBlocked, textBlocked}, {trash.ErrNone, textNoTrash}} {
+		if errors.Is(err, known.kind) {
 			return a.text(known.text)
 		}
 	}

@@ -32,39 +32,41 @@ const (
 	textExplainReload    kit.TextID = "project.explain.reload"
 	textExplainCommitYes kit.TextID = "project.explain.commit.yes"
 
-	textColumnFile  kit.TextID = "project.column.file"
-	textColumnWhere kit.TextID = "project.column.where"
-	textConflicts   kit.TextID = "project.side.conflicts"
-	textStaged      kit.TextID = "project.side.staged"
-	textChanged     kit.TextID = "project.side.changed"
-	textUntracked   kit.TextID = "project.side.untracked"
-	textNoStatus    kit.TextID = "project.nostatus"
-	textMerging     kit.TextID = "project.merging"
-	textUnborn      kit.TextID = "project.unborn"
-	textNoUpstream  kit.TextID = "project.noupstream"
-	textClean       kit.TextID = "project.clean"
-	textNoRepo      kit.TextID = "project.norepo"
-	textOpening     kit.TextID = "project.opening"
-	textFailed      kit.TextID = "project.failed"
-	textGitMissing  kit.TextID = "project.gitmissing"
-	textBlocked     kit.TextID = "project.blocked"
+	textColumnFile   kit.TextID = "project.column.file"
+	textColumnWhere  kit.TextID = "project.column.where"
+	textConflicts    kit.TextID = "project.side.conflicts"
+	textStaged       kit.TextID = "project.side.staged"
+	textChanged      kit.TextID = "project.side.changed"
+	textUntracked    kit.TextID = "project.side.untracked"
+	textNoStatus     kit.TextID = "project.nostatus"
+	textMerging      kit.TextID = "project.merging"
+	textUnborn       kit.TextID = "project.unborn"
+	textNoUpstream   kit.TextID = "project.noupstream"
+	textClean        kit.TextID = "project.clean"
+	textAllCommitted kit.TextID = "project.allcommitted"
+	textNoRepo       kit.TextID = "project.norepo"
+	textOpening      kit.TextID = "project.opening"
+	textFailed       kit.TextID = "project.failed"
+	textGitMissing   kit.TextID = "project.gitmissing"
+	textBlocked      kit.TextID = "project.blocked"
 
-	textNoFolder        kit.TextID = "project.refuse.folder"
-	textNoProject       kit.TextID = "project.refuse.project"
-	textNoFile          kit.TextID = "project.refuse.file"
-	textIsRepo          kit.TextID = "project.refuse.repo"
-	textIsGone          kit.TextID = "project.refuse.gone"
-	textInCommit        kit.TextID = "project.refuse.incommit"
-	textBusy            kit.TextID = "project.refuse.busy"
-	textNothingToStage  kit.TextID = "project.refuse.stage"
-	textNothingStaged   kit.TextID = "project.refuse.unstage"
-	textWhichRepo       kit.TextID = "project.refuse.which"
-	textConflictsLeft   kit.TextID = "project.refuse.conflicts"
-	textNothingToCommit kit.TextID = "project.refuse.commit"
-	textNoCommit        kit.TextID = "project.refuse.nocommit"
-	textMergeFirst      kit.TextID = "project.refuse.merge"
-	textNoForm          kit.TextID = "project.refuse.form"
-	textNeedsMessage    kit.TextID = "project.refuse.message"
+	textNoFolder         kit.TextID = "project.refuse.folder"
+	textNoProject        kit.TextID = "project.refuse.project"
+	textNoFile           kit.TextID = "project.refuse.file"
+	textIsRepo           kit.TextID = "project.refuse.repo"
+	textIsGone           kit.TextID = "project.refuse.gone"
+	textInCommit         kit.TextID = "project.refuse.incommit"
+	textBusy             kit.TextID = "project.refuse.busy"
+	textNothingToStage   kit.TextID = "project.refuse.stage"
+	textNothingStaged    kit.TextID = "project.refuse.unstage"
+	textWhichRepo        kit.TextID = "project.refuse.which"
+	textConflictsLeft    kit.TextID = "project.refuse.conflicts"
+	textNothingToCommit  kit.TextID = "project.refuse.commit"
+	textNoCommit         kit.TextID = "project.refuse.nocommit"
+	textMergeFirst       kit.TextID = "project.refuse.merge"
+	textNothingToDiscard kit.TextID = "project.refuse.discard"
+	textNoForm           kit.TextID = "project.refuse.form"
+	textNeedsMessage     kit.TextID = "project.refuse.message"
 
 	textSideIndex   kit.TextID = "project.compare.index"
 	textSideTree    kit.TextID = "project.compare.tree"
@@ -91,6 +93,16 @@ const (
 	textAmendTitle    kit.TextID = "project.amend.title"
 	textAmendRemote   kit.TextID = "project.amend.remote"
 	textAmendThen     kit.TextID = "project.amend.then"
+
+	textDiscard        kit.TextID = "project.discard"
+	textExplainDiscard kit.TextID = "project.explain.discard"
+	textDiscardTitle   kit.TextID = "project.discard.title"
+	textDiscardAsk     kit.TextID = "project.discard.ask"
+	textDiscardThen    kit.TextID = "project.discard.then"
+	textNoTrash        kit.TextID = "project.notrash"
+	textAndMore        kit.TextID = "project.andmore"
+	textErrorsTitle    kit.TextID = "project.errors.title"
+	textErrors         kit.TextID = "project.errors"
 )
 
 func texts() i18n.Catalogs[kit.TextID] {
@@ -126,22 +138,23 @@ func english() map[kit.TextID]string {
 		textExplainReload:    "Asks Git again.",
 		textExplainCommitYes: "Commits with this message. The hooks of the repository run.",
 
-		textColumnFile:  "File",
-		textColumnWhere: "Folder",
-		textConflicts:   "in conflict: %d",
-		textStaged:      "staged: %d",
-		textChanged:     "changed: %d",
-		textUntracked:   "new: %d",
-		textNoStatus:    "Git shows no state",
-		textMerging:     "merging",
-		textUnborn:      "no commit yet",
-		textNoUpstream:  "no remote branch",
-		textClean:       "nothing to commit",
-		textNoRepo:      "There is no Git repository in this folder.",
-		textOpening:     "Opening %s…",
-		textFailed:      "Could not read this project: %s {reload} tries again.",
-		textGitMissing:  "Git is missing on this host.",
-		textBlocked:     "Something else took the place of the file or of its folder.",
+		textColumnFile:   "File",
+		textColumnWhere:  "Folder",
+		textConflicts:    "in conflict: %d",
+		textStaged:       "staged: %d",
+		textChanged:      "changed: %d",
+		textUntracked:    "new: %d",
+		textNoStatus:     "Git shows no state",
+		textMerging:      "merging",
+		textUnborn:       "no commit yet",
+		textNoUpstream:   "no remote branch",
+		textClean:        "nothing to commit",
+		textAllCommitted: "Everything is committed.",
+		textNoRepo:       "There is no Git repository in this folder.",
+		textOpening:      "Opening %s…",
+		textFailed:       "Could not read this project: %s {reload} tries again.",
+		textGitMissing:   "Git is missing on this host.",
+		textBlocked:      "Something else took the place of the file or of its folder.",
 
 		textSideIndex:   "Staged: %s",
 		textSideTree:    "Not staged: %s",
@@ -179,22 +192,23 @@ func german() map[kit.TextID]string {
 		textExplainReload:    "Fragt Git erneut.",
 		textExplainCommitYes: "Committet mit dieser Nachricht. Die Hooks des Repositorys laufen.",
 
-		textColumnFile:  "Datei",
-		textColumnWhere: "Ordner",
-		textConflicts:   "im Konflikt: %d",
-		textStaged:      "vorgemerkt: %d",
-		textChanged:     "geändert: %d",
-		textUntracked:   "neu: %d",
-		textNoStatus:    "kein Git-Status",
-		textMerging:     "Merge läuft",
-		textUnborn:      "noch kein Commit",
-		textNoUpstream:  "kein Remote-Branch",
-		textClean:       "nichts zu committen",
-		textNoRepo:      "In diesem Ordner gibt es kein Git-Repository.",
-		textOpening:     "Öffnet %s…",
-		textFailed:      "Das Projekt ließ sich nicht lesen: %s {reload} versucht es noch einmal.",
-		textGitMissing:  "Auf diesem Host fehlt Git.",
-		textBlocked:     "An der Stelle der Datei oder ihres Ordners liegt etwas anderes.",
+		textColumnFile:   "Datei",
+		textColumnWhere:  "Ordner",
+		textConflicts:    "im Konflikt: %d",
+		textStaged:       "vorgemerkt: %d",
+		textChanged:      "geändert: %d",
+		textUntracked:    "neu: %d",
+		textNoStatus:     "kein Git-Status",
+		textMerging:      "Merge läuft",
+		textUnborn:       "noch kein Commit",
+		textNoUpstream:   "kein Remote-Branch",
+		textClean:        "nichts zu committen",
+		textAllCommitted: "Alles ist committet.",
+		textNoRepo:       "In diesem Ordner gibt es kein Git-Repository.",
+		textOpening:      "Öffnet %s…",
+		textFailed:       "Das Projekt ließ sich nicht lesen: %s {reload} versucht es noch einmal.",
+		textGitMissing:   "Auf diesem Host fehlt Git.",
+		textBlocked:      "An der Stelle der Datei oder ihres Ordners liegt etwas anderes.",
 
 		textSideIndex:   "Vorgemerkt: %s",
 		textSideTree:    "Nicht vorgemerkt: %s",

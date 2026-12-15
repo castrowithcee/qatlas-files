@@ -37,10 +37,15 @@ func commitFile(t *testing.T, s *scenario, c *client, at string, sh func(string)
 	term.send("\x1bOQ")
 	term.waitFor("Committed")
 	term.answer("The hooks of the repository said", "\x1b")
+	// The other file is marked now. Discarding it keeps its content in the trash.
+	term.send("d")
+	term.answer("Discard the changes", "y")
+	term.waitFor("nothing to commit")
 	term.send("q")
 	term.exit(0)
-	out, err := sh(`cd "$HOME/ledger" && git log -1 --format=%s && git show --format= --name-only && git status --porcelain`)
-	if want := "raise the price\nbook.txt\n M other.txt\n"; err != nil || out != want {
+	out, err := sh(`cd "$HOME/ledger" && git log -1 --format=%s && git show --format= --name-only && git status --porcelain && cat other.txt
+cat "$HOME/.local/share/Trash/files/other.txt" "$HOME/.Trash/other.txt" 2>/dev/null || true`)
+	if want := "raise the price\nbook.txt\n1\n2\n"; err != nil || out != want {
 		t.Errorf("git says %q, want %q, %v", out, want, err)
 	}
 }
@@ -59,7 +64,7 @@ func sectionProjectHosts(t *testing.T, s *scenario) {
 				return runCommand(t, nil, "", "docker", "exec", "--user", userPassword, "--env", "HOME=/home/"+userPassword, h.container, "sh", "-c", script)
 			}
 			t.Cleanup(func() {
-				if _, err := sh(`rm -rf "$HOME/ledger"`); err != nil {
+				if _, err := sh(`cd "$HOME" && rm -rf ledger .local/share/Trash`); err != nil {
 					t.Error(err)
 				}
 			})

@@ -60,6 +60,7 @@ func shop(t *testing.T) string {
 	}
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CONFIG_HOME", "")
+	t.Setenv("XDG_DATA_HOME", "")
 	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
 	root := filepath.Join(home, "shop")
 	for _, dir := range []string{root, filepath.Join(root, "tool")} {
@@ -215,6 +216,56 @@ func TestCommitting(t *testing.T) {
 	if got := run(t, root, "log", "--format=%s"); got != "Really. Better name\nfirst\n" {
 		t.Errorf("the commits are %q", got)
 	}
+}
+
+// trashed reads a file in the trash of the test.
+func trashed(t *testing.T, name string) string {
+	t.Helper()
+	for _, dir := range []string{".local/share/Trash/files", ".Trash"} {
+		if text, err := os.ReadFile(filepath.Join(os.Getenv("HOME"), dir, name)); err == nil {
+			return string(text)
+		}
+	}
+	t.Errorf("%s is not in the trash", name)
+	return ""
+}
+
+func TestDiscarding(t *testing.T) {
+	root := shop(t)
+	write(t, root, map[string]string{"locked/one": "1", "locked/two": "1"})
+	lock := func(mode os.FileMode) {
+		if err := os.Chmod(filepath.Join(root, "locked"), mode); err != nil {
+			t.Fatal(err)
+		}
+	}
+	lock(0o555)
+	defer lock(0o755)
+	s := start(t, root, 120, 30, project.Kind)
+	mark(t, s, "staged: 1")
+	s.Press("d")
+	s.Has("Nothing here can be discarded.")
+	mark(t, s, "main.go")
+	s.Press("d")
+	s.Has("Discard the changes that are not staged? Files: 1")
+	s.Press("esc")
+	s.Has("M main.go")
+	s.Press("d", "y")
+	s.Lacks("M main.go")
+	if got, err := os.ReadFile(filepath.Join(root, "main.go")); err != nil || string(got) != code {
+		t.Errorf("the file holds %q, %v", got, err)
+	}
+	if got := trashed(t, "main.go"); got != strings.Replace(code, "41", "42", 1) {
+		t.Errorf("the trash holds %q", got)
+	}
+	if os.Geteuid() == 0 {
+		return // nothing is locked for root
+	}
+	mark(t, s, "new: 3")
+	s.Press("d", "y")
+	s.Has("Files with an error: 2", "locked/one: ")
+	s.Press("esc")
+	s.Has("new: 2")
+	s.Lacks("todo.txt")
 }
 
 func TestAmendWarns(t *testing.T) {

@@ -112,6 +112,7 @@ func (a *area) actions() []tui.Action {
 		on(letter(actUnstage, "u", textUnstage, textExplainUnstage), "unstage", 8, 1, canUnstage, (*Tab).unstage),
 		on(letter(actCommit, "K", textCommit, textExplainCommit), "commit", 7, 1, canCommit, func(t *Tab) tea.Cmd { return t.begin(false) }),
 		on(letter(actAmend, "A", textAmend, textExplainAmend), "amend last commit", 0, 4, canAmend, func(t *Tab) tea.Cmd { return t.begin(true) }),
+		on(standard(kit.ActionDelete, textDiscard, textExplainDiscard), "discard changes", 0, 4, canDiscard, (*Tab).discard),
 		on(standard(kit.ActionSave, textCommitYes, textExplainCommitYes), "commit now", 9, 1, canSave, (*Tab).commit),
 		on(standard(kit.ActionEdit, textEdit, textExplainEdit), "open changed file", 6, 2, canEdit, (*Tab).edit),
 		reload, again,
