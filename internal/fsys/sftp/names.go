@@ -1,0 +1,119 @@
+package sftp
+
+import (
+	"context"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
+)
+
+// maxAsked is how many numbers one question for names holds.
+const maxAsked = 500
+
+// names remembers the names of owners and groups, also that a number has none.
+type names struct {
+	mu            sync.Mutex
+	users, groups map[int]string
+}
+
+// unknown returns the numbers in infos nobody has asked for yet.
+func (n *names) unknown(infos []fsys.Info) (users, groups []int) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	for _, info := range infos {
+		if info.NameOnly {
+			continue
+		}
+		if _, ok := n.users[info.UID]; !ok && !slices.Contains(users, info.UID) && len(users) < maxAsked {
+			users = append(users, info.UID)
+		}
+		if _, ok := n.groups[info.GID]; !ok && !slices.Contains(groups, info.GID) && len(groups) < maxAsked {
+			groups = append(groups, info.GID)
+		}
+	}
+	return users, groups
+}
+
+func (n *names) learn(users, groups map[int]string) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if n.users == nil {
+		n.users, n.groups = map[int]string{}, map[int]string{}
+	}
+	for id, name := range users {
+		n.users[id] = name
+	}
+	for id, name := range groups {
+		n.groups[id] = name
+	}
+}
+
+func (n *names) fill(infos []fsys.Info) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	for i := range infos {
+		if !infos[i].NameOnly {
+			infos[i].User, infos[i].Group = n.users[infos[i].UID], n.groups[infos[i].GID]
+		}
+	}
+}
+
+func (f *FS) addNames(ctx context.Context, c *conn, infos []fsys.Info) {
+	f.learnNames(ctx, c, infos)
+	c.names.fill(infos)
+}
+
+// learnNames asks the host for the names that are missing. Without them the numbers have to do, such as for an account
+// that runs no commands.
+func (f *FS) learnNames(ctx context.Context, c *conn, infos []fsys.Info) {
+	users, groups := c.names.unknown(infos)
+	if len(users)+len(groups) == 0 {
+		return
+	}
+	u, g := map[int]string{}, map[int]string{}
+	var both sync.WaitGroup
+	both.Go(func() { f.lookUp(ctx, "passwd", "user", "uid", users, u) })
+	both.Go(func() { f.lookUp(ctx, "group", "group", "gid", groups, g) })
+	both.Wait()
+	if ctx.Err() == nil {
+		c.names.learn(u, g)
+	}
+}
+
+// askNames reads the databases the way the system does: with getent, or with dscacheutil on macOS.
+const askNames = `database=$1 kind=$2 number=$3; shift 3
+if command -v getent >/dev/null 2>&1; then exec getent "$database" "$@"; fi
+for id; do dscacheutil -q "$kind" -a "$number" "$id"; done`
+
+func (f *FS) lookUp(ctx context.Context, database, kind, number string, ids []int, names map[int]string) {
+	if len(ids) == 0 {
+		return
+	}
+	args := []string{"sh", "-c", askNames, "sh", database, kind, number}
+	for _, id := range ids {
+		args, names[id] = append(args, strconv.Itoa(id)), ""
+	}
+	var out strings.Builder
+	_, _ = f.Run(ctx, fsys.Command{Args: args, Stdout: &out})
+	known := func(id, name string) {
+		if n, err := strconv.Atoi(id); err == nil {
+			if _, asked := names[n]; asked {
+				names[n] = name
+			}
+		}
+	}
+	name := ""
+	for line := range strings.Lines(out.String()) {
+		line = strings.TrimSpace(line)
+		if key, value, ok := strings.Cut(line, ": "); ok && key == "name" {
+			name = value
+		} else if ok && key == number {
+			known(value, name)
+		} else if cols := strings.Split(line, ":"); len(cols) > 2 {
+			known(cols[2], cols[0])
+		}
+	}
+}

@@ -1,0 +1,375 @@
+// Package sftp reaches the files of a host through the SFTP service of OpenSSH. Nothing gets installed there.
+//
+// The service knows the time of a change only in whole seconds and gives a reason for few failures; for the others
+// this package looks at the host again.
+package sftp
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"math"
+	"path"
+	"strings"
+	"time"
+
+	"github.com/pkg/sftp"
+
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
+)
+
+// Host starts the service and runs commands.
+type Host interface {
+	// Serve starts the service and returns its input and output. Closing them ends it. It may need a login first.
+	Serve(ctx context.Context) (io.ReadWriteCloser, error)
+	fsys.Runner
+}
+
+// FS is the way to the files of one host. It starts the service with the first call and again after it has ended. It
+// is safe for concurrent use.
+type FS struct {
+	host Host
+	// turn holds the running service. Who takes it out starts the next one while the others wait.
+	turn chan *conn
+}
+
+// New returns the way over host.
+func New(host Host) *FS {
+	f := &FS{host: host, turn: make(chan *conn, 1)}
+	f.turn <- nil
+	return f
+}
+
+var _ fsys.FS = (*FS)(nil)
+
+// Can is true for everything, because any OpenSSH of the last ten years offers it.
+func (f *FS) Can(fsys.Capability) bool { return true }
+
+// Close ends the service.
+func (f *FS) Close() {
+	c := <-f.turn
+	if c != nil {
+		c.end(nil)
+	}
+	f.turn <- nil
+}
+
+func (f *FS) Run(ctx context.Context, c fsys.Command) (int, error) { return f.host.Run(ctx, c) }
+
+// begin checks the path and returns the running service.
+func (f *FS) begin(ctx context.Context, op fsys.Op, name string) (*conn, error) {
+	if err := fsys.CheckPath(op, name); err != nil {
+		return nil, err
+	}
+	return f.conn(ctx, op, name)
+}
+
+func (f *FS) conn(ctx context.Context, op fsys.Op, name string) (*conn, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, (*conn)(nil).fail(op, name, err)
+	}
+	var c *conn
+	select {
+	case c = <-f.turn:
+	case <-ctx.Done():
+		return nil, (*conn)(nil).fail(op, name, ctx.Err())
+	}
+	defer func() { f.turn <- c }()
+	if c != nil && c.alive() {
+		return c, nil
+	}
+	c = nil
+	stream, err := f.host.Serve(ctx)
+	if err != nil {
+		if ctx.Err() != nil {
+			return nil, (*conn)(nil).fail(op, name, ctx.Err())
+		}
+		return nil, &fsys.Error{Op: op, Path: name, Kind: fsys.ErrDisconnected, Err: err}
+	}
+	started, err := newConn(ctx, stream)
+	if err != nil {
+		if ctx.Err() != nil {
+			return nil, (*conn)(nil).fail(op, name, ctx.Err())
+		}
+		return nil, &fsys.Error{Op: op, Path: name, Err: fmt.Errorf("the host offers no files over SFTP: %w", err)}
+	}
+	c = started
+	return c, nil
+}
+
+func (f *FS) Home(ctx context.Context) (string, error) {
+	c, err := f.conn(ctx, fsys.OpHome, "")
+	if err != nil {
+		return "", err
+	}
+	// The service starts in the home directory.
+	home, err := await(ctx, c, func() (string, error) { return c.client.RealPath(".") }, nil)
+	if err != nil {
+		return "", c.fail(fsys.OpHome, "", err)
+	}
+	return home, fsys.CheckPath(fsys.OpHome, home)
+}
+
+func (f *FS) Stat(ctx context.Context, name string) (fsys.Info, error) {
+	c, err := f.begin(ctx, fsys.OpStat, name)
+	if err != nil {
+		return fsys.Info{}, err
+	}
+	info, err := f.stat(ctx, c, name)
+	return info, c.fail(fsys.OpStat, name, err)
+}
+
+func (f *FS) stat(ctx context.Context, c *conn, name string) (fsys.Info, error) {
+	st, err := await(ctx, c, func() (fs.FileInfo, error) { return c.client.Stat(name) }, nil)
+	if err != nil {
+		return fsys.Info{}, err
+	}
+	infos := []fsys.Info{infoOf(path.Base(name), st)}
+	f.addNames(ctx, c, infos)
+	return infos[0], nil
+}
+
+func (f *FS) Lstat(ctx context.Context, name string) (fsys.Info, error) {
+	c, err := f.begin(ctx, fsys.OpLstat, name)
+	if err != nil {
+		return fsys.Info{}, err
+	}
+	st, err := await(ctx, c, func() (fs.FileInfo, error) { return c.client.Lstat(name) }, nil)
+	if err != nil {
+		return fsys.Info{}, c.fail(fsys.OpLstat, name, err)
+	}
+	infos := []fsys.Info{infoOf(path.Base(name), st)}
+	if infos[0].Mode&fs.ModeSymlink != 0 {
+		infos[0].Link, err = await(ctx, c, func() (string, error) { return c.client.ReadLink(name) }, nil)
+	}
+	f.addNames(ctx, c, infos)
+	return infos[0], c.fail(fsys.OpLstat, name, err)
+}
+
+// exists reports whether something has the name, be it a link that leads nowhere.
+func (c *conn) exists(ctx context.Context, name string) bool {
+	_, err := await(ctx, c, func() (fs.FileInfo, error) { return c.client.Lstat(name) }, nil)
+	return err == nil
+}
+
+// askExists is exists beside another request, which saves the time of one question and answer.
+func (c *conn) askExists(ctx context.Context, name string) <-chan bool {
+	got := make(chan bool, 1)
+	go func() { got <- c.exists(ctx, name) }()
+	return got
+}
+
+func infoOf(name string, st fs.FileInfo) fsys.Info {
+	info := fsys.Info{Name: name, Size: max(st.Size(), 0), Mode: st.Mode(), ModTime: st.ModTime()}
+	if sys, ok := st.Sys().(*sftp.FileStat); ok {
+		info.UID, info.GID = int(sys.UID), int(sys.GID)
+	}
+	return info
+}
+
+func (f *FS) ReadLink(ctx context.Context, name string) (string, error) {
+	c, err := f.begin(ctx, fsys.OpReadLink, name)
+	if err != nil {
+		return "", err
+	}
+	target, err := await(ctx, c, func() (string, error) { return c.client.ReadLink(name) }, nil)
+	return target, c.fail(fsys.OpReadLink, name, err)
+}
+
+func (f *FS) Space(ctx context.Context, name string) (fsys.Space, error) {
+	c, err := f.begin(ctx, fsys.OpSpace, name)
+	if err != nil {
+		return fsys.Space{}, err
+	}
+	st, err := await(ctx, c, func() (*sftp.StatVFS, error) { return c.client.StatVFS(name) }, nil)
+	if err != nil {
+		return fsys.Space{}, c.fail(fsys.OpSpace, name, err)
+	}
+	total := product(st.Blocks, st.Frsize)
+	return fsys.Space{Total: total, Free: min(product(st.Bavail, st.Frsize), total)}, nil
+}
+
+// product multiplies numbers of the host, which may be anything.
+func product(a, b uint64) int64 {
+	if b != 0 && a > math.MaxInt64/b {
+		return math.MaxInt64
+	}
+	return int64(a * b)
+}
+
+func (f *FS) Remove(ctx context.Context, name string) error {
+	c, err := f.begin(ctx, fsys.OpRemove, name)
+	if err != nil {
+		return err
+	}
+	err = do(ctx, c, func() error { return c.client.Remove(name) })
+	if statusOf(err) == codeFailure {
+		if l, lerr := f.list(ctx, c, name); lerr == nil {
+			infos, _ := l.Next(ctx)
+			_ = l.Close()
+			if len(infos) > 0 {
+				return &fsys.Error{Op: fsys.OpRemove, Path: name, Kind: fsys.ErrNotEmpty}
+			}
+		}
+	}
+	return c.fail(fsys.OpRemove, name, err)
+}
+
+func (f *FS) Mkdir(ctx context.Context, name string, perm fs.FileMode) error {
+	c, err := f.begin(ctx, fsys.OpMkdir, name)
+	if err != nil {
+		return err
+	}
+	c.modes.Store(name, uint32(perm.Perm()))
+	err = do(ctx, c, func() error { return c.client.Mkdir(name) })
+	return f.taken(ctx, c, fsys.OpMkdir, name, err)
+}
+
+func (f *FS) Symlink(ctx context.Context, target, name string) error {
+	c, err := f.begin(ctx, fsys.OpSymlink, name)
+	if err != nil {
+		return err
+	}
+	err = do(ctx, c, func() error { return c.client.Symlink(target, name) })
+	return f.taken(ctx, c, fsys.OpSymlink, name, err)
+}
+
+// taken finds out whether a call that makes name failed because something has that name.
+func (f *FS) taken(ctx context.Context, c *conn, op fsys.Op, name string, err error) error {
+	if statusOf(err) == codeFailure && c.exists(ctx, name) {
+		return &fsys.Error{Op: op, Path: name, Kind: fsys.ErrExist}
+	}
+	return c.fail(op, name, err)
+}
+
+func (f *FS) Chmod(ctx context.Context, name string, mode fs.FileMode) error {
+	c, err := f.begin(ctx, fsys.OpChmod, name)
+	if err != nil {
+		return err
+	}
+	return c.fail(fsys.OpChmod, name, do(ctx, c, func() error { return c.client.Chmod(name, mode) }))
+}
+
+func (f *FS) Chown(ctx context.Context, name string, uid, gid int) error {
+	c, err := f.begin(ctx, fsys.OpChown, name)
+	if err != nil {
+		return err
+	}
+	// OpenSSH passes -1 on to the system, which then keeps the present one.
+	return c.fail(fsys.OpChown, name, do(ctx, c, func() error { return c.client.Chown(name, uid, gid) }))
+}
+
+func (f *FS) SetModTime(ctx context.Context, name string, t time.Time) error {
+	c, err := f.begin(ctx, fsys.OpSetModTime, name)
+	if err != nil {
+		return err
+	}
+	return c.fail(fsys.OpSetModTime, name, c.setModTime(ctx, name, t))
+}
+
+// setModTime also sends the time of the last access, because the protocol has both or none.
+func (c *conn) setModTime(ctx context.Context, name string, t time.Time) error {
+	return do(ctx, c, func() error {
+		st, err := c.client.Stat(name)
+		if err != nil {
+			return err
+		}
+		access := t
+		if sys, ok := st.Sys().(*sftp.FileStat); ok {
+			access = sys.AccessTime()
+		}
+		return c.client.Chtimes(name, access, t)
+	})
+}
+
+func (f *FS) Rename(ctx context.Context, from, to string) error {
+	if err := fsys.CheckPath(fsys.OpRename, to); err != nil {
+		return err
+	}
+	c, err := f.begin(ctx, fsys.OpRename, from)
+	if err != nil {
+		return err
+	}
+	switch {
+	case !c.exists(ctx, to):
+		return f.renameFree(ctx, c, fsys.OpRename, from, to)
+	case !f.otherCase(ctx, c, from, to):
+		return &fsys.Error{Op: fsys.OpRename, Path: from, Kind: fsys.ErrExist}
+	}
+	return f.renameOver(ctx, c, fsys.OpRename, from, to)
+}
+
+// renameFree moves from to a name that was free a moment ago. The plain rename of OpenSSH links a file to its new
+// name and so never replaces one. For a directory the host looks first, as the caller has, so something made in that
+// moment could only be replaced if it is an empty directory.
+func (f *FS) renameFree(ctx context.Context, c *conn, op fsys.Op, from, to string) error {
+	err := do(ctx, c, func() error { return c.client.Rename(from, to) })
+	switch statusOf(err) {
+	case codePermission, codeFailure:
+	default:
+		return c.fail(op, from, err)
+	}
+	if c.exists(ctx, to) {
+		return &fsys.Error{Op: op, Path: from, Kind: fsys.ErrExist}
+	}
+	// Linux does not let users link files of others, which they may rename all the same.
+	return f.renameOver(ctx, c, op, from, to)
+}
+
+// otherCase reports whether from and to name one entry of a file system that ignores case.
+func (f *FS) otherCase(ctx context.Context, c *conn, from, to string) bool {
+	a, b := path.Base(from), path.Base(to)
+	if a == b || !strings.EqualFold(a, b) || path.Dir(from) != path.Dir(to) {
+		return false
+	}
+	l, err := f.list(ctx, c, path.Dir(from))
+	if err != nil {
+		return false
+	}
+	defer l.Close()
+	for {
+		infos, err := l.Next(ctx)
+		for _, info := range infos {
+			if info.Name == b {
+				return false
+			}
+		}
+		if err != nil {
+			return err == io.EOF
+		}
+	}
+}
+
+func (f *FS) RenameOver(ctx context.Context, from, to string) error {
+	if err := fsys.CheckPath(fsys.OpRename, to); err != nil {
+		return err
+	}
+	c, err := f.begin(ctx, fsys.OpRename, from)
+	if err != nil {
+		return err
+	}
+	return f.renameOver(ctx, c, fsys.OpRename, from, to)
+}
+
+func (f *FS) renameOver(ctx context.Context, c *conn, op fsys.Op, from, to string) error {
+	err := do(ctx, c, func() error { return c.client.PosixRename(from, to) })
+	if statusOf(err) != codeFailure {
+		return c.fail(op, from, err)
+	}
+	st, serr := await(ctx, c, func() (fs.FileInfo, error) { return c.client.Lstat(to) }, nil)
+	if serr == nil && st.IsDir() {
+		return &fsys.Error{Op: op, Path: from, Kind: fsys.ErrExist}
+	}
+	if !c.sameDevice(ctx, path.Dir(from), path.Dir(to)) {
+		return unsupported(op, from)
+	}
+	return c.fail(op, from, err)
+}
+
+func (c *conn) sameDevice(ctx context.Context, a, b string) bool {
+	one, err := await(ctx, c, func() (*sftp.StatVFS, error) { return c.client.StatVFS(a) }, nil)
+	two, err2 := await(ctx, c, func() (*sftp.StatVFS, error) { return c.client.StatVFS(b) }, nil)
+	return errors.Join(err, err2) != nil || one.Fsid == two.Fsid
+}
