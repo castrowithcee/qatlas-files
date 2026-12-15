@@ -38,14 +38,19 @@ func sideBySide(t *testing.T, h hosts, width int) screen {
 	return s
 }
 
+// shows waits until the screen names text n times, since the folders are read again right after a job ends.
+func (s screen) shows(text string, n int) {
+	for strings.Count(s.Text(), text) != n {
+		s.Receive()
+	}
+}
+
 func TestCopyAndMoveOver(t *testing.T) {
 	device, web := host(t), host(t)
 	s := sideBySide(t, hosts{"": device, "web1": web}, 120)
 	s.Press("down", "space", "down", "space", ">")
 	s.WaitFor("Done: copy 2 entries to web1:/srv/logs")
-	if n := strings.Count(s.Text(), "backup.sh"); n != 2 {
-		t.Errorf("%d folders show the file:\n%s", n, s.Text())
-	}
+	s.shows("backup.sh", 2)
 	s.Lacks("[x]   ", "2 selected", "jobs: ")
 	if read(t, web, "/srv/logs/app.conf") != read(t, device, "/srv/data/app.conf") {
 		t.Error("the copy differs")
@@ -53,9 +58,7 @@ func TestCopyAndMoveOver(t *testing.T) {
 
 	s.Press("down", "f6")
 	s.WaitFor("Done: move locked.txt to web1:/srv/logs")
-	if n := strings.Count(s.Text(), "locked.txt"); n != 2 { // in the message and at the destination
-		t.Errorf("the screen names it %d times:\n%s", n, s.Text())
-	}
+	s.shows("locked.txt", 2) // in the message and at the destination
 	if r, _ := s.journal.Last(); r.Kind != fileops.Move || r.Host != "web1" || r.Entries[0].From != "/srv/data/locked.txt" {
 		t.Errorf("got %+v", r)
 	}
@@ -72,7 +75,7 @@ func TestCopyAndPaste(t *testing.T) {
 	s.Has("app.conf: I copies it into another folder.")
 	s.Press("I")
 	s.WaitFor("Done: copy app.conf to /srv/data")
-	s.Has("app (2).conf")
+	s.WaitFor("app (2).conf")
 
 	s.Press("M")
 	s.Has("I moves it into another folder.")
@@ -80,7 +83,7 @@ func TestCopyAndPaste(t *testing.T) {
 	s.Has("old.tar")
 	s.Press("I")
 	s.WaitFor("Done: move app.conf to /srv/data/archive")
-	s.Has("app.conf", "old.tar")
+	s.shows("app.conf", 2) // in the message and in the folder
 	s.Press("I")
 	s.Has("Nothing is remembered.")
 	s.Press("ctrl+pgup")
@@ -102,6 +105,7 @@ func TestGoldenConflicts(t *testing.T) {
 	s.Wait(time.Second) // a question that comes up by itself takes no key at once
 	s.Press("m")
 	s.WaitFor("Done: copy archive")
+	s.shows("archive/", 2)
 	s.Press("X", "down", "space", "down", "space", "down", "space", "L", ">")
 	s.WaitFor("gibt es dort schon.")
 	s.Has("app.conf gibt")
