@@ -1,0 +1,69 @@
+package e2e
+
+import "testing"
+
+// projectScript makes a repository with two changes. Its hook refuses a commit until .git/allow is there.
+const projectScript = `set -e
+cd "$HOME" && git init -q ledger && cd ledger && git checkout -q -b topic
+git config user.name e2e && git config user.email e2e@example.com
+echo "price 41" >book.txt; echo 1 >other.txt
+git add . && git commit -q -m first
+echo "price 42" >book.txt; echo 2 >other.txt
+printf '#!/bin/sh\necho "the hook ran"; test -e .git/allow\n' >.git/hooks/pre-commit; chmod +x .git/hooks/pre-commit`
+
+// commitFile stages one of two changed files of a project at the terminal and commits it, first refused by a hook. sh
+// runs a script where the project lies.
+func commitFile(t *testing.T, s *scenario, c *client, at string, sh func(string) (string, error)) {
+	t.Helper()
+	if out, err := sh(projectScript); err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	term := c.start(t, s.qfiles, at)
+	term.waitFor("git: topic")
+	term.send("G")
+	term.waitFor("no remote branch")
+	term.send("\x1b[B\x1b[B") // past the headings to the first file
+	term.waitFor("price 42")
+	term.send("s")
+	term.waitFor("staged: 1")
+	term.send("K")
+	term.waitFor("Commit in ledger on topic")
+	term.send("raise the price\x1bOQ")
+	term.waitFor("the hook ran")
+	term.answer("Git did not commit in ledger.", "\x1b")
+	if out, err := sh(`: >"$HOME/ledger/.git/allow"`); err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	term.send("\x1bOQ")
+	term.waitFor("Committed")
+	term.answer("The hooks of the repository said", "\x1b")
+	term.send("q")
+	term.exit(0)
+	out, err := sh(`cd "$HOME/ledger" && git log -1 --format=%s && git show --format= --name-only && git status --porcelain`)
+	if want := "raise the price\nbook.txt\n M other.txt\n"; err != nil || out != want {
+		t.Errorf("git says %q, want %q, %v", out, want, err)
+	}
+}
+
+// sectionProject commits a part of the changes of a project on this device.
+func sectionProject(t *testing.T, s *scenario) {
+	c := newClient(t, nil)
+	commitFile(t, s, c, c.home+"/ledger", func(script string) (string, error) { return c.run(t, "", "/bin/sh", "-c", script) })
+}
+
+// sectionProjectHosts does the same on every host with the git there.
+func sectionProjectHosts(t *testing.T, s *scenario) {
+	for _, h := range s.hosts.all {
+		t.Run(h.name, func(t *testing.T) {
+			sh := func(script string) (string, error) {
+				return runCommand(t, nil, "", "docker", "exec", "--user", userPassword, "--env", "HOME=/home/"+userPassword, h.container, "sh", "-c", script)
+			}
+			t.Cleanup(func() {
+				if _, err := sh(`rm -rf "$HOME/ledger"`); err != nil {
+					t.Error(err)
+				}
+			})
+			commitFile(t, s, newClient(t, s.hosts), h.name+":ledger", sh)
+		})
+	}
+}

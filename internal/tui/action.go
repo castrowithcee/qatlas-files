@@ -145,6 +145,9 @@ func (s *Shell) refusal(a Action) string {
 	return ""
 }
 
+// Do runs the action id as its key would, such as one of another area.
+func (s *Shell) Do(id kit.ActionID) tea.Cmd { return s.run(id) }
+
 // run does what a key, a click or a command asked for. An action of no area is a key the active tab reads.
 func (s *Shell) run(id kit.ActionID) tea.Cmd {
 	a, ok := s.action(id)

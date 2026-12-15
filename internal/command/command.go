@@ -55,6 +55,6 @@ func Script(line string) (string, error) {
 // Run runs script, which Script made, in dir with the absolute paths and returns its exit code. The output goes to out
 // while the command runs. It ends with ctx.
 func Run(ctx context.Context, files fsys.FS, dir, script string, paths []string, out *Output) (int, error) {
-	defer out.end()
+	defer out.End()
 	return files.Run(ctx, fsys.Command{Args: append([]string{"sh", "-c", script, "sh"}, paths...), Dir: dir, Stdout: out, Stderr: out})
 }

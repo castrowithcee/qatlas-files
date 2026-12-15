@@ -1,0 +1,24 @@
+qfiles                                                                                                                                                                             dieses Gerät: Projekt
+  [◆ shop ×]  ▾                                                                                                                                                                                         
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                                 [ : Befehle ] [ t Neuer Tab ] [ R Neu laden ] [ e Öffnen ] [ K Commit ] [ s Vormerken ]
+          DATEI                                        ORDNER                   │ @@ -1,7 +1,7 @@                                                                                                       
+          ───────────────────────────────────────────────────────────           │  1  package main                                            1  package main                                           
+    shop  main  kein Remote-Branch                                              │  2                                                          2                                                         
+  ▾ vorgemerkt: 1                                                               │  3  // answer is known.                                     3  // answer is known.                                    
+      [ ] R new name.txt                               ← old name.txt           │  4 -const answer = 41                                       4 +const answer = 42                                      
+  ▾ geändert: 2                                                                 │  5                                                          5                                                         
+>     [ ] M main.go                                                             │  6  func main() {                                           6  func main() {                                          
+      [ ] D notes.md                                                            │  7      println(answer)                                     7      println(answer)                                    
+  ▾ neu: 1                                                                      │                                                                                                                       
+      [ ] + todo.txt                                                            │                                                                                                                       
+    tool  main  noch kein Commit  nichts zu committen                           │                                                                                                                       
+                                                                                │                                                                                                                       
+                                                                                │                                                                                                                       
+                                                                                │                                                                                                                       
+                                                                                │                                                                                                                       
+                                                                                │                                                                                                                       
+                                                                                │                                                                                                                       
+                                                                                │                                                                                                                       
+                                                                                │                                                                                                                       
+enter Auswählen  space Umschalten  / Suchen  esc Zurück  tab Liste oder Vergleich  k Aktionen  ? Hilfe  T Theme  q Beenden  ctrl+] Tab schließen  F3 alle Tabs  G Projekt  A Ändern  $ Shell  ! Befehl  

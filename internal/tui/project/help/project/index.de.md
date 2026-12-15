@@ -1,0 +1,28 @@
+---
+title: Projekte und Commits
+keywords: [Git, Projekt, Änderungen, Diff, Vergleich, Vormerken, Zurücknehmen, Commit, Amend, Hook, Konflikt]
+---
+# Was die Liste zeigt
+
+- {project} öffnet in einem Ordner sein Projekt: das angeheftete oder das, das qfiles dort findet.
+- Jedes Git-Repository des Projekts steht mit seinem Branch da. `↑` zählt Commits, die dem Remote fehlen, und `↓` die, die dir fehlen.
+- Darunter stehen die Dateien im Konflikt, vorgemerkte, geänderte und neue. Eine Datei kann vorgemerkt und danach wieder geändert sein.
+- {reload} fragt Git erneut. Das Ansehen führt keinen Code aus einem Repository aus.
+
+# Vergleichen
+
+- Auf einem breiten Bildschirm steht die markierte Datei neben der Liste. {next} wechselt hin und zurück.
+- {enter} oder ein zweiter Klick vergleicht die Datei in einem eigenen Tab. Reicht der Platz, stehen beide Seiten nebeneinander.
+- {edit} öffnet die Datei selbst.
+
+# Vormerken
+
+- {project.stage} merkt die markierte Datei vor, und {project.unstage} nimmt sie zurück. Mit angekreuzten Dateien gilt das für alle diese, auf einer Überschrift für alles darunter.
+- {toggle} oder ein Klick auf das Kästchen kreuzt eine Datei an.
+- Eine Datei im Konflikt vorzumerken heißt, dass der Konflikt gelöst ist.
+
+# Committen
+
+- {project.commit} fragt nach der Nachricht, und {save} committet. {back} hebt die Nachricht für später auf.
+- {project.amend} ändert den letzten Commit. qfiles warnt, wenn das Remote ihn schon hat.
+- Hooks und Signaturen laufen wie in einer Shell, und ihre Ausgabe ist zu sehen. Ihre Fragen kann hier niemand beantworten, deshalb bietet qfiles nach einer Ablehnung eine Shell an.

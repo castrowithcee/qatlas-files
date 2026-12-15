@@ -138,7 +138,7 @@ func (p *pane) branch() []kit.StatusMark {
 	switch {
 	case p.around.status.Branch != "":
 		name := kit.Escape(p.around.status.Branch)
-		return []kit.StatusMark{{Text: "git: " + name, Short: []string{name}}}
+		return []kit.StatusMark{{Text: "git: " + name, Short: []string{name}, Action: p.tab.opts.Project}}
 	case p.around.err != nil && !errors.Is(p.around.err, git.ErrOutside):
 		return []kit.StatusMark{{Kind: kit.StatusWarn, Text: p.tab.text(textNoGit)}}
 	}
