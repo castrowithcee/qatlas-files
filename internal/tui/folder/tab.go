@@ -68,6 +68,29 @@ func (t *Tab) Selected() (tui.Target, bool) {
 	return tui.Target{Kind: Kind, Host: loc.Host, Path: loc.Path}, ok
 }
 
+// Go opens loc in the active folder, which keeps the way back.
+func (t *Tab) Go(to tui.Target) tea.Cmd {
+	return t.here().open(fsys.Location{Host: to.Host, Path: to.Path}, stepNew)
+}
+
+// Bookmarks are the places someone may want to come back to: the marked entry, if any, and then the folder itself.
+func (t *Tab) Bookmarks() []tui.Bookmark {
+	p := t.here()
+	if p.browser == nil {
+		return nil
+	}
+	at := func(path string) store.Place { return store.Place{Host: p.at.host, Home: p.me.home, Path: path} }
+	var out []tui.Bookmark
+	if loc, info, ok := p.marked(); ok {
+		kind := store.SingleFile
+		if info.Mode.IsDir() {
+			kind = store.Folder
+		}
+		out = append(out, tui.Bookmark{Place: at(loc.Path), Kind: kind})
+	}
+	return append(out, tui.Bookmark{Place: at(p.at.dir), Kind: store.Folder})
+}
+
 // Destination is the other of two folders, where copies and moves go.
 func (t *Tab) Destination() (fsys.Location, bool) {
 	if !t.split {

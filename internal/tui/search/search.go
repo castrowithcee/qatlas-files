@@ -62,7 +62,7 @@ func actions(s *tui.Shell, o Options) []tui.Action {
 	}
 	find := tui.Standard(kit.ActionFilter, o.Folder)
 	find.Help, find.Explain = textFind, textExplainFind
-	inFolder := add(letter(actInFolder, "o", textInFolder), "show in folder", 8, 3, textExplainInFolder, (*Tab).showInFolder)
+	inFolder := add(letter(actInFolder, "O", textInFolder), "show in folder", 8, 3, textExplainInFolder, (*Tab).showInFolder)
 	inFolder.Ready = func(t tui.Tab) kit.TextID {
 		if _, ok := t.(*Tab).list.marked(); !ok {
 			return textNoResult

@@ -2,10 +2,12 @@
 package history
 
 import (
+	"cmp"
 	"context"
 	"embed"
 	"io/fs"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"github.com/castrowithcee/qatlas-kit/sqlite"
@@ -58,6 +60,43 @@ func (h *History) Recent(ctx context.Context, limit int) ([]Entry, error) {
 // Frequent returns at most limit places, the most visited first.
 func (h *History) Frequent(ctx context.Context, limit int) ([]Entry, error) {
 	return h.list(ctx, "count DESC, last_visit DESC, host, path", limit)
+}
+
+// ranked is how many of the last and of the most visited places Ranked looks at.
+const ranked = 200
+
+// Ranked returns at most limit places, the likeliest next one first: each visit counts more the more recent the last
+// one is.
+func (h *History) Ranked(ctx context.Context, limit int, now time.Time) ([]Entry, error) {
+	recent, err := h.Recent(ctx, ranked)
+	if err != nil {
+		return nil, err
+	}
+	frequent, err := h.Frequent(ctx, ranked)
+	if err != nil {
+		return nil, err
+	}
+	all := recent
+	for _, e := range frequent {
+		if !slices.ContainsFunc(recent, func(r Entry) bool { return r.Location == e.Location }) {
+			all = append(all, e)
+		}
+	}
+	slices.SortStableFunc(all, func(a, b Entry) int { return cmp.Compare(b.score(now), a.score(now)) })
+	return all[:min(limit, len(all))], nil
+}
+
+func (e Entry) score(now time.Time) float64 {
+	weight := 0.25
+	switch age := now.Sub(e.Last); {
+	case age < time.Hour:
+		weight = 4
+	case age < 24*time.Hour:
+		weight = 2
+	case age < 7*24*time.Hour:
+		weight = 0.5
+	}
+	return weight * float64(e.Count)
 }
 
 func (h *History) list(ctx context.Context, order string, limit int) ([]Entry, error) {

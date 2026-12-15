@@ -84,7 +84,7 @@ func TestOpeningResults(t *testing.T) {
 	s.Type("config")
 	s.Press("down", "tab", "t")
 	s.Has("find in app", "package main")
-	s.Press("ctrl+pgup", "o")
+	s.Press("ctrl+pgup", "O")
 	s.Has("> [ ]   config.go", "web1 / srv / app / src")
 
 	s = start(t, host(t), 100, search.Kind, false)

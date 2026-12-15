@@ -22,7 +22,7 @@ func searchIn(t *testing.T, c *client, s *scenario, p place) {
 	term.send("fneedle")
 	term.waitFor("needle-one.txt")
 	// Back in the list, the folder shows with the mark on the file.
-	term.send("\to")
+	term.send("\tO")
 	term.waitFor("rw-")
 	term.send("q")
 	term.exit(0)
