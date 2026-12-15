@@ -237,7 +237,8 @@ func (c *attributesRun) change(ctx context.Context, level []*twig) {
 func (c *attributesRun) enter(ctx context.Context, t *twig) {
 	const need = 0o500
 	if want := c.spec.Folders.Of(t.info.Mode); t.info.Mode&need != need && want&need == need {
-		if c.files.Chmod(ctx, t.at, want) == nil {
+		// Something may have put a link in its place.
+		if now, err := c.files.Lstat(ctx, t.at); err == nil && now.Mode.IsDir() && c.files.Chmod(ctx, t.at, want) == nil {
 			t.info.Mode = want
 		}
 	}

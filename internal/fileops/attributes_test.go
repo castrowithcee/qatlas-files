@@ -173,3 +173,27 @@ func TestSystemFoldersAskFirst(t *testing.T) {
 		t.Error("a no does not stop the job")
 	}
 }
+
+// TestUndoAsksFirst says no to an undo that leads into a system folder and wants all of it left out.
+func TestUndoAsksFirst(t *testing.T) {
+	w := newWorld(t)
+	tree(t, w.a, "/etc", map[string]string{"conf": "1"})
+	tree(t, w.a, "/data", map[string]string{"mine": "2"})
+	answer, k := guard.Once, guard.New()
+	k.Attach(func(context.Context, guard.Question) (guard.Answer, error) { return answer, nil })
+	g := k.FS("a", w.a)
+	w.spec.Connect = func(context.Context, string) (fsys.FS, error) { return g, nil }
+	if s := w.job(w.deletion("a", w.refuse, "/data/mine", "/etc/conf").Run); s.State != jobs.Done {
+		t.Fatalf("got %+v", s)
+	}
+	answer = guard.No
+	if s := w.undo(); s.State != jobs.Stopped {
+		t.Errorf("got %+v", s)
+	}
+	same(t, w.a, "/data", map[string]string{})
+	same(t, w.a, "/etc", map[string]string{})
+	answer = guard.Once
+	w.undone()
+	same(t, w.a, "/data", map[string]string{"mine": "2"})
+	same(t, w.a, "/etc", map[string]string{"conf": "1"})
+}

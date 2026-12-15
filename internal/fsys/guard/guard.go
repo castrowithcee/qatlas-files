@@ -25,7 +25,7 @@ var system = []string{"/bin", "/boot", "/dev", "/efi", "/etc", "/lib", "/lib32",
 // open are folders below those that hold the files of people.
 var open = []string{"/dev/shm", "/System/Volumes/Data"}
 
-// Root returns the system folder that holds the entry at name, a path without links, or "". The entries directly in "/"
+// Root returns the system folder that holds the entry at name, a path without links, or lies in it, or "". The entries directly in "/"
 // belong to the system as well, except for a trash.
 func Root(name string) string {
 	for _, dir := range open {
@@ -34,7 +34,7 @@ func Root(name string) string {
 		}
 	}
 	for _, dir := range system {
-		if name == dir || below(name, dir) {
+		if name == dir || below(name, dir) || below(dir, name) {
 			return dir
 		}
 	}
@@ -53,7 +53,7 @@ func below(name, dir string) bool {
 type Question struct {
 	// Host is empty for this device.
 	Host string
-	// Path is the entry, with all links followed, and Root the system folder it is in.
+	// Path is the entry, with all links followed, and Root the system folder it is in or holds.
 	Path, Root string
 }
 

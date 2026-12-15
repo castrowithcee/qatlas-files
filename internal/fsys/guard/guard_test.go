@@ -169,7 +169,7 @@ func TestRoot(t *testing.T) {
 	for name, want := range map[string]string{
 		"/etc": "/etc", "/etc/ssh/sshd_config": "/etc", "/etcetera/x": "", "/usr/local/bin/x": "/usr", "/boot/vmlinuz": "/boot", "/private/etc/hosts": "/private/etc",
 		"/ETC/x": "/etc", "/home": "/", "/srv/x": "", "/home/user/etc/x": "", "/dev/shm/x": "", "/dev/sda": "/dev", "/.Trash-0": "", "/.Trash-0/files/x": "",
-		"/System/Volumes/Data/Users/x": "", "/System/Library": "/System", "/private/var/folders/x/y": "", "/var/log/x": "",
+		"/System/Volumes/Data/Users/x": "", "/System/Library": "/System", "/private/var/folders/x/y": "", "/var/log/x": "", "/var/lib": "/var/lib/dpkg", "/var": "/var/lib/dpkg", "/private": "/private/etc",
 	} {
 		if got := guard.Root(name); got != want {
 			t.Errorf("%s: got %q, want %q", name, got, want)
