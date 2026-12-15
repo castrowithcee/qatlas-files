@@ -40,6 +40,8 @@ type left struct {
 	recovery.Change
 	origin document.Origin
 	text   string
+	// unsaved is why a text of this start comes here. Nothing has kept it yet.
+	unsaved error
 }
 
 type (
@@ -175,30 +177,45 @@ func (t *Tab) restore(l left) tea.Cmd {
 	if t.text == nil {
 		return nil
 	}
-	t.restorePending()
-	return t.keepSoon()
+	return tea.Batch(t.restorePending(), t.keepSoon())
 }
 
-func (t *Tab) restorePending() {
+func (t *Tab) restorePending() tea.Cmd {
 	l := t.waiting
 	if l == nil {
-		return
+		return nil
 	}
-	t.waiting, t.adopted = nil, &l.Change
+	t.waiting = nil
+	if l.unsaved == nil {
+		t.adopted = &l.Change
+	}
 	if t.doc.Exists && l.text == t.doc.Text && l.origin.BOM == t.doc.BOM {
 		// It was saved right before the end. The next keep gives the change up.
 		t.shell.Notify(kit.MessageStatus, t.say(textSavedAlready, kit.Escape(path.Base(t.at.Path))))
-		return
+		return nil
 	}
 	if err := t.text.Load(l.text); err != nil {
 		t.adopted = nil
 		t.shell.Notify(kit.MessageError, err.Error())
-		return
+		return nil
 	}
 	// No text has the revision 0, so this one counts as unsaved.
 	t.text.MarkSaved(0)
 	t.doc, t.protected, t.dirty = t.doc.From(l.origin), t.protected || l.Protected, true
+	if l.unsaved != nil {
+		return t.goOn(l.unsaved)
+	}
 	t.shell.Notify(kit.MessageStatus, t.say(textRestored))
+	return nil
+}
+
+// goOn takes over a save from outside this tab that failed with err.
+func (t *Tab) goOn(err error) tea.Cmd {
+	if c := (*document.Conflict)(nil); errors.As(err, &c) {
+		t.broken = c.Broken
+		return t.save()
+	}
+	return t.settle(saved{job: t.begin(textSaving), path: t.at.Path, err: err})
 }
 
 // compareWith are the lines that differ between the file and the text of l.

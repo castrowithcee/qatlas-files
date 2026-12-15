@@ -188,7 +188,7 @@ func (l *list) restore(c recovery.Change) tea.Cmd {
 			l.shell.Notify(kit.MessageWarning, l.say(textOpenChanged))
 			return nil
 		}
-		cmd := l.shell.Open(at, tui.InNewTab)
+		cmd := l.shell.OpenTab(at, tui.InNewTab)
 		t, ok := l.shell.Active().(*Tab)
 		if !ok {
 			return cmd

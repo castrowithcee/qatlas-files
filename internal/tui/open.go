@@ -38,6 +38,16 @@ func (s *Shell) index(id kit.DocTabID) int {
 // Open shows t in the active tab or in a new one. Every list opens its entries with it. It asks before it
 // replaces a tab with unsaved changes.
 func (s *Shell) Open(t Target, where Where) tea.Cmd {
+	if outside := s.kinds[t.Kind].Outside; outside != nil && s.Find(t) == nil {
+		if cmd, ok := outside(t); ok {
+			return cmd
+		}
+	}
+	return s.OpenTab(t, where)
+}
+
+// OpenTab is Open for a target that has to show in a tab.
+func (s *Shell) OpenTab(t Target, where Where) tea.Cmd {
 	if t.Kind == "" {
 		t.Kind = s.start
 	}

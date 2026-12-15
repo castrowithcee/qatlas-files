@@ -16,6 +16,7 @@ import (
 const (
 	fieldSudo     kit.FieldID = "sudo"
 	fieldMinutes  kit.FieldID = "minutes"
+	fieldStandard kit.FieldID = "standard"
 	fieldEditor   kit.FieldID = "editor"
 	fieldClone    kit.FieldID = "clone"
 	fieldSuggest  kit.FieldID = "suggest"
@@ -58,6 +59,8 @@ func (p *page) spec() kit.FormSpec {
 			{ID: fieldSudo, Section: general, Kind: kit.FieldChoice, Label: textSudo, Hint: textSudoHint, Value: kit.FormValue{Choice: mode},
 				Choices: []kit.Choice{{ID: everyOperation, Label: textSudoEvery}, {ID: someMinutes, Label: textSudoMinutes}, {ID: untilQuit, Label: textSudoQuit}}},
 			{ID: fieldMinutes, Section: general, Kind: kit.FieldText, Label: textMinutes, Hint: textMinutesHint, Value: kit.FormValue{Text: strconv.Itoa(minutes)}},
+			{ID: fieldStandard, Section: general, Kind: kit.FieldChoice, Label: textStandard, Hint: textStandardHint, Value: kit.FormValue{Choice: kit.ChoiceID(c.Standard)},
+				Choices: []kit.Choice{{ID: kit.ChoiceID(store.BuiltIn), Label: textStandardOwn}, {ID: kit.ChoiceID(store.External), Label: textEditor}}},
 			{ID: fieldEditor, Section: general, Kind: kit.FieldText, Label: textEditor, Hint: textEditorHint, Value: kit.FormValue{Text: c.Editor}},
 			{ID: fieldClone, Section: general, Kind: kit.FieldText, Label: textClone, Hint: textCloneHint, Value: kit.FormValue{Text: c.CloneDir}},
 			{ID: fieldVault, Section: general, Kind: kit.FieldText, Label: textVault, Hint: textVaultHint, Value: kit.FormValue{Text: strconv.Itoa(c.VaultMinutes)}},
@@ -105,6 +108,7 @@ func (p *page) entered() (state, bool) {
 		}
 		next.config.Sudo = store.Minutes(n)
 	}
+	next.config.Standard = store.StandardEditor(values[fieldStandard].Choice)
 	next.config.Editor = strings.TrimSpace(values[fieldEditor].Text)
 	if store.CheckEditor(next.config.Editor) != nil {
 		wrong(fieldEditor, textEditorWrong, textEditorHint)
@@ -152,6 +156,9 @@ const (
 	textMinutes       kit.TextID = "settings.minutes"
 	textMinutesHint   kit.TextID = "settings.minutes.hint"
 	textMinutesWrong  kit.TextID = "settings.minutes.wrong"
+	textStandard      kit.TextID = "settings.standard"
+	textStandardHint  kit.TextID = "settings.standard.hint"
+	textStandardOwn   kit.TextID = "settings.standard.own"
 	textEditor        kit.TextID = "settings.editor"
 	textEditorHint    kit.TextID = "settings.editor.hint"
 	textEditorWrong   kit.TextID = "settings.editor.wrong"
@@ -185,7 +192,8 @@ func texts() i18n.Catalogs[kit.TextID] {
 			textSudo: "Keep sudo open", textSudoHint: "How long sudo stays open on a host after the password.",
 			textSudoEvery: "ask for every operation", textSudoMinutes: "for some minutes", textSudoQuit: "until qfiles ends",
 			textMinutes: "Minutes", textMinutesHint: "1 to 1440; counts only for some minutes.", textMinutesWrong: "This is no number of minutes.",
-			textEditor: "Standard editor", textEditorHint: "A command such as nano; empty is the editor of qfiles.", textEditorWrong: "The command holds a control character.",
+			textStandard: "Standard editor", textStandardHint: "What a file opens in.", textStandardOwn: "editor of qfiles",
+			textEditor: "External editor", textEditorHint: "A command such as nano; empty is VISUAL, EDITOR, micro, nano or vi.", textEditorWrong: "The command holds a control character.",
 			textClone: "Folder for clones", textCloneHint: "Begins with / or ~/.", textCloneWrong: "This is no full path.",
 			textSuggest: "Found projects", textSuggestHint: "Whether qfiles offers once to pin a project it finds.",
 			textSuggestYes: "offer to pin", textSuggestNo: "say nothing",
@@ -205,7 +213,8 @@ func texts() i18n.Catalogs[kit.TextID] {
 			textSudo: "sudo offen halten", textSudoHint: "Wie lange sudo auf einem Host nach dem Passwort offen bleibt.",
 			textSudoEvery: "bei jeder Operation fragen", textSudoMinutes: "für einige Minuten", textSudoQuit: "bis qfiles endet",
 			textMinutes: "Minuten", textMinutesHint: "1 bis 1440, zählt nur bei „für einige Minuten“.", textMinutesWrong: "Das ist keine Zahl von Minuten.",
-			textEditor: "Standardeditor", textEditorHint: "Ein Befehl wie nano, leer ist der Editor von qfiles.", textEditorWrong: "Der Befehl enthält ein Steuerzeichen.",
+			textStandard: "Standardeditor", textStandardHint: "Worin sich eine Datei öffnet.", textStandardOwn: "Editor von qfiles",
+			textEditor: "Externer Editor", textEditorHint: "Ein Befehl wie nano, leer ist VISUAL, EDITOR, micro, nano oder vi.", textEditorWrong: "Der Befehl enthält ein Steuerzeichen.",
 			textClone: "Ordner für Klone", textCloneHint: "Beginnt mit / oder ~/.", textCloneWrong: "Das ist kein vollständiger Pfad.",
 			textSuggest: "Gefundene Projekte", textSuggestHint: "Ob qfiles einmal anbietet, ein gefundenes Projekt anzuheften.",
 			textSuggestYes: "Anheften anbieten", textSuggestNo: "nichts sagen",

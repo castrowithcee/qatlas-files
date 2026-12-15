@@ -173,4 +173,7 @@ type KindSpec struct {
 	Single bool
 	// Open returns the tab and its first command. A target that cannot be read is a state of the tab.
 	Open func(Target) (Tab, tea.Cmd)
+	// Outside, where not nil, may open a target without a tab, such as in another program. It returns false where the
+	// target needs its tab.
+	Outside func(Target) (tea.Cmd, bool)
 }

@@ -1,6 +1,6 @@
 ---
 title: Editor
-keywords: [Bearbeiten, Text, Speichern, sudo, Konflikt, Kodierung, neue Datei, Rückgängig, Ersetzen]
+keywords: [Bearbeiten, Text, Speichern, sudo, Konflikt, Kodierung, neue Datei, Rückgängig, Ersetzen, externer Editor, EDITOR, VISUAL, micro, nano, vi, Öffnen mit, Programm]
 ---
 # Schreiben
 
@@ -28,6 +28,34 @@ keywords: [Bearbeiten, Text, Speichern, sudo, Konflikt, Kodierung, neue Datei, R
 # Was sich hier öffnet
 
 - Der Editor nimmt Text in UTF-8 bis 8 MiB. Alles andere erscheint in der Ansicht, als Bytes, wenn es kein Text ist.
+
+# Dein eigener Editor
+
+- **Standardeditor** in den Einstellungen legt fest, ob sich eine Datei hier oder in deinem externen Editor öffnet. Das ist der Befehl aus den Einstellungen, sonst `VISUAL`, sonst `EDITOR`, sonst das erste vorhandene Programm aus micro, nano und vi.
+- Der Editor arbeitet an einer privaten Kopie auf diesem Gerät, auch bei einer Datei auf einem Host oder einer, die sudo braucht. Endet er, schreibt qfiles die Änderung zurück, fragt bei Bedarf nach sudo und überschreibt nie, was etwas anderes inzwischen geschrieben hat. Bis dahin stehen deine Änderungen nur in der Kopie.
+- Scheitert das Speichern, öffnet sich dein Text hier und gilt als ungespeichert. Endet der Editor mit einem Fehler, etwa nach `:cq` in vim, bleibt die Datei, wie sie war.
+- Kein Programm läuft mit sudo. Nur wenn du als root angemeldet bist, läuft auch dein Editor als root.
+- Die Kopie einer Datei, die nur root lesen darf, liegt im Arbeitsspeicher. macOS hat dafür keinen Ordner, deshalb öffnet sich so eine Datei dort hier. Ein Editor, den qfiles nicht kennt, kann einen eigenen Verlauf führen.
+- Ein Editor mit eigenem Fenster muss warten, bis du die Datei schließt, etwa `code --wait`.
+
+# Öffnen mit
+
+- {openwith} bietet in einem Ordner oder in der Ansicht beide Editoren und die Programme aus `config.yaml` an, für Dateien bis 64 MiB. Ihre Änderungen schreibt qfiles genauso zurück.
+
+```yaml
+open_with:
+  - name: GIMP
+    command: gimp -n
+    files: ["*.png", "*.jpg"]
+  - name: less
+    command: less
+    terminal: true
+    view_only: true
+```
+
+- `files` sind Muster für den Namen. Ohne sie gilt das Programm für jede Datei. `terminal` gehört zu einem Programm, das im Terminal läuft, und `view_only` zu einem, das die Datei nur zeigt, sodass nichts zurückgeschrieben wird.
+- qfiles trennt den Befehl an Leerzeichen und startet ihn ohne Shell. Der Pfad der Kopie folgt dahinter.
+- Neben einem Programm mit eigenem Fenster läuft qfiles weiter. Beendet es sich sofort, weil ein anderes Fenster die Datei zeigt, fragt qfiles, wann du fertig bist.
 
 # Wenn qfiles abbricht
 

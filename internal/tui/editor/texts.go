@@ -73,6 +73,8 @@ func texts() i18n.Catalogs[kit.TextID] {
 	maps.Copy(out[i18n.German], german())
 	maps.Copy(out[i18n.English], unsavedEnglish())
 	maps.Copy(out[i18n.German], unsavedGerman())
+	maps.Copy(out[i18n.English], externalEnglish())
+	maps.Copy(out[i18n.German], externalGerman())
 	return out
 }
 

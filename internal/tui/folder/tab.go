@@ -67,6 +67,12 @@ func (t *Tab) Selected() (tui.Target, bool) {
 	return tui.Target{Kind: Kind, Host: loc.Host, Path: loc.Path}, ok
 }
 
+// File is the marked entry where that is no folder.
+func (t *Tab) File() (fsys.Location, bool) {
+	loc, info, ok := t.here().marked()
+	return loc, ok && !info.Mode.IsDir()
+}
+
 // Workplace implements tui.Worker.
 func (t *Tab) Workplace() (tui.Workplace, bool) {
 	p := t.here()

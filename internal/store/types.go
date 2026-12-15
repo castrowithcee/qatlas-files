@@ -3,6 +3,7 @@ package store
 import (
 	"errors"
 	"fmt"
+	"path"
 	"slices"
 	"strings"
 	"time"
@@ -75,7 +76,9 @@ type Keys struct {
 type Config struct {
 	// Sudo is how long sudo stays open on a host.
 	Sudo SudoDuration `yaml:"sudo_duration"`
-	// Editor is the command line of the standard editor; empty is the editor of qfiles.
+	// Standard is what a file opens in.
+	Standard StandardEditor `yaml:"standard_editor"`
+	// Editor is the command line of the external editor; empty is VISUAL, EDITOR or the first one found.
 	Editor string `yaml:"editor"`
 	// CloneDir is the folder new clones go to.
 	CloneDir string `yaml:"clone_dir"`
@@ -83,6 +86,38 @@ type Config struct {
 	SuggestProjects bool `yaml:"suggest_projects"`
 	// VaultMinutes is how long the vault stays open without use; 0 is until qfiles ends.
 	VaultMinutes int `yaml:"vault_lock_minutes"`
+	// Programs are offered to open a file with, in this order.
+	Programs []Program `yaml:"open_with,omitempty"`
+}
+
+// StandardEditor is a word of Config.Standard.
+type StandardEditor string
+
+// The editors a file can open in.
+const (
+	BuiltIn  StandardEditor = "built-in"
+	External StandardEditor = "external"
+)
+
+// Program opens files outside of qfiles.
+type Program struct {
+	Name string `yaml:"name"`
+	// Command is split at spaces, without a shell. The path of the file follows it.
+	Command string `yaml:"command"`
+	// Files are patterns for the name of a file, such as *.png. Without one the program takes every file.
+	Files []string `yaml:"files,omitempty,flow"`
+	// Terminal says that the program needs the terminal of qfiles.
+	Terminal bool `yaml:"terminal,omitempty"`
+	// ViewOnly says that the program only shows files, so nothing is written back.
+	ViewOnly bool `yaml:"view_only,omitempty"`
+}
+
+// Takes reports whether p is for a file called name. Upper and lower case count the same.
+func (p Program) Takes(name string) bool {
+	return len(p.Files) == 0 || slices.ContainsFunc(p.Files, func(pattern string) bool {
+		ok, _ := path.Match(strings.ToLower(pattern), strings.ToLower(name))
+		return ok
+	})
 }
 
 // Appearance is the look on this device. The file holds further keys of the interface, which stay untouched.
@@ -209,6 +244,39 @@ func (l Location) check(node *yaml.Node) error {
 	return nil
 }
 
+// UnmarshalYAML reads a program and names the line of one that cannot be used.
+func (p *Program) UnmarshalYAML(node *yaml.Node) error {
+	type plain Program
+	if err := node.Decode((*plain)(p)); err != nil {
+		return err
+	}
+	if err := p.check(); err != nil {
+		return at(node, "%w", err)
+	}
+	return nil
+}
+
+func (p Program) check() error {
+	if strings.TrimSpace(p.Name) == "" || strings.TrimSpace(p.Command) == "" || hasControl(p.Name+p.Command) {
+		return errors.New("open_with needs a name and a command for each program, without control characters")
+	}
+	for _, pattern := range p.Files {
+		if _, err := path.Match(pattern, ""); err != nil {
+			return fmt.Errorf("open_with has a pattern that is not valid: %s", pattern)
+		}
+	}
+	return nil
+}
+
+// standardFromEditor keeps the choice of version 1, in which a command for the editor made it the standard one.
+func standardFromEditor(root *yaml.Node) error {
+	if editor := child(root, "editor"); editor != nil && editor.Tag != "!!null" && editor.Value != "" {
+		root.Content = append(root.Content, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: "standard_editor"},
+			&yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: string(External)})
+	}
+	return nil
+}
+
 func hasControl(s string) bool { return strings.ContainsFunc(s, unicode.IsControl) }
 
 // CheckEditor says what is wrong with a command line for Config.Editor.
@@ -244,14 +312,24 @@ func CheckVaultMinutes(n int) error {
 var (
 	configFormat = format[Config]{
 		defaults: func() Config {
-			return Config{Sudo: Minutes(5), CloneDir: "~/repos", SuggestProjects: true, VaultMinutes: 15}
+			return Config{Sudo: Minutes(5), Standard: BuiltIn, CloneDir: "~/repos", SuggestProjects: true, VaultMinutes: 15}
 		},
 		check: func(c Config) error {
 			if !c.Sudo.Valid() {
 				return errors.New("sudo_duration is no valid duration")
 			}
+			if c.Standard != BuiltIn && c.Standard != External {
+				return fmt.Errorf("standard_editor must be %s or %s", BuiltIn, External)
+			}
+			for _, p := range c.Programs {
+				if err := p.check(); err != nil {
+					return err
+				}
+			}
 			return errors.Join(CheckEditor(c.Editor), CheckCloneDir(c.CloneDir), CheckVaultMinutes(c.VaultMinutes))
 		},
+		identity:   []string{"name"},
+		migrations: []func(*yaml.Node) error{standardFromEditor},
 	}
 	favoritesFormat = format[Favorites]{
 		defaults: func() Favorites { return Favorites{} },

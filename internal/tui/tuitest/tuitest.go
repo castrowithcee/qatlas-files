@@ -144,6 +144,18 @@ func (s *Screen) Receive() {
 	}
 }
 
+// Drain hands every message that has arrived to the interface, for work that shows nothing on the screen.
+func (s *Screen) Drain() {
+	for {
+		select {
+		case msg := <-s.inbox:
+			s.handle(msg)
+		case <-time.After(testwait.Scaled(10 * time.Millisecond)):
+			return
+		}
+	}
+}
+
 // Wait lets time pass for the interface.
 func (s *Screen) Wait(d time.Duration) { s.now = s.now.Add(d) }
 

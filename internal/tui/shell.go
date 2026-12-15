@@ -94,6 +94,8 @@ type Shell struct {
 
 	hosts Hosts
 	now   func() time.Time
+	// handed waits for the external editor that has the terminal.
+	handed func(tea.Msg) tea.Cmd
 
 	// send reaches the event loop from other goroutines, and ended closes with it.
 	send  func(tea.Msg)
@@ -261,6 +263,13 @@ func (s *Shell) Background(work func(), then func() tea.Cmd) tea.Cmd {
 		work()
 		return thenMsg(then)
 	}
+}
+
+// HandOver returns cmd, which comes from exteditor.Edit, and runs then with its result on the event loop. The terminal
+// has only one program at a time, so there is never a second one.
+func (s *Shell) HandOver(cmd tea.Cmd, then func(result tea.Msg) tea.Cmd) tea.Cmd {
+	s.handed = then
+	return cmd
 }
 
 // Post runs f on the event loop. Background work calls it, never the event loop itself.

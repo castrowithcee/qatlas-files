@@ -80,7 +80,7 @@ func (d *Document) Save(ctx context.Context, text string) (*Document, error) {
 
 // attempt looks at the file and writes raw if it may. With again, something changed the file between the two.
 func (d *Document) attempt(ctx context.Context, raw string) (info fsys.Info, again bool, err error) {
-	now, err := read(ctx, d.Files, d.Path)
+	now, err := d.read(ctx)
 	gone := errors.Is(err, fsys.ErrNotExist)
 	switch {
 	case gone && !d.Exists && d.from == nil:
