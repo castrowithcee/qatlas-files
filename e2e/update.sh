@@ -1,0 +1,46 @@
+#!/bin/sh
+# Installs qfiles as the current user with the one-liner and updates it, against the fake release server.
+# Usage: update.sh <folder>   with fakerelease, the programs v0.1.0 and v0.1.1 and the folders trusted and foreign.
+set -eu
+
+fail() {
+	printf 'update: FAIL: %s\n' "$*" >&2
+	exit 1
+}
+
+# serve runs a command while both releases are served, signed with the key of the folder $1.
+serve() {
+	key=$1
+	shift
+	"$dir/fakerelease" serve "$dir/$key" "v0.1.1=$dir/v0.1.1" "v0.1.0=$dir/v0.1.0" -- "$@"
+}
+
+installed() {
+	got=$("$qfiles" version)
+	[ "$got" = "qfiles $1" ] || fail "installed is '$got', want $1 ($2)"
+}
+
+dir=$(cd "$1" && pwd)
+qfiles=$HOME/.local/bin/qfiles
+[ "$(id -u)" != 0 ] || fail "runs as root"
+# shellcheck disable=SC2016 # expanded by the inner shell, which has the address of the server
+one_liner='curl -fsSL "$QFILES_INSTALL_BASE_URL/download/v0.1.1/install.sh" | sh -s -- "$@"'
+
+serve trusted sh -c "$one_liner" sh v0.1.0 || fail "the installer failed"
+installed v0.1.0 "one-liner"
+[ -f "$HOME/.local/share/man/man1/qfiles.1" ] || fail "the manpage is missing"
+
+out=$(serve trusted "$qfiles" update --check) || fail "update --check failed"
+case $out in *"can be updated to v0.1.1"*) ;; *) fail "update --check said: $out" ;; esac
+installed v0.1.0 "after update --check"
+
+if serve foreign "$qfiles" update --yes; then fail "update took a release signed with a foreign key"; fi
+installed v0.1.0 "after a foreign signature"
+
+serve trusted "$qfiles" update --yes || fail "update failed"
+installed v0.1.1 "after update"
+out=$(serve trusted "$qfiles" update --yes) || fail "the second update failed"
+case $out in *"up to date"*) ;; *) fail "the second update said: $out" ;; esac
+
+serve trusted "$qfiles" update --version v0.1.0 --yes || fail "the return to v0.1.0 failed"
+installed v0.1.0 "after the return"

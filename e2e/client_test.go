@@ -161,7 +161,12 @@ func writeFile(t *testing.T, path, text string, mode os.FileMode) {
 
 func runCommand(t *testing.T, env []string, stdin, name string, args ...string) (string, error) {
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), testwait.Scaled(stepTimeout))
+	return runWithin(t, stepTimeout, env, stdin, name, args...)
+}
+
+func runWithin(t *testing.T, d time.Duration, env []string, stdin, name string, args ...string) (string, error) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), testwait.Scaled(d))
 	defer cancel()
 	cmd := exec.CommandContext(ctx, name, args...)
 	cmd.Env, cmd.Stdin = env, strings.NewReader(stdin)
