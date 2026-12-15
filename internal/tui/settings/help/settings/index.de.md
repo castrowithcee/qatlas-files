@@ -9,6 +9,7 @@ keywords: [Einstellungen, sudo, Editor, Theme, Sprache, YAML]
 - **sudo offen halten:** bei jeder Operation fragen, für einige Minuten oder bis qfiles endet.
 - **Standardeditor:** ein Befehl wie nano. Leer ist der Editor von qfiles.
 - **Ordner für Klone:** wohin neue Klone von Git-Repos kommen.
+- **Gefundene Projekte:** ob qfiles einmal anbietet, ein gefundenes Projekt anzuheften.
 - **Sprache und Theme:** gelten nur für dieses Gerät.
 
 # Dateien

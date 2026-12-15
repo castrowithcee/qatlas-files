@@ -42,7 +42,7 @@ func read(t *testing.T, path string) string {
 func TestDefaultsAndPrivateFiles(t *testing.T) {
 	s := open(t)
 	config, _, err := s.Config.Load()
-	if err != nil || config != (Config{Sudo: Minutes(5), CloneDir: "~/repos"}) {
+	if err != nil || config != (Config{Sudo: Minutes(5), CloneDir: "~/repos", SuggestProjects: true}) {
 		t.Fatalf("got %+v, %v", config, err)
 	}
 	if err := errors.Join(
@@ -85,7 +85,7 @@ func TestDefaultsAndPrivateFiles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for path, local := range map[string]bool{s.Config.Path(): false, s.Favorites.Path(): false, s.Projects.Path(): false, s.Appearance.Path(): true, s.FolderView.Path(): true} {
+	for path, local := range map[string]bool{s.Config.Path(): false, s.Favorites.Path(): false, s.Projects.Path(): false, s.Appearance.Path(): true, s.FolderView.Path(): true, s.Suggested.Path(): true} {
 		if strings.HasPrefix(path, s.Local()+string(filepath.Separator)) != local {
 			t.Errorf("%s: below local is not %v", path, local)
 		}

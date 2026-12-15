@@ -63,6 +63,8 @@ type Config struct {
 	Editor string `yaml:"editor"`
 	// CloneDir is the folder new clones go to.
 	CloneDir string `yaml:"clone_dir"`
+	// SuggestProjects says once for each project qfiles finds that it can be pinned.
+	SuggestProjects bool `yaml:"suggest_projects"`
 }
 
 // Appearance is the look on this device. The file holds further keys of the interface, which stay untouched.
@@ -209,7 +211,7 @@ func CheckCloneDir(s string) error {
 
 var (
 	configFormat = format[Config]{
-		defaults: func() Config { return Config{Sudo: Minutes(5), CloneDir: "~/repos"} },
+		defaults: func() Config { return Config{Sudo: Minutes(5), CloneDir: "~/repos", SuggestProjects: true} },
 		check: func(c Config) error {
 			if !c.Sudo.Valid() {
 				return errors.New("sudo_duration is no valid duration")

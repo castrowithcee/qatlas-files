@@ -66,7 +66,7 @@ func TestEverySettingSurvivesARestart(t *testing.T) {
 	clear(s)
 	s.Type("~/src")
 	// The choices take the next value with the right key.
-	s.Press("down", "right", "down", "right")
+	s.Press("down", "right", "down", "right", "down", "right")
 	s.Press("f2")
 	s.Has("Einstellungen gespeichert.")
 	if got := config(t, files); got != (store.Config{Sudo: store.Minutes(15), Editor: "nano -w", CloneDir: "~/src"}) {
@@ -75,7 +75,7 @@ func TestEverySettingSurvivesARestart(t *testing.T) {
 
 	again := start(t, tuitest.Store(t, dir), 80, 60)
 	again.Press(",")
-	again.Has("15", "nano -w", "~/src", "Deutsch")
+	again.Has("15", "nano -w", "~/src", "nichts sagen", "Deutsch")
 	look, _, err := files.Appearance.Load()
 	if err != nil || look.Theme == "" || look.Theme == "terminal" || look.Language == "" {
 		t.Errorf("got %+v, %v", look, err)

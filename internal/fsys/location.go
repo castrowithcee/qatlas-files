@@ -2,6 +2,7 @@ package fsys
 
 import (
 	"fmt"
+	"path"
 	"strings"
 )
 
@@ -72,4 +73,26 @@ func checkHost(host string) error {
 		return fmt.Errorf("%w: host %q (put ./ in front of a local name with a colon)", ErrInvalid, host)
 	}
 	return nil
+}
+
+// ExpandHome is the absolute form of name, which may be relative to home with or without "~".
+func ExpandHome(home, name string) string {
+	if strings.HasPrefix(name, "/") {
+		return path.Clean(name)
+	}
+	if rest, ok := strings.CutPrefix(name, "~"); ok && (rest == "" || rest[0] == '/') {
+		name = rest
+	}
+	return path.Join(home, name)
+}
+
+// ShortenHome writes the absolute path name with "~" where it is home or lies in it.
+func ShortenHome(home, name string) string {
+	if home == "" || home == "/" {
+		return name
+	}
+	if rest, ok := strings.CutPrefix(name, strings.TrimSuffix(home, "/")); ok && (rest == "" || rest[0] == '/') {
+		return "~" + rest
+	}
+	return name
 }
