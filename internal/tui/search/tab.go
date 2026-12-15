@@ -318,6 +318,9 @@ type leads struct {
 func (t *Tab) openMarked() tea.Cmd {
 	r, ok := t.list.marked()
 	if !ok {
+		if t.list.lost != "" {
+			t.shell.Notify(kit.MessageWarning, t.text(textGone))
+		}
 		return nil
 	}
 	to, files := t.target(r), t.files
