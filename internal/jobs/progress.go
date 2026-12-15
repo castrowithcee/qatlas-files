@@ -48,6 +48,7 @@ type Progress struct {
 	mu       sync.Mutex
 	count    Count
 	failures []Failure
+	said     []string
 	// mark is when the speed was measured last, at markBytes.
 	mark      time.Time
 	markBytes int64
@@ -119,11 +120,31 @@ func (p *Progress) Fail(path string, err error) {
 	}
 }
 
+// maxSaid is how many lines of output a job keeps.
+const maxSaid = 200
+
+// Say notes a line of output of the program the job follows.
+func (p *Progress) Say(line string) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.said = append(p.said, line)
+	if len(p.said) > maxSaid {
+		p.said = slices.Delete(p.said, 0, 1)
+	}
+}
+
 // Failed reports whether the job left something out.
 func (p *Progress) Failed() bool {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	return len(p.failures) > 0
+}
+
+// output are the last lines of Say.
+func (p *Progress) output() []string {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return slices.Clone(p.said)
 }
 
 func (p *Progress) read(running bool) (Count, int64, []Failure) {

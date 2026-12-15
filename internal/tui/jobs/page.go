@@ -103,6 +103,7 @@ func (p *page) Draw(r tui.Room) (string, []kit.Target) {
 	}
 	if room > 0 && len(detail) > 0 {
 		lines = append(append(lines, ""), detail...)
+		lines = append(lines, p.output(r.Styles, r.Width, room-len(detail)-1)...)
 	}
 	return strings.Join(lines, "\n"), targets
 }
@@ -139,11 +140,29 @@ func (p *page) detail(styles kit.Styles, width int) []string {
 	return out
 }
 
+// output are the last lines the program of the marked job said, as many as fit into height.
+func (p *page) output(styles kit.Styles, width, height int) []string {
+	j, _ := p.marked()
+	if len(j.Said) == 0 || height < 1 {
+		return nil
+	}
+	out := []string{""}
+	for _, line := range j.Said[max(len(j.Said)-height, 0):] {
+		out = append(out, "  "+styles.Truncate(kit.Escape(line), max(width-2, 0)))
+	}
+	return out
+}
+
 // failures are what went wrong, one line each.
 func (p *page) failures(j jobs.Status) []string {
 	out := make([]string, 0, len(j.Failures)+1)
 	for _, f := range j.Failures {
 		out = append(out, f.Path+": "+p.reason(f.Err))
+	}
+	// What git says about its refusal stands in the output.
+	var refused *git.Error
+	if len(j.Said) > 0 && errors.As(j.Err, &refused) && refused.Kind == nil {
+		return out
 	}
 	if j.Err != nil && len(out) == 0 {
 		out = append(out, p.reason(j.Err))
@@ -165,17 +184,20 @@ func (p *page) reason(err error) string {
 	return strings.Join(strings.Fields(fileinfo.Reason(p.board.shell.Text(), p.board.shell.Hosts(), err)), " ")
 }
 
-// open shows everything that went wrong with the marked job.
+// open shows everything that went wrong with the marked job, and what its program said.
 func (p *page) open() tea.Cmd {
 	j, ok := p.marked()
 	if !ok {
 		return nil
 	}
-	why := p.failures(j)
+	why, title := p.failures(j), textFailuresTitle
+	if len(j.Said) > 0 {
+		why, title = append(why, j.Said...), textOutputTitle
+	}
 	if len(why) == 0 {
 		return nil
 	}
-	return p.board.shell.Confirm(tui.Prompt{Title: textFailuresTitle, Question: j.Title(), Details: why, Notice: true}, nil)
+	return p.board.shell.Confirm(tui.Prompt{Title: title, Question: j.Title(), Details: why, Notice: true}, nil)
 }
 
 func (p *page) Update(msg tea.Msg) tea.Cmd {
