@@ -47,6 +47,6 @@ func Run(args []string, stdout, stderr io.Writer, open Open) int {
 		_, _ = io.WriteString(stderr, "qfiles: "+err.Error()+"\n")
 		return 1
 	}
-	root.AddCommand(newVersionCommand(program), newUpdateCommand(program), newManpageCommand(program))
+	root.AddCommand(newVersionCommand(program), newUpdateCommand(program), newManpageCommand(program), newShellInitCommand())
 	return program.Execute(args, stdout, stderr)
 }

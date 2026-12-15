@@ -29,6 +29,10 @@ const (
 	textLeaveAll    kit.TextID = "files.leave.all"
 	textQuitDiscard kit.TextID = "files.leave.quit"
 
+	textNoCaller        kit.TextID = "files.refuse.caller"
+	textKeyQuitStay     kit.TextID = "files.key.quit.stay"
+	textExplainQuitStay kit.TextID = "files.explain.quit.stay"
+
 	textKeyTheme    kit.TextID = "files.key.theme"
 	textKeyLanguage kit.TextID = "files.key.language"
 	textKeyTabNew   kit.TextID = "files.key.tab.new"
@@ -77,6 +81,10 @@ func frameEnglish() map[kit.TextID]string {
 		textLeaveAll:    "Some tabs have unsaved changes. Discard them and quit?",
 		textQuitDiscard: "discard and quit",
 
+		textNoCaller:        "The calling shell does not follow qfiles. See qfiles help shell.",
+		textKeyQuitStay:     "quit here",
+		textExplainQuitStay: "Quits qfiles and leaves the calling shell in its folder.",
+
 		textKeyTheme:    "theme",
 		textKeyLanguage: "language",
 		textKeyTabNew:   "new tab",
@@ -121,6 +129,10 @@ func frameGerman() map[kit.TextID]string {
 		textLeaveTab:    "%s hat ungespeicherte Änderungen. Verwerfen?",
 		textLeaveAll:    "Einige Tabs haben ungespeicherte Änderungen. Verwerfen und beenden?",
 		textQuitDiscard: "Verwerfen und beenden",
+
+		textNoCaller:        "Die aufrufende Shell folgt qfiles nicht. Siehe qfiles help shell.",
+		textKeyQuitStay:     "Hier beenden",
+		textExplainQuitStay: "Beendet qfiles und lässt die aufrufende Shell in ihrem Ordner.",
 
 		textKeyTheme:    "Theme",
 		textKeyLanguage: "Sprache",

@@ -145,8 +145,24 @@ func (s *Shell) tabRequest(req kit.DocTabRequest) tea.Cmd {
 	return nil
 }
 
+// quitStaying is requestQuit that leaves the calling shell where it is.
+func (s *Shell) quitStaying() tea.Cmd {
+	cmd := s.requestQuit()
+	s.staying = true
+	return cmd
+}
+
+// LastFolder is the local folder the calling shell should go to after the end, or "".
+func (m Model) LastFolder() string {
+	if m.s.staying {
+		return ""
+	}
+	return m.s.lastFolder
+}
+
 // requestQuit ends qfiles, after one question for all tabs with unsaved changes.
 func (s *Shell) requestQuit() tea.Cmd {
+	s.staying = false
 	var changed []string
 	for _, t := range s.tabs {
 		if info := t.tab.Info(); info.Changed {

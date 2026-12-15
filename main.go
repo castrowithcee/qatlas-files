@@ -3,6 +3,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -66,9 +67,29 @@ func openTUI(host, path string) error {
 		Root:  os.Geteuid() == 0,
 		Newer: cli.NewerRelease(),
 		Start: tui.Target{Host: host, Path: path},
+		Leave: leave(),
 		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: connect(hosts), View: files.FolderView, Projects: projects.Pins{Files: files}, Journal: &fileops.Journal{}}),
 			commands.Area(commands.Options{Connect: connect(hosts), Shell: shell(hosts)}), remote.Area(hosts), settings.Area(files), vaulttab.New(secrets).Area},
 	})
+}
+
+// leave tells the function of shell-init where to go. It is nil where that function did not start qfiles.
+func leave() func(string) {
+	file := os.Getenv(cli.LastFolderEnv)
+	if file == "" {
+		return nil
+	}
+	return func(dir string) {
+		// The function made the file; without it there is nobody to tell.
+		f, err := os.OpenFile(file, os.O_WRONLY|os.O_TRUNC, 0)
+		if err == nil {
+			_, err = f.WriteString(dir)
+			err = errors.Join(err, f.Close())
+		}
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "qfiles: "+err.Error())
+		}
+	}
 }
 
 // shell returns the shell of the user in a folder of a host.

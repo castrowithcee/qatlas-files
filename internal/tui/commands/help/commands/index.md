@@ -16,3 +16,7 @@ screens: [output]
 - The line runs through `sh`, so pipes and `&&` work. It cannot ask you anything, use {shell} for that.
 - {back} stops the command, and {reload} runs it once more. The last line shows the exit code.
 - Commands run with the rights of the user who is logged in, never with those of sudo.
+
+# Going to the last folder
+
+Set up your shell once, as `qfiles help shell` describes. Then it goes to the last local folder when you quit. {quit.stay} quits without that.

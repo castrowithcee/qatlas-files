@@ -48,7 +48,7 @@ func start(t *testing.T, files fsys.FS, dir string, shell func(host, dir string)
 	t.Helper()
 	connect := func(context.Context, string) (fsys.FS, error) { return files, nil }
 	keep := tuitest.Store(t, t.TempDir())
-	opts := tui.Options{Store: keep, Start: tui.Target{Path: dir}, Areas: []func(*tui.Shell) tui.Area{
+	opts := tui.Options{Store: keep, Leave: func(string) {}, Start: tui.Target{Path: dir}, Areas: []func(*tui.Shell) tui.Area{
 		folder.Area(folder.Options{Connect: connect, View: keep.FolderView}),
 		commands.Area(commands.Options{Connect: connect, Exec: exec,
 			Shell: func(_ context.Context, host, dir string) (tea.ExecCommand, error) { return shell(host, dir) }})}}
@@ -167,4 +167,31 @@ func TestGoldenOutput(t *testing.T) {
 	s.Golden("output-80-en")
 	s.Press("L")
 	s.Golden("output-80-de")
+}
+
+func TestLastFolder(t *testing.T) {
+	f := host(t)
+	must(t, f.Mkdir(t.Context(), "/srv/sub", 0o755))
+	s := start(t, f, "/srv", nil, false)
+	s.Press("enter", ",", "q")
+	if got := s.LastFolder(); !s.Quit || got != "/srv/sub" {
+		t.Errorf("the shell goes to %q", got)
+	}
+	s = start(t, f, "/srv", nil, false)
+	s.Press("g", "end")
+	for range len("/srv/") {
+		s.Press("backspace")
+	}
+	s.Type("web1:/srv/sub")
+	s.Press("enter")
+	s.Has("web1 / srv / sub")
+	s.Press("q")
+	if got := s.LastFolder(); got != "/srv" {
+		t.Errorf("with a remote folder open the shell goes to %q", got)
+	}
+	s = start(t, f, "/srv", nil, false)
+	s.Press("enter", "Q")
+	if got := s.LastFolder(); !s.Quit || got != "" {
+		t.Errorf("the shell goes to %q", got)
+	}
 }

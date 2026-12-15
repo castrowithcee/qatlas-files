@@ -25,6 +25,7 @@ var register = []section{
 	{name: "hosts", hosts: true, run: sectionHosts},
 	{name: "ssh", hosts: true, run: sectionSSH},
 	{name: "files", run: sectionFiles},
+	{name: "shell", run: sectionShell},
 	{name: "update", run: sectionUpdate},
 	{name: "update-hosts", hosts: true, run: sectionUpdateHosts},
 }
