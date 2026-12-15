@@ -5,9 +5,10 @@ import (
 	"testing"
 )
 
-// searchTree makes the folder $1/w with difficult names, a circle of links and a repository.
+// searchTree makes the folder $1/w with difficult names, a circle of links and a repository. Its first folder is empty,
+// so that the preview of the folder tab shows no name the search is about.
 const searchTree = `set -eu
-mkdir -p "$1/w/some folder" "$1/w/node_modules" "$1/w/repo/build" && cd "$1/w"
+mkdir -p "$1/w/a" "$1/w/some folder" "$1/w/node_modules" "$1/w/repo/build" && cd "$1/w"
 ln -s .. "some folder/up"; : >"some folder/größe needle-one.txt"; : >"$(printf 'line\nbreak')"
 : >node_modules/needle-dependency.js; cd repo; git init -q; echo build/ >.gitignore; : >build/needle-built.o; : >main.go`
 
@@ -20,10 +21,11 @@ func searchIn(t *testing.T, c *client, s *scenario, p place) {
 	term := c.start(t, s.qfiles, p.at+"/w")
 	term.waitFor("some folder/")
 	term.send("fneedle")
-	term.waitFor("needle-one.txt")
-	// Back in the list, the folder shows with the mark on the file.
+	// The matching letters have a colour of their own, so only the rest comes in one piece.
+	term.waitFor("-one.txt")
+	// In its folder the file stands beside the link, whose target no search shows.
 	term.send("\tO")
-	term.waitFor("rw-")
+	term.waitFor("up -> ..")
 	term.send("q")
 	term.exit(0)
 	if strings.Contains(term.term.Output(), "needle-dependency") {
