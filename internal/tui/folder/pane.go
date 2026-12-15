@@ -49,6 +49,8 @@ type pane struct {
 	// before it came.
 	listed, looking, unmarked bool
 	around                    around
+	// visited is the folder Visit heard of last.
+	visited fsys.Location
 	// infos are the entries of the folder by their shown names.
 	infos         map[string]fsys.Info
 	back, forward []place
@@ -96,7 +98,7 @@ func (p *pane) openMarked(loc fsys.Location, mark string, how step) tea.Cmd {
 		if at.mark == "" {
 			at.mark = mark
 		}
-		return arrived{pane: p, asked: asked, place: at, how: how, files: files, me: me, err: err}
+		return arrived{pane: p, asked: asked, loc: loc, place: at, how: how, files: files, me: me, err: err}
 	})
 }
 
@@ -113,6 +115,9 @@ func (p *pane) arrive(msg arrived) tea.Cmd {
 			p.err = msg.err
 		} else {
 			p.tab.complain(msg.err)
+		}
+		if errors.Is(msg.err, fsys.ErrNotExist) && p.tab.opts.Missing != nil {
+			return p.tab.opts.Missing(msg.loc)
 		}
 		return nil
 	}
@@ -231,7 +236,7 @@ func (p *pane) receive(msg part) tea.Cmd {
 	case msg.done:
 		p.listed = true
 		if !p.looking {
-			p.finish()
+			return p.finish()
 		}
 		return nil
 	}
@@ -239,7 +244,7 @@ func (p *pane) receive(msg part) tea.Cmd {
 }
 
 // finish ends the list. The list takes marks only until then, so it stays open while git still works.
-func (p *pane) finish() {
+func (p *pane) finish() tea.Cmd {
 	if p.unmarked {
 		entries := make([]kit.FileEntry, 0, len(p.infos))
 		for _, info := range p.infos {
@@ -253,6 +258,11 @@ func (p *pane) finish() {
 	}
 	p.whole = true
 	p.sum()
+	if now := p.at.location(); now != p.visited && p.tab.opts.Visit != nil {
+		p.visited = now
+		return p.tab.opts.Visit(now)
+	}
+	return nil
 }
 
 // stop ends what still runs and reports whether there was something.

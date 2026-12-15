@@ -32,6 +32,9 @@ type Options struct {
 	Connect func(ctx context.Context, host string) (fsys.FS, error)
 	// View keeps how folders show.
 	View *store.File[store.FolderView]
+	// Visit, where not nil, hears of every folder that shows, and Missing of every place that was asked for and is
+	// not there.
+	Visit, Missing func(fsys.Location) tea.Cmd
 	// Projects are the pinned projects.
 	Projects projects.Pins
 	// Journal takes every change, so that it can be undone.
