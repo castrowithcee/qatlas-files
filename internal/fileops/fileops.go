@@ -97,6 +97,8 @@ func (h Host) create(ctx context.Context, dir, name string, last func(at string)
 	if CheckPath(name) != OK {
 		return &fsys.Error{Op: fsys.OpCreate, Path: path.Join(dir, name), Kind: fsys.ErrInvalid}
 	}
+	ctx, end := fsys.AsOne(ctx)
+	defer end()
 	var made []string
 	names := strings.Split(name, "/")
 	at := dir
@@ -174,6 +176,8 @@ func (h Host) Rename(ctx context.Context, from, name string) error {
 	if CheckName(name) != OK {
 		return &fsys.Error{Op: fsys.OpRename, Path: to, Kind: fsys.ErrInvalid}
 	}
+	ctx, end := fsys.AsOne(ctx)
+	defer end()
 	if err := h.Files.Rename(ctx, from, to); err != nil {
 		return err
 	}
