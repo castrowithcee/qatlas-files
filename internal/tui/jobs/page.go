@@ -12,6 +12,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/git"
 	"github.com/castrowithcee/qatlas-files/internal/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/fileinfo"
@@ -119,7 +120,7 @@ func (p *page) detail(styles kit.Styles, width int) []string {
 	if j.Planned {
 		out = append(out, "  "+styles.Bar(j.Share(), kit.BarNormal, max(min(width-4, 60), 0)))
 	}
-	if j.State != jobs.Waiting {
+	if j.State != jobs.Waiting && !j.Steps {
 		id := textCount
 		if !j.Planned {
 			id = textCounting
@@ -155,7 +156,7 @@ func (p *page) reason(err error) string {
 		kind error
 		text kit.TextID
 	}{{fileops.ErrIntoItself, textIntoItself}, {fileops.ErrSameFile, textSameFile}, {fileops.ErrSpecial, textSpecial}, {fsys.ErrChanged, textChanged},
-		{fsys.ErrNoSpace, textNoSpace}, {fsys.ErrNotEmpty, textNotEmpty}, {fsys.ErrExist, textExists}} {
+		{fsys.ErrNoSpace, textNoSpace}, {fsys.ErrNotEmpty, textNotEmpty}, {fsys.ErrExist, textExists}, {git.ErrMissing, textNoGit}} {
 		if errors.Is(err, known.kind) {
 			return p.text(known.text)
 		}

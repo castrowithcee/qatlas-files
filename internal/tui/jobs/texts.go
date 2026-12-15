@@ -54,6 +54,7 @@ const (
 	textNoSpace    kit.TextID = "jobs.why.nospace"
 	textNotEmpty   kit.TextID = "jobs.why.notempty"
 	textExists     kit.TextID = "jobs.why.exists"
+	textNoGit      kit.TextID = "jobs.why.nogit"
 )
 
 var stateTexts = map[jobs.State]kit.TextID{
@@ -112,7 +113,8 @@ func english() map[kit.TextID]string {
 		textChanged:    "Something else changed it meanwhile.",
 		textNoSpace:    "There is no space left at the destination.",
 		textNotEmpty:   "The folder got new entries meanwhile, so it stays.",
-		textExists:     "The name is taken again and again.",
+		textExists:     "The name is taken.",
+		textNoGit:      "The host has no git.",
 	}
 }
 
@@ -160,6 +162,7 @@ func german() map[kit.TextID]string {
 		textChanged:    "Etwas anderes hat den Inhalt inzwischen geändert.",
 		textNoSpace:    "Am Ziel ist kein Platz mehr frei.",
 		textNotEmpty:   "Der Ordner hat inzwischen neue Einträge und bleibt deshalb.",
-		textExists:     "Der Name ist immer wieder belegt.",
+		textExists:     "Der Name ist belegt.",
+		textNoGit:      "Auf dem Host fehlt git.",
 	}
 }

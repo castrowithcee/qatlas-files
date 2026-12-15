@@ -12,12 +12,18 @@ type Count struct {
 	Files, TotalFiles int
 	Bytes, TotalBytes int64
 	Planned           bool
-	// Now is the path of the entry in work.
+	// Now is the path of the entry in work, or the line of a job that has Steps.
 	Now string
+	// Steps says that the job counts no files. Percent is then how much of its present step is done.
+	Steps   bool
+	Percent int
 }
 
 // Share is how much is done, from 0 to 1.
 func (c Count) Share() float64 {
+	if c.Steps {
+		return float64(c.Percent) / 100
+	}
 	done, total := float64(c.Bytes), float64(c.TotalBytes)
 	if total == 0 {
 		done, total = float64(c.Files), float64(c.TotalFiles)
@@ -68,6 +74,14 @@ func (p *Progress) Work(path string) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.count.Now = path
+}
+
+// Step is for a job that counts no files, such as one that follows another program: line says what it does now, and
+// percent how much of that is done.
+func (p *Progress) Step(line string, percent int) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.count.Now, p.count.Steps, p.count.Percent, p.count.Planned = line, true, percent, true
 }
 
 // File counts one entry as done.

@@ -1,0 +1,24 @@
+qfiles                                                      dieses Gerät: Ordner
+  [▤ data ×]  ▾                                                                 
+────────╔═ Repository klonen ══════════════════════════════════════════╗────────
+   [ p V║             ╔══════════════════════════════════════════════╗ ║u Hoch ]
+  dieses║ > URL       ║ git@example.com:group/tool.git_              ║ ║        
+        ║             ╚══════════════════════════════════════════════╝ ║R       
+        ║             Ein Passwort darin gilt einmal und wird nie      ║─       
+> [ ]   ║             gespeichert.                                     ║        
+  [ ]   ║             ╭──────────────────────────────────────────────╮ ║        
+  [ ]   ║   In Ordner │ ~/repos                                      │ ║        
+  [ ] r ║             ╰──────────────────────────────────────────────╯ ║        
+  [ ]   ║             ╭──────────────────────────────────────────────╮ ║        
+  [ ]   ║   Name      │ tool                                         │ ║        
+        ║             ╰──────────────────────────────────────────────╯ ║        
+        ║             ╭──────────────────────────────────────────────╮ ║        
+        ║   Host      │ dieses Gerät                                 │ ║        
+        ║             ╰──────────────────────────────────────────────╯ ║        
+        ║                                                              ║        
+        ║ [ F2 Klonen ]  [ esc Abbrechen ]                             ║        
+        ║                                                              ║        
+  0 ausg║ F2 Speichern       tab Nächstes Feld  shift+tab Voriges Feld ║gend    
+  [x] Or╚══════════════════════════════════════════════════════════════╝        
+  rwxr-xr-x user:user                                                           
+enter Auswählen  space Umschalten  / Suchen  : Befehle  ? Hilfe  q Beenden      

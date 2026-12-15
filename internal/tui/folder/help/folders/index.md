@@ -1,7 +1,7 @@
 ---
 title: Folders
 order: 2
-keywords: [git, project, branch, pin, files, columns, sort, select, preview, host, path]
+keywords: [git, clone, project, branch, pin, files, columns, sort, select, preview, host, path]
 screens: [folder]
 ---
 # Moving around
@@ -25,6 +25,14 @@ screens: [folder]
 - {reload} asks Git again. qfiles uses the `git` of the host, writes nothing and runs no code from the repository, so files that a text filter such as Git LFS converts may show as changed.
 - {folder.pin} pins the project of the folder under a name, or renames it, and lists the repositories in it. {folder.unpin} removes the pin and leaves the files alone.
 - qfiles offers once to pin a project it finds. {settings} switches that off.
+
+# Cloning a repository
+
+- {clone} clones a Git repository onto the host of this folder. Paste its URL: `https://`, `ssh://` or `user@host:path`.
+- The folder comes from {settings} and the name from the URL. Change both as you like; nothing that exists is replaced.
+- The clone runs in the background, see {jobs}. Then it is pinned and opens in a new tab. A clone that is stopped leaves nothing behind.
+- A password in the URL is used for this clone only. qfiles neither shows nor keeps it. Where Git has to ask for one, use a shell with {shell}.
+- Submodules are not fetched.
 
 # Selecting
 
