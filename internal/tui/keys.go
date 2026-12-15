@@ -36,6 +36,7 @@ const (
 	ActPrevious kit.ActionID = "previous"
 	ActConfirm  kit.ActionID = "confirm"
 	ActToggle   kit.ActionID = "toggle"
+	ActForAll   kit.ActionID = "forall"
 	ActOutline  kit.ActionID = "help.outline"
 )
 
@@ -66,6 +67,7 @@ func frameKeys() []kit.Action {
 		move(ActNext, kit.TextKeyNext, "tab"), move(ActPrevious, kit.TextKeyPrevious, "shift+tab"),
 		move(ActToggle, kit.TextKeyToggle, "space"),
 		{ID: ActConfirm, Level: kit.LevelConfirm, DefaultKeys: []string{"y"}, Help: kit.TextKeyYes},
+		{ID: ActForAll, Level: kit.LevelConfirm, DefaultKeys: []string{"a"}, Help: textForAll},
 		{ID: ActOutline, Level: kit.LevelHelp, DefaultKeys: []string{"o"}, Help: kit.TextHelpOutline},
 	}
 }
