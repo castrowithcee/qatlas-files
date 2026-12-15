@@ -127,7 +127,7 @@ func (p *pane) askLink() tea.Cmd {
 			if strings.HasPrefix(lead, "/") {
 				from = path.Clean(lead)
 			}
-			return kit.PathResult{Token: load.Token, Entries: matching(ctx, host.Files, from, lead, load.Typed[cut:])}
+			return kit.PathResult{Token: load.Token, Entries: fileinfo.Matching(ctx, host.Files, from, lead, load.Typed[cut:])}
 		},
 		Done: func(values map[kit.FieldID]kit.FormValue) tea.Cmd {
 			name, to := values[fieldName].Text, values[fieldTarget].Text

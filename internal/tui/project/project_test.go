@@ -19,6 +19,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/projects"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/commands"
+	"github.com/castrowithcee/qatlas-files/internal/tui/editor"
 	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 	"github.com/castrowithcee/qatlas-files/internal/tui/project"
 	"github.com/castrowithcee/qatlas-files/internal/tui/tuitest"
@@ -93,6 +94,7 @@ func options(t *testing.T, root string, kind tui.Kind) tui.Options {
 		folder.Area(folder.Options{Connect: connect, View: files.FolderView, Projects: pins, Journal: &fileops.Journal{}, Jobs: &jobs.Queue{}, Project: project.ActOpen}),
 		project.Area(project.Options{Connect: connect, Projects: pins, File: viewer.Kind, Shell: commands.ActShell}),
 		viewer.Area(viewer.Options{Connect: connect}),
+		editor.Area(editor.Options{Connect: connect}), // it reads the same keys of the kit as a commit message
 		commands.Area(commands.Options{Connect: connect, Shell: func(context.Context, string, string) (tea.ExecCommand, error) { return nil, nil },
 			Exec: func(tea.ExecCommand, tea.ExecCallback) tea.Cmd { return tea.Raw("shell started") }}),
 	}}

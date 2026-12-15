@@ -12,6 +12,7 @@ screens: [viewer]
 
 # Text and bytes
 
+- {edit} opens the file in the editor. What the editor cannot take shows here.
 - Text shows in the colours of its language. What is no text shows as bytes with their address. {viewer.hex} changes between the two.
 - {viewer.wrap} wraps long lines and {viewer.numbers} shows line numbers. In a large file they show only as far as you have scrolled from its start.
 - Control characters never reach your terminal. They show as text, such as `\x1b`.

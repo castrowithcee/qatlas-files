@@ -174,6 +174,11 @@ func (s *Shell) input() kit.InputFocus {
 // mouseEvent reads the selection of text first: it holds a press back until the release shows whether it was a
 // click or a drag.
 func (s *Shell) mouseEvent(msg tea.MouseMsg) tea.Cmd {
+	if p, ok := s.Active().(Pointer); ok && s.top() == nil && p.Point(s.mouse, msg) {
+		s.sel.Clear()
+		s.message = nil
+		return nil
+	}
 	if text, copied := s.sel.Mouse(s.mouse, msg); copied {
 		return s.Copy(text)
 	}

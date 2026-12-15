@@ -6,7 +6,8 @@ screens: [folder]
 ---
 # Moving around
 
-- {enter} or a second click opens the marked folder or file. {folder.parent} goes to the folder above, and so does a click on the path.
+- {enter} or a second click opens the marked folder, or the marked file in the editor. {folder.view} only shows the file, such as a log that grows.
+- {folder.parent} goes to the folder above, and so does a click on the path.
 - {folder.back} and {folder.forward} go through the folders you have seen.
 - {folder.go} asks for a path. `host:/path` opens a folder on another host.
 - {back} stops a folder that is still loading, and {reload} reads it again.

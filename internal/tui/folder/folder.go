@@ -63,6 +63,7 @@ const (
 	actDirsFirst kit.ActionID = "folder.dirsfirst"
 	actHidden    kit.ActionID = "folder.hidden"
 	actColumns   kit.ActionID = "folder.columns"
+	actView      kit.ActionID = "folder.view"
 )
 
 // Area returns the area.
@@ -104,7 +105,15 @@ func actions() []tui.Action {
 	button := func(a tui.Action, rank int) tui.Action { a.Button = rank; return a }
 	reload := browser(kit.ActionReload, "", "reload folder", "", "")
 	reload.Action = tui.Standard(kit.ActionReload, Kind)
+	view := add(actView, "W", "view file", textView, textExplainView, (*Tab).viewFile)
+	view.Ready = func(t tui.Tab) kit.TextID {
+		if _, info, ok := t.(*Tab).here().marked(); !ok || info.Mode.IsDir() {
+			return textNoFile
+		}
+		return ""
+	}
 	return []tui.Action{
+		view,
 		button(add(actParent, "u", "parent folder", textParent, textExplainParent, func(t *Tab) tea.Cmd { return t.here().parent() }), 9),
 		button(add(actBack, "b", "back", textBack, textExplainBack, func(t *Tab) tea.Cmd { return t.here().turn(stepBack) }), 8),
 		button(add(actForward, "B", "forward", textForward, textExplainForward, func(t *Tab) tea.Cmd { return t.here().turn(stepForward) }), 7),
