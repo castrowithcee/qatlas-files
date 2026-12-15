@@ -3,7 +3,6 @@ package sftp
 import (
 	"errors"
 	"io/fs"
-	"unicode/utf8"
 
 	"github.com/pkg/sftp"
 
@@ -59,10 +58,6 @@ func (c *conn) fail(op fsys.Op, name string, err error) error {
 		return &fsys.Error{Op: op, Path: name, Kind: fsys.ErrChanged}
 	}
 	kind := kinds[statusOf(err)]
-	if statusOf(err) == codeFailure && !utf8.ValidString(name) {
-		// macOS takes no such name, and the service has no code for that.
-		kind = fsys.ErrInvalid
-	}
 	if kind != nil {
 		return &fsys.Error{Op: op, Path: name, Kind: kind}
 	}

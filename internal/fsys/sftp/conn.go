@@ -31,6 +31,9 @@ const (
 // service without a second login, and an answer finds its way by its number alone.
 const ownRequest = 1 << 31
 
+// maxOwn is how many requests of this package may wait. One directory needs few more than window.
+const maxOwn = 100 * window
+
 var errProtocol = errors.New("the host does not keep to the SFTP protocol")
 
 // conn is one running SFTP service.
@@ -43,6 +46,9 @@ type conn struct {
 	toLib  *io.PipeWriter
 
 	writing sync.Mutex
+	// own are the requests of this package in their order. They wait here, so that a host that takes nothing more
+	// does not hold up who asks.
+	own chan []byte
 	// modes are the permissions for the next file or directory made under a path, which the library cannot send.
 	modes sync.Map
 
@@ -64,8 +70,9 @@ type reply struct {
 // newConn speaks to the service behind stream. When ctx ends first, it closes stream.
 func newConn(ctx context.Context, stream io.ReadWriteCloser) (*conn, error) {
 	fromService, toLib := io.Pipe()
-	c := &conn{stream: stream, toLib: toLib, calls: map[uint32]chan reply{}, ended: make(chan struct{})}
+	c := &conn{stream: stream, toLib: toLib, calls: map[uint32]chan reply{}, own: make(chan []byte, maxOwn), ended: make(chan struct{})}
 	go func() { c.end(c.read()) }()
+	go c.sendOwn()
 	defer context.AfterFunc(ctx, func() { c.end(context.Cause(ctx)) })()
 	client, err := sftp.NewClientPipe(fromService, &outgoing{conn: c},
 		sftp.UseConcurrentWrites(true), sftp.UseConcurrentReads(true))
@@ -157,10 +164,26 @@ func (c *conn) send(kind byte, fields ...string) <-chan reply {
 		packet = append(packet, f...)
 	}
 	binary.BigEndian.PutUint32(packet, uint32(len(packet)-4))
-	if err := c.write(packet); err != nil {
-		c.end(err)
+	select {
+	case c.own <- packet:
+	default:
+		c.end(errors.New("the host takes no more requests"))
 	}
 	return got
+}
+
+func (c *conn) sendOwn() {
+	for {
+		select {
+		case packet := <-c.own:
+			if err := c.write(packet); err != nil {
+				c.end(err)
+				return
+			}
+		case <-c.ended:
+			return
+		}
+	}
 }
 
 func (c *conn) write(packet []byte) error {

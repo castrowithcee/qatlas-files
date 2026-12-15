@@ -447,17 +447,18 @@ func TestHostileHost(t *testing.T) {
 	}
 }
 
-// TestSilentHost gives up a call without an answer.
+// TestSilentHost gives up calls without an answer, also when the host no longer takes any.
 func TestSilentHost(t *testing.T) {
 	f := New(script{answer: func(byte, int) (byte, []byte) { select {} }})
 	defer f.Close()
-	for what, call := range map[string]func(context.Context) error{
-		"list": func(ctx context.Context) error { _, err := f.List(ctx, "/x"); return err },
-		"stat": func(ctx context.Context) error { _, err := f.Stat(ctx, "/x"); return err },
-	} {
+	calls := []func(context.Context) error{
+		func(ctx context.Context) error { _, err := f.Stat(ctx, "/x"); return err },
+		func(ctx context.Context) error { _, err := f.List(ctx, "/x"); return err },
+	}
+	for i := range 6 {
 		ctx, cancel := context.WithTimeout(t.Context(), 50*time.Millisecond)
-		if err := call(ctx); !errors.Is(err, context.DeadlineExceeded) {
-			t.Errorf("%s: error %v", what, err)
+		if err := calls[i%2](ctx); !errors.Is(err, context.DeadlineExceeded) {
+			t.Errorf("call %d: error %v", i, err)
 		}
 		cancel()
 	}

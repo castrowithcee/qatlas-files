@@ -15,6 +15,7 @@ import (
 	"path"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/pkg/sftp"
 
@@ -239,8 +240,14 @@ func (f *FS) Symlink(ctx context.Context, target, name string) error {
 
 // taken finds out whether a call for name failed because something has the name it makes.
 func (f *FS) taken(ctx context.Context, c *conn, op fsys.Op, name, makes string, err error) error {
-	if statusOf(err) == codeFailure && c.exists(ctx, makes) {
-		return &fsys.Error{Op: op, Path: name, Kind: fsys.ErrExist}
+	if statusOf(err) == codeFailure {
+		if c.exists(ctx, makes) {
+			return &fsys.Error{Op: op, Path: name, Kind: fsys.ErrExist}
+		}
+		if !utf8.ValidString(makes) {
+			// macOS takes no such name, and the service has no code for that.
+			return &fsys.Error{Op: op, Path: name, Kind: fsys.ErrInvalid}
+		}
 	}
 	return c.fail(op, name, err)
 }
