@@ -219,7 +219,7 @@ func (p *pane) receive(msg part) tea.Cmd {
 		p.loading()
 		return nil
 	case msg.err != nil:
-		p.browser.SetError(p.load, errors.New(p.tab.reason(msg.err)))
+		p.browser.SetError(p.load, errors.New(p.tab.brief(msg.err)))
 		return nil
 	case msg.done:
 		p.browser.EndEntries(p.load)
@@ -364,8 +364,11 @@ func (p *pane) sum() {
 
 // complain shows err in the one line for messages.
 func (t *Tab) complain(err error) {
-	t.shell.Notify(kit.MessageError, strings.Join(strings.Fields(t.reason(err)), " "))
+	t.shell.Notify(kit.MessageError, t.brief(err))
 }
+
+// brief is reason in one line.
+func (t *Tab) brief(err error) string { return strings.Join(strings.Fields(t.reason(err)), " ") }
 
 // reason is err as a sentence.
 func (t *Tab) reason(err error) string {

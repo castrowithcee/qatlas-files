@@ -10,8 +10,8 @@ import (
 
 const keyPassphrase = "e2e pass phrase"
 
-// connected is what a tab shows once its host is connected.
-const connected = "cannot show the files there"
+// connected is what a tab shows once its host is connected: the home directory, where all names are hidden.
+const connected = "This folder is empty."
 
 // sectionSSH connects qfiles to every host in every way a person logs in.
 func sectionSSH(t *testing.T, s *scenario) {
@@ -78,7 +78,7 @@ func checkPassword(t *testing.T, c *client, s *scenario, h *host) {
 	}
 	term.send("R")
 	term.answer("password:", s.hosts.password+"\r")
-	term.waitNext(connected)
+	term.waitNext("connected")
 	term.send("q")
 	term.exit(0)
 	if strings.Contains(term.term.Output(), s.hosts.password) {

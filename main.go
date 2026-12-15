@@ -3,9 +3,9 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"os"
 	"path/filepath"
+	"sync"
 	"time"
 
 	"golang.org/x/term"
@@ -14,6 +14,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/sftp"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
@@ -68,15 +69,21 @@ func openTUI(host, path string) error {
 	})
 }
 
-// connect returns the access to a host. Others than this device show no files yet.
+// connect returns the access to a host, the same one for every tab.
 func connect(hosts *ssh.Pool) func(context.Context, string) (fsys.FS, error) {
+	var mu sync.Mutex
+	known := map[string]fsys.FS{"": local.New()}
 	return func(ctx context.Context, host string) (fsys.FS, error) {
-		if host == "" {
-			return local.New(), nil
+		if host != "" {
+			if err := hosts.Connect(ctx, host); err != nil {
+				return nil, err
+			}
 		}
-		if err := hosts.Connect(ctx, host); err != nil {
-			return nil, err
+		mu.Lock()
+		defer mu.Unlock()
+		if known[host] == nil {
+			known[host] = sftp.New(hosts.Host(host))
 		}
-		return nil, fmt.Errorf("connected to %s, but qfiles cannot show the files there yet", host)
+		return known[host], nil
 	}
 }
