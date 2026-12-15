@@ -38,7 +38,8 @@ type Action struct {
 type Area struct {
 	Kinds   []KindSpec
 	Actions []Action
-	// Keys are keys the parts of the area read themselves, and second ways of its actions. They are in no list.
+	// Keys are keys the parts of the area read themselves, and second ways of its actions. They are in no list. Several
+	// areas may bring the same one, each for its own kinds of tab.
 	Keys []kit.Action
 	// Hosts knows the connections to remote hosts. One area brings it, the others leave it nil.
 	Hosts Hosts
@@ -92,6 +93,20 @@ func (s *actionSet) table() []kit.Action {
 		}
 	}
 	return out
+}
+
+// addKeys puts keys into table. Two areas with a part of the kit, such as its editor, bring the same key for their own
+// kinds of tab, which is one entry then.
+func addKeys(table, keys []kit.Action) []kit.Action {
+	for _, k := range keys {
+		i := slices.IndexFunc(table, func(a kit.Action) bool { return a.ID == k.ID })
+		if i < 0 || len(table[i].Pages) == 0 || len(k.Pages) == 0 {
+			table = append(table, k)
+			continue
+		}
+		table[i].Pages = append(slices.Clone(table[i].Pages), k.Pages...)
+	}
+	return table
 }
 
 // in is every action once, each as it works in tabs of kind k where it does.

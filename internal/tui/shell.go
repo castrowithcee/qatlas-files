@@ -147,7 +147,7 @@ func (s *Shell) register() error {
 				s.start = k.Kind
 			}
 		}
-		table = append(table, area.Keys...)
+		table = addKeys(table, area.Keys)
 		s.hosts = cmp.Or(s.hosts, area.Hosts)
 		if area.Help != nil {
 			s.help = append(s.help, area.Help)

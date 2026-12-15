@@ -11,6 +11,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
+	"github.com/castrowithcee/qatlas-files/internal/tui/editor"
 	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 	"github.com/castrowithcee/qatlas-files/internal/tui/search"
 	"github.com/castrowithcee/qatlas-files/internal/tui/tuitest"
@@ -50,8 +51,8 @@ func start(t *testing.T, f *memfs.FS, width int, kind tui.Kind, async bool) *tui
 	}
 	return run(t, tuitest.Plain, width, 24, tui.Options{Store: files, Start: tui.Target{Kind: kind, Host: "web1", Path: "/srv/app"}, Areas: []func(*tui.Shell) tui.Area{
 		folder.Area(folder.Options{Connect: connect, View: files.FolderView, Journal: &fileops.Journal{}}),
-		viewer.Area(viewer.Options{Connect: connect}),
-		search.Area(search.Options{Connect: connect, Folder: folder.Kind, File: viewer.Kind}),
+		viewer.Area(viewer.Options{Connect: connect}), editor.Area(editor.Options{Connect: connect}),
+		search.Area(search.Options{Connect: connect, Folder: folder.Kind, File: editor.Kind}),
 	}})
 }
 

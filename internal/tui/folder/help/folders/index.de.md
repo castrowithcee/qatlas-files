@@ -4,7 +4,8 @@ keywords: [Git, Projekt, Branch, Anheften, Dateien, Spalten, Sortieren, Auswahl,
 ---
 # Bewegen
 
-- {enter} oder ein zweiter Klick öffnet den markierten Ordner oder die markierte Datei. {folder.parent} geht in den Ordner darüber, ebenso ein Klick auf den Pfad.
+- {enter} oder ein zweiter Klick öffnet den markierten Ordner, oder die markierte Datei im Editor. {folder.view} zeigt die Datei nur an, etwa ein Log, das wächst.
+- {folder.parent} geht in den Ordner darüber, ebenso ein Klick auf den Pfad.
 - {folder.back} und {folder.forward} gehen durch die besuchten Ordner.
 - {folder.go} fragt nach einem Pfad. `host:/pfad` öffnet einen Ordner auf einem anderen Host.
 - {back} bricht das Laden eines Ordners ab und {reload} liest ihn noch einmal.

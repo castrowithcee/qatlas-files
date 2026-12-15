@@ -142,9 +142,16 @@ func (s *Shell) takeAsk(m *askMsg) {
 	}
 }
 
-// held reports whether a stays off the screen, because keys now belong to something else.
+// held reports whether a stays off the screen, because keys now belong to something else. One that shows already stays,
+// so that the rest of an answer never ends up in the tab.
 func (s *Shell) held(a *ask) bool {
-	return a.sudden && (s.over != nil || s.input() == kit.InputText)
+	if !a.sudden || !a.quiet.IsZero() {
+		return false
+	}
+	if w, ok := s.Active().(Awaiter); ok && w.Awaits() {
+		return s.over != nil
+	}
+	return s.over != nil || s.input() == kit.InputText
 }
 
 // heldAsk is the first prompt that waits off the screen, or nil.
