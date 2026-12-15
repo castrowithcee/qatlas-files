@@ -11,6 +11,7 @@ import (
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/projects"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
@@ -28,6 +29,8 @@ type Options struct {
 	Connect func(ctx context.Context, host string) (fsys.FS, error)
 	// View keeps how folders show.
 	View *store.File[store.FolderView]
+	// Projects are the pinned projects.
+	Projects projects.Pins
 }
 
 // The actions of a folder, beside kit.ActionReload and the keys of the frame.
@@ -52,10 +55,11 @@ const (
 
 // Area returns the area.
 func Area(o Options) func(*tui.Shell) tui.Area {
+	told := map[fsys.Location]bool{}
 	return func(s *tui.Shell) tui.Area {
 		return tui.Area{
 			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: "▤", Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
-				return newTab(s, o, fsys.Location{Host: t.Host, Path: t.Path})
+				return newTab(s, o, told, fsys.Location{Host: t.Host, Path: t.Path})
 			}}},
 			Actions: actions(),
 			Keys: []kit.Action{secondWay(actParent2, actParent, textParent, "backspace"), secondWay(actBack2, actBack, textBack, "alt+left"),
@@ -95,6 +99,8 @@ func actions() []tui.Action {
 		button(add(actSplit, "w", "two folders", textSplit, textExplainSplit, (*Tab).toggleSplit), 5),
 		button(add(actPreview, "p", "preview", textPreview, textExplainPreview, (*Tab).togglePreview), 4),
 		button(reload, 3),
+		add(actPin, "P", "pin project", textPin, textExplainPin, func(t *Tab) tea.Cmd { return t.here().askPin() }),
+		add(actUnpin, "O", "unpin project", textUnpinKey, textExplainUnpin, func(t *Tab) tea.Cmd { return t.here().askUnpin() }),
 		browser(actRange, "x", "select range", kit.TextFileRange, textExplainRange),
 		browser(actUnselect, "X", "clear selection", kit.TextFileUnselect, textExplainUnselect),
 		browser(actSort, "s", "sort", kit.TextFileSort, textExplainSort),

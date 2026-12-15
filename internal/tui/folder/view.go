@@ -130,6 +130,9 @@ func (p *pane) status(styles kit.Styles, width int, active bool) string {
 			if p.me.readOnly(info) {
 				text += "  " + p.tab.text(textReadOnly)
 			}
+			if _, word := p.gitState(info.Name); word != "" {
+				text += "  Git: " + p.tab.text(word)
+			}
 		}
 	}
 	return "  " + styles.Render(style, styles.Truncate(kit.Escape(text), max(width-2, 0)))
@@ -160,6 +163,9 @@ func (t *Tab) facts(p *pane, info fsys.Info) []fact {
 	out := []fact{{textKind, t.text(kindText(info))}}
 	if info.NameOnly {
 		return out
+	}
+	if _, word := p.gitState(info.Name); word != "" {
+		out = append(out, fact{textGit, t.text(word)})
 	}
 	if info.Link != "" {
 		out = append(out, fact{textTarget, info.Link})
