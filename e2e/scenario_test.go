@@ -40,6 +40,8 @@ var register = []section{
 	{name: "permissions", hosts: true, run: sectionPermissions},
 	{name: "search", run: sectionSearch},
 	{name: "search-hosts", hosts: true, run: sectionSearchHosts},
+	{name: "grep", run: sectionGrep},
+	{name: "grep-hosts", hosts: true, run: sectionGrepHosts},
 	{name: "viewer", run: sectionViewer},
 	{name: "update", run: sectionUpdate},
 	{name: "update-hosts", hosts: true, run: sectionUpdateHosts},

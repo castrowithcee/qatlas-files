@@ -1,6 +1,6 @@
 ---
 title: Dateien finden
-keywords: [Finden, Suche, unscharf, Name, ignoriert, versteckt]
+keywords: [Finden, Suche, unscharf, Name, ignoriert, versteckt, Text, Inhalt, grep, regulärer Ausdruck]
 ---
 # Nach Namen suchen
 
@@ -19,3 +19,16 @@ keywords: [Finden, Suche, unscharf, Name, ignoriert, versteckt]
 - {search.hidden} nimmt Einträge auf, deren Name mit einem Punkt beginnt.
 - {search.all} nimmt auf, was Git ignoriert, dazu `.git`, `node_modules` und ähnliche Ordner. Für das Erste muss Git auf dem Host sein.
 - Links erscheinen, aber qfiles folgt ihnen nie. Es durchsucht höchstens eine Million Einträge und sagt es, wenn es mehr sind.
+
+# Text in Dateien suchen
+
+- {search.content} in einem Ordner fragt nach einem Text und findet ihn in den Dateien darunter. Jede Zeile mit einem Treffer steht unter dem Namen ihrer Datei.
+- Die Optionen nehmen einen regulären Ausdruck, unterscheiden Groß- und Kleinschreibung und finden nur ganze Wörter. Die Suche kann bei bestimmten Dateien bleiben: `*.conf *.yaml` nimmt diese, `!alt*` lässt Dateien aus, und ein Muster mit `/` gilt für den Pfad unter dem Ordner.
+- {enter} öffnet die Datei an der Fundstelle in einem neuen Tab. {search} ändert die Suche, und {back} bricht sie ab. Was bis dahin gefunden ist, bleibt.
+- Dateien mit anderem Inhalt als Text fehlen, ebenso Zeilen über einem Megabyte. Nach 10.000 Treffern hält die Suche an.
+
+# Womit qfiles sucht
+
+- qfiles nimmt `rg`, wenn der Host es hat. Das steht in der Zeile unter dem Text. Sonst durchsucht qfiles die Dateien dieses Geräts selbst, und auf anderen Hosts sucht `grep`. Für eine Suche kopiert qfiles keine Datei auf dieses Gerät.
+- Einfachen Text finden alle drei gleich, nur liest `grep` eine Datei nicht über einen Treffer in einer Zeile hinaus, die kein UTF-8 ist.
+- Reguläre Ausdrücke unterscheiden sich. qfiles und `rg` kennen `\d` für eine Ziffer und `.*?` für den kürzesten Treffer. `grep` folgt der erweiterten POSIX-Syntax: Schreib dort `[0-9]` und erwarte den längsten Treffer. Keines sucht über das Ende einer Zeile hinaus. Verweise wie `\1` gehen nur mit `grep`.
