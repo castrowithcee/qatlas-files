@@ -42,6 +42,10 @@ type Line struct {
 // maxDiff is how many bytes of a diff are read.
 const maxDiff = 4 << 20
 
+// compareOptions keep a comparison from running a program, and its form independent of the configuration.
+var compareOptions = []string{"--no-ext-diff", "--no-textconv", "--no-color", "--submodule=short", "--ignore-submodules=dirty", "--unified=3",
+	"--inter-hunk-context=0", "--find-renames"}
+
 // Compare returns what is staged of c, or else what the working tree changes beyond that. A file in conflict is
 // compared with the own side. Like Read it changes nothing and runs nothing of the repository.
 func Compare(ctx context.Context, files fsys.FS, root string, c Change, staged bool) (Diff, error) {
@@ -50,8 +54,7 @@ func Compare(ctx context.Context, files fsys.FS, root string, c Change, staged b
 	if err != nil {
 		return Diff{}, err
 	}
-	args := []string{"diff", "--no-ext-diff", "--no-textconv", "--no-color", "--submodule=short", "--ignore-submodules=dirty", "--unified=3",
-		"--inter-hunk-context=0", "--find-renames"}
+	args := append([]string{"diff"}, compareOptions...)
 	paths := []string{c.Path}
 	switch {
 	case c.Untracked:
@@ -64,13 +67,18 @@ func Compare(ctx context.Context, files fsys.FS, root string, c Change, staged b
 	if c.From != "" && (c.Index == Renamed || c.Index == Copied) == staged {
 		paths = append(paths, c.From)
 	}
+	return compare(ctx, files, root, settings, append(append(args, "--"), paths...), c.Untracked)
+}
+
+// compare runs args, which compare one file. Only with differ does git end with 1 to say that two files differ.
+func compare(ctx context.Context, files fsys.FS, root string, settings, args []string, differ bool) (Diff, error) {
 	out := &limited{}
-	end, err := look(ctx, files, root, settings, out, append(append(args, "--"), paths...)...)
+	end, err := look(ctx, files, root, settings, out, args...)
 	switch {
 	case errors.Is(err, errFull):
 	case err != nil:
 		return Diff{}, err
-	case end.code > 1 || end.code == 1 && !c.Untracked: // 1 only says that two files differ
+	case end.code > 1 || end.code == 1 && !differ:
 		return Diff{}, end.refusal()
 	}
 	d := parseDiff(out.String())

@@ -8,9 +8,7 @@ import (
 	"fmt"
 	"io"
 	"path"
-	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 	"time"
 
@@ -129,15 +127,18 @@ func fetch(ctx context.Context, files fsys.FS, spec CloneSpec, temp string) erro
 		line = append(line, "-c", "credential.helper=", "-c", "credential."+login.host+".helper="+loginHelper)
 	}
 	line = append(line, "clone", "--progress", "--", spec.From.URL, temp)
-	said := &cloneOutput{progress: spec.Progress, folder: path.Base(temp)}
-	code, err := files.Run(ctx, fsys.Command{Args: line, Dir: spec.Dir, Stdin: in, Stdout: io.Discard, Stderr: said})
+	// The first line names the hidden folder, which tells nobody anything.
+	said := &talk{Report: Report{Progress: spec.Progress}, skip: path.Base(temp)}
+	out := &lines{take: said.take}
+	code, err := files.Run(ctx, fsys.Command{Args: line, Dir: spec.Dir, Stdin: in, Stdout: io.Discard, Stderr: out})
+	out.end()
 	switch {
 	case errors.Is(err, fsys.ErrNotExist):
 		return ErrMissing
 	case err != nil:
 		return err
 	case code != 0:
-		text := login.hide(said.text())
+		text := login.hide(strings.Join(strings.Fields(said.text()), " "))
 		if text == "" {
 			text = fmt.Sprintf("git ended with code %d", code)
 		}
@@ -159,56 +160,4 @@ func discard(ctx context.Context, files fsys.FS, temp string, cause error) error
 		return &LeftoverError{Path: temp, Err: err, Cause: cause}
 	}
 	return cause
-}
-
-// cloneOutput takes what git says about a clone: lines of progress, which replace each other, and the rest.
-type cloneOutput struct {
-	progress func(string, int)
-	folder   string
-	line     []byte
-	said     []string
-}
-
-// maxSaid is how many lines of git an error repeats, and maxLine how long one may get.
-const (
-	maxSaid = 20
-	maxLine = 4 << 10
-)
-
-// progressLine is a line such as "Receiving objects:  45% (450/1000)" in any language.
-var progressLine = regexp.MustCompile(`^[^%]+?:\s+(\d{1,3})% \(\d+/\d+\)`)
-
-func (o *cloneOutput) Write(p []byte) (int, error) {
-	for _, b := range p {
-		if b == '\r' || b == '\n' {
-			o.take(strings.TrimSpace(string(o.line)))
-			o.line = o.line[:0]
-		} else if len(o.line) < maxLine {
-			o.line = append(o.line, b)
-		}
-	}
-	return len(p), nil
-}
-
-func (o *cloneOutput) take(line string) {
-	if m := progressLine.FindStringSubmatch(line); m != nil {
-		if percent, err := strconv.Atoi(m[1]); err == nil && o.progress != nil {
-			o.progress(strings.TrimPrefix(line, "remote: "), min(percent, 100))
-		}
-		return
-	}
-	// The first line names the hidden folder, which tells nobody anything.
-	if line == "" || strings.Contains(line, o.folder) {
-		return
-	}
-	o.said = append(o.said, line)
-	if len(o.said) > maxSaid {
-		o.said = o.said[1:]
-	}
-}
-
-func (o *cloneOutput) text() string {
-	o.take(strings.TrimSpace(string(o.line)))
-	o.line = nil
-	return strings.Join(strings.Fields(strings.Join(o.said, " ")), " ")
 }
