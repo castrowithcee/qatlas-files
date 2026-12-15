@@ -1,0 +1,242 @@
+package hosts_test
+
+import (
+	"context"
+	"errors"
+	"strings"
+	"sync"
+	"testing"
+
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
+	"github.com/castrowithcee/qatlas-files/internal/tui"
+	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
+	"github.com/castrowithcee/qatlas-files/internal/tui/hosts"
+	"github.com/castrowithcee/qatlas-files/internal/tui/tuitest"
+)
+
+// fake is a set of connections whose states the test sets. A login asks question where that has a text.
+type fake struct {
+	names     []string
+	err       error
+	available error
+	question  ssh.Question
+
+	ask     ssh.Asker
+	changed func(string)
+	// fail is how a login ends.
+	fail error
+
+	mu       sync.Mutex
+	states   map[string]ssh.State
+	errs     map[string]error
+	connects []string
+	answers  chan string
+}
+
+func (f *fake) Attach(ask ssh.Asker, changed func(string)) { f.ask, f.changed = ask, changed }
+func (f *fake) Hosts() ([]string, error)                   { return f.names, f.err }
+func (f *fake) Available() error                           { return f.available }
+func (f *fake) Settings(_ context.Context, host string) (ssh.Settings, error) {
+	return ssh.Settings{User: "deploy", HostName: host + "-internal", Port: "22", Jump: "bastion"}, nil
+}
+
+func (f *fake) State(host string) (ssh.State, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.states[host], f.errs[host]
+}
+
+func (f *fake) set(host string, s ssh.State, err error) {
+	f.mu.Lock()
+	f.states[host], f.errs[host] = s, err
+	f.mu.Unlock()
+	f.changed(host)
+}
+
+// connect is what the folders of the test reach a host with.
+func (f *fake) connect(ctx context.Context, host string) (fsys.FS, error) {
+	if host == "" {
+		return memfs.New(), nil
+	}
+	f.mu.Lock()
+	f.connects = append(f.connects, host)
+	f.mu.Unlock()
+	f.set(host, ssh.Connecting, nil)
+	if f.question.Text != "" {
+		q := f.question
+		q.Host = host
+		text, err := f.ask(ctx, q)
+		if err != nil {
+			text = "error: " + err.Error()
+		}
+		f.answers <- text
+	}
+	if f.fail != nil {
+		f.set(host, ssh.Disconnected, f.fail)
+		return nil, f.fail
+	}
+	f.set(host, ssh.Connected, nil)
+	return memfs.New(), nil
+}
+
+func (f *fake) connected() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return len(f.connects)
+}
+
+func start(t *testing.T, f *fake, target tui.Target, width, height int) *tuitest.Screen {
+	t.Helper()
+	f.states, f.errs, f.answers = map[string]ssh.State{}, map[string]error{}, make(chan string, 4)
+	files := tuitest.Store(t, t.TempDir())
+	return tuitest.NewAsync(t, tuitest.Plain, width, height, tui.Options{Store: files, Start: target,
+		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: f.connect, View: files.FolderView}), hosts.Area(f)}})
+}
+
+var (
+	here = tui.Target{Path: "/"}
+	web1 = tui.Target{Host: "web1", Path: "/srv"}
+	list = tui.Target{Kind: hosts.Kind}
+)
+
+const fingerprint = "The authenticity of host 'web1 (192.0.2.7)' can't be established.\n" +
+	"ED25519 key fingerprint is: SHA256:Vbn4bQ5n9hZ6v1wBqJ3r7uKcXo2TtYf8sLmPdRaEgHi\n" +
+	"This key is not known by any other names.\nAre you sure you want to continue connecting (yes/no/[fingerprint])?"
+
+func TestListOpensHosts(t *testing.T) {
+	f := &fake{names: []string{"web1", "db1"}}
+	s := start(t, f, here, 80, 24)
+	s.Press("H")
+	s.WaitFor("deploy@web1-internal:22 via bastion")
+	s.Has("web1", "db1", "not connected")
+	s.Press("down")
+	s.WaitFor("deploy@db1-internal:22")
+	s.Press("enter")
+	s.WaitFor("db1: folder  ● connected")
+	s.Press("H")
+	s.WaitFor("deploy@web1-internal:22")
+	s.Press("n")
+	s.Type("me@new:2222")
+	s.Press("enter")
+	s.WaitFor("me@new:2222: folder")
+	s.Press("H", "n")
+	s.Type("-oProxyCommand=x")
+	s.Press("enter")
+	s.Has("is no host")
+}
+
+func TestListSaysWhatIsMissing(t *testing.T) {
+	s := start(t, &fake{available: ssh.ErrNoProgram}, list, 80, 24)
+	s.WaitFor("This device has no ssh")
+	s.Has("Your SSH configuration names no host")
+	s = start(t, &fake{names: []string{"web1"}, err: errors.New("conf.d/a: permission denied")}, list, 80, 24)
+	s.WaitFor("conf.d/a: permission denied")
+	s.Has("web1")
+}
+
+func TestTabExplainsAFailure(t *testing.T) {
+	f := &fake{fail: &ssh.Error{Host: "web1", Kind: ssh.ErrConnect, Detail: "Timeout\x1b]0;x\a, server not responding."}}
+	s := start(t, f, web1, 100, 24)
+	s.WaitFor("qfiles cannot connect to")
+	s.Has("not connected", "not responding", "R tries again", "▤ srv · web1")
+	if strings.Contains(s.View(), "\x1b]0") {
+		t.Errorf("the words of the host are not escaped:\n%q", s.View())
+	}
+	f.fail = nil
+	s.Press("R")
+	s.WaitFor("● connected")
+	if f.connected() != 2 {
+		t.Errorf("%d logins, want 2", f.connected())
+	}
+	f.set("web1", ssh.Disconnected, nil)
+	s.WaitFor("● not connected")
+}
+
+func TestPassword(t *testing.T) {
+	f := &fake{question: ssh.Question{Text: "Welcome\nme@web1's password:", Again: true}}
+	s := start(t, f, web1, 100, 24)
+	s.WaitFor("me@web1's password:")
+	s.Has("Welcome", "For the connection to web1", "The last answer was wrong", "does not keep it")
+	s.Type("hunter2")
+	s.Lacks("hunter2")
+	s.Press("enter")
+	if got := <-f.answers; got != "hunter2" {
+		t.Errorf("got %q", got)
+	}
+}
+
+func TestQuestionOfAClosedTab(t *testing.T) {
+	f := &fake{question: ssh.Question{Text: "me@web1's password:"}}
+	s := start(t, f, web1, 100, 24)
+	s.WaitFor("me@web1's password:")
+	s.Press("esc")
+	if got := <-f.answers; got != "error: declined" {
+		t.Errorf("got %q", got)
+	}
+
+	// While a tab takes text, the question waits outside, and it goes with those who need it.
+	f.names = []string{"web1"}
+	s = start(t, f, list, 100, 24)
+	s.WaitFor("deploy@web1")
+	s.Press("/")
+	ctx, cancel := context.WithCancel(t.Context())
+	go func() { _, _ = f.connect(ctx, "web1") }()
+	s.WaitFor("question: F8")
+	s.Type("we")
+	s.Press("enter", "enter")
+	select {
+	case got := <-f.answers:
+		t.Fatalf("a stray key answered: %q", got)
+	default:
+	}
+	s.Has("me@web1's password:")
+	cancel()
+	<-f.answers
+	for strings.Contains(s.Text(), "password:") {
+		s.Receive()
+	}
+}
+
+func TestGoldenScreens(t *testing.T) {
+	trust := ssh.Question{Kind: ssh.Trust, Text: fingerprint}
+	secret := ssh.Question{Text: "deploy@web1's password:"}
+	changed := &ssh.Error{Host: "web1", Kind: ssh.ErrKeyChanged, Detail: "SHA256:Vbn4bQ5n9hZ6v1wBqJ3r7uKcXo2TtYf8sLmPdRaEgHi\nOffending ED25519 key in /home/me/.ssh/known_hosts:7"}
+	for _, c := range []struct {
+		name          string
+		target        tui.Target
+		width, height int
+		german        bool
+		question      ssh.Question
+		failed        error
+		until         string
+	}{
+		{name: "list-80-en", target: list, width: 80, height: 24, until: "db1      connected"},
+		{name: "list-80-de", target: list, width: 80, height: 24, german: true, until: "db1      verbunden"},
+		{name: "trust-80-en", target: web1, width: 80, height: 24, question: trust, until: "SHA256"},
+		{name: "trust-80-de", target: web1, width: 80, height: 24, german: true, question: trust, until: "SHA256"},
+		{name: "password-80-en", target: web1, width: 80, height: 24, question: secret, until: "password:"},
+		{name: "password-40-de", target: web1, width: 40, height: 20, german: true, question: secret, until: "password:"},
+		{name: "changed-80-en", target: web1, width: 80, height: 24, failed: changed, until: "SHA256"},
+		{name: "changed-80-de", target: web1, width: 80, height: 24, german: true, failed: changed, until: "SHA256"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			f := &fake{names: []string{"web1", "db1", "bastion"}, question: c.question, fail: c.failed}
+			s := start(t, f, here, c.width, c.height)
+			s.WaitFor("home/")
+			if c.german {
+				s.Press("L")
+				s.WaitFor("ausgewählt")
+			}
+			f.set("db1", ssh.Connected, nil)
+			s.Press("H")
+			s.WaitFor("deploy@web1")
+			if c.target != list {
+				s.Press("enter")
+			}
+			s.WaitFor(c.until)
+			s.Golden(c.name)
+		})
+	}
+}

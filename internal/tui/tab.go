@@ -64,6 +64,15 @@ type Tab interface {
 	Close()
 }
 
+// Hosts knows the connections to remote hosts.
+type Hosts interface {
+	// Mark stands in the header and says how the connection to host stands.
+	Mark(host string) kit.StatusMark
+	// Explain says in plain text, in several lines, why a connection failed or ended and what helps. It is "" for any
+	// other error.
+	Explain(err error) string
+}
+
 // Selector is a Tab with a marked entry, which the action for a new tab then opens.
 type Selector interface {
 	Selected() (Target, bool)

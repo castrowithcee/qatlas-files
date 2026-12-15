@@ -40,6 +40,8 @@ type Area struct {
 	Actions []Action
 	// Keys are keys the parts of the area read themselves, and second ways of its actions. They are in no list.
 	Keys []kit.Action
+	// Hosts knows the connections to remote hosts. One area brings it, the others leave it nil.
+	Hosts Hosts
 	// Mark, where not nil, stands in the header of every tab while it returns true.
 	Mark func() (kit.StatusMark, bool)
 	// Texts are English and German.

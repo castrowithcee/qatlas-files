@@ -1,7 +1,8 @@
 # Pull requests that change a path matching the pattern run the listed sections as the check "scenarios".
 # One rule per line: <extended regex without spaces> <sections...>.
-^(e2e/|scripts/test-run$|justfile$|\.github/workflows/ci\.yml$) basics hosts
+^(e2e/|scripts/test-run$|justfile$|\.github/workflows/ci\.yml$) basics hosts ssh
 ^(main\.go$|internal/cli/) basics
+^(main\.go$|internal/fsys/ssh/|internal/tui/(folder/|hosts/|prompt\.go$)) ssh
 ^(e2e/(fakerelease/|hosts/|update\.sh$|section_update)|internal/(release|releasefake|transitions)/|internal/cli/update|go\.mod$) update update-hosts
 ^(e2e/section_git|internal/(git|projects)/|internal/tui/folder/project) git
 ^(main\.go$|internal/(fileops|fsys|tui)/) files

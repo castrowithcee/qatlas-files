@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -115,7 +116,7 @@ func open(s *tuitest.Screen, w *world, host, path string, where tui.Where) {
 }
 
 func TestEveryActionIsInTheSearchAndRunsByClick(t *testing.T) {
-	names := []string{"commands", "actions", "help", "theme", "language", "quit", "new tab", "close tab", "tabs", "previous tab",
+	names := []string{"commands", "actions", "help", "theme", "language", "answer", "quit", "new tab", "close tab", "tabs", "previous tab",
 		"next tab", "move tab left", "move tab right", "edit note", "never"}
 	if got := len(tui.Commands(func() *tui.Shell { _, w := plain(t); return w.shell }())); got != len(names) {
 		t.Fatalf("%d commands, the test knows %d", got, len(names))
@@ -367,6 +368,89 @@ func TestBackgroundQuestions(t *testing.T) {
 	s.Receive()
 	if r := <-broken; !errors.Is(r.err, tui.ErrDeclined) {
 		t.Errorf("got %+v", r)
+	}
+}
+
+// askTrust puts a question from the background.
+func askTrust(s *tuitest.Screen, w *world) chan error {
+	got := make(chan error, 1)
+	go func() {
+		_, err := w.shell.Ask(context.Background(), tui.Prompt{Title: "note.name", Question: "Trust web1?", Consequence: "Its key is stored."})
+		got <- err
+	}()
+	s.Receive()
+	return got
+}
+
+func unanswered(t *testing.T, got chan error) {
+	t.Helper()
+	select {
+	case err := <-got:
+		t.Fatalf("a stray key answered: %v", err)
+	default:
+	}
+}
+
+// TestSuddenQuestionTakesNoStrayKey lets a question come up under someone who is busy with something else.
+func TestSuddenQuestionTakesNoStrayKey(t *testing.T) {
+	// While text is typed the question waits outside, and every letter reaches the text.
+	s, w := plain(t)
+	w.tabs[0].typing = true
+	got := askTrust(s, w)
+	s.Wait(time.Minute)
+	s.Type("my")
+	s.Press("enter")
+	unanswered(t, got)
+	s.Lacks("Trust web1?")
+	s.Has("question: F8")
+	if w.tabs[0].typed != "my" {
+		t.Errorf("the tab got %q", w.tabs[0].typed)
+	}
+	s.Press("f8")
+	s.Has("Trust web1?")
+	s.Press("y")
+	if err := <-got; err != nil {
+		t.Error(err)
+	}
+	s.Lacks("question: F8")
+
+	// Once nothing takes the text any more, it shows by itself.
+	s, w = plain(t)
+	w.tabs[0].typing = true
+	got = askTrust(s, w)
+	w.tabs[0].typing = false
+	s.Wait(time.Minute)
+	s.Press("x")
+	s.Has("Trust web1?")
+	s.Press("y")
+	unanswered(t, got)
+
+	// The same over something else that is open.
+	s, w = plain(t)
+	s.Press(":")
+	got = askTrust(s, w)
+	s.Press("y")
+	unanswered(t, got)
+	s.Press("f8")
+	s.Press("y")
+	if err := <-got; err != nil {
+		t.Error(err)
+	}
+}
+
+func TestSuddenQuestionWaitsForAPause(t *testing.T) {
+	s, w := plain(t)
+	got := askTrust(s, w)
+	s.Has("Trust web1?")
+	for range 5 {
+		s.Wait(500 * time.Millisecond)
+		s.Press("y")
+	}
+	unanswered(t, got)
+	s.Wait(time.Second)
+	s.Press("y")
+	if err := <-got; err != nil {
+		t.Error(err)
 	}
 }
 

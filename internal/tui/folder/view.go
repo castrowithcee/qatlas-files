@@ -99,8 +99,10 @@ func (p *pane) draw(styles kit.Styles, width, height int, active bool) ([]string
 			say = p.tab.text(textFailed, p.tab.reason(p.err))
 		}
 		lines := []string{"  " + styles.Render(kit.StyleTitle, styles.Truncate(kit.Escape(p.tab.shell.HostName(p.wanted.Host)+" "+where), max(width-2, 0))), ""}
-		for _, line := range strings.Split(ansi.Wrap(kit.Escape(say), max(width-4, 1), ""), "\n") {
-			lines = append(lines, "  "+line)
+		for text := range strings.SplitSeq(say, "\n") {
+			for line := range strings.SplitSeq(ansi.Wrap(kit.Escape(strings.TrimSpace(text)), max(width-4, 1), ""), "\n") {
+				lines = append(lines, "  "+line)
+			}
 		}
 		return lines, []kit.Target{{Rect: kit.Rect{Width: width, Height: height}, Zone: kit.ZoneRows}}
 	}
