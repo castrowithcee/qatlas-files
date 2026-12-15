@@ -30,8 +30,8 @@ screens: [folder]
 
 - {clone} clones a Git repository onto the host of this folder. Paste its URL: `https://`, `ssh://` or `user@host:path`.
 - The folder comes from {settings} and the name from the URL. Change both as you like; nothing that exists is replaced.
-- The clone runs in the background, see {jobs}. Then it is pinned and opens in a new tab. A clone that is stopped leaves nothing behind.
-- A password in the URL is used for this clone only. qfiles neither shows nor keeps it. Where Git has to ask for one, use a shell with {shell}.
+- The clone runs as a job in the background. Then it is pinned and opens in a new tab. A clone that is stopped leaves nothing behind.
+- A password in the URL is used for this clone only. qfiles neither shows nor keeps it. Where Git has to ask for one, clone in a shell instead.
 - Submodules are not fetched.
 
 # Selecting

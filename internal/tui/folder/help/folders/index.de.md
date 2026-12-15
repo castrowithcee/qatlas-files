@@ -28,8 +28,8 @@ keywords: [Git, Projekt, Branch, Anheften, Dateien, Spalten, Sortieren, Auswahl,
 
 - {clone} klont ein Git-Repository auf den Host dieses Ordners. Füge die URL ein: `https://`, `ssh://` oder `user@host:pfad`.
 - Der Ordner kommt aus {settings}, der Name aus der URL. Beides lässt sich ändern, und Vorhandenes wird nie ersetzt.
-- Geklont wird im Hintergrund, siehe {jobs}. Danach ist das Projekt angeheftet und öffnet sich in einem neuen Tab. Nach einem Abbruch bleibt nichts zurück.
-- Ein Passwort in der URL gilt nur für dieses Klonen. qfiles zeigt und speichert es nicht. Muss Git danach fragen, nimm eine Shell mit {shell}.
+- Geklont wird als Job im Hintergrund. Danach ist das Projekt angeheftet und öffnet sich in einem neuen Tab. Nach einem Abbruch bleibt nichts zurück.
+- Ein Passwort in der URL gilt nur für dieses Klonen. qfiles zeigt und speichert es nicht. Muss Git danach fragen, klone in einer Shell.
 - Submodule werden nicht geholt.
 
 # Auswählen
