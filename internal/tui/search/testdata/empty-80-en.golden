@@ -1,0 +1,24 @@
+qfiles                                                              web1: search
+   ▤ app · web1 ×  [◎ find in app · web1 ×]  ▾                                  
+────────────────────────────────────────────────────────────────────────────────
+ Find: [7m [27m                                                                        
+ 11 of 11                                                                       
+                                                                                
+> src/                                                                          
+  config/                                                                       
+  src/very/                                                                     
+  README.md                                                                     
+  src/linked                                                                    
+  src/main.go                                                                   
+  src/config.go                                                                 
+  src/very/deeply/                                                              
+  config/main.yaml                                                              
+  src/very/deeply/nested/                                                       
+  src/very/deeply/nested/configuration reader.go                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+enter open  tab to the list  ctrl+] close tab  F3 all tabs  F4 actions          

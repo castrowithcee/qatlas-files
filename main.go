@@ -19,6 +19,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/sftp"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/sudo"
 	"github.com/castrowithcee/qatlas-files/internal/history"
 	"github.com/castrowithcee/qatlas-files/internal/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/projects"
@@ -29,7 +30,9 @@ import (
 	remote "github.com/castrowithcee/qatlas-files/internal/tui/hosts"
 	jobstab "github.com/castrowithcee/qatlas-files/internal/tui/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/tui/quick"
+	searchtab "github.com/castrowithcee/qatlas-files/internal/tui/search"
 	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
+	sudotab "github.com/castrowithcee/qatlas-files/internal/tui/sudo"
 	vaulttab "github.com/castrowithcee/qatlas-files/internal/tui/vault"
 	"github.com/castrowithcee/qatlas-files/internal/tui/viewer"
 	"github.com/castrowithcee/qatlas-files/internal/vault"
@@ -72,6 +75,11 @@ func openTUI(host, path string) error {
 		return err
 	}
 	defer hosts.Close()
+	rights := sudo.New(func() time.Duration {
+		config, _, _ := files.Config.Load()
+		return time.Duration(config.Sudo)
+	})
+	defer rights.Close()
 	visits, err := history.Open(files.Local())
 	if err != nil {
 		// qfiles works without its history, but a person should know why the list of visited folders stays empty.
@@ -82,7 +90,7 @@ func openTUI(host, path string) error {
 	places := quick.New(quick.Options{Files: files, History: visits, Hosts: hosts.Hosts})
 	background := &jobs.Queue{}
 	defer background.Close(cleanupTime)
-	reach := connect(hosts)
+	reach := connect(hosts, rights)
 	return tui.Run(os.Stdout, os.Environ(), tui.Options{
 		Store: files,
 		Root:  os.Geteuid() == 0,
@@ -92,7 +100,9 @@ func openTUI(host, path string) error {
 		Areas: []func(*tui.Shell) tui.Area{
 			folder.Area(folder.Options{Connect: reach, View: files.FolderView, Projects: projects.Pins{Files: files}, Visit: places.Visit, Missing: places.Missing, Journal: &fileops.Journal{}, Jobs: background}),
 			commands.Area(commands.Options{Connect: reach, Shell: shell(hosts)}),
-			places.Area, viewer.Area(viewer.Options{Connect: reach}), jobstab.Area(background), remote.Area(hosts), settings.Area(files), vaulttab.New(secrets).Area,
+			places.Area, viewer.Area(viewer.Options{Connect: reach}),
+			searchtab.Area(searchtab.Options{Connect: reach, Folder: folder.Kind, File: viewer.Kind}),
+			jobstab.Area(background), remote.Area(hosts), settings.Area(files), vaulttab.New(secrets).Area, sudotab.Area(rights),
 		},
 	})
 }
@@ -127,9 +137,9 @@ func shell(hosts *ssh.Pool) func(context.Context, string, string) (tea.ExecComma
 }
 
 // connect returns the access to a host, the same one for every tab.
-func connect(hosts *ssh.Pool) func(context.Context, string) (fsys.FS, error) {
+func connect(hosts *ssh.Pool, rights *sudo.Keeper) func(context.Context, string) (fsys.FS, error) {
 	var mu sync.Mutex
-	known := map[string]fsys.FS{"": local.New()}
+	known := map[string]fsys.FS{"": rights.FS("", local.New(), sudo.Device{})}
 	return func(ctx context.Context, host string) (fsys.FS, error) {
 		if host != "" {
 			if err := hosts.Connect(ctx, host); err != nil {
@@ -139,7 +149,8 @@ func connect(hosts *ssh.Pool) func(context.Context, string) (fsys.FS, error) {
 		mu.Lock()
 		defer mu.Unlock()
 		if known[host] == nil {
-			known[host] = sftp.New(hosts.Host(host))
+			h := hosts.Host(host)
+			known[host] = rights.FS(host, sftp.New(h), h)
 		}
 		return known[host], nil
 	}

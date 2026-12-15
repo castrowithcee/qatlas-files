@@ -15,6 +15,7 @@ import (
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/sudo"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
 
@@ -32,6 +33,12 @@ const (
 	textDenied       kit.TextID = "file.denied"
 	textMissing      kit.TextID = "file.missing"
 	textDisconnected kit.TextID = "file.disconnected"
+
+	textSudoWrong      kit.TextID = "file.sudo.wrong"
+	textSudoNotAllowed kit.TextID = "file.sudo.notallowed"
+	textNoSudo         kit.TextID = "file.sudo.missing"
+	textNoServer       kit.TextID = "file.sudo.noserver"
+	textSudoFailed     kit.TextID = "file.sudo.failed"
 )
 
 // Texts belong to every area that uses this package.
@@ -48,6 +55,12 @@ func Texts() i18n.Catalogs[kit.TextID] {
 			textDenied:       "You have no permission for this.",
 			textMissing:      "It does not exist.",
 			textDisconnected: "The connection to the host is lost.",
+
+			textSudoWrong:      "You have no permission for this, and sudo took none of the passwords.",
+			textSudoNotAllowed: "You have no permission for this, and the host does not let you use sudo for files. Some users may run only single commands with it.",
+			textNoSudo:         "You have no permission for this, and the host has no sudo.",
+			textNoServer:       "sudo works, but the host lacks the file service of OpenSSH. Install openssh-sftp-server on Debian and Ubuntu, openssh-server on RHEL.",
+			textSudoFailed:     "You have no permission for this, and sudo failed: %s",
 		},
 		i18n.German: {
 			TextReadOnly:     "schreibgeschützt",
@@ -60,6 +73,12 @@ func Texts() i18n.Catalogs[kit.TextID] {
 			textDenied:       "Dir fehlt dafür das Recht.",
 			textMissing:      "Das gibt es nicht.",
 			textDisconnected: "Die Verbindung zum Host ist unterbrochen.",
+
+			textSudoWrong:      "Dir fehlt dafür das Recht, und sudo hat keines der Passwörter angenommen.",
+			textSudoNotAllowed: "Dir fehlt dafür das Recht, und der Host lässt dich sudo nicht für Dateien nutzen. Manche Nutzer dürfen damit nur einzelne Befehle ausführen.",
+			textNoSudo:         "Dir fehlt dafür das Recht, und auf dem Host gibt es kein sudo.",
+			textNoServer:       "sudo geht, aber auf dem Host fehlt der Dateidienst von OpenSSH. Installiere openssh-sftp-server auf Debian und Ubuntu, openssh-server auf RHEL.",
+			textSudoFailed:     "Dir fehlt dafür das Recht, und sudo ist gescheitert: %s",
 		},
 	}
 }
@@ -71,6 +90,9 @@ func Reason(text kit.Translator, hosts tui.Hosts, err error) string {
 			return why
 		}
 	}
+	if why := sudoReason(text, err); why != "" {
+		return why
+	}
 	for _, known := range []struct {
 		kind error
 		text kit.TextID
@@ -80,6 +102,21 @@ func Reason(text kit.Translator, hosts tui.Hosts, err error) string {
 		}
 	}
 	return err.Error()
+}
+
+// sudoReason says why sudo did not help, or "" where it was not tried.
+func sudoReason(text kit.Translator, err error) string {
+	var e *sudo.Error
+	if !errors.As(err, &e) {
+		return ""
+	}
+	for kind, id := range map[error]kit.TextID{sudo.ErrWrong: textSudoWrong, sudo.ErrNotAllowed: textSudoNotAllowed,
+		sudo.ErrNoSudo: textNoSudo, sudo.ErrNoServer: textNoServer} {
+		if errors.Is(e, kind) {
+			return text.Lookup(id)
+		}
+	}
+	return text.Lookup(textSudoFailed, e.Detail)
 }
 
 // Wrap breaks a text of several lines at width and escapes it.

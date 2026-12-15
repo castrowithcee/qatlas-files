@@ -32,8 +32,8 @@ var helpFiles embed.FS
 
 // Options are what the area needs from the program.
 type Options struct {
-	// Connect returns the access to a host with the rights of the user who is logged in, never with those of sudo.
-	// It runs outside the event loop and may wait.
+	// Connect returns the access to a host. Its commands run with the rights of the user who is logged in, never with
+	// those of sudo. It runs outside the event loop and may wait.
 	Connect func(ctx context.Context, host string) (fsys.FS, error)
 	// Shell returns a shell in dir on host. It runs outside the event loop and may wait for a connection.
 	Shell func(ctx context.Context, host, dir string) (tea.ExecCommand, error)
