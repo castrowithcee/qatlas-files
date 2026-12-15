@@ -7,6 +7,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
+	"slices"
 	"strings"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
@@ -28,28 +30,54 @@ func (e *Error) Error() string { return e.Text }
 var environment = []string{"env", "-u", "GIT_DIR", "-u", "GIT_WORK_TREE", "-u", "GIT_INDEX_FILE", "GIT_OPTIONAL_LOCKS=0",
 	"GIT_NO_LAZY_FETCH=1", "GIT_ALLOW_PROTOCOL=none", "GIT_TERMINAL_PROMPT=0", "GIT_LITERAL_PATHSPECS=1"}
 
+// ended is how a git that ran came to its end.
+type ended struct {
+	code int
+	said string
+}
+
+func (e ended) refusal() *Error {
+	text := strings.Join(strings.Fields(e.said), " ")
+	if text == "" {
+		text = fmt.Sprintf("git ended with code %d", e.code)
+	}
+	return &Error{Text: text}
+}
+
 // run starts git in dir and returns its output. Any exit code beside 0 is an *Error.
 func run(ctx context.Context, files fsys.FS, dir string, settings []string, args ...string) (string, error) {
-	var out, said bytes.Buffer
-	line := append([]string{}, environment...)
-	line = append(line, "git", "--no-pager", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null")
+	var out bytes.Buffer
+	end, err := look(ctx, files, dir, settings, &out, args...)
+	switch {
+	case err != nil:
+		return "", err
+	case end.code != 0:
+		return "", end.refusal()
+	}
+	return out.String(), nil
+}
+
+// look starts a git that only reads.
+func look(ctx context.Context, files fsys.FS, dir string, settings []string, out io.Writer, args ...string) (ended, error) {
+	line := append(slices.Clone(environment), "git", "--no-pager", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null")
 	for _, s := range settings {
 		line = append(line, "-c", s)
 	}
-	code, err := files.Run(ctx, fsys.Command{Args: append(line, args...), Dir: dir, Stdout: &out, Stderr: &said})
-	switch {
-	case errors.Is(err, fsys.ErrNotExist) && (code == 127 || !missing(ctx, files, dir)):
-		return "", ErrMissing
-	case err != nil:
-		return "", err
-	case code != 0:
-		text := strings.Join(strings.Fields(said.String()), " ")
-		if text == "" {
-			text = fmt.Sprintf("git ended with code %d", code)
-		}
-		return "", &Error{Text: text}
+	var said bytes.Buffer
+	end := ended{}
+	var err error
+	end.code, err = start(ctx, files, fsys.Command{Args: append(line, args...), Dir: dir, Stdout: out, Stderr: &said})
+	end.said = said.String()
+	return end, err
+}
+
+// start runs cmd, which is a git. It tells a host without git from a folder that is gone.
+func start(ctx context.Context, files fsys.FS, cmd fsys.Command) (int, error) {
+	code, err := files.Run(ctx, cmd)
+	if errors.Is(err, fsys.ErrNotExist) && (code == 127 || !missing(ctx, files, cmd.Dir)) {
+		return code, ErrMissing
 	}
-	return out.String(), nil
+	return code, err
 }
 
 func missing(ctx context.Context, files fsys.FS, dir string) bool {
