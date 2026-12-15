@@ -112,7 +112,7 @@ func shell(hosts *ssh.Pool) func(context.Context, string, string) (tea.ExecComma
 		if host == "" {
 			return local.Shell(dir), nil
 		}
-		return nil, fmt.Errorf("qfiles cannot open a shell on %s yet", host)
+		return hosts.Host(host).Shell(ctx, dir)
 	}
 }
 

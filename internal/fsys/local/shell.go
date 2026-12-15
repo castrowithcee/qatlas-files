@@ -13,7 +13,12 @@ type Terminal struct{ cmd *exec.Cmd }
 
 // Shell is the shell of the user in dir.
 func Shell(dir string) *Terminal {
-	cmd := exec.Command(cmp.Or(os.Getenv("SHELL"), "/bin/sh"))
+	return NewTerminal([]string{cmp.Or(os.Getenv("SHELL"), "/bin/sh")}, dir)
+}
+
+// NewTerminal is the program args[0] with the other args in dir, empty for the present folder.
+func NewTerminal(args []string, dir string) *Terminal {
+	cmd := exec.Command(args[0], args[1:]...)
 	cmd.Dir = dir
 	return &Terminal{cmd}
 }
