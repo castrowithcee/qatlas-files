@@ -1,0 +1,24 @@
+qfiles                                                                                                                      dieses Gerät: Ordner  Schnellzugriff
+  [▤ srv ×]  ▾                                  ╔═ Schnellzugriff ═════════════════════════════════════════════╗                                                
+────────────────────────────────────────────────║ Zum Suchen tippen                                            ║────────────────────────────────────────────────
+                                     [ : Befehle║       NAME        ORT                         TAGS           ║ g Pfad ] [ B Vorwärts ] [ b Zurück ] [ u Hoch ]
+  dieses Gerät / srv                            ║       ─────────────────────────────────────────────          ║                                                
+        NAME ▲  GRÖßE  GEÄNDERT          RECHTE ║   ▾ Favoriten                                                ║                                                
+        ────────────────────────────────────────║ >     nginx.conf  web1:/etc/nginx/nginx.conf  proxy          ║ Ordner                                         
+> [ ]   www/           2026-05-17 09:30  rwxr-xr║       My notes    ~/notes                                    ║ 2026-05-17 09:30:00                            
+                                                ║       gone        web1:~/gone                                ║ rwxr-xr-x                                      
+                                                ║   ▾ Projekte                                                 ║ user                                           
+                                                ║       Shop        web1:/srv/www                              ║ user                                           
+                                                ║   ▾ Besucht                                                  ║                                                
+                                                ║       etc         web1:/etc                                  ║                                                
+                                                ║       srv         /srv                                       ║                                                
+                                                ║   ▾ Hosts                                                    ║                                                
+                                                ║       web1                                                   ║                                                
+                                                ║       db.example                                             ║                                                
+                                                ║                                                              ║                                                
+                                                ║ [ F6 Neuer Tab ]  [ F7 Ändern ]  [ ctrl+x Entfernen ]        ║                                                
+                                                ║                                                              ║                                                
+  0 ausgewählt · Bereich · Auswahl aufheben · So║ enter Auswählen  esc Zurück                 ↑ Hoch  ↓ Runter ║                                                
+  [ ] Versteckte Einträge · Spalten             ╚══════════════════════════════════════════════════════════════╝                                                
+  rwxr-xr-x user:user                                                                              │                                                            
+enter Auswählen  space Umschalten  / Suchen  esc Zurück  k Aktionen  ? Hilfe  q Beenden  ctrl+] Tab schließen  n Neue Datei  N Neuer Ordner  o Schnellzugriff   

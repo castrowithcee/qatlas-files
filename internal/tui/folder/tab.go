@@ -3,6 +3,7 @@ package folder
 import (
 	"path"
 	"reflect"
+	"slices"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -18,6 +19,7 @@ import (
 type Tab struct {
 	shell *tui.Shell
 	opts  Options
+	shelf *shelf
 	// panes holds a second folder once there was one. It stays when only one shows.
 	panes  []*pane
 	active int
@@ -32,8 +34,9 @@ type Tab struct {
 	told map[fsys.Location]bool
 }
 
-func newTab(s *tui.Shell, o Options, told map[fsys.Location]bool, loc fsys.Location) (*Tab, tea.Cmd) {
-	t := &Tab{shell: s, opts: o, told: told}
+func newTab(s *tui.Shell, o Options, shared *shelf, told map[fsys.Location]bool, loc fsys.Location) (*Tab, tea.Cmd) {
+	t := &Tab{shell: s, opts: o, shelf: shared, told: told}
+	shared.tabs = append(shared.tabs, t)
 	// A file that cannot be read gives the defaults; the frame says so at the start.
 	t.view, _, _ = o.View.Load()
 	p := &pane{tab: t}
@@ -65,6 +68,29 @@ func (t *Tab) Selected() (tui.Target, bool) {
 	return tui.Target{Kind: Kind, Host: loc.Host, Path: loc.Path}, ok
 }
 
+// Go opens loc in the active folder, which keeps the way back.
+func (t *Tab) Go(to tui.Target) tea.Cmd {
+	return t.here().open(fsys.Location{Host: to.Host, Path: to.Path}, stepNew)
+}
+
+// Bookmarks are the places someone may want to come back to: the marked entry, if any, and then the folder itself.
+func (t *Tab) Bookmarks() []tui.Bookmark {
+	p := t.here()
+	if p.browser == nil {
+		return nil
+	}
+	at := func(path string) store.Place { return store.Place{Host: p.at.host, Home: p.me.home, Path: path} }
+	var out []tui.Bookmark
+	if loc, info, ok := p.marked(); ok {
+		kind := store.SingleFile
+		if info.Mode.IsDir() {
+			kind = store.Folder
+		}
+		out = append(out, tui.Bookmark{Place: at(loc.Path), Kind: kind})
+	}
+	return append(out, tui.Bookmark{Place: at(p.at.dir), Kind: store.Folder})
+}
+
 // Destination is the other of two folders, where copies and moves go.
 func (t *Tab) Destination() (fsys.Location, bool) {
 	if !t.split {
@@ -76,6 +102,7 @@ func (t *Tab) Destination() (fsys.Location, bool) {
 
 // Close implements tui.Tab.
 func (t *Tab) Close() {
+	t.shelf.tabs = slices.DeleteFunc(t.shelf.tabs, func(o *Tab) bool { return o == t })
 	for _, p := range t.panes {
 		p.close()
 	}

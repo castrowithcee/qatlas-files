@@ -1,0 +1,24 @@
+qfiles                     this device: folder  quick access
+  ╔═ quick access ═══════════════════════════════════════╗  
+──║ w_                                                   ║──
+  ║       NAME        PLACE                       TAGS   ║ ]
+  ║       ─────────────────────────────────────────────  ║  
+  ║   ▾ Favorites                                        ║  
+  ║ >     nginx.conf  web1:/etc/nginx/nginx.conf  proxy  ║  
+> ║       gone        web1:~/gone                        ║  
+  ║   ▾ Projects                                         ║  
+  ║       Shop        web1:/srv/www                      ║  
+  ║   ▾ Visited                                          ║  
+  ║       etc         web1:/etc                          ║  
+  ║   ▾ Hosts                                            ║  
+  ║       web1                                           ║  
+  ║                                                      ║  
+  ║                                                      ║  
+  ║                                                      ║  
+  ║                                                      ║  
+  ║ [ F6 new tab ]  [ F7 edit ]  [ ctrl+x remove ]       ║  
+  ║                                                      ║  
+  ║ enter choose  esc back                  ↑ up  ↓ down ║  
+  ╚══════════════════════════════════════════════════════╝  
+  rwxr-xr-x user:user                                       
+enter choose  space toggle  : commands  ? help  q quit      

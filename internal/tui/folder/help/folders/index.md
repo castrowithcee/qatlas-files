@@ -38,6 +38,14 @@ screens: [folder]
 - {rename} renames the marked entry. The first typed text replaces the name up to its ending.
 - Nothing that exists is ever replaced.
 
+# Copying and moving
+
+- {folder.copy.over} copies the selected entries to the other folder and {folder.move.over} moves them there. Without a selection that is the marked entry.
+- {copy} remembers entries to copy and {folder.cut} to move. {folder.paste} then brings them into the folder you are in, also in another tab or on another host.
+- Where a name is taken, qfiles asks whether to skip the entry, to rename it, to replace what is there or to merge two folders.
+- Links stay links. Rights and times stay as they are, the owner only where you may set it.
+- Everything runs in the background. The tab with the jobs shows how far it is.
+
 # Two folders
 
 - {folder.split} shows a second folder beside the first one. {next} or a click goes to the other.

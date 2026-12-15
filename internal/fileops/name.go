@@ -1,6 +1,10 @@
 package fileops
 
-import "strings"
+import (
+	"fmt"
+	"strings"
+	"unicode/utf8"
+)
 
 // Problem says why a name cannot be used.
 type Problem uint8
@@ -62,4 +66,18 @@ func Stem(name string) int {
 		return len(rest)
 	}
 	return dot
+}
+
+// numbered is name with a number before its ending, such as "notes (2).txt". A name that gets too long loses the end
+// of its stem.
+func numbered(name string, n int, folder bool) string {
+	stem := len(name)
+	if !folder {
+		stem = Stem(name)
+	}
+	ending := fmt.Sprintf(" (%d)%s", n, name[stem:])
+	for stem > 0 && (stem+len(ending) > maxName || stem < len(name) && !utf8.RuneStart(name[stem])) {
+		stem--
+	}
+	return name[:stem] + ending
 }

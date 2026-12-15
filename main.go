@@ -3,6 +3,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"sync"
@@ -16,16 +17,23 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/sftp"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
+	"github.com/castrowithcee/qatlas-files/internal/history"
+	"github.com/castrowithcee/qatlas-files/internal/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/projects"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 	remote "github.com/castrowithcee/qatlas-files/internal/tui/hosts"
+	jobstab "github.com/castrowithcee/qatlas-files/internal/tui/jobs"
+	"github.com/castrowithcee/qatlas-files/internal/tui/quick"
 	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
 	vaulttab "github.com/castrowithcee/qatlas-files/internal/tui/vault"
 	"github.com/castrowithcee/qatlas-files/internal/tui/viewer"
 	"github.com/castrowithcee/qatlas-files/internal/vault"
 )
+
+// cleanupTime is how long jobs may remove their unfinished files when qfiles quits.
+const cleanupTime = 10 * time.Second
 
 func main() {
 	if ssh.Helping() {
@@ -61,6 +69,16 @@ func openTUI(host, path string) error {
 		return err
 	}
 	defer hosts.Close()
+	visits, err := history.Open(files.Local())
+	if err != nil {
+		// qfiles works without its history, but a person should know why the list of visited folders stays empty.
+		fmt.Fprintln(os.Stderr, "qfiles: "+err.Error())
+	} else {
+		defer visits.Close()
+	}
+	places := quick.New(quick.Options{Files: files, History: visits, Hosts: hosts.Hosts})
+	background := &jobs.Queue{}
+	defer background.Close(cleanupTime)
 	reach := connect(hosts)
 	return tui.Run(os.Stdout, os.Environ(), tui.Options{
 		Store: files,
@@ -68,8 +86,8 @@ func openTUI(host, path string) error {
 		Newer: cli.NewerRelease(),
 		Start: tui.Target{Host: host, Path: path},
 		Areas: []func(*tui.Shell) tui.Area{
-			folder.Area(folder.Options{Connect: reach, View: files.FolderView, Projects: projects.Pins{Files: files}, Journal: &fileops.Journal{}}),
-			viewer.Area(viewer.Options{Connect: reach}), remote.Area(hosts), settings.Area(files), vaulttab.New(secrets).Area,
+			folder.Area(folder.Options{Connect: reach, View: files.FolderView, Projects: projects.Pins{Files: files}, Visit: places.Visit, Missing: places.Missing, Journal: &fileops.Journal{}, Jobs: background}),
+			places.Area, viewer.Area(viewer.Options{Connect: reach}), jobstab.Area(background), remote.Area(hosts), settings.Area(files), vaulttab.New(secrets).Area,
 		},
 	})
 }

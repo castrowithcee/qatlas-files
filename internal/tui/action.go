@@ -48,6 +48,8 @@ type Area struct {
 	Texts i18n.Catalogs[kit.TextID]
 	// Help holds one folder of Markdown pages per topic, as HelpPages returns it; nil for none.
 	Help fs.FS
+	// Work, where not nil, names the work in the background that quitting would stop.
+	Work func() []string
 	// Start, where not nil, runs once when the interface starts.
 	Start func() tea.Cmd
 }
