@@ -159,16 +159,18 @@ func TestSetPassphrase(t *testing.T) {
 }
 
 func TestEntryOfLockedVaultIsThereAfterUnlock(t *testing.T) {
+	// Short texts would turn up in encrypted data by chance.
+	const sshKey, unsaved, plain = "web server key", "unsaved draft", "plain text of the draft"
 	v, dir, _ := created(t, 0)
-	id := put(t, v, "web", "old")
+	id := put(t, v, sshKey, "old")
 	v.Lock()
 	// The later of two waiting versions counts, whatever their files are called. Each comes from another qfiles.
 	for _, data := range []string{"1", "2", "3", "4", "new"} {
-		if _, err := open(t, dir, 0).Put(Entry{ID: id, Kind: SSHKey, Name: "web", Data: []byte(data)}); err != nil {
+		if _, err := open(t, dir, 0).Put(Entry{ID: id, Kind: SSHKey, Name: sshKey, Data: []byte(data)}); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if _, err := v.Put(Entry{Kind: UnsavedChange, Name: "draft", Data: []byte("plain text")}); err != nil {
+	if _, err := v.Put(Entry{Kind: UnsavedChange, Name: unsaved, Data: []byte(plain)}); err != nil {
 		t.Fatal(err)
 	}
 	if s, err := v.Status(); err != nil || s != (Status{State: Locked, Waiting: 6, RecoveryKey: true}) {
@@ -180,14 +182,14 @@ func TestEntryOfLockedVaultIsThereAfterUnlock(t *testing.T) {
 	if err := v.Unlock(pass); err != nil {
 		t.Fatal(err)
 	}
-	wantNames(t, v, "draft", "web")
+	wantNames(t, v, unsaved, sshKey)
 	if e, err := v.Get(id); err != nil || string(e.Data) != "new" {
 		t.Errorf("got %q, %v", e.Data, err)
 	}
 	if s, _ := v.Status(); s.Waiting != 0 {
 		t.Errorf("%d entries still wait", s.Waiting)
 	}
-	assertEncrypted(t, dir, "draft", "plain text", "web")
+	assertEncrypted(t, dir, unsaved, plain, sshKey)
 }
 
 // assertEncrypted fails where a file below dir holds one of the texts or is open to others.
