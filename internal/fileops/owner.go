@@ -132,8 +132,12 @@ func ids(ctx context.Context, files fsys.FS, name string) map[string]int {
 	if err != nil {
 		return nil
 	}
+	return parseIDs(string(text))
+}
+
+func parseIDs(text string) map[string]int {
 	out := map[string]int{}
-	for line := range strings.Lines(string(text)) {
+	for line := range strings.Lines(text) {
 		if fields := strings.Split(line, ":"); len(fields) > 2 && fields[0] != "" {
 			if id, err := strconv.Atoi(fields[2]); err == nil {
 				out[fields[0]] = id

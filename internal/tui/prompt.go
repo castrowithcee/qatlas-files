@@ -35,6 +35,8 @@ type Prompt struct {
 	Danger bool
 	// Choices are the answers in place of one yes, for AskChoice.
 	Choices []Choice
+	// Single leaves out the answer for all further questions of the kind.
+	Single bool
 	// While, where not nil, takes the prompt off the screen as a no once it returns false.
 	While func() bool
 

@@ -166,6 +166,8 @@ func (t *Tab) clone(from git.Source, to store.Place) {
 		Hosts: []string{to.Host},
 		Run: func(ctx context.Context, p *jobs.Progress) error {
 			p.Step("", 0)
+			ctx, end := fsys.AsOne(ctx)
+			defer end()
 			files, err := opts.Connect(ctx, to.Host)
 			if err != nil {
 				return err
@@ -175,6 +177,9 @@ func (t *Tab) clone(from git.Source, to store.Place) {
 			if errors.As(err, &left) {
 				p.Fail(to.Path, left.Cause)
 				p.Fail(left.Path, left.Err)
+			}
+			if errors.Is(err, fsys.ErrDeclined) {
+				return errors.Join(jobs.ErrStopped, err)
 			}
 			if err == nil {
 				p.Step("", 100)

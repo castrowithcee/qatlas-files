@@ -1,6 +1,6 @@
 ---
 title: Ordner
-keywords: [Git, Projekt, Branch, Anheften, Dateien, Spalten, Sortieren, Auswahl, Vorschau, Host, Pfad]
+keywords: [Git, Projekt, Branch, Anheften, Dateien, Spalten, Sortieren, Auswahl, Vorschau, Host, Pfad, Rechte, Besitzer, chmod, chown]
 ---
 # Bewegen
 
@@ -51,6 +51,13 @@ keywords: [Git, Projekt, Branch, Anheften, Dateien, Spalten, Sortieren, Auswahl,
 - Ist ein Name belegt, fragt qfiles, ob es den Eintrag auslässt, umbenennt, den vorhandenen ersetzt oder zwei Ordner zusammenführt.
 - Links bleiben Links. Rechte und Zeiten bleiben erhalten, der Besitzer nur, wo du ihn setzen darfst.
 - Alles läuft im Hintergrund. Der Tab mit den Jobs zeigt, wie weit es ist.
+
+# Rechte und Besitzer
+
+- {folder.attributes} ändert Rechte, Besitzer und Gruppe der ausgewählten Einträge. Die Kästchen und der Oktalwert folgen einander.
+- Wo sich die Einträge unterscheiden, zeigt der Oktalwert ein `?`. Was du nicht anfasst, bleibt, wie es ist.
+- Mit dem Inhalt von Ordnern haben Ordner und Dateien eigene Werte, und qfiles nennt vorher, wie viele Einträge es ändert. Links bleiben außen vor.
+- qfiles warnt, bevor sich in einem Systemordner wie `/etc` etwas ändert, auch wenn ein Link dorthin führt. Die Warnung lässt sich für diesen Ordner bis zum Beenden abschalten.
 
 # Zwei Ordner
 

@@ -1,0 +1,24 @@
+qfiles                                        this device: folder  ● jobs: 1, 0%
+  [▤ etc ×]  ▾                                                                  
+────────────────────────────────────────────────────────────────────────────────
+          [ p preview ] [ w split ] [ g path ] [ B forward ] [ b back ] [ u up ]
+  this device / etc                                                             
+        NAME ▲  SIZE  MODIFIED          RIGHTS     OWNER                        
+        ╔═ System folder ══════════════════════════════════════════════╗        
+  [ ]   ║ ⚠ This changes something in /etc, which belongs to the       ║        
+> [ ]   ║   operating system.                                          ║        
+        ║                                                              ║        
+        ║ A mistake here can keep this device from starting or         ║        
+        ║ working.                                                     ║        
+        ║ /etc/a.conf                                                  ║        
+        ║                                                              ║        
+        ║ [ go on ]  [ do not warn here again ]  [ cancel ]            ║        
+        ║ y go on  w do not warn here again  esc cancel                ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
+                                                                                
+  0 selected · range · clear selection · sort: name · ▲ ascending               
+  [x] folders first · [ ] hidden entries · columns                              
+  rw-r--r-- user:user  1 B                                                      
+enter choose  space toggle  / search  esc back  : commands  ? help  q quit      
