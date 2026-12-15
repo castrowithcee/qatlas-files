@@ -21,8 +21,14 @@ type Settings struct {
 	strict string
 	// alive and timeout say whether the configuration itself looks for a dead connection and limits the wait.
 	alive, timeout bool
-	// agent forwards the ssh-agent.
-	agent bool
+	// agent forwards the ssh-agent, and forward is the value that says so or names its socket.
+	agent   bool
+	forward string
+	// identityAgent names the ssh-agent, empty for the one in the environment.
+	identityAgent string
+	// onlyFiles keeps ssh to the keys in files.
+	onlyFiles bool
+	files     []string
 }
 
 // Settings asks ssh for the values of host without connecting.
@@ -66,7 +72,13 @@ func parseSettings(out string) Settings {
 				s.Jump = value
 			}
 		case "forwardagent":
-			s.agent = value != "no"
+			s.agent, s.forward = value != "no", value
+		case "identityagent":
+			s.identityAgent = value
+		case "identitiesonly":
+			s.onlyFiles = value == "yes"
+		case "identityfile":
+			s.files = append(s.files, value)
 		case "stricthostkeychecking":
 			s.strict = value
 		case "serveraliveinterval":

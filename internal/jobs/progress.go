@@ -119,7 +119,8 @@ func (p *Progress) Fail(path string, err error) {
 	}
 }
 
-func (p *Progress) failed() bool {
+// Failed reports whether the job left something out.
+func (p *Progress) Failed() bool {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	return len(p.failures) > 0

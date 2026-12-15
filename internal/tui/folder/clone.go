@@ -159,7 +159,7 @@ func (c *cloneForm) look(values map[kit.FieldID]kit.FormValue) tea.Cmd {
 
 // clone starts the job. At its end the new project is pinned and opens.
 func (t *Tab) clone(from git.Source, to store.Place) {
-	opts, shell, shelf := t.opts, t.shell, t.shelf
+	opts, shell := t.opts, t.shell
 	dir := fsys.Location{Host: to.Host, Path: path.Dir(to.Path)}
 	opts.Jobs.Add(jobs.Spec{
 		Title: func() string { return shell.Text().Lookup(textCloneJob, path.Base(to.Path), dir.String()) },
@@ -190,7 +190,7 @@ func (t *Tab) clone(from git.Source, to store.Place) {
 				if err != nil {
 					shell.Notify(kit.MessageError, err.Error())
 				}
-				return tea.Batch(shelf.reload(map[fsys.Location]bool{dir: true}),
+				return tea.Batch(shell.Tell(tui.FoldersChanged{Places: map[fsys.Location]bool{dir: true}}),
 					shell.Open(tui.Target{Kind: Kind, Host: to.Host, Path: to.Path}, tui.InNewTab))
 			})
 		},

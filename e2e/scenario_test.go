@@ -27,6 +27,7 @@ var register = []section{
 	{name: "clone-hosts", hosts: true, run: sectionCloneHosts},
 	{name: "hosts", hosts: true, run: sectionHosts},
 	{name: "ssh", hosts: true, run: sectionSSH},
+	{name: "keys", hosts: true, run: sectionKeys},
 	{name: "sftp", hosts: true, run: sectionSFTP},
 	{name: "sudo", hosts: true, run: sectionSudo},
 	{name: "files", run: sectionFiles},
@@ -34,6 +35,8 @@ var register = []section{
 	{name: "shell-hosts", hosts: true, run: sectionShellHosts},
 	{name: "copy", run: sectionCopy},
 	{name: "copy-hosts", hosts: true, run: sectionCopyHosts},
+	{name: "trash", run: sectionTrash},
+	{name: "trash-hosts", hosts: true, run: sectionTrashHosts},
 	{name: "search", run: sectionSearch},
 	{name: "search-hosts", hosts: true, run: sectionSearchHosts},
 	{name: "viewer", run: sectionViewer},
@@ -131,7 +134,7 @@ func TestPlanSelectsSectionsOfChangedPaths(t *testing.T) {
 	for changed, want := range map[string]string{
 		"README.md\nLICENSE\n":             "",
 		"README.md\ninternal/cli/cli.go\n": "basics",
-		"e2e/run.sh\n":                     "basics hosts ssh sftp sudo",
+		"e2e/run.sh\n":                     "basics hosts ssh keys sftp sudo",
 		"internal/release/release.go\n":    "update update-hosts",
 	} {
 		cmd := exec.Command("sh", "plan.sh")

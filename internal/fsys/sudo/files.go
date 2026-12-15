@@ -18,10 +18,25 @@ type files struct {
 
 var _ fsys.FS = (*files)(nil)
 
-// Can, Home and Run never need more rights: commands always run as the user.
-func (f *files) Can(c fsys.Capability) bool                           { return f.plain.Can(c) }
+// Can offers the rights of root unless the user is root.
+func (f *files) Can(c fsys.Capability) bool {
+	if c == fsys.CanRoot {
+		return !f.door.isRoot()
+	}
+	return f.plain.Can(c)
+}
+
+// Home and Run never need more rights: commands always run as the user.
 func (f *files) Home(ctx context.Context) (string, error)             { return f.plain.Home(ctx) }
 func (f *files) Run(ctx context.Context, c fsys.Command) (int, error) { return f.plain.Run(ctx, c) }
+
+// skipped is the failure that stands for the try with the rights of the user where the caller wants those of root.
+func (f *files) skipped(ctx context.Context, op fsys.Op, name string) error {
+	if !fsys.WithRoot(ctx) || f.door.isRoot() {
+		return nil
+	}
+	return &fsys.Error{Op: op, Path: name, Kind: fsys.ErrPermission}
+}
 
 // enter returns a service with one use after a call has failed with denied, or the error for the caller.
 func (f *files) enter(ctx context.Context, op fsys.Op, name string, denied error) (*session, error) {
@@ -46,9 +61,12 @@ func (f *files) enter(ctx context.Context, op fsys.Op, name string, denied error
 
 // try runs a call that is over when it returns.
 func try[T any](ctx context.Context, f *files, op fsys.Op, name string, call func(fsys.FS) (T, error)) (T, error) {
-	v, err := call(f.plain)
+	var v T
+	err := f.skipped(ctx, op, name)
 	if err == nil {
-		return v, nil
+		if v, err = call(f.plain); err == nil {
+			return v, nil
+		}
 	}
 	s, err := f.enter(ctx, op, name, err)
 	if err != nil {
@@ -64,9 +82,12 @@ func (f *files) do(ctx context.Context, op fsys.Op, name string, call func(fsys.
 }
 
 func (f *files) List(ctx context.Context, name string) (fsys.Listing, error) {
-	l, err := f.plain.List(ctx, name)
+	var l fsys.Listing
+	err := f.skipped(ctx, fsys.OpList, name)
 	if err == nil {
-		return l, nil
+		if l, err = f.plain.List(ctx, name); err == nil {
+			return l, nil
+		}
 	}
 	s, err := f.enter(ctx, fsys.OpList, name, err)
 	if err != nil {
@@ -88,9 +109,12 @@ type listing struct {
 func (l *listing) Close() error { defer l.leave(); return l.Listing.Close() }
 
 func (f *files) Open(ctx context.Context, name string) (fsys.File, error) {
-	h, err := f.plain.Open(ctx, name)
+	var h fsys.File
+	err := f.skipped(ctx, fsys.OpOpen, name)
 	if err == nil {
-		return h, nil
+		if h, err = f.plain.Open(ctx, name); err == nil {
+			return h, nil
+		}
 	}
 	s, err := f.enter(ctx, fsys.OpOpen, name, err)
 	if err != nil {
@@ -129,9 +153,11 @@ func (f *files) Space(ctx context.Context, name string) (fsys.Space, error) {
 // Create tries again only while nothing of content is read, since that comes just once.
 func (f *files) Create(ctx context.Context, name string, perm fs.FileMode, content io.Reader) error {
 	first := &untouched{Reader: content}
-	err := f.plain.Create(ctx, name, perm, first)
-	if err == nil || first.read {
-		return err
+	err := f.skipped(ctx, fsys.OpCreate, name)
+	if err == nil {
+		if err = f.plain.Create(ctx, name, perm, first); err == nil || first.read {
+			return err
+		}
 	}
 	s, err := f.enter(ctx, fsys.OpCreate, name, err)
 	if err != nil {

@@ -16,6 +16,8 @@ type Pool struct {
 	program, helper string
 	ask             Asker
 	changed         func(host string)
+	// keys offers more keys, nil for none.
+	keys Keys
 
 	mu      sync.Mutex
 	dir     string
@@ -175,7 +177,12 @@ func (p *Pool) logIn(ctx context.Context, name string, decline func(error)) (*ma
 		return nil, &Error{Host: name, Kind: ErrConnect, Detail: err.Error()}
 	}
 	defer asks.close()
-	m, err := startMaster(program, name, base, set, environment(p.helper, asks.env))
+	keys, err := p.serveKeys(ctx, program, name, base, &set)
+	if err != nil {
+		return nil, &Error{Host: name, Kind: ErrConnect, Detail: err.Error()}
+	}
+	defer keys.close()
+	m, err := startMaster(program, name, base, set, keys, environment(p.helper, asks.env))
 	if err != nil {
 		return nil, &Error{Host: name, Kind: ErrConnect, Detail: err.Error()}
 	}

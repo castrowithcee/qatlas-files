@@ -5,6 +5,7 @@ import (
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 )
 
@@ -114,6 +115,19 @@ type Bookmarker interface {
 
 // LanguageChanged tells a tab to build its parts again, since the parts of the kit keep their texts.
 type LanguageChanged struct{}
+
+// FoldersChanged tells every tab that something has changed the entries of folders. See Shell.Tell.
+type FoldersChanged struct{ Places map[fsys.Location]bool }
+
+// On reports whether one of the folders is on host.
+func (c FoldersChanged) On(host string) bool {
+	for at := range c.Places {
+		if at.Host == host {
+			return true
+		}
+	}
+	return false
+}
 
 // Resized tells the active tab that it has been drawn in a room of another size.
 type Resized struct{}

@@ -1,0 +1,24 @@
+qfiles                                          this device: vault  ● vault open
+   ▤ srv ×  [■ vault ×]  ▾                                                      
+────────────────────────────────────────────────────────────────────────────────
+                [ n new SSH key ] [ g new recovery key ] [ p change passphrase ]
+  The vault is empty.                                                           
+                                                                                
+        ╔═ new SSH key ════════════════════════════════════════════════╗        
+        ║         ╔══════════════════════════════════════════════════╗ ║        
+        ║ > Name  ║ _                                                ║ ║        
+        ║         ╚══════════════════════════════════════════════════╝ ║        
+        ║         ╭──────────────────────────────────────────────────╮ ║        
+        ║   Hosts │ empty                                            │ ║        
+        ║         ╰──────────────────────────────────────────────────╯ ║        
+        ║                                                              ║        
+        ║ [ F2 create ]  [ esc cancel ]                                ║        
+        ║                                                              ║        
+        ║ F2 save             tab next field  shift+tab previous field ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+enter choose  / search  esc back  : commands  k actions  ? help  q quit         

@@ -12,6 +12,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
+	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 	"github.com/castrowithcee/qatlas-files/internal/tui/tuitest"
@@ -43,13 +44,26 @@ func created(t *testing.T) (*vault.Vault, string) {
 	return v, key
 }
 
+// world is what the interface under test works with.
+type world struct {
+	door   *vaulttab.Door
+	files  *store.Store
+	device *memfs.FS
+}
+
 func start(t *testing.T, v *vault.Vault, width int) (*tuitest.Screen, *vaulttab.Door) {
 	t.Helper()
-	d := vaulttab.New(v)
-	files := tuitest.Store(t, t.TempDir())
+	s, w := startWorld(t, v, width)
+	return s, w.door
+}
+
+func startWorld(t *testing.T, v *vault.Vault, width int) (*tuitest.Screen, *world) {
+	t.Helper()
+	w := &world{files: tuitest.Store(t, t.TempDir()), device: memfs.New()}
+	w.door = vaulttab.New(v, w.files.Keys, w.device)
 	connect := func(context.Context, string) (fsys.FS, error) { return memfs.New(), nil }
-	return tuitest.New(t, tuitest.Plain, width, 24, tui.Options{Store: files, Start: tui.Target{Path: "/srv"},
-		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: connect, View: files.FolderView}), d.Area}}), d
+	return tuitest.New(t, tuitest.Plain, width, 24, tui.Options{Store: w.files, Start: tui.Target{Path: "/srv"},
+		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: connect, View: w.files.FolderView}), w.door.Area}}), w
 }
 
 func answer(s *tuitest.Screen, text string) {

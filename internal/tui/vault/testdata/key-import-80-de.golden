@@ -1,0 +1,24 @@
+qfiles                                      dieses Gerät: Tresor  ● Tresor offen
+   ▤ srv ×  [■ Tresor ×]  ▾                                                     
+────────────────────────────────────────────────────────────────────────────────
+                 [ g Neuer Wiederherstellungsschlüssel ] [ p Passphrase ändern ]
+  Der Tresor ist leer.                                                          
+        ╔═ SSH-Schlüssel übernehmen ═══════════════════════════════════╗        
+        ║                      ╔═════════════════════════════════════╗ ║        
+        ║ > Privater Schlüssel ║ ~/.ssh/_                            ║ ║        
+        ║                      ╚═════════════════════════════════════╝ ║        
+        ║                      Die Datei auf diesem Gerät bleibt, wie  ║        
+        ║                      sie ist.                                ║        
+        ║                      ╭─────────────────────────────────────╮ ║        
+        ║   Hosts              │ leer                                │ ║        
+        ║                      ╰─────────────────────────────────────╯ ║        
+        ║                                                              ║        
+        ║ [ F2 Übernehmen ]  [ esc Abbrechen ]                         ║        
+        ║                                                              ║        
+        ║ F2 Speichern       tab Nächstes Feld  shift+tab Voriges Feld ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+enter Auswählen  / Suchen  esc Zurück  : Befehle  k Aktionen  ? Hilfe  q Beenden

@@ -55,6 +55,10 @@ const (
 	textNotEmpty   kit.TextID = "jobs.why.notempty"
 	textExists     kit.TextID = "jobs.why.exists"
 	textNoGit      kit.TextID = "jobs.why.nogit"
+	textNoOrigin   kit.TextID = "jobs.why.noorigin"
+	textUndone     kit.TextID = "jobs.why.undone"
+	textBusy       kit.TextID = "jobs.why.busy"
+	textGone       kit.TextID = "jobs.why.gone"
 )
 
 var stateTexts = map[jobs.State]kit.TextID{
@@ -72,7 +76,7 @@ func texts() i18n.Catalogs[kit.TextID] {
 func english() map[kit.TextID]string {
 	return map[kit.TextID]string{
 		textName:    "jobs",
-		textNoJobs:  "No job ran yet. Copying and moving files makes one.",
+		textNoJobs:  "No job ran yet. Copying, moving and deleting files makes one.",
 		textMore:    "  More: {enter}",
 		textStop:    "stop",
 		textRetry:   "retry",
@@ -115,13 +119,17 @@ func english() map[kit.TextID]string {
 		textNotEmpty:   "The folder got new entries meanwhile, so it stays.",
 		textExists:     "The name is taken.",
 		textNoGit:      "The host has no git.",
+		textNoOrigin:   "The trash does not say where it was.",
+		textUndone:     "It was undone, so it cannot go on.",
+		textBusy:       "The operation still runs.",
+		textGone:       "It was deleted for good.",
 	}
 }
 
 func german() map[kit.TextID]string {
 	return map[kit.TextID]string{
 		textName:    "Jobs",
-		textNoJobs:  "Noch lief kein Job. Kopieren und Verschieben legt einen an.",
+		textNoJobs:  "Noch lief kein Job. Kopieren, Verschieben und Löschen legt einen an.",
 		textMore:    "  Mehr: {enter}",
 		textStop:    "Abbrechen",
 		textRetry:   "Fortsetzen",
@@ -164,5 +172,9 @@ func german() map[kit.TextID]string {
 		textNotEmpty:   "Der Ordner hat inzwischen neue Einträge und bleibt deshalb.",
 		textExists:     "Der Name ist belegt.",
 		textNoGit:      "Auf dem Host fehlt git.",
+		textNoOrigin:   "Der Papierkorb nennt die Herkunft nicht.",
+		textUndone:     "Er wurde rückgängig gemacht und kann deshalb nicht weitergehen.",
+		textBusy:       "Die Operation läuft noch.",
+		textGone:       "Es wurde endgültig gelöscht.",
 	}
 }

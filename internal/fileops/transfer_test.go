@@ -70,7 +70,7 @@ func contents(t *testing.T, f *memfs.FS, dir string) map[string]string {
 	ctx, out := context.Background(), map[string]string{}
 	var walk func(at, name string)
 	walk = func(at, name string) {
-		infos, err := entries(ctx, f, at)
+		infos, err := fsys.Entries(ctx, f, at)
 		check(t, err)
 		if len(infos) == 0 && name != "" {
 			out[name+"/"] = ""
@@ -161,14 +161,19 @@ func (w *world) start(paths ...string) *Transfer {
 // run runs tr as a job to its end.
 func (w *world) run(tr *Transfer) jobs.Status {
 	w.t.Helper()
+	return w.job(tr.Run)
+}
+
+func (w *world) job(run func(context.Context, *jobs.Progress) error) jobs.Status {
+	w.t.Helper()
 	ended := make(chan jobs.Status, 1)
 	var q jobs.Queue
-	q.Add(jobs.Spec{Run: tr.Run, Ended: func(s jobs.Status) { ended <- s }})
+	q.Add(jobs.Spec{Run: run, Ended: func(s jobs.Status) { ended <- s }})
 	select {
 	case s := <-ended:
 		return s
 	case <-time.After(testwait.Scaled(10 * time.Second)):
-		w.t.Fatal("the transfer does not end")
+		w.t.Fatal("the job does not end")
 		return jobs.Status{}
 	}
 }

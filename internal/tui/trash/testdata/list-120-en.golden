@@ -1,0 +1,24 @@
+qfiles                                                                                                this device: trash
+   ▤ srv ×  [♲ trash ×]  ▾                                                                                              
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+                                        [ : commands ] [ t new tab ] [ R reload ] [ E empty ] [ d delete ] [ b restore ]
+      NAME       FROM     DELETED              SIZE                                                                     
+      ─────────────────────────────────────────────                                                                     
+> [x] logs/      /srv     2026-06-02 11:30                                                                              
+  [ ] notes.txt  /srv     2026-06-01 10:00  4.9 KiB                                                                     
+  [ ] stray      unknown                        1 B                                                                     
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+  From        /srv/logs                                                                                                 
+  Lies in     /home/user/.local/share/Trash                                                                             
+  Rights      rwx------  user:user                                                                                      
+  Deleted     2026-06-02 11:30:00                                                                                       
+space toggle  / search  esc back  k actions  ? help  q quit  ctrl+] close tab  F3 all tabs  ctrl+pgup previous tab      

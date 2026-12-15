@@ -34,6 +34,8 @@ const (
 	CanSpace
 	// CanSymlink is Writer.Symlink.
 	CanSymlink
+	// CanRoot means that the way can get the rights of root where those of the user do not do.
+	CanRoot
 )
 
 // Reader reads files and directories.

@@ -1,13 +1,13 @@
 qfiles                                          this device: vault  ● vault open
    ▤ srv ×  [■ vault ×]  ▾                                                      
 ────────────────────────────────────────────────────────────────────────────────
-       [ t new tab ] [ d delete ] [ g new recovery key ] [ p change passphrase ]
-      NAME                 CHANGED                                              
-      ────────────────────────────────────────                                  
+   [ n new SSH key ] [ d delete ] [ g new recovery key ] [ p change passphrase ]
+      NAME                 FOR  CHANGED                                         
+      ─────────────────────────────────────────────                             
   ▾ ■ SSH keys (1)                                                              
->     id_web               2000-01-01 00:00:00                                  
+>     id_web                    2000-01-01 00:00:00                             
   ▾ ■ Unsaved changes (1)                                                       
-      web1:/etc/hosts      2000-01-01 00:00:00                                  
+      web1:/etc/hosts           2000-01-01 00:00:00                             
                                                                                 
                                                                                 
                                                                                 

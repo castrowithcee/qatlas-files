@@ -155,7 +155,8 @@ func (p *page) reason(err error) string {
 	for _, known := range []struct {
 		kind error
 		text kit.TextID
-	}{{fileops.ErrIntoItself, textIntoItself}, {fileops.ErrSameFile, textSameFile}, {fileops.ErrSpecial, textSpecial}, {fsys.ErrChanged, textChanged},
+	}{{fileops.ErrIntoItself, textIntoItself}, {fileops.ErrSameFile, textSameFile}, {fileops.ErrSpecial, textSpecial}, {fileops.ErrNoOrigin, textNoOrigin},
+		{fileops.ErrUndone, textUndone}, {fileops.ErrBusy, textBusy}, {fileops.ErrGone, textGone}, {fsys.ErrChanged, textChanged},
 		{fsys.ErrNoSpace, textNoSpace}, {fsys.ErrNotEmpty, textNotEmpty}, {fsys.ErrExist, textExists}, {git.ErrMissing, textNoGit}} {
 		if errors.Is(err, known.kind) {
 			return p.text(known.text)
