@@ -184,7 +184,7 @@ func (u *Undo) Run(ctx context.Context, p *jobs.Progress) error {
 	}
 	u.spec.Journal.takenBack(rec.id, false)
 	if err := u.act(ctx, files, from, p); err != nil {
-		return err
+		return stopped(err)
 	}
 	if !p.Failed() {
 		u.spec.Journal.takenBack(rec.id, true)
