@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"testing"
 	"time"
@@ -56,5 +57,31 @@ func TestVisits(t *testing.T) {
 	info, err := os.Stat(filepath.Join(dir, "history.db"))
 	if err != nil || info.Mode().Perm() != 0o600 {
 		t.Errorf("mode %v, %v", info.Mode(), err)
+	}
+}
+
+func TestRanked(t *testing.T) {
+	ctx, now := context.Background(), time.UnixMilli(1_700_000_000_000)
+	h, err := Open(t.TempDir())
+	must(t, err)
+	defer func() { _ = h.Close() }()
+	visit := func(path string, count int, age time.Duration) {
+		for range count {
+			must(t, h.Visit(ctx, fsys.Location{Path: path}, now.Add(-age)))
+		}
+	}
+	visit("/old", 20, 30*24*time.Hour) // 5
+	visit("/week", 12, 3*24*time.Hour) // 6
+	visit("/today", 4, 5*time.Hour)    // 8
+	visit("/now", 1, time.Minute)      // 4
+	visit("/once", 1, 30*24*time.Hour)
+	got, err := h.Ranked(ctx, 4, now)
+	must(t, err)
+	var paths []string
+	for _, e := range got {
+		paths = append(paths, e.Path)
+	}
+	if want := []string{"/today", "/week", "/old", "/now"}; !slices.Equal(paths, want) {
+		t.Errorf("got %q, want %q", paths, want)
 	}
 }
