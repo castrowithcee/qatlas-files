@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 	"time"
 
@@ -98,4 +99,42 @@ func sectionCopy(t *testing.T, s *scenario) {
 		transfer(t, c, s, localPlace(t, c, c.home), localPlace(t, c, "/dev/shm"), "M")
 	}
 	transfer(t, c, s, localPlace(t, c, c.home), localPlace(t, c, c.home), "M")
+}
+
+// hostPlace is a new folder of the test on a host.
+func hostPlace(t *testing.T, h *host, parent string) place {
+	t.Helper()
+	sh := func(script, dir string) (string, error) {
+		return runCommand(t, nil, "", "docker", "exec", "--user", userPassword, h.container, "sh", "-c", script, "sh", dir)
+	}
+	out, err := sh(`mktemp -d "$1/qf.XXXXXX"`, parent)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := strings.TrimSpace(out)
+	t.Cleanup(func() {
+		if _, err := sh(`rm -r "$1"`, dir); err != nil {
+			t.Error(err)
+		}
+	})
+	return place{at: h.name + ":" + dir, dir: dir, sh: sh}
+}
+
+// sectionCopyHosts proves the same between two hosts, between a host and this device, and within a host.
+func sectionCopyHosts(t *testing.T, s *scenario) {
+	c := newClient(t, s.hosts)
+	home := "/home/" + userPassword
+	for i, h := range s.hosts.all {
+		t.Run(h.name, func(t *testing.T) {
+			next := s.hosts.all[(i+1)%len(s.hosts.all)]
+			transfer(t, c, s, hostPlace(t, h, home), hostPlace(t, next, home), "c")
+			transfer(t, c, s, hostPlace(t, h, home), hostPlace(t, next, home), "M")
+			transfer(t, c, s, hostPlace(t, h, home), hostPlace(t, h, home), "c")
+			// A file system of its own, so that the move has to copy.
+			transfer(t, c, s, hostPlace(t, h, home), hostPlace(t, h, "/dev/shm"), "M")
+		})
+	}
+	first := s.hosts.all[0]
+	transfer(t, c, s, localPlace(t, c, c.home), hostPlace(t, first, home), "c")
+	transfer(t, c, s, hostPlace(t, first, home), localPlace(t, c, c.home), "M")
 }

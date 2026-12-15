@@ -5,4 +5,4 @@
 ^(main\.go$|internal/fsys/ssh/|internal/tui/(folder/|hosts/|prompt\.go$)) ssh
 ^(e2e/(fakerelease/|hosts/|update\.sh$|section_update)|internal/(release|releasefake|transitions)/|internal/cli/update|go\.mod$) update update-hosts
 ^(main\.go$|internal/(fileops|fsys|tui)/) files
-^(main\.go$|internal/(fileops|jobs|fsys)/|internal/tui/(folder|jobs)/) copy
+^(main\.go$|internal/(fileops|jobs|fsys)/|internal/tui/(folder|jobs)/) copy copy-hosts
