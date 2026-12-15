@@ -451,6 +451,22 @@ func TestHelpOpensInBothLanguages(t *testing.T) {
 	s.Has("Tabs und Aktionen", "Jeder Tab zeigt einen Ort")
 }
 
+func TestHiddenQuestionTakesNoAnswer(t *testing.T) {
+	s, _ := plain(t)
+	s.Press("e", "q")
+	s.Send(tea.WindowSizeMsg{Width: 39, Height: 24})
+	s.Press("y", "enter", "esc")
+	if s.Quit {
+		t.Fatal("a question nobody sees was answered")
+	}
+	s.Send(tea.WindowSizeMsg{Width: 80, Height: 24})
+	s.Has("Unsaved changes")
+	s.Press("y")
+	if !s.Quit {
+		t.Error("the question takes no answer after the terminal grew")
+	}
+}
+
 func TestSmallTerminal(t *testing.T) {
 	s, _ := start(t, tuitest.Plain, 39, 24, tui.Options{})
 	s.Has("The terminal is too small.")

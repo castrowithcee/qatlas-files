@@ -98,6 +98,10 @@ func (s *Shell) key(msg tea.KeyPressMsg) tea.Cmd {
 		return s.requestQuit()
 	}
 	if o := s.top(); o != nil {
+		// Nobody answers a question the terminal has no room to show.
+		if s.tooSmall() {
+			return nil
+		}
 		return o.key(msg)
 	}
 	if id, ok := s.page().Match(msg, s.input()); ok {
@@ -110,7 +114,9 @@ func (s *Shell) key(msg tea.KeyPressMsg) tea.Cmd {
 
 func (s *Shell) paste(msg tea.PasteMsg) tea.Cmd {
 	if o := s.top(); o != nil {
-		o.paste(msg.Content)
+		if !s.tooSmall() {
+			o.paste(msg.Content)
+		}
 		return nil
 	}
 	return s.toTab(msg)
@@ -181,10 +187,12 @@ func (s *Shell) click(r kit.MouseResult) tea.Cmd {
 	return s.toTab(r)
 }
 
+func (s *Shell) tooSmall() bool { return s.width < minWidth || s.height < minHeight }
+
 // draw draws the screen once. The mouse map is off where the mouse is switched off and where the terminal is too
 // small.
 func (s *Shell) draw() {
-	if s.width < minWidth || s.height < minHeight {
+	if s.tooSmall() {
 		s.view, s.mouse = s.text.Lookup(textTooSmall), kit.NewMouseMap(nil, false)
 		return
 	}
