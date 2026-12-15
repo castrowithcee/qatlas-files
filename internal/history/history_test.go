@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/castrowithcee/qatlas-files/internal/store"
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
 
 func must(t *testing.T, err error) {
@@ -26,7 +26,7 @@ func TestVisits(t *testing.T) {
 	defer func() { _ = a.Close() }()
 	b, err := Open(dir)
 	must(t, err)
-	often, late := store.Location{Path: "~/often"}, store.Location{Host: "web1", Path: "/late"}
+	often, late := fsys.Location{Path: "~/often"}, fsys.Location{Host: "web1", Path: "/late"}
 	start := time.UnixMilli(1_700_000_000_000)
 	var wg sync.WaitGroup
 	for _, h := range []*History{a, b} {

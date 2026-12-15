@@ -10,7 +10,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-kit/sqlite"
 
-	"github.com/castrowithcee/qatlas-files/internal/store"
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
 
 //go:embed migrations/*.sql
@@ -18,7 +18,7 @@ var scripts embed.FS
 
 // Entry is a visited place.
 type Entry struct {
-	store.Location
+	fsys.Location
 	Count int
 	Last  time.Time
 }
@@ -43,7 +43,7 @@ func Open(dir string) (*History, error) {
 func (h *History) Close() error { return h.db.Close() }
 
 // Visit counts a visit of l at the time now.
-func (h *History) Visit(ctx context.Context, l store.Location, now time.Time) error {
+func (h *History) Visit(ctx context.Context, l fsys.Location, now time.Time) error {
 	_, err := h.db.SQL().ExecContext(ctx, `INSERT INTO visits (host, path, count, last_visit) VALUES (?, ?, 1, ?)
 		ON CONFLICT (host, path) DO UPDATE SET count = count + 1, last_visit = max(last_visit, excluded.last_visit)`,
 		l.Host, l.Path, now.UnixMilli())
@@ -80,7 +80,7 @@ func (h *History) list(ctx context.Context, order string, limit int) ([]Entry, e
 }
 
 // Forget removes l, such as a place that no longer exists.
-func (h *History) Forget(ctx context.Context, l store.Location) error {
+func (h *History) Forget(ctx context.Context, l fsys.Location) error {
 	_, err := h.db.SQL().ExecContext(ctx, "DELETE FROM visits WHERE host = ? AND path = ?", l.Host, l.Path)
 	return err
 }

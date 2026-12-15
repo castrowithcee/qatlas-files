@@ -1,26 +1,27 @@
 package cli
 
 import (
+	"cmp"
 	"fmt"
 	"path/filepath"
-	"strings"
 
 	"github.com/castrowithcee/qatlas-kit/cli"
 	"github.com/castrowithcee/qatlas-kit/output"
+
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
 
-// parsePlace reads the argument of qfiles as scp does: a colon before the first slash ends the name of a host. A
-// local path becomes absolute and an empty argument is the current folder.
+// parsePlace reads the argument of qfiles. A local path becomes absolute and an empty argument is the current
+// folder.
 func parsePlace(arg string) (host, path string, err error) {
-	if name, rest, ok := splitHost(arg); ok {
-		// ssh would read such a name as an option.
-		if name == "" || strings.HasPrefix(name, "-") {
-			return "", "", fmt.Errorf("%q names no host; write a local path with a colon as ./%s", arg, arg)
-		}
-		return name, rest, nil
+	l, err := fsys.ParseLocation(cmp.Or(arg, "."))
+	if err != nil {
+		return "", "", err
 	}
-	path, err = filepath.Abs(arg)
-	return "", path, err
+	if l.Local() {
+		l.Path, err = filepath.Abs(l.Path)
+	}
+	return l.Host, l.Path, err
 }
 
 // needsTerminal also answers a mistyped command, which reads as a path.
@@ -31,15 +32,4 @@ func needsTerminal(arg string) error {
 		return err
 	}
 	return failure
-}
-
-func splitHost(arg string) (host, path string, ok bool) {
-	// An IPv6 address holds colons itself and stands in brackets.
-	if strings.HasPrefix(arg, "[") {
-		if host, path, ok = strings.Cut(arg[1:], "]:"); ok && !strings.Contains(host, "/") {
-			return host, path, true
-		}
-	}
-	host, path, ok = strings.Cut(arg, ":")
-	return host, path, ok && !strings.Contains(host, "/")
 }

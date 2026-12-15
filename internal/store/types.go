@@ -8,14 +8,18 @@ import (
 	"unicode"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
 
-// Location is a place: a host and a path on it. Host is empty for this device. A path relative to the home of the
-// user keeps its "~".
+// Location is fsys.Location as the files write it; either converts to the other. A path relative to the home of
+// the user keeps its "~".
 type Location struct {
 	Host string `yaml:"host,omitempty"`
 	Path string `yaml:"path"`
 }
+
+var _ = fsys.Location(Location{})
 
 // Kind says what a favorite names.
 type Kind string
