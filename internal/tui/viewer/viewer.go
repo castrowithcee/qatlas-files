@@ -22,8 +22,8 @@ const Kind tui.Kind = "viewer"
 //go:embed help
 var helpFiles embed.FS
 
-// Colors is one for all, since it keeps texts that take too long from piling up.
-var Colors = code.New()
+// colors is one for all, since it keeps texts that take too long from piling up.
+var colors = code.New()
 
 // Options are what the area needs from the program.
 type Options struct {

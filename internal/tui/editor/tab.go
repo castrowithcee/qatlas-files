@@ -230,7 +230,7 @@ func (l live) Find(id kit.TextID) (string, bool)        { return l.shell.Text().
 
 func (t *Tab) build(text string) (*kit.Editor, error) {
 	return kit.NewEditor(kit.EditorSpec{Keys: editorKeys(), MaxBytes: document.MaxBytes, Indent: indentOf(t.at.Path, text), Numbers: true,
-		Highlight: func(text string) [][]kit.TextSpan { return viewer.Colors.Highlight(t.name.Load().(string), text) }},
+		Highlight: func(text string) [][]kit.TextSpan { return viewer.Colors(t.name.Load().(string), text) }},
 		t.shell.Keys(Kind), live{t.shell})
 }
 

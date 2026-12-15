@@ -1,0 +1,24 @@
+qfiles                                 dieses Gerät: Projekt
+  [◆ shop ×]  ▾                                             
+────────────────────────────────────────────────────────────
+   [ R Neu laden ] [ e Öffnen ] [ K Commit ] [ s Vormerken ]
+          DATEI                                             
+          ───────────────────────────────────────────       
+    shop  main  kein Remote-Branch                          
+  ▾ vorgemerkt: 1                                           
+      [ ] R new name.txt                                    
+  ▾ geändert: 2                                             
+>     [ ] M main.go                                         
+      [ ] D notes.md                                        
+  ▾ neu: 1                                                  
+      [ ] + todo.txt                                        
+    tool  main  noch kein Commit  nichts zu committen       
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+enter Auswählen  : Befehle  ? Hilfe  q Beenden              

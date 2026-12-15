@@ -41,6 +41,8 @@ type Options struct {
 	Journal *fileops.Journal
 	// Jobs runs what copies, moves and deletes.
 	Jobs *jobs.Queue
+	// Project is the action that shows the changes of a project. A click on the branch runs it.
+	Project kit.ActionID
 }
 
 // The actions of a folder, beside kit.ActionReload and the keys of the frame.
