@@ -49,8 +49,8 @@ func New() *FS {
 
 var _ fsys.FS = (*FS)(nil)
 
-// Can is true for everything.
-func (f *FS) Can(fsys.Capability) bool { return true }
+// Can is true for everything but more rights.
+func (f *FS) Can(c fsys.Capability) bool { return c != fsys.CanRoot }
 
 func (f *FS) Home(ctx context.Context) (string, error) {
 	if err := ctx.Err(); err != nil {
