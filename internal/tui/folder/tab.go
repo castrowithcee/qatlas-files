@@ -25,10 +25,12 @@ type Tab struct {
 	view store.FolderView
 	// width is that of the last drawing.
 	width int
+	// told holds what no tab says a second time, by place.
+	told map[fsys.Location]bool
 }
 
-func newTab(s *tui.Shell, o Options, loc fsys.Location) (*Tab, tea.Cmd) {
-	t := &Tab{shell: s, opts: o}
+func newTab(s *tui.Shell, o Options, told map[fsys.Location]bool, loc fsys.Location) (*Tab, tea.Cmd) {
+	t := &Tab{shell: s, opts: o, told: told}
 	// A file that cannot be read gives the defaults; the frame says so at the start.
 	t.view, _, _ = o.View.Load()
 	p := &pane{tab: t}
@@ -51,7 +53,7 @@ func (t *Tab) Info() tui.Info {
 	if loc.Path == "" {
 		title = "~"
 	}
-	return tui.Info{Target: tui.Target{Kind: Kind, Host: loc.Host, Path: loc.Path}, Title: title}
+	return tui.Info{Target: tui.Target{Kind: Kind, Host: loc.Host, Path: loc.Path}, Title: title, Marks: p.branch()}
 }
 
 // Selected is the marked entry. A file opens its folder with the mark on it.
@@ -91,6 +93,10 @@ func (t *Tab) Update(msg tea.Msg) tea.Cmd {
 		return msg.pane.arrive(msg)
 	case part:
 		return msg.pane.receive(msg)
+	case looked:
+		return msg.pane.surround(msg)
+	case projectSeen:
+		return msg.pane.showPin(msg)
 	case linkRead:
 		return msg.pane.followed(msg)
 	case changed:

@@ -21,6 +21,7 @@ type section struct {
 // register lists the sections in the order they run.
 var register = []section{
 	{name: "basics", run: sectionBasics},
+	{name: "git", run: sectionGit},
 	{name: "hosts", hosts: true, run: sectionHosts},
 	{name: "ssh", hosts: true, run: sectionSSH},
 	{name: "files", run: sectionFiles},

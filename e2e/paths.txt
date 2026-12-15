@@ -4,4 +4,5 @@
 ^(main\.go$|internal/cli/) basics
 ^(main\.go$|internal/fsys/ssh/|internal/tui/(folder/|hosts/|prompt\.go$)) ssh
 ^(e2e/(fakerelease/|hosts/|update\.sh$|section_update)|internal/(release|releasefake|transitions)/|internal/cli/update|go\.mod$) update update-hosts
+^(e2e/section_git|internal/(git|projects)/|internal/tui/folder/project) git
 ^(main\.go$|internal/(fileops|fsys|tui)/) files

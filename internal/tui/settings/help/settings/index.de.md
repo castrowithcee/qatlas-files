@@ -10,6 +10,7 @@ keywords: [Einstellungen, sudo, Editor, Theme, Sprache, YAML]
 - **Standardeditor:** ein Befehl wie nano. Leer ist der Editor von qfiles.
 - **Ordner für Klone:** wohin neue Klone von Git-Repos kommen.
 - **Tresor (Minuten):** wie lange ohne Nutzung, bis der Tresor sperrt.
+- **Gefundene Projekte:** ob qfiles einmal anbietet, ein gefundenes Projekt anzuheften.
 - **Sprache und Theme:** gelten nur für dieses Gerät.
 
 # Dateien

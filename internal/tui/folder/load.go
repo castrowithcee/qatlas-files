@@ -72,10 +72,7 @@ func absolute(ctx context.Context, files fsys.FS, name string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if rest, ok := strings.CutPrefix(name, "~"); ok && (rest == "" || rest[0] == '/') {
-		name = rest
-	}
-	return path.Join(home, name), nil
+	return fsys.ExpandHome(home, name), nil
 }
 
 // part is some entries of a folder, the last one with done or err.

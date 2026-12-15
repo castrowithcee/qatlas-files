@@ -1,6 +1,6 @@
 ---
 title: Ordner
-keywords: [Dateien, Spalten, Sortieren, Auswahl, Vorschau, Host, Pfad]
+keywords: [Git, Projekt, Branch, Anheften, Dateien, Spalten, Sortieren, Auswahl, Vorschau, Host, Pfad]
 ---
 # Bewegen
 
@@ -16,6 +16,13 @@ keywords: [Dateien, Spalten, Sortieren, Auswahl, Vorschau, Host, Pfad]
 - {folder.hidden} zeigt versteckte Einträge und {folder.columns} wählt die Spalten. qfiles behält das alles für den nächsten Start.
 - Ein `r` vor einem Namen steht für einen Eintrag, den du nach seinen Rechten nicht ändern darfst.
 - Ein `⧵` in einem Namen steht für einen Backslash.
+
+# Projekte und Git
+
+- In einem Git-Repository nennt die Kopfzeile den Branch, und ein Zeichen vor dem Namen zeigt den Status: `M` geändert, `+` neu, `!` im Konflikt, `i` ignoriert. Ein Ordner zeigt den stärksten Status seines Inhalts.
+- {reload} fragt Git erneut. qfiles nutzt das `git` des Hosts, schreibt nichts und führt keinen Code aus dem Repository aus. Dateien, die ein Textfilter wie Git LFS umwandelt, können deshalb als geändert erscheinen.
+- {folder.pin} heftet das Projekt des Ordners unter einem Namen an oder benennt es um und zeigt die Repositorys darin. {folder.unpin} löst es und lässt die Dateien unberührt.
+- qfiles bietet einmal an, ein gefundenes Projekt anzuheften. {settings} schaltet das ab.
 
 # Auswählen
 

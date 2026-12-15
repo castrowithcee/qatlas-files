@@ -273,12 +273,14 @@ func (s *Shell) drawOver(o overlay, spec kit.FrameSpec, screen string) (string, 
 func (s *Shell) marks() []kit.StatusMark {
 	var out []kit.StatusMark
 	if t := s.Active(); t != nil {
-		target := t.Info().Target
+		info := t.Info()
+		target := info.Target
 		kind, host := s.text.Lookup(s.kinds[target.Kind].Name), s.HostName(target.Host)
 		out = append(out, kit.StatusMark{Text: kit.Escape(host + ": " + kind), Short: []string{kit.Escape(host)}})
 		if target.Host != "" && s.hosts != nil {
 			out = append(out, s.hosts.Mark(target.Host))
 		}
+		out = append(out, info.Marks...)
 	}
 	if s.heldAsk() != nil {
 		out = append(out, kit.StatusMark{Kind: kit.StatusWarn, Text: s.text.Lookup(textQuestionWaits), Rank: kit.MarkAlways, Action: ActAnswer})
