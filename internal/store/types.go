@@ -1,0 +1,222 @@
+package store
+
+import (
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+	"unicode"
+
+	"go.yaml.in/yaml/v3"
+)
+
+// Location is a place: a host and a path on it. Host is empty for this device. A path relative to the home of the
+// user keeps its "~".
+type Location struct {
+	Host string `yaml:"host,omitempty"`
+	Path string `yaml:"path"`
+}
+
+// Kind says what a favorite names.
+type Kind string
+
+// The kinds of a favorite.
+const (
+	Folder     Kind = "folder"
+	SingleFile Kind = "file"
+)
+
+// Favorite is a bookmark of a file or a folder.
+type Favorite struct {
+	Location `yaml:",inline"`
+	Kind     Kind     `yaml:"kind"`
+	Name     string   `yaml:"name,omitempty"`
+	Tags     []string `yaml:"tags,omitempty"`
+}
+
+// Favorites are the bookmarks in the order the person gave them.
+type Favorites struct {
+	Favorites []Favorite `yaml:"favorites"`
+}
+
+// Project is a pinned folder someone works in.
+type Project struct {
+	Location `yaml:",inline"`
+	Name     string `yaml:"name,omitempty"`
+}
+
+// Projects are the pinned projects in the order the person gave them.
+type Projects struct {
+	Projects []Project `yaml:"projects"`
+}
+
+// Config holds the settings of qfiles that a person may use on several devices.
+type Config struct {
+	// Sudo is how long sudo stays open on a host.
+	Sudo SudoDuration `yaml:"sudo_duration"`
+	// Editor is the command line of the standard editor; empty is the editor of qfiles.
+	Editor string `yaml:"editor"`
+	// CloneDir is the folder new clones go to.
+	CloneDir string `yaml:"clone_dir"`
+}
+
+// Appearance is the look on this device. The file holds further keys of the interface, which stay untouched.
+type Appearance struct {
+	Theme    string `yaml:"theme,omitempty"`
+	Language string `yaml:"language,omitempty"`
+}
+
+// SudoDuration is how long sudo stays open: for minutes, for one operation or until qfiles ends.
+type SudoDuration time.Duration
+
+// The durations that are no time.
+const (
+	EveryOperation SudoDuration = 0
+	UntilQuit      SudoDuration = -1
+)
+
+// MaxSudoMinutes is the longest time sudo may stay open, one day.
+const MaxSudoMinutes = 24 * 60
+
+// Minutes is the duration of n minutes.
+func Minutes(n int) SudoDuration { return SudoDuration(time.Duration(n) * time.Minute) }
+
+// InMinutes is the whole minutes of d, 0 where it is no time.
+func (d SudoDuration) InMinutes() int { return max(int(time.Duration(d)/time.Minute), 0) }
+
+// Valid reports whether d is one of the two words or whole minutes up to a day.
+func (d SudoDuration) Valid() bool {
+	return d == UntilQuit || d >= 0 && d <= Minutes(MaxSudoMinutes) && time.Duration(d)%time.Minute == 0
+}
+
+// The words of sudo_duration in the file.
+const (
+	wordEvery = "every-operation"
+	wordQuit  = "until-quit"
+)
+
+// MarshalYAML writes a word or minutes such as 5m.
+func (d SudoDuration) MarshalYAML() (any, error) {
+	switch d {
+	case EveryOperation:
+		return wordEvery, nil
+	case UntilQuit:
+		return wordQuit, nil
+	}
+	return fmt.Sprintf("%dm", d.InMinutes()), nil
+}
+
+// UnmarshalYAML reads what MarshalYAML writes, and any other duration of whole minutes such as 1h.
+func (d *SudoDuration) UnmarshalYAML(node *yaml.Node) error {
+	switch node.Value {
+	case wordEvery:
+		*d = EveryOperation
+		return nil
+	case wordQuit:
+		*d = UntilQuit
+		return nil
+	}
+	parsed, err := time.ParseDuration(node.Value)
+	if err != nil || parsed <= 0 || !SudoDuration(parsed).Valid() {
+		return at(node, "sudo_duration must be %s, %s or minutes up to a day such as 5m", wordEvery, wordQuit)
+	}
+	*d = SudoDuration(parsed)
+	return nil
+}
+
+// UnmarshalYAML reads a favorite and refuses one that names no place.
+func (f *Favorite) UnmarshalYAML(node *yaml.Node) error {
+	type plain Favorite
+	if err := decodeEntry(node, (*plain)(f)); err != nil {
+		return err
+	}
+	if f.Kind == "" {
+		f.Kind = Folder
+	}
+	if f.Kind != Folder && f.Kind != SingleFile {
+		return at(child(node, "kind"), "kind must be %s or %s", Folder, SingleFile)
+	}
+	return f.check(node)
+}
+
+// UnmarshalYAML reads a project and refuses one that names no place.
+func (p *Project) UnmarshalYAML(node *yaml.Node) error {
+	type plain Project
+	if err := decodeEntry(node, (*plain)(p)); err != nil {
+		return err
+	}
+	return p.check(node)
+}
+
+func decodeEntry(node *yaml.Node, into any) error {
+	if node.Kind != yaml.MappingNode {
+		return at(node, "an entry needs a path")
+	}
+	// A lone ~ is null in YAML, but whoever writes it as a path means the home.
+	if path := child(node, "path"); path != nil && path.Tag == "!!null" && path.Value == "~" {
+		path.Tag, path.Style = "!!str", yaml.DoubleQuotedStyle
+	}
+	return node.Decode(into)
+}
+
+func (l Location) check(node *yaml.Node) error {
+	if l.Path == "" {
+		return at(node, "an entry needs a path")
+	}
+	return nil
+}
+
+func hasControl(s string) bool { return strings.ContainsFunc(s, unicode.IsControl) }
+
+// CheckEditor says what is wrong with a command line for Config.Editor.
+func CheckEditor(s string) error {
+	if hasControl(s) {
+		return errors.New("editor holds a control character")
+	}
+	return nil
+}
+
+// CheckCloneDir says what is wrong with a folder for Config.CloneDir.
+func CheckCloneDir(s string) error {
+	if s != "~" && !strings.HasPrefix(s, "~/") && !strings.HasPrefix(s, "/") || hasControl(s) {
+		return errors.New("clone_dir must begin with / or ~/")
+	}
+	return nil
+}
+
+var (
+	configFormat = format[Config]{
+		defaults: func() Config { return Config{Sudo: Minutes(5), CloneDir: "~/repos"} },
+		check: func(c Config) error {
+			if !c.Sudo.Valid() {
+				return errors.New("sudo_duration is no valid duration")
+			}
+			return errors.Join(CheckEditor(c.Editor), CheckCloneDir(c.CloneDir))
+		},
+	}
+	favoritesFormat = format[Favorites]{
+		defaults: func() Favorites { return Favorites{} },
+		check: func(f Favorites) error {
+			for _, one := range f.Favorites {
+				if one.Path == "" || one.Kind != Folder && one.Kind != SingleFile {
+					return errors.New("a favorite needs a path and a kind")
+				}
+			}
+			return nil
+		},
+		identity: []string{"host", "path"},
+	}
+	projectsFormat = format[Projects]{
+		defaults: func() Projects { return Projects{} },
+		check: func(p Projects) error {
+			for _, one := range p.Projects {
+				if one.Path == "" {
+					return errors.New("a project needs a path")
+				}
+			}
+			return nil
+		},
+		identity: []string{"host", "path"},
+	}
+	appearanceFormat = format[Appearance]{defaults: func() Appearance { return Appearance{} }}
+)
