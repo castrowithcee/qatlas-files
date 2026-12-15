@@ -145,25 +145,37 @@ func (s *Shell) tabRequest(req kit.DocTabRequest) tea.Cmd {
 	return nil
 }
 
-// requestQuit ends qfiles, after one question for all tabs with unsaved changes.
+// requestQuit ends qfiles, after one question for all tabs with unsaved changes and all work that still runs.
 func (s *Shell) requestQuit() tea.Cmd {
-	var changed []string
+	var changed, works []string
 	for _, t := range s.tabs {
 		if info := t.tab.Info(); info.Changed {
 			changed = append(changed, info.Title+" ("+s.HostName(info.Target.Host)+")")
 		}
 	}
-	if len(changed) == 0 {
+	for _, work := range s.works {
+		if work != nil {
+			works = append(works, work()...)
+		}
+	}
+	if len(changed)+len(works) == 0 {
 		return tea.Quit
 	}
 	if s.quitting {
 		return nil
 	}
+	p := Prompt{Title: kit.TextLeaveTitle, Details: append(changed, works...), Danger: true, urgent: true}
+	switch {
+	case len(works) == 0:
+		p.Question, p.Consequence, p.Yes = s.text.Lookup(textLeaveAll), s.text.Lookup(kit.TextLeaveConsequence), textQuitDiscard
+	case len(changed) == 0:
+		p.Question, p.Consequence, p.Yes = s.text.Lookup(textLeaveWork), s.text.Lookup(textWorkStops), textQuitStop
+	default:
+		p.Question = s.text.Lookup(textLeaveAll) + " " + s.text.Lookup(textLeaveWork)
+		p.Consequence, p.Yes = s.text.Lookup(kit.TextLeaveConsequence)+" "+s.text.Lookup(textWorkStops), textQuitDiscard
+	}
 	s.quitting = true
-	s.ask(Prompt{
-		Title: kit.TextLeaveTitle, Question: s.text.Lookup(textLeaveAll), Details: changed,
-		Consequence: s.text.Lookup(kit.TextLeaveConsequence), Yes: textQuitDiscard, Danger: true, urgent: true,
-	}, func(a answer) tea.Cmd {
+	s.ask(p, func(a answer) tea.Cmd {
 		s.quitting = false
 		if a.ok {
 			return tea.Quit

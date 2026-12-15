@@ -1,0 +1,24 @@
+qfiles                                         this device: jobs  ● jobs: 1, 50%
+  [⇄ jobs ×]  ▾                                                                 
+────────────────────────────────────────────────────────────────────────────────
+                       [ : commands ] [ t new tab ] [ X clear ended ] [ x stop ]
+  JOB                       STATE    DONE  SPEED                                
+  ──────────────────────────────────────────────                                
+> move logs to /mnt/backup  running   50%                                       
+  copy site to web1:/srv    failed     0%                                       
+                                                                                
+                                                                                
+  move logs to /mnt/backup                                                      
+  ▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖                  
+  1 of 40 files, 512.0 KiB of 1.0 MiB                                           
+  /var/log/nginx/access.log                                                     
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+enter choose  / search  esc back  k actions  ? help  q quit  ctrl+] close tab   

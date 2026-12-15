@@ -25,9 +25,14 @@ const (
 
 	textOK          kit.TextID = "files.ok"
 	textCancel      kit.TextID = "files.cancel"
+	textForAll      kit.TextID = "files.forall"
+	textOnlyThis    kit.TextID = "files.onlythis"
 	textLeaveTab    kit.TextID = "files.leave.tab"
 	textLeaveAll    kit.TextID = "files.leave.all"
 	textQuitDiscard kit.TextID = "files.leave.quit"
+	textLeaveWork   kit.TextID = "files.leave.work"
+	textWorkStops   kit.TextID = "files.leave.workstops"
+	textQuitStop    kit.TextID = "files.leave.quitstop"
 
 	textKeyTheme    kit.TextID = "files.key.theme"
 	textKeyLanguage kit.TextID = "files.key.language"
@@ -73,9 +78,14 @@ func frameEnglish() map[kit.TextID]string {
 
 		textOK:          "ok",
 		textCancel:      "cancel",
+		textForAll:      "for all: yes",
+		textOnlyThis:    "for all: no",
 		textLeaveTab:    "%s has unsaved changes. Discard them?",
 		textLeaveAll:    "Some tabs have unsaved changes. Discard them and quit?",
 		textQuitDiscard: "discard and quit",
+		textLeaveWork:   "Jobs are still running. Stop them and quit?",
+		textWorkStops:   "What is complete by then stays. The rest is not done.",
+		textQuitStop:    "stop and quit",
 
 		textKeyTheme:    "theme",
 		textKeyLanguage: "language",
@@ -118,9 +128,14 @@ func frameGerman() map[kit.TextID]string {
 
 		textOK:          "OK",
 		textCancel:      "Abbrechen",
+		textForAll:      "für alle: ja",
+		textOnlyThis:    "für alle: nein",
 		textLeaveTab:    "%s hat ungespeicherte Änderungen. Verwerfen?",
 		textLeaveAll:    "Einige Tabs haben ungespeicherte Änderungen. Verwerfen und beenden?",
 		textQuitDiscard: "Verwerfen und beenden",
+		textLeaveWork:   "Es laufen noch Jobs. Abbrechen und beenden?",
+		textWorkStops:   "Was bis dahin fertig ist, bleibt. Der Rest geschieht nicht.",
+		textQuitStop:    "Abbrechen und beenden",
 
 		textKeyTheme:    "Theme",
 		textKeyLanguage: "Sprache",
