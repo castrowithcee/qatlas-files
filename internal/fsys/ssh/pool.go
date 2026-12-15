@@ -204,6 +204,16 @@ func (p *Pool) Available() error {
 	return nil
 }
 
+// master returns the ssh that holds the connection to a host, nil without one.
+func (p *Pool) master(name string) *master {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if h := p.hosts[name]; h != nil {
+		return h.master
+	}
+	return nil
+}
+
 func (p *Pool) lookUp(host string) (string, error) {
 	if err := CheckHost(host); err != nil {
 		return "", err
