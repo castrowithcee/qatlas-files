@@ -33,7 +33,7 @@ type Tab struct {
 	repos   []repo
 	err     error
 
-	list    *kit.List
+	pair
 	entries map[kit.ItemID]entry
 	// broken is why a part of the kit cannot be built, which is a mistake in this package.
 	broken error
@@ -41,11 +41,6 @@ type Tab struct {
 	busy bool
 	// places are the folders a discard changes, for the other tabs.
 	places map[fsys.Location]bool
-
-	// side is the comparison beside the list, and inSide says that the keys move in it.
-	side   compare
-	inSide bool
-	wide   bool
 
 	// form is the open commit. drafts keep the messages of those that were left.
 	form   *form
@@ -206,10 +201,10 @@ func (t *Tab) Input() kit.InputFocus {
 	switch {
 	case t.form != nil:
 		return t.form.input()
-	case t.broken != nil || t.inSide:
+	case t.broken != nil:
 		return kit.InputNavigation
 	}
-	return t.list.Input()
+	return t.pair.input()
 }
 
 // Hints implements tui.Tab.
@@ -220,16 +215,7 @@ func (t *Tab) Hints() []kit.Hint {
 	if t.broken != nil {
 		return nil
 	}
-	var out []kit.Hint
-	if t.inSide {
-		out = t.side.hints()
-	} else {
-		out = t.list.Hints()
-	}
-	if t.wide {
-		out = append(out, kit.Hint{Action: tui.ActNext, Label: textOther, Priority: 2})
-	}
-	return out
+	return t.pair.hints()
 }
 
 // Update implements tui.Tab.
@@ -340,66 +326,10 @@ func (t *Tab) input(msg tea.Msg) tea.Cmd {
 	if t.broken != nil {
 		return nil
 	}
-	var opened kit.ItemID
-	switch msg := msg.(type) {
-	case tea.KeyPressMsg:
-		opened = t.key(msg)
-	case tea.PasteMsg:
-		if !t.inSide {
-			t.list.Paste(msg.Content)
-		}
-	case kit.ActionID:
-		switch {
-		case msg == tui.ActNext:
-			t.inSide = !t.inSide
-		case t.inSide:
-			t.side.act(msg)
-		default:
-			opened, _ = t.list.Act(msg)
-		}
-	case kit.MouseResult:
-		opened = t.mouse(msg)
-	}
-	if opened != "" {
+	if t.pair.update(t.area.shell.Keys(Kind), msg) != "" {
 		return t.openDiff()
 	}
 	return nil
-}
-
-func (t *Tab) key(msg tea.KeyPressMsg) kit.ItemID {
-	keys := t.area.shell.Keys(Kind)
-	is := func(id kit.ActionID) bool {
-		return t.Input() == kit.InputNavigation && keys.Is(msg, id, kit.InputNavigation)
-	}
-	switch {
-	case t.wide && (is(tui.ActNext) || is(tui.ActPrevious)):
-		t.inSide = !t.inSide
-	case !t.inSide:
-		opened, _ := t.list.Update(msg)
-		return opened
-	case !t.side.key(keys, msg) && is(kit.ActionBack):
-		t.inSide = false
-	}
-	return ""
-}
-
-func (t *Tab) mouse(r kit.MouseResult) kit.ItemID {
-	if strings.HasPrefix(r.Item, rowItem) {
-		if r.WheelSteps != 0 {
-			t.side.scroll(r.WheelSteps * kit.WheelTextLines)
-		} else {
-			t.side.click(r.Item, !t.inSide)
-			t.inSide = true
-		}
-		return ""
-	}
-	if r.WheelSteps != 0 {
-		t.list.Wheel(r.WheelSteps)
-		return ""
-	}
-	t.inSide = false
-	opened, _ := t.list.Click(r)
-	return opened
 }
 
 // complain shows one error in the line for messages and several as a list.
