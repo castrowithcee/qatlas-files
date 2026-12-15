@@ -135,6 +135,7 @@ func (l *launch) answer(ctx context.Context, ended <-chan struct{}, password boo
 		}
 	}()
 	text, err := l.ask(asking, password, l.tries > 0)
+	defer func() { clear(text) }()
 	switch {
 	case ctx.Err() != nil:
 		return context.Cause(ctx)
@@ -154,7 +155,6 @@ func (l *launch) answer(ctx context.Context, ended <-chan struct{}, password boo
 	line[len(text)] = '\n'
 	_, _ = l.stream.Write(line)
 	clear(line)
-	clear(text)
 	return nil
 }
 
