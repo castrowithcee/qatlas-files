@@ -33,8 +33,6 @@ const (
 
 // shelf is what the tabs of the area share.
 type shelf struct {
-	// tabs are the open ones.
-	tabs []*Tab
 	// held are the entries that wait for a place.
 	held held
 }
@@ -121,7 +119,7 @@ func (t *Tab) hold(move bool) tea.Cmd {
 	if move {
 		id = textHeldMove
 	}
-	t.shell.Notify(kit.MessageStatus, t.text(id, t.name(t.shelf.held.paths)))
+	t.shell.Notify(kit.MessageStatus, t.text(id, namer(t.shell, t.shelf.held.paths)()))
 	return p.unselect()
 }
 
@@ -150,20 +148,12 @@ func (t *Tab) over(move bool) tea.Cmd {
 	return p.unselect()
 }
 
-// name says what paths are: the one by its name, several by their number.
-func (t *Tab) name(paths []string) string {
-	if len(paths) == 1 {
-		return path.Base(paths[0])
-	}
-	return t.text(textEntries, len(paths))
-}
-
 // transfer starts a job.
 func (t *Tab) transfer(h held, to fsys.Location) {
-	shell, shelf := t.shell, t.shelf
+	shell := t.shell
 	work := fileops.NewTransfer(fileops.TransferSpec{Move: h.move, FromHost: h.host, Paths: h.paths, ToHost: to.Host, Dir: to.Path,
 		Connect: t.opts.Connect, Journal: t.opts.Journal, Ask: func(ctx context.Context, c fileops.Conflict) (fileops.Answer, error) {
-			return askConflict(ctx, shell, c)
+			return AskConflict(ctx, shell, c, false)
 		}})
 	places := map[fsys.Location]bool{to: true}
 	if h.move {
@@ -175,35 +165,25 @@ func (t *Tab) transfer(h held, to fsys.Location) {
 	if h.move {
 		id = textMoveTitle
 	}
-	t.opts.Jobs.Add(jobs.Spec{
-		Title: func() string {
-			what := path.Base(h.paths[0])
-			if n := len(h.paths); n > 1 {
-				what = shell.Text().Lookup(textEntries, n)
-			}
-			return shell.Text().Lookup(id, what, to.String())
-		},
-		Hosts: slices.Compact([]string{h.host, to.Host}),
-		Run:   work.Run,
-		Ended: func(jobs.Status) { shell.Post(func() tea.Cmd { return shelf.reload(places) }) },
-	})
+	what := namer(shell, h.paths)
+	t.start(jobs.Spec{Title: func() string { return shell.Text().Lookup(id, what(), to.String()) },
+		Hosts: slices.Compact([]string{h.host, to.Host}), Run: work.Run}, places)
 }
 
-// reload reads the folders at places again in every tab.
-func (s *shelf) reload(places map[fsys.Location]bool) tea.Cmd {
+// reread reads the folders at places again.
+func (t *Tab) reread(places map[fsys.Location]bool) tea.Cmd {
 	var cmds []tea.Cmd
-	for _, t := range s.tabs {
-		for _, p := range t.panes {
-			if p.browser != nil && places[p.at.location()] {
-				cmds = append(cmds, p.show(p.at.dir, p.spot().mark))
-			}
+	for _, p := range t.panes {
+		if p.browser != nil && places[p.at.location()] {
+			cmds = append(cmds, p.show(p.at.dir, p.spot().mark))
 		}
 	}
 	return tea.Batch(cmds...)
 }
 
-// askConflict asks what happens to a name that is taken. A no stops the job.
-func askConflict(ctx context.Context, s *tui.Shell, c fileops.Conflict) (fileops.Answer, error) {
+// AskConflict asks what happens to a name that is taken. A no stops the job. With apart, folders never merge. The area
+// of this package brings the texts and keys.
+func AskConflict(ctx context.Context, s *tui.Shell, c fileops.Conflict, apart bool) (fileops.Answer, error) {
 	text := s.Text()
 	p := tui.Prompt{Title: textConflict, No: textStopJob, Choices: []tui.Choice{{Action: ansSkip, Label: textSkip}, {Action: ansBoth, Label: textKeepBoth}}}
 	switch c.Kind {
@@ -212,6 +192,10 @@ func askConflict(ctx context.Context, s *tui.Shell, c fileops.Conflict) (fileops
 		p.Choices = append(p.Choices, tui.Choice{Action: ansReplace, Label: textReplace, Danger: true})
 	case fileops.FolderOverFolder:
 		p.Question, p.Consequence = text.Lookup(textFolderThere, path.Base(c.Path)), text.Lookup(textMergeThen)
+		if apart {
+			p.Consequence = text.Lookup(textApartThen)
+			break
+		}
 		p.Choices = append(p.Choices, tui.Choice{Action: ansMerge, Label: textMerge})
 	default:
 		p.Question, p.Consequence = text.Lookup(textOtherThere, path.Base(c.Path)), text.Lookup(textOtherThen)

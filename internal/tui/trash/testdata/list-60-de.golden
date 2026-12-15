@@ -1,0 +1,24 @@
+qfiles                              dieses Gerät: Papierkorb
+   ▤ srv ×  [♲ Papierkorb ×]  ▾                             
+────────────────────────────────────────────────────────────
+           [ E Leeren ] [ d Löschen ] [ b Wiederherstellen ]
+      NAME       HERKUNFT   GELÖSCHT            GRÖßE       
+      ───────────────────────────────────────────────       
+> [ ] logs/      /srv       2026-06-02 11:30                
+  [ ] notes.txt  /srv       2026-06-01 10:00  4.9 KiB       
+  [ ] stray      unbekannt                        1 B       
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+  Herkunft    /srv/logs                                     
+  Liegt in    /home/user/.local/share/Trash                 
+  Rechte      rwx------  user:user                          
+  Gelöscht    2026-06-02 11:30:00                           
+space Umschalten  / Suchen  : Befehle  ? Hilfe  q Beenden   

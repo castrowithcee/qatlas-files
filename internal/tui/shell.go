@@ -267,6 +267,15 @@ func (s *Shell) toTab(msg tea.Msg) tea.Cmd {
 	return nil
 }
 
+// Tell hands msg to every tab.
+func (s *Shell) Tell(msg tea.Msg) tea.Cmd {
+	var cmds []tea.Cmd
+	for _, t := range s.tabs {
+		cmds = append(cmds, t.tab.Update(msg))
+	}
+	return tea.Batch(cmds...)
+}
+
 // Themes are the names of all themes.
 func (s *Shell) Themes() []string { return s.themes.Names() }
 
@@ -286,9 +295,7 @@ func (s *Shell) SetAppearance(a store.Appearance) (tea.Cmd, error) {
 			s.prefs.Theme, s.prefs.Language = before.Theme, before.Language
 			return nil, err
 		}
-		for _, t := range s.tabs {
-			cmds = append(cmds, t.tab.Update(LanguageChanged{}))
-		}
+		cmds = append(cmds, s.Tell(LanguageChanged{}))
 	}
 	if a.Theme != before.Theme {
 		s.restyle()

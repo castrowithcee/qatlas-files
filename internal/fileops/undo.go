@@ -61,21 +61,35 @@ const (
 
 // NewUndo returns what undoes a record. Run starts it.
 func NewUndo(s UndoSpec) *Undo {
-	u := &Undo{spec: s}
+	u := &Undo{spec: s, parts: s.Record.parts()}
+	u.plan()
+	return u
+}
+
+func (r Record) parts() []*part {
+	var out []*part
 	known := map[string]*part{}
-	for _, e := range s.Record.Entries {
+	for _, e := range r.Entries {
 		p := &part{Entry: e}
 		if parent := known[path.Dir(e.Path)]; parent != nil {
 			parent.kids = append(parent.kids, p)
 		} else {
-			u.parts = append(u.parts, p)
+			out = append(out, p)
 		}
 		if e.State.Mode.IsDir() && !e.Whole {
 			known[e.Path] = p
 		}
 	}
-	u.plan()
-	return u
+	return out
+}
+
+// Top are the entries that lie in none of the others.
+func (r Record) Top() []Entry {
+	var out []Entry
+	for _, p := range r.parts() {
+		out = append(out, p.Entry)
+	}
+	return out
 }
 
 func (u *Undo) plan() {
