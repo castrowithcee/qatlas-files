@@ -21,4 +21,4 @@ qfiles                                                                          
   0 selected · range · clear selection · sort: name · ▲ ascending         │  0 selected · range · clear selection · sort: name · ▲ ascending         │                                                  
   [x] folders first · [ ] hidden entries · columns                        │  [x] folders first · [ ] hidden entries · columns                        │                                                  
   rwxr-xr-x user:user                                                     │  Copies and moves go here                                                │                                                  
-enter choose  space toggle  / search  esc back  tab other folder  k actions  ? help  q quit  ctrl+] close tab  F3 all tabs  x range  X clear selection  s sort  S reverse order  , settings             
+enter choose  space toggle  / search  esc back  tab other folder  k actions  ? help  q quit  ctrl+] close tab  F3 all tabs  x range  n new file  N new folder  l new link  r rename  , settings         

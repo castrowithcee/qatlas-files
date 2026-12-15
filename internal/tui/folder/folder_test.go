@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/store"
@@ -71,7 +72,8 @@ func host(t *testing.T) *memfs.FS {
 
 type screen struct {
 	*tuitest.Screen
-	files *store.Store
+	files   *store.Store
+	journal *fileops.Journal
 }
 
 func start(t *testing.T, h hosts, width, height int, at tui.Target) screen {
@@ -81,8 +83,9 @@ func start(t *testing.T, h hosts, width, height int, at tui.Target) screen {
 
 func startIn(t *testing.T, h hosts, files *store.Store, width, height int, at tui.Target) screen {
 	t.Helper()
+	journal := &fileops.Journal{}
 	return screen{tuitest.New(t, tuitest.Plain, width, height, tui.Options{Store: files, Start: at,
-		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: h.connect, View: files.FolderView}), settings.Area(files)}}), files}
+		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: h.connect, View: files.FolderView, Journal: journal}), settings.Area(files)}}), files, journal}
 }
 
 var data = tui.Target{Path: "/srv/data"}

@@ -1,0 +1,182 @@
+// Package fileops changes files and folders on any host and records each change, so that it can be taken back.
+package fileops
+
+import (
+	"context"
+	"errors"
+	"path"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
+)
+
+// Kind names an operation.
+type Kind string
+
+// The kinds of operation.
+const (
+	Create Kind = "create"
+	Rename Kind = "rename"
+)
+
+// Record is one finished operation with what it takes to undo it.
+type Record struct {
+	Kind Kind
+	Host string
+	When time.Time
+	// From is the path before a Rename.
+	From string
+	// Entries are what the operation left behind: every new entry of a Create, the outermost first, or the one
+	// entry of a Rename under its new path.
+	Entries []Entry
+}
+
+// Entry is a path and its state right after the operation. Who undoes the operation compares it with the state
+// then. A State without a name means that it could not be read.
+type Entry struct {
+	Path  string
+	State fsys.Info
+}
+
+// maxRecords is how many operations a Journal keeps.
+const maxRecords = 100
+
+// Journal holds the last operations of this run. Its methods are safe for concurrent use.
+type Journal struct {
+	mu      sync.Mutex
+	records []Record
+}
+
+// Last is the newest operation.
+func (j *Journal) Last() (Record, bool) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if len(j.records) == 0 {
+		return Record{}, false
+	}
+	return j.records[len(j.records)-1], true
+}
+
+func (j *Journal) add(r Record) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	r.When = time.Now()
+	j.records = append(j.records, r)
+	if len(j.records) > maxRecords {
+		j.records = append([]Record(nil), j.records[1:]...)
+	}
+}
+
+// Host is where operations run and the journal they go to.
+type Host struct {
+	Name    string
+	Files   fsys.FS
+	Journal *Journal
+}
+
+// CreateFile makes an empty file at name below dir, with the folders in between that are missing. Nothing that
+// exists is replaced; that is fsys.ErrExist.
+func (h Host) CreateFile(ctx context.Context, dir, name string) error {
+	return h.create(ctx, dir, name, func(at string) error { return h.Files.Create(ctx, at, 0o666, strings.NewReader("")) })
+}
+
+// CreateFolder is CreateFile for a folder.
+func (h Host) CreateFolder(ctx context.Context, dir, name string) error {
+	return h.create(ctx, dir, name, func(at string) error { return h.Files.Mkdir(ctx, at, 0o777) })
+}
+
+// CreateLink is CreateFile for a symlink that stores target as given, so a relative one counts from the folder of
+// the link.
+func (h Host) CreateLink(ctx context.Context, dir, name, target string) error {
+	return h.create(ctx, dir, name, func(at string) error { return h.Files.Symlink(ctx, target, at) })
+}
+
+func (h Host) create(ctx context.Context, dir, name string, last func(at string) error) error {
+	if CheckPath(name) != OK {
+		return &fsys.Error{Op: fsys.OpCreate, Path: path.Join(dir, name), Kind: fsys.ErrInvalid}
+	}
+	var made []string
+	names := strings.Split(name, "/")
+	at := dir
+	var err error
+	for i, n := range names {
+		at = path.Join(at, n)
+		isNew := true
+		if i == len(names)-1 {
+			err = last(at)
+		} else {
+			isNew, err = h.folder(ctx, at)
+		}
+		if err != nil {
+			break
+		}
+		if isNew {
+			made = append(made, at)
+		}
+	}
+	if err != nil {
+		made = h.takeBack(ctx, made)
+	}
+	if len(made) > 0 {
+		h.Journal.add(Record{Kind: Create, Host: h.Name, Entries: h.states(ctx, made)})
+	}
+	return err
+}
+
+// folder makes sure that at is a folder and reports whether it is new.
+func (h Host) folder(ctx context.Context, at string) (isNew bool, err error) {
+	exists := func() bool {
+		info, err := h.Files.Stat(ctx, at)
+		return err == nil && info.Mode.IsDir()
+	}
+	if exists() {
+		return false, nil
+	}
+	err = h.Files.Mkdir(ctx, at, 0o777)
+	if errors.Is(err, fsys.ErrExist) && exists() {
+		return false, nil // another program was faster
+	}
+	return err == nil, err
+}
+
+// cleanupTime bounds what follows an operation, also one that was stopped.
+const cleanupTime = 10 * time.Second
+
+// takeBack removes the folders of an operation that failed and returns those that stay.
+func (h Host) takeBack(ctx context.Context, made []string) []string {
+	ctx, stop := context.WithTimeout(context.WithoutCancel(ctx), cleanupTime)
+	defer stop()
+	for len(made) > 0 && h.Files.Remove(ctx, made[len(made)-1]) == nil {
+		made = made[:len(made)-1]
+	}
+	return made
+}
+
+func (h Host) states(ctx context.Context, paths []string) []Entry {
+	ctx, stop := context.WithTimeout(context.WithoutCancel(ctx), cleanupTime)
+	defer stop()
+	out := make([]Entry, len(paths))
+	for i, p := range paths {
+		out[i].Path = p
+		if info, err := h.Files.Lstat(ctx, p); err == nil {
+			out[i].State = info
+		}
+	}
+	return out
+}
+
+// Rename gives the entry at from another name in its folder. It replaces nothing; that is fsys.ErrExist. A change of
+// only the letter case works on every file system.
+func (h Host) Rename(ctx context.Context, from, name string) error {
+	to := path.Join(path.Dir(from), name)
+	if CheckName(name) != OK {
+		return &fsys.Error{Op: fsys.OpRename, Path: to, Kind: fsys.ErrInvalid}
+	}
+	if err := h.Files.Rename(ctx, from, to); err != nil {
+		return err
+	}
+	h.Journal.add(Record{Kind: Rename, Host: h.Name, From: from, Entries: h.states(ctx, []string{to})})
+	return nil
+}
