@@ -66,6 +66,31 @@ func (t *Tab) Selected() (tui.Target, bool) {
 	return tui.Target{Kind: Kind, Host: loc.Host, Path: loc.Path}, ok
 }
 
+// Workplace implements tui.Worker.
+func (t *Tab) Workplace() (tui.Workplace, bool) {
+	p := t.here()
+	if p.browser == nil {
+		return tui.Workplace{}, false
+	}
+	out := tui.Workplace{Host: p.at.host, Dir: p.at.dir}
+	for _, names := range p.browser.Selection() {
+		out.Selected = append(out.Selected, join(names))
+	}
+	if loc, _, ok := p.marked(); ok && len(out.Selected) == 0 {
+		out.Selected = []string{loc.Path}
+	}
+	return out, true
+}
+
+// Reload implements tui.Worker.
+func (t *Tab) Reload() tea.Cmd {
+	var cmds []tea.Cmd
+	for _, p := range t.panes {
+		cmds = append(cmds, p.act(kit.ActionReload))
+	}
+	return tea.Batch(cmds...)
+}
+
 // Go opens loc in the active folder, which keeps the way back.
 func (t *Tab) Go(to tui.Target) tea.Cmd {
 	return t.here().open(fsys.Location{Host: to.Host, Path: to.Path}, stepNew)

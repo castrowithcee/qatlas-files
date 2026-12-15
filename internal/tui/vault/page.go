@@ -9,6 +9,7 @@ import (
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/vault"
 )
@@ -20,6 +21,8 @@ type page struct {
 	// entries and list hold nothing unless the vault is open.
 	entries []vault.Entry
 	list    *kit.List
+	// keys tells more of the SSH keys among them, by ID.
+	keys map[string]store.Key
 	// failed is why the vault cannot be read, and broken why there is no list, which is a mistake in this package.
 	failed, broken error
 }
@@ -32,7 +35,7 @@ func newPage(d *Door) *page {
 
 func (p *page) build() {
 	p.list, p.broken = kit.NewList(kit.ListSpec{
-		Columns: []kit.Column{{Title: textColumnName}, {Title: textColumnChanged, Dimmed: true, Optional: true}},
+		Columns: []kit.Column{{Title: textColumnName}, {Title: textColumnHosts, Dimmed: true}, {Title: textColumnChanged, Dimmed: true, Optional: true}},
 		Keys:    tui.ListKeys(), Empty: textNoEntries,
 	}, p.door.shell.Keys(Kind), p.door.shell.Text())
 	if p.broken != nil {
@@ -59,16 +62,22 @@ func (p *page) load() tea.Cmd {
 	p.follow()
 	var status vault.Status
 	var entries []vault.Entry
+	var keys []store.Key
 	var err error
 	return p.door.shell.Background(func() {
 		if status, err = p.door.vault.Status(); err == nil && status.State == vault.Open {
-			entries, err = p.door.vault.List()
+			if entries, err = p.door.vault.List(); err == nil {
+				keys, err = p.door.keys.List()
+			}
 		}
 	}, func() tea.Cmd {
 		if errors.Is(err, vault.ErrLocked) {
 			err = nil // locked between the two calls
 		}
-		p.status, p.failed = status, err
+		p.status, p.failed, p.keys = status, err, map[string]store.Key{}
+		for _, k := range keys {
+			p.keys[k.ID] = k
+		}
 		p.show(entries)
 		// The vault may have been locked meanwhile.
 		p.follow()
@@ -83,7 +92,7 @@ func (p *page) show(entries []vault.Entry) {
 	}
 	items := make([]kit.ListItem, len(entries))
 	for i, e := range entries {
-		items[i] = kit.ListItem{ID: kit.ItemID(e.ID), Group: string(e.Kind), Cells: []string{e.Name, e.Changed.Local().Format(time.DateTime)}}
+		items[i] = kit.ListItem{ID: kit.ItemID(e.ID), Group: string(e.Kind), Cells: []string{e.Name, p.hostsOf(e), e.Changed.Local().Format(time.DateTime)}}
 	}
 	if err := p.list.SetItems(items); err != nil {
 		p.broken = err
@@ -120,7 +129,7 @@ func (p *page) remove() tea.Cmd {
 	return d.shell.Confirm(tui.Prompt{
 		Title: textName, Question: d.lookup(textDelete, e.Name), Consequence: d.lookup(textDeleteThen), Yes: kit.TextKeyDelete, Danger: true, While: d.open,
 	}, func() tea.Cmd {
-		return d.work(func() error { return d.vault.Delete(e.ID) }, func(err error) tea.Cmd { return d.result(err, textDeleted) })
+		return d.work(func() error { return d.keys.Delete(e.ID) }, func(err error) tea.Cmd { return d.result(err, textDeleted) })
 	})
 }
 

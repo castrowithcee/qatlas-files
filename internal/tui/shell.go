@@ -29,6 +29,8 @@ type Options struct {
 	Newer func(context.Context) (string, error)
 	// Start is the first tab. An empty kind is the first kind of the first area.
 	Start Target
+	// Leave, where not nil, hears at the end which local folder was active last. The calling shell goes there.
+	Leave func(dir string)
 	// Areas build what each area brings. They keep the Shell for their actions and tabs.
 	Areas []func(*Shell) Area
 }
@@ -77,8 +79,11 @@ type Shell struct {
 	over     overlay
 	asks     []*ask
 	quitting bool
-	newer    string // the newer release, once known
-	message  *kit.Message
+	// lastFolder is the local folder that was active last, and staying says that nobody wants to go there.
+	lastFolder string
+	staying    bool
+	newer      string // the newer release, once known
+	message    *kit.Message
 
 	width, height int
 	mouse         *kit.MouseMap

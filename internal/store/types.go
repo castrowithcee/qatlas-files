@@ -55,6 +55,22 @@ type Projects struct {
 	Projects []Project `yaml:"projects"`
 }
 
+// Key is what can be told of an SSH key in the vault without opening it. The private half is never here.
+type Key struct {
+	// ID is that of the entry in the vault.
+	ID   string `yaml:"id"`
+	Name string `yaml:"name"`
+	// Public is the line for authorized_keys.
+	Public string `yaml:"public"`
+	// Hosts are those the key is for. Without one it is for every host, but only while the vault is open.
+	Hosts []string `yaml:"hosts,omitempty,flow"`
+}
+
+// Keys are the SSH keys in the vault.
+type Keys struct {
+	Keys []Key `yaml:"keys"`
+}
+
 // Config holds the settings of qfiles that a person may use on several devices.
 type Config struct {
 	// Sudo is how long sudo stays open on a host.
@@ -260,6 +276,18 @@ var (
 			return nil
 		},
 		identity: []string{"host", "path"},
+	}
+	keysFormat = format[Keys]{
+		defaults: func() Keys { return Keys{} },
+		check: func(k Keys) error {
+			for _, one := range k.Keys {
+				if one.ID == "" || one.Public == "" {
+					return errors.New("a key needs an id and its public half")
+				}
+			}
+			return nil
+		},
+		identity: []string{"id"},
 	}
 	appearanceFormat = format[Appearance]{defaults: func() Appearance { return Appearance{} }}
 	folderViewFormat = format[FolderView]{

@@ -1,13 +1,15 @@
 # Pull requests that change a path matching the pattern run the listed sections as the check "scenarios".
 # One rule per line: <extended regex without spaces> <sections...>.
-^(e2e/|scripts/test-run$|justfile$|\.github/workflows/ci\.yml$) basics hosts ssh sftp sudo
+^(e2e/|scripts/test-run$|justfile$|\.github/workflows/ci\.yml$) basics hosts ssh keys sftp sudo
 ^(main\.go$|internal/cli/) basics
 ^(main\.go$|internal/fsys/ssh/|internal/tui/(folder/|hosts/|prompt\.go$)) ssh
+^(main\.go$|internal/(fsys/ssh|sshkeys|vault|tui/vault)/) keys
 ^(main\.go$|internal/(excerpt|fileops|fsys/(ssh|sftp|fsystest)|tui/viewer)/|internal/fsys/[a-z]*\.go$) sftp
 ^(main\.go$|internal/fsys/|internal/tui/(sudo/|folder/|prompt\.go$)) sudo
 ^(e2e/(fakerelease/|hosts/|update\.sh$|section_update)|internal/(release|releasefake|transitions)/|internal/cli/update|go\.mod$) update update-hosts
 ^(e2e/section_git|internal/(git|projects)/|internal/tui/folder/project) git git-hosts
 ^(main\.go$|internal/(fileops|fsys|tui)/) files
+^(e2e/section_shell|main\.go$|internal/(command|cli/shellinit|fsys/local/shell|tui/(commands|run|open)))|^internal/fsys/ssh/ shell shell-hosts
 ^(main\.go$|internal/(fileops|jobs|fsys)/|internal/tui/(folder|jobs)/) copy copy-hosts
 ^(main\.go$|internal/(excerpt|fsys|tui)/) viewer
 ^(main\.go$|e2e/(hosts/|section_trash)|internal/(trash|fileops|jobs|fsys)/|internal/tui/(folder|trash)/) trash trash-hosts

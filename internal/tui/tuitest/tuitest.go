@@ -211,6 +211,9 @@ func (s *Screen) ClickAt(x, y int) {
 	s.Send(tea.MouseReleaseMsg(mouse))
 }
 
+// LastFolder is the folder the calling shell would go to.
+func (s *Screen) LastFolder() string { return s.model.(tui.Model).LastFolder() }
+
 // Text is the screen without escape sequences.
 func (s *Screen) Text() string { return ansi.Strip(s.View()) }
 

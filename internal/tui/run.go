@@ -25,6 +25,9 @@ func Run(out io.Writer, environ []string, opts Options) error {
 	m.Attach(program.Send)
 	_, err = program.Run()
 	m.Close()
+	if dir := m.LastFolder(); dir != "" && opts.Leave != nil && err == nil {
+		opts.Leave(dir)
+	}
 	return err
 }
 

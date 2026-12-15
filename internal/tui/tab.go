@@ -81,6 +81,22 @@ type Selector interface {
 	Selected() (Target, bool)
 }
 
+// Workplace is where commands run for a tab.
+type Workplace struct {
+	// Dir is an absolute path on Host.
+	Host, Dir string
+	// Selected are the absolute paths of the selected entries, or of the marked one where none is.
+	Selected []string
+}
+
+// Worker is a Tab that shows a folder to work in.
+type Worker interface {
+	// Workplace reports false while the folder is not open.
+	Workplace() (Workplace, bool)
+	// Reload reads everything the tab shows again.
+	Reload() tea.Cmd
+}
+
 // Goer is a Tab that can show another place of its kind itself, such as to keep the way back.
 type Goer interface {
 	Go(Target) tea.Cmd
