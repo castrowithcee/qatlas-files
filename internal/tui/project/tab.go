@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"path"
+	"slices"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -253,18 +254,10 @@ func (t *Tab) handle(msg tea.Msg) tea.Cmd {
 	case compared:
 		t.side.take(msg)
 	case changedMsg:
-		t.busy = false
-		if msg.err != nil {
-			t.complain(msg.err)
-		} else if msg.clear && t.broken == nil {
-			t.broken = t.list.SetTicked(nil)
-		}
-		if places := t.places; places != nil {
-			t.places = nil
-			return t.area.shell.Tell(tui.FoldersChanged{Places: places})
-		}
-		return t.Reload()
-	case tui.FoldersChanged:
+		return t.settled(msg)
+	case moved:
+		return t.side.settle(msg)
+	case repoChanged, tui.FoldersChanged:
 		if t.concerns(msg) {
 			return t.Reload()
 		}
@@ -285,8 +278,27 @@ func (t *Tab) handle(msg tea.Msg) tea.Cmd {
 	return nil
 }
 
-// concerns reports whether a change happened in the project.
-func (t *Tab) concerns(c tui.FoldersChanged) bool {
+// settled follows the end of a change.
+func (t *Tab) settled(msg changedMsg) tea.Cmd {
+	t.busy = false
+	if msg.err != nil {
+		t.complain(msg.err)
+	} else if msg.clear && t.broken == nil {
+		t.broken = t.list.SetTicked(nil)
+	}
+	if places := t.places; places != nil {
+		t.places = nil
+		return t.area.shell.Tell(tui.FoldersChanged{Places: places})
+	}
+	return t.Reload()
+}
+
+// concerns reports whether a change elsewhere happened in the project.
+func (t *Tab) concerns(msg tea.Msg) bool {
+	if msg, ok := msg.(repoChanged); ok {
+		return msg.host == t.at.Host && slices.ContainsFunc(t.repos, func(r repo) bool { return r.root == msg.root })
+	}
+	c, _ := msg.(tui.FoldersChanged)
 	for at := range c.Places {
 		if at.Host == t.at.Host && (at.Path == t.at.Path || strings.HasPrefix(at.Path, strings.TrimSuffix(t.at.Path, "/")+"/")) {
 			return true
@@ -372,10 +384,11 @@ func (t *Tab) key(msg tea.KeyPressMsg) kit.ItemID {
 }
 
 func (t *Tab) mouse(r kit.MouseResult) kit.ItemID {
-	if r.Item == sideItem {
+	if strings.HasPrefix(r.Item, rowItem) {
 		if r.WheelSteps != 0 {
-			t.side.move(r.WheelSteps * kit.WheelTextLines)
+			t.side.scroll(r.WheelSteps * kit.WheelTextLines)
 		} else {
+			t.side.click(r.Item, !t.inSide)
 			t.inSide = true
 		}
 		return ""
@@ -420,7 +433,7 @@ func (a *area) reason(err error) string {
 	for _, known := range []struct {
 		kind error
 		text kit.TextID
-	}{{git.ErrMissing, textGitMissing}, {git.ErrBlocked, textBlocked}, {trash.ErrNone, textNoTrash}} {
+	}{{git.ErrMissing, textGitMissing}, {git.ErrBlocked, textBlocked}, {git.ErrFiltered, textFiltered}, {git.ErrNoLines, textWholeOnly}, {trash.ErrNone, textNoTrash}} {
 		if errors.Is(err, known.kind) {
 			return a.text(known.text)
 		}

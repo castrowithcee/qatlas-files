@@ -78,6 +78,14 @@ const (
 	textCut         kit.TextID = "project.cut"
 	textNoBreak     kit.TextID = "project.nobreak"
 
+	textPick                kit.TextID = "project.pick"
+	textExplainStageLines   kit.TextID = "project.explain.stage.lines"
+	textExplainUnstageLines kit.TextID = "project.explain.unstage.lines"
+	textStale               kit.TextID = "project.stale"
+	textFiltered            kit.TextID = "project.refuse.filtered"
+	textWholeOnly           kit.TextID = "project.refuse.whole"
+	textNoLine              kit.TextID = "project.refuse.line"
+
 	textFormCommit    kit.TextID = "project.form.commit"
 	textFormAmend     kit.TextID = "project.form.amend"
 	textRunning       kit.TextID = "project.running"

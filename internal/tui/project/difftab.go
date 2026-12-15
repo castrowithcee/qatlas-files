@@ -3,6 +3,7 @@ package project
 import (
 	"context"
 	"path"
+	"slices"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -10,6 +11,7 @@ import (
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/git"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
 
@@ -23,9 +25,13 @@ type diffTab struct {
 	failed error
 }
 
+// reached brings the host, and the change as git sees it now where it was compared before.
 type reached struct {
 	files fsys.FS
-	err   error
+	// gone says that the change is no more.
+	gone   bool
+	change git.Change
+	err    error
 }
 
 func (a *area) openDiff(tui.Target) (tui.Tab, tea.Cmd) {
@@ -36,12 +42,23 @@ func (a *area) openDiff(tui.Target) (tui.Tab, tea.Cmd) {
 
 // load compares again.
 func (t *diffTab) load() tea.Cmd {
-	connect, ctx, host := t.area.Connect, t.ctx, t.subject.host
+	connect, ctx, s, again := t.area.Connect, t.ctx, t.subject, t.files != nil
 	return t.area.shell.For(t, func() tea.Msg {
 		ctx, stop := context.WithTimeout(ctx, readTime)
 		defer stop()
-		files, err := connect(ctx, host)
-		return reached{files, err}
+		files, err := connect(ctx, s.host)
+		out := reached{files: files, change: s.change, err: err}
+		if err != nil || !again {
+			return out
+		}
+		work, err := git.Look(ctx, files, s.root)
+		i := slices.IndexFunc(work.Changes, func(c git.Change) bool {
+			return c.Path == s.change.Path && (s.staged && c.Staged() || !s.staged && c.Open())
+		})
+		if out.err, out.gone = err, i < 0; i >= 0 {
+			out.change = work.Changes[i]
+		}
+		return out
 	})
 }
 
@@ -57,9 +74,12 @@ func (t *diffTab) Selected() (tui.Target, bool) {
 func (t *diffTab) Update(msg tea.Msg) tea.Cmd {
 	switch msg := msg.(type) {
 	case reached:
-		if t.failed = msg.err; msg.err == nil {
-			t.files, t.stale = msg.files, true
-			return t.area.shell.For(t, t.show(msg.files, t.subject))
+		return t.reach(msg)
+	case moved:
+		return t.settle(msg)
+	case repoChanged:
+		if msg.host == t.subject.host && msg.root == t.subject.root {
+			return t.load()
 		}
 	case compared:
 		t.take(msg)
@@ -69,12 +89,29 @@ func (t *diffTab) Update(msg tea.Msg) tea.Cmd {
 		t.act(msg)
 	case kit.MouseResult:
 		if msg.WheelSteps != 0 {
-			t.move(msg.WheelSteps * kit.WheelTextLines)
+			t.scroll(msg.WheelSteps * kit.WheelTextLines)
+		} else {
+			t.click(msg.Item, false)
 		}
 	case tui.LanguageChanged:
 		t.fresh = false
 	}
 	return nil
+}
+
+func (t *diffTab) reach(msg reached) tea.Cmd {
+	if t.failed = msg.err; msg.err != nil {
+		return nil
+	}
+	t.files = msg.files
+	t.subject.change = msg.change
+	if msg.gone {
+		t.clear()
+		t.shown, t.known = t.subject, true
+		return nil
+	}
+	t.stale = true
+	return t.area.shell.For(t, t.show(msg.files, t.subject))
 }
 
 func (t *diffTab) Draw(r tui.Room) (string, []kit.Target) {
@@ -87,14 +124,14 @@ func (t *diffTab) Draw(r tui.Room) (string, []kit.Target) {
 	}
 	title := t.area.text(side, t.subject.change.Path)
 	lines := []string{" " + r.Styles.Render(kit.StyleTitle, r.Styles.Truncate(kit.Escape(title), max(r.Width-2, 0))), ""}
+	targets := []kit.Target{{Rect: kit.Rect{Width: r.Width, Height: r.Height}, Zone: kit.ZoneRows}}
 	if t.failed != nil {
 		lines = append(lines, " "+strings.Join(strings.Fields(t.area.reason(t.failed)), " "))
 	} else {
-		for _, line := range t.draw(r.Styles, r.Width-2, max(r.Height-2, 0)) {
-			lines = append(lines, " "+line)
-		}
+		rows, clicks := t.draw(r.Styles, r.Width-1, max(r.Height-2, 0), true)
+		lines, targets = append(lines, rows...), kit.OffsetTargets(clicks, 0, len(lines))
 	}
-	return strings.Join(lines, "\n"), []kit.Target{{Rect: kit.Rect{Width: r.Width, Height: r.Height}, Zone: kit.ZoneRows}}
+	return strings.Join(lines, "\n"), targets
 }
 
 func (t *diffTab) Input() kit.InputFocus { return kit.InputNavigation }

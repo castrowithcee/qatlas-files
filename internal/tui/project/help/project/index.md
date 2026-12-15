@@ -22,6 +22,7 @@ screens: [project, diff]
 - {project.stage} stages the marked file and {project.unstage} takes it back. With ticked files they do that for all of these, and on a heading for everything below it.
 - {toggle} or a click on the box ticks a file.
 - Staging a file in conflict says that the conflict is resolved.
+- In a comparison, {toggle} or a click picks a line, and on the line with `@@` the whole part. {project.stage} then stages only these lines and {project.unstage} takes them back. Without a pick that is the part under the mark. The file itself stays as it is.
 - {delete} discards what is not staged in a file, after a question. What the file held goes to the trash of its host first.
 
 # Committing
