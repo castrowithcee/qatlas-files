@@ -82,10 +82,8 @@ func (s *Shell) handle(msg tea.Msg) tea.Cmd {
 				return t.tab.Update(msg.msg)
 			}
 		}
-	case *askMsg:
-		s.takeAsk(msg)
-	case withdrawMsg:
-		s.withdraw(msg.open.shown)
+	case *askMsg, withdrawMsg, formMsg:
+		s.promptMsg(msg)
 	case tea.KeyPressMsg:
 		return s.key(msg)
 	case tea.PasteMsg:
@@ -94,6 +92,21 @@ func (s *Shell) handle(msg tea.Msg) tea.Cmd {
 		return s.mouseEvent(msg)
 	}
 	return nil
+}
+
+// promptMsg takes what background work has for a prompt.
+func (s *Shell) promptMsg(msg tea.Msg) {
+	switch msg := msg.(type) {
+	case *askMsg:
+		s.takeAsk(msg)
+	case withdrawMsg:
+		s.withdraw(msg.open.shown)
+	case formMsg:
+		// The answer may come after the prompt is gone.
+		if s.over == overlay(msg.overlay) {
+			msg.overlay.SetPath(msg.result)
+		}
+	}
 }
 
 func (s *Shell) key(msg tea.KeyPressMsg) tea.Cmd {
@@ -120,10 +133,10 @@ func (s *Shell) key(msg tea.KeyPressMsg) tea.Cmd {
 
 func (s *Shell) paste(msg tea.PasteMsg) tea.Cmd {
 	if o := s.top(); o != nil {
-		if !s.tooSmall() {
-			o.paste(msg.Content)
+		if s.tooSmall() {
+			return nil
 		}
-		return nil
+		return o.paste(msg.Content)
 	}
 	return s.toTab(msg)
 }
@@ -251,7 +264,7 @@ func (s *Shell) marks() []kit.StatusMark {
 	var out []kit.StatusMark
 	if t := s.Active(); t != nil {
 		target := t.Info().Target
-		kind, host := s.text.Lookup(s.kinds[target.Kind].Name), s.hostName(target.Host)
+		kind, host := s.text.Lookup(s.kinds[target.Kind].Name), s.HostName(target.Host)
 		out = append(out, kit.StatusMark{Text: kit.Escape(host + ": " + kind), Short: []string{kit.Escape(host)}})
 	}
 	if s.newer != "" {
@@ -263,7 +276,8 @@ func (s *Shell) marks() []kit.StatusMark {
 	return out
 }
 
-func (s *Shell) hostName(host string) string {
+// HostName is the name the interface shows for a host.
+func (s *Shell) HostName(host string) string {
 	if host == "" {
 		return s.text.Lookup(textThisDevice)
 	}

@@ -150,7 +150,7 @@ func (s *Shell) requestQuit() tea.Cmd {
 	var changed []string
 	for _, t := range s.tabs {
 		if info := t.tab.Info(); info.Changed {
-			changed = append(changed, info.Title+" ("+s.hostName(info.Target.Host)+")")
+			changed = append(changed, info.Title+" ("+s.HostName(info.Target.Host)+")")
 		}
 	}
 	if len(changed) == 0 {
