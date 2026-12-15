@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"time"
 
+	tea "charm.land/bubbletea/v2"
 	"golang.org/x/term"
 
 	"github.com/castrowithcee/qatlas-files/internal/cli"
@@ -18,6 +19,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/projects"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
+	"github.com/castrowithcee/qatlas-files/internal/tui/commands"
 	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 	remote "github.com/castrowithcee/qatlas-files/internal/tui/hosts"
 	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
@@ -65,8 +67,18 @@ func openTUI(host, path string) error {
 		Newer: cli.NewerRelease(),
 		Start: tui.Target{Host: host, Path: path},
 		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: connect(hosts), View: files.FolderView, Projects: projects.Pins{Files: files}, Journal: &fileops.Journal{}}),
-			remote.Area(hosts), settings.Area(files), vaulttab.New(secrets).Area},
+			commands.Area(commands.Options{Connect: connect(hosts), Shell: shell(hosts)}), remote.Area(hosts), settings.Area(files), vaulttab.New(secrets).Area},
 	})
+}
+
+// shell returns the shell of the user in a folder of a host.
+func shell(hosts *ssh.Pool) func(context.Context, string, string) (tea.ExecCommand, error) {
+	return func(ctx context.Context, host, dir string) (tea.ExecCommand, error) {
+		if host == "" {
+			return local.Shell(dir), nil
+		}
+		return nil, fmt.Errorf("qfiles cannot open a shell on %s yet", host)
+	}
 }
 
 // connect returns the access to a host. Others than this device show no files yet.

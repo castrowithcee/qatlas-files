@@ -1,0 +1,154 @@
+// Package commands opens a shell in the shown folder and runs a command on the selected entries.
+package commands
+
+import (
+	"context"
+	"embed"
+	"errors"
+	"fmt"
+
+	tea "charm.land/bubbletea/v2"
+
+	kit "github.com/castrowithcee/qatlas-kit/tui"
+
+	"github.com/castrowithcee/qatlas-files/internal/command"
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/tui"
+)
+
+// Kind is the kind of the tab with the output of a command.
+const Kind tui.Kind = "output"
+
+const (
+	actShell kit.ActionID = "shell"
+	actRun   kit.ActionID = "command.run"
+)
+
+// maxNamed is how many of the selected entries the prompt names.
+const maxNamed = 8
+
+//go:embed help
+var helpFiles embed.FS
+
+// Options are what the area needs from the program.
+type Options struct {
+	// Connect returns the access to a host with the rights of the user who is logged in, never with those of sudo.
+	// It runs outside the event loop and may wait.
+	Connect func(ctx context.Context, host string) (fsys.FS, error)
+	// Shell returns a shell in dir on host. It runs outside the event loop and may wait for a connection.
+	Shell func(ctx context.Context, host, dir string) (tea.ExecCommand, error)
+	// Exec hands the terminal to a program; nil is tea.Exec.
+	Exec func(tea.ExecCommand, tea.ExecCallback) tea.Cmd
+}
+
+type area struct {
+	Options
+	shell *tui.Shell
+	// next is the command the tab shows that opens next.
+	next job
+}
+
+// job is a command with everything needed to run it again.
+type job struct {
+	host, dir, line, script string
+	paths                   []string
+}
+
+// Area returns the area for o.
+func Area(o Options) func(*tui.Shell) tui.Area {
+	if o.Exec == nil {
+		o.Exec = tea.Exec
+	}
+	return func(s *tui.Shell) tui.Area {
+		a := &area{Options: o, shell: s}
+		letter := func(id kit.ActionID, key string, help, explain kit.TextID) kit.Action {
+			return kit.Action{ID: id, Level: kit.LevelLetter, DefaultKeys: []string{key}, Help: help, Explain: explain}
+		}
+		again := tui.Standard(kit.ActionReload, Kind)
+		again.Help, again.Explain = textAgain, textExplainAgain
+		return tui.Area{
+			Kinds: []tui.KindSpec{{Kind: Kind, Name: textOutput, Icon: "›", Open: a.open}},
+			Actions: []tui.Action{
+				{Action: letter(actShell, "$", textShell, textExplainShell), Command: "shell", Aliases: []string{"terminal"}, Does: kit.CommandGo,
+					Priority: 7, Ready: needsFolder, Run: a.startShell},
+				{Action: letter(actRun, "!", textRun, textExplainRun), Command: "run command", Does: kit.CommandDo,
+					Priority: 7, Ready: needsFolder, Run: a.ask},
+				{Action: again, Command: "run again", Does: kit.CommandDo, Button: 5, Ready: needsEnd,
+					Run: func(t tui.Tab) tea.Cmd { return t.(*output).start() }},
+			},
+			Keys:  outputKeys(),
+			Texts: texts(),
+			Help:  tui.HelpPages(helpFiles),
+		}
+	}
+}
+
+func workplace(t tui.Tab) (tui.Workplace, bool) {
+	if w, ok := t.(tui.Worker); ok {
+		return w.Workplace()
+	}
+	return tui.Workplace{}, false
+}
+
+func needsFolder(t tui.Tab) kit.TextID {
+	if _, ok := workplace(t); !ok {
+		return textNoFolder
+	}
+	return ""
+}
+
+func needsEnd(t tui.Tab) kit.TextID {
+	if t.(*output).running() {
+		return textStillRuns
+	}
+	return ""
+}
+
+func (a *area) text(id kit.TextID, args ...any) string { return a.shell.Text().Lookup(id, args...) }
+
+// startShell hands the terminal to a shell. After it the folder is read again, since anything may have changed.
+func (a *area) startShell(t tui.Tab) tea.Cmd {
+	at, _ := workplace(t)
+	var shell tea.ExecCommand
+	var err error
+	return a.shell.Background(func() { shell, err = a.Shell(context.Background(), at.Host, at.Dir) }, func() tea.Cmd {
+		if err != nil {
+			a.shell.Notify(kit.MessageError, a.text(textNoShell, err.Error()))
+			return nil
+		}
+		return a.Exec(shell, func(err error) tea.Msg {
+			return a.shell.Background(func() {}, func() tea.Cmd {
+				if err != nil {
+					a.shell.Notify(kit.MessageError, a.text(textNoShell, err.Error()))
+				}
+				return a.shell.For(t, t.(tui.Worker).Reload())
+			})()
+		})
+	})
+}
+
+// ask asks for a command line.
+func (a *area) ask(t tui.Tab) tea.Cmd {
+	at, _ := workplace(t)
+	question, names := a.text(textAskNone, at.Dir), []string(nil)
+	if n := len(at.Selected); n > 0 {
+		question = a.text(textAsk, at.Dir, n)
+		names = at.Selected[:min(n, maxNamed)]
+		if n > maxNamed {
+			names = append(append([]string(nil), names...), fmt.Sprintf("… +%d", n-maxNamed))
+		}
+	}
+	return a.shell.AskText(tui.Prompt{Title: textRunTitle, Question: question, Details: names, Input: true, Yes: textRunYes},
+		func(line string) tea.Cmd {
+			script, err := command.Script(line)
+			switch {
+			case errors.Is(err, command.ErrEmpty):
+				return nil
+			case err != nil:
+				a.shell.Notify(kit.MessageError, a.text(textQuoted))
+				return nil
+			}
+			a.next = job{host: at.Host, dir: at.Dir, line: line, script: script, paths: at.Selected}
+			return a.shell.Open(tui.Target{Kind: Kind, Host: at.Host, Path: at.Dir}, tui.InNewTab)
+		})
+}
