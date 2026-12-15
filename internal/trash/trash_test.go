@@ -93,6 +93,9 @@ func TestNames(t *testing.T) {
 				f, dir = local.New(), path.Join(home, "work")
 			}
 			must(t, f.Mkdir(ctx, dir, 0o755))
+			// The trash keeps paths without links, and the temporary folder of macOS lies behind one.
+			dir, err := fsys.RealPath(ctx, f, dir)
+			must(t, err)
 			names := []string{"with space", "Grüße.txt", ".hidden", "-rf", `back\slash`, "new\nline", "100%", "a=b;c#d?e", "日本", strings.Repeat("x", 250) + ".txt"}
 			checkNames(t, f, dir, names)
 		})
