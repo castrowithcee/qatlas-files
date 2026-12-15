@@ -1,0 +1,126 @@
+package e2e
+
+import (
+	"bufio"
+	"os"
+	"os/exec"
+	"regexp"
+	"runtime"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// section is one part of the scenario. A section with hosts runs only on Linux, where the containers are.
+type section struct {
+	name  string
+	hosts bool
+	run   func(*testing.T, *scenario)
+}
+
+// register lists the sections in the order they run.
+var register = []section{
+	{name: "basics", run: sectionBasics},
+	{name: "hosts", hosts: true, run: sectionHosts},
+}
+
+// scenario is what the sections share.
+type scenario struct {
+	qfiles string // path of the program under test
+	hosts  *hosts // nil when no selected section needs hosts
+}
+
+// selectSections returns the named sections in register order, or all, and the names the register lacks.
+func selectSections(names []string) (selected []section, unknown []string) {
+	for _, n := range names {
+		if !slices.ContainsFunc(register, func(s section) bool { return s.name == n }) {
+			unknown = append(unknown, n)
+		}
+	}
+	for _, s := range register {
+		if len(names) == 0 || slices.Contains(names, s.name) {
+			selected = append(selected, s)
+		}
+	}
+	return selected, unknown
+}
+
+func TestScenario(t *testing.T) {
+	qfiles := os.Getenv("QFILES_E2E_BIN")
+	if qfiles == "" {
+		t.Skip("runs through e2e/run.sh")
+	}
+	selected, unknown := selectSections(strings.Fields(os.Getenv("QFILES_E2E_SECTIONS")))
+	if len(unknown) > 0 {
+		t.Fatalf("unknown sections: %q", unknown)
+	}
+	s := &scenario{qfiles: qfiles}
+	containers := runtime.GOOS == "linux"
+	if containers && slices.ContainsFunc(selected, func(s section) bool { return s.hosts }) {
+		s.hosts = startHosts(t)
+	}
+	for _, sec := range selected {
+		t.Run(sec.name, func(t *testing.T) {
+			if sec.hosts && !containers {
+				t.Skip("the hosts run only on Linux")
+			}
+			sec.run(t, s)
+		})
+	}
+}
+
+// pathRules returns the sections of each pattern in paths.txt.
+func pathRules(t *testing.T) map[string][]string {
+	t.Helper()
+	f, err := os.Open("paths.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	rules := map[string][]string{}
+	lines := bufio.NewScanner(f)
+	for lines.Scan() {
+		if fields := strings.Fields(lines.Text()); len(fields) > 0 && !strings.HasPrefix(fields[0], "#") {
+			rules[fields[0]] = fields[1:]
+		}
+	}
+	if err := lines.Err(); err != nil {
+		t.Fatal(err)
+	}
+	return rules
+}
+
+func TestPathRulesNameEverySection(t *testing.T) {
+	used := map[string]bool{}
+	for pattern, names := range pathRules(t) {
+		if _, err := regexp.CompilePOSIX(pattern); err != nil {
+			t.Error(err)
+		}
+		if _, unknown := selectSections(names); len(names) == 0 || len(unknown) > 0 {
+			t.Errorf("%s: sections %q, unknown %q", pattern, names, unknown)
+		}
+		for _, n := range names {
+			used[n] = true
+		}
+	}
+	for _, s := range register {
+		if !used[s.name] {
+			t.Errorf("no path in paths.txt runs the section %s", s.name)
+		}
+	}
+}
+
+func TestPlanSelectsSectionsOfChangedPaths(t *testing.T) {
+	for changed, want := range map[string]string{
+		"README.md\nLICENSE\n":             "",
+		"README.md\ninternal/cli/cli.go\n": "basics",
+		"e2e/hosts/Dockerfile\n":           "basics hosts",
+	} {
+		cmd := exec.Command("sh", "plan.sh")
+		cmd.Stdin = strings.NewReader(changed)
+		out, err := cmd.Output()
+		if got := strings.TrimSpace(string(out)); err != nil || got != want {
+			t.Errorf("%q: sections %q, want %q, err %v", changed, got, want, err)
+		}
+	}
+}

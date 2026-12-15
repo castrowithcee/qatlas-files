@@ -1,0 +1,10 @@
+package e2e
+
+import "testing"
+
+// sectionBasics proves that the built program runs at a terminal.
+func sectionBasics(t *testing.T, s *scenario) {
+	term := newClient(t, nil).start(t, s.qfiles, "version")
+	term.waitFor("qfiles dev")
+	term.exit(0)
+}

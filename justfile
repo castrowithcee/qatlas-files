@@ -11,6 +11,14 @@ test-fast *args:
 test filter="":
     @{{run}} sh -ec 'f=$(gofmt -l .); [ -z "$f" ] || { echo "gofmt: $f" >&2; exit 1; }; go build ./...; go vet ./...; if [ -n "$1" ]; then go test -count=1 -run "$1" ./...; else go test -count=1 ./...; fi' sh "{{filter}}"
 
+# Scenario at a pseudo-terminal and against SSH hosts in containers, for the CI. Optional section names.
+test-e2e *sections:
+    @env TEST_KIND=e2e {{run}} e2e/run.sh "$@"
+
+# Images of the SSH hosts for test-e2e; needs the internet.
+e2e-images:
+    @e2e/images.sh
+
 # Lowers the frozen size list to the current values and drops resolved entries.
 size-update:
     @{{run}} go test -count=1 -run '^TestSizeLimits$' . -update
