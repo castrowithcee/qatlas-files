@@ -53,7 +53,9 @@ type Shell struct {
 	starts  []func() tea.Cmd
 	// areaMarks are the marks of the areas for the header.
 	areaMarks []func() (kit.StatusMark, bool)
-	texts     i18n.Catalogs[kit.TextID]
+	// works are the Work of every area, some nil.
+	works []func() []string
+	texts i18n.Catalogs[kit.TextID]
 
 	prefs  uiprefs.Prefs
 	schema uiprefs.Schema
@@ -148,6 +150,7 @@ func (s *Shell) register() error {
 		if area.Mark != nil {
 			s.areaMarks = append(s.areaMarks, area.Mark)
 		}
+		s.works = append(s.works, area.Work)
 		if area.Start != nil {
 			s.starts = append(s.starts, area.Start)
 		}

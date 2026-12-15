@@ -1,0 +1,161 @@
+package fileops
+
+import (
+	"errors"
+	"path"
+
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
+)
+
+// ConflictKind says what stands in the way of what.
+type ConflictKind uint8
+
+// The kinds of conflict.
+const (
+	// FileOverFile has something that is no folder on both sides.
+	FileOverFile ConflictKind = iota
+	// FolderOverFolder can merge the two, which the choice Replace does.
+	FolderOverFolder
+	// Mixed has a folder on one side only. It cannot replace.
+	Mixed
+)
+
+// Conflict is a name at the destination that is taken.
+type Conflict struct {
+	Kind ConflictKind
+	// Host and Path are where the name is taken.
+	Host, Path string
+	// Old stands there and New would go there.
+	Old, New fsys.Info
+}
+
+// Choice decides a conflict.
+type Choice uint8
+
+// The choices.
+const (
+	// Skip leaves the new entry out.
+	Skip Choice = iota
+	// KeepBoth gives the new entry another name.
+	KeepBoth
+	// Replace puts the new file in place of the old one, or merges two folders.
+	Replace
+)
+
+// Answer is a Choice. All takes it for every further conflict of the same kind.
+type Answer struct {
+	Choice Choice
+	All    bool
+}
+
+// tries is how often the name of one entry may be taken by another program right before it goes there.
+const tries = 5
+
+// decide finds the place of it in its folder, where old has its name, nil for nothing. Without a place ok is false.
+func (r *run) decide(it *item, old *fsys.Info) (ok bool, err error) {
+	it.over = nil
+	if it.apart {
+		it.dst, err = r.freePath(it.dir, it.src, it.info.Mode.IsDir())
+		return err == nil, err
+	}
+	it.dst = path.Join(it.dir, path.Base(it.src))
+	if old == nil {
+		return true, nil
+	}
+	c := Conflict{Host: r.spec.ToHost, Path: it.dst, Old: *old, New: it.info}
+	switch {
+	case old.Mode.IsDir() && it.info.Mode.IsDir():
+		c.Kind = FolderOverFolder
+	case old.Mode.IsDir() || it.info.Mode.IsDir():
+		c.Kind = Mixed
+	}
+	choice, err := r.choose(c)
+	if err != nil {
+		return false, err
+	}
+	switch {
+	case choice == Replace && c.Kind != Mixed:
+		it.over = old
+		return true, nil
+	case choice == KeepBoth:
+		it.apart = true
+		return r.decide(it, nil)
+	}
+	return false, nil
+}
+
+func (r *run) choose(c Conflict) (Choice, error) {
+	r.asking.Lock()
+	defer r.asking.Unlock()
+	if choice, ok := r.always[c.Kind]; ok {
+		return choice, nil
+	}
+	if err := r.ctx.Err(); err != nil {
+		return Skip, err
+	}
+	a, err := r.spec.Ask(r.ctx, c)
+	if err != nil {
+		r.abort(err)
+		return Skip, err
+	}
+	if a.All {
+		r.always[c.Kind] = a.Choice
+	}
+	return a.Choice, nil
+}
+
+// freePath is a path in dir that nothing has yet, close to the name of src.
+func (r *run) freePath(dir, src string, folder bool) (string, error) {
+	for n := 2; ; n++ {
+		at := path.Join(dir, numbered(path.Base(src), n, folder))
+		old, err := r.standing(at)
+		if err != nil || old == nil {
+			return at, err
+		}
+	}
+}
+
+// standing is what has the path at the destination, nil for nothing.
+func (r *run) standing(at string) (*fsys.Info, error) {
+	info, err := r.to.Lstat(r.ctx, at)
+	switch {
+	case errors.Is(err, fsys.ErrNotExist):
+		return nil, nil
+	case err != nil:
+		return nil, err
+	}
+	return &info, nil
+}
+
+// settle finds the place of it and calls put, again where another program takes the place first. It returns false
+// where the entry stays out.
+func (r *run) settle(it *item, old *fsys.Info, put func() error) (bool, error) {
+	for n := 1; ; n++ {
+		if !it.decided {
+			if ok, err := r.decide(it, old); !ok {
+				return false, err
+			}
+			it.decided = true
+		}
+		err := put()
+		if !errors.Is(err, fsys.ErrExist) || n == tries {
+			return err == nil, err
+		}
+		it.decided = false
+		if old, err = r.standing(path.Join(it.dir, path.Base(it.src))); err != nil {
+			return false, err
+		}
+	}
+}
+
+// unchanged makes sure that what it goes over is still what the person decided about.
+func (r *run) unchanged(it *item) error {
+	now, err := r.to.Lstat(r.ctx, it.dst)
+	if err != nil {
+		return err
+	}
+	if now.Mode.Type() != it.over.Mode.Type() || !now.Version().Same(it.over.Version()) {
+		return &fsys.Error{Op: fsys.OpRename, Path: it.dst, Kind: fsys.ErrExist}
+	}
+	return nil
+}

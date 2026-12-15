@@ -16,6 +16,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/git"
 	"github.com/castrowithcee/qatlas-files/internal/projects"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
+	"github.com/castrowithcee/qatlas-files/internal/tui/fileinfo"
 )
 
 const (
@@ -180,7 +181,7 @@ func (p *pane) showPin(msg projectSeen) tea.Cmd {
 	}
 	fields := []kit.FormField{
 		{ID: fieldProject, Kind: kit.FieldText, Label: textProjectName, Value: kit.FormValue{Text: name}},
-		{ID: fieldRoot, Kind: kit.FieldReadOnly, Label: textKindFolder, Value: kit.FormValue{Text: kit.Escape(msg.root)}},
+		{ID: fieldRoot, Kind: kit.FieldReadOnly, Label: fileinfo.TextFolder, Value: kit.FormValue{Text: kit.Escape(msg.root)}},
 	}
 	for i, repo := range msg.repos {
 		rel := strings.TrimPrefix(strings.TrimPrefix(repo, msg.root), "/")

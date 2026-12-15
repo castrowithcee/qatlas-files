@@ -1,0 +1,181 @@
+package folder_test
+
+import (
+	"context"
+	"io"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/castrowithcee/qatlas-files/internal/fileops"
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
+	"github.com/castrowithcee/qatlas-files/internal/tui"
+)
+
+func read(t *testing.T, f *memfs.FS, name string) string {
+	t.Helper()
+	h, err := f.Open(context.Background(), name)
+	must(t, err)
+	info, err := h.Stat(context.Background())
+	must(t, err)
+	text, err := io.ReadAll(io.NewSectionReader(fsys.ReaderAt(context.Background(), h), 0, info.Size))
+	must(t, err)
+	return string(text)
+}
+
+// sideBySide shows /srv/data of this device beside /srv/logs of web1.
+func sideBySide(t *testing.T, h hosts, width int) screen {
+	t.Helper()
+	s := start(t, h, width, 30, tui.Target{Host: "web1", Path: "/srv/logs"})
+	s.Press("w", "tab", "g", "end")
+	for range len("web1:/srv/logs/") {
+		s.Press("backspace")
+	}
+	s.Type("/srv/data")
+	s.Press("enter")
+	s.Has("app.conf", "syslog")
+	return s
+}
+
+func TestCopyAndMoveOver(t *testing.T) {
+	device, web := host(t), host(t)
+	s := sideBySide(t, hosts{"": device, "web1": web}, 120)
+	s.Press("down", "space", "down", "space", ">")
+	s.WaitFor("Done: copy 2 entries to web1:/srv/logs")
+	if n := strings.Count(s.Text(), "backup.sh"); n != 2 {
+		t.Errorf("%d folders show the file:\n%s", n, s.Text())
+	}
+	s.Lacks("[x]   ", "2 selected", "jobs: ")
+	if read(t, web, "/srv/logs/app.conf") != read(t, device, "/srv/data/app.conf") {
+		t.Error("the copy differs")
+	}
+
+	s.Press("down", "f6")
+	s.WaitFor("Done: move locked.txt to web1:/srv/logs")
+	if n := strings.Count(s.Text(), "locked.txt"); n != 2 { // in the message and at the destination
+		t.Errorf("the screen names it %d times:\n%s", n, s.Text())
+	}
+	if r, _ := s.journal.Last(); r.Kind != fileops.Move || r.Host != "web1" || r.Entries[0].From != "/srv/data/locked.txt" {
+		t.Errorf("got %+v", r)
+	}
+}
+
+func TestCopyAndPaste(t *testing.T) {
+	device := host(t)
+	s := start(t, hosts{"": device}, 100, 30, data)
+	s.Press("I")
+	s.Has("Nothing is remembered.")
+	s.Press("f6")
+	s.Has("There is no other folder.")
+	s.Press("down", "c")
+	s.Has("app.conf: I copies it into another folder.")
+	s.Press("I")
+	s.WaitFor("Done: copy app.conf to /srv/data")
+	s.Has("app (2).conf")
+
+	s.Press("M")
+	s.Has("I moves it into another folder.")
+	s.Press("home", "t")
+	s.Has("old.tar")
+	s.Press("I")
+	s.WaitFor("Done: move app.conf to /srv/data/archive")
+	s.Has("app.conf", "old.tar")
+	s.Press("I")
+	s.Has("Nothing is remembered.")
+	s.Press("ctrl+pgup")
+	s.Lacks("  app.conf")
+}
+
+func TestGoldenConflicts(t *testing.T) {
+	device, web := host(t), host(t)
+	for _, name := range []string{"app.conf", "backup.sh", "locked.txt"} {
+		must(t, web.Create(t.Context(), "/srv/logs/"+name, 0o644, strings.NewReader("old")))
+		must(t, web.SetModTime(t.Context(), "/srv/logs/"+name, when.AddDate(0, -1, 0)))
+	}
+	must(t, web.Mkdir(t.Context(), "/srv/logs/archive", 0o755))
+	must(t, web.SetModTime(t.Context(), "/srv/logs/archive", when))
+	s := sideBySide(t, hosts{"": device, "web1": web}, 80)
+	s.Press("space", ">")
+	s.WaitFor("The folder archive is there already.")
+	s.Golden("conflict-folder-80-en")
+	s.Wait(time.Second) // a question that comes up by itself takes no key at once
+	s.Press("m")
+	s.WaitFor("Done: copy archive")
+	s.Press("X", "down", "space", "down", "space", "down", "space", "L", ">")
+	s.WaitFor("gibt es dort schon.")
+	s.Has("app.conf gibt")
+	s.Golden("conflict-file-80-de")
+	s.Wait(time.Second)
+	s.Press("r")
+	s.WaitFor("backup.sh gibt es dort schon.")
+	s.Wait(time.Second)
+	s.Press("a", "o")
+	s.WaitFor("Fertig: Kopiere 3 Einträge")
+	if read(t, web, "/srv/logs/app.conf") != "old" || len(read(t, web, "/srv/logs/app (2).conf")) != 1300 || len(read(t, web, "/srv/logs/locked.txt")) != 12 {
+		t.Error("the answers did not count")
+	}
+
+	s.Press("L", "home", ">")
+	s.WaitFor("The folder archive is there already.")
+	s.Wait(time.Second)
+	s.Press("esc")
+	s.WaitFor("Stopped: copy archive")
+}
+
+// TestWorkWhileAJobRuns holds a copy up and uses the interface meanwhile.
+func TestWorkWhileAJobRuns(t *testing.T) {
+	device, web := host(t), host(t)
+	hold := make(chan struct{})
+	web.Before = func(ctx context.Context, op fsys.Op, _ string) error {
+		if op == fsys.OpCreate {
+			select {
+			case <-hold:
+			case <-ctx.Done():
+			}
+		}
+		return nil
+	}
+	s := sideBySide(t, hosts{"": device, "web1": web}, 100)
+	s.Press("down", ">")
+	s.WaitFor("jobs: 1, 0%")
+	s.Press("home", "enter")
+	s.Has("old.tar")
+	s.Press("t", "g")
+	s.Has("Go to path")
+	s.Press("esc", "q")
+	s.Has("Jobs are still running.", "copy app.conf to web1:/srv/logs")
+	s.Press("esc")
+	if s.Quit {
+		t.Fatal("qfiles quit without a yes")
+	}
+	s.Click("jobs: 1")
+	s.Has("running", "0 of 1 files, 0 B of 1.3 KiB", "/srv/data/app.conf")
+	s.Press("x")
+	s.WaitFor("Stopped: copy app.conf")
+	close(hold)
+	s.Press("a")
+	s.WaitFor("Done: copy app.conf")
+	s.Press("q")
+	if !s.Quit {
+		t.Error("qfiles still asks")
+	}
+}
+
+func TestFailedJobStaysInTheHeader(t *testing.T) {
+	web := host(t)
+	web.Before = func(_ context.Context, op fsys.Op, _ string) error {
+		if op == fsys.OpCreate {
+			return fsys.ErrPermission
+		}
+		return nil
+	}
+	s := sideBySide(t, hosts{"": host(t), "web1": web}, 100)
+	s.Press("down", ">")
+	s.WaitFor("Not complete: copy app.conf to web1:/srv/logs. J shows why.")
+	s.Press("home")
+	s.Click("job failed")
+	s.Has("/srv/data/app.conf: You have no permission for this.")
+	s.Press("ctrl+]")
+	s.Lacks("job failed")
+}

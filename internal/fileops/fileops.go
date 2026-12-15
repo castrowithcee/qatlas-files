@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"path"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -19,6 +20,8 @@ type Kind string
 const (
 	Create Kind = "create"
 	Rename Kind = "rename"
+	Copy   Kind = "copy"
+	Move   Kind = "move"
 )
 
 // Record is one finished operation with what it takes to undo it.
@@ -28,9 +31,14 @@ type Record struct {
 	When time.Time
 	// From is the path before a Rename.
 	From string
-	// Entries are what the operation left behind: every new entry of a Create, the outermost first, or the one
-	// entry of a Rename under its new path.
+	// FromHost is where the entries of a Copy or Move came from; they are on Host now.
+	FromHost string
+	// Entries are what the operation left behind: every new entry of a Create, Copy or Move, a folder before what is
+	// in it, or the one entry of a Rename under its new path. A folder that moved as a whole is one entry.
 	Entries []Entry
+
+	// id is the number of the Transfer, which keeps one record over all its runs.
+	id int
 }
 
 // Entry is a path and its state right after the operation. Who undoes the operation compares it with the state
@@ -38,6 +46,12 @@ type Record struct {
 type Entry struct {
 	Path  string
 	State fsys.Info
+	// From is the path on FromHost a Copy or Move took the entry from. FromStays says that it is still there, as after
+	// a Copy and after a Move that could not end.
+	From      string
+	FromStays bool
+	// Replaced says that the entry took the place of a file, which is gone.
+	Replaced bool
 }
 
 // maxRecords is how many operations a Journal keeps.
@@ -47,6 +61,7 @@ const maxRecords = 100
 type Journal struct {
 	mu      sync.Mutex
 	records []Record
+	lastID  int
 }
 
 // Last is the newest operation.
@@ -63,10 +78,21 @@ func (j *Journal) add(r Record) {
 	j.mu.Lock()
 	defer j.mu.Unlock()
 	r.When = time.Now()
+	if i := slices.IndexFunc(j.records, func(old Record) bool { return r.id != 0 && old.id == r.id }); i >= 0 {
+		j.records = slices.Delete(j.records, i, i+1)
+	}
 	j.records = append(j.records, r)
 	if len(j.records) > maxRecords {
 		j.records = append([]Record(nil), j.records[1:]...)
 	}
+}
+
+// newID returns a number for a Transfer.
+func (j *Journal) newID() int {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	j.lastID++
+	return j.lastID
 }
 
 // Host is where operations run and the journal they go to.

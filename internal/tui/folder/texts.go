@@ -5,6 +5,8 @@ import (
 
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
+
+	"github.com/castrowithcee/qatlas-files/internal/tui/viewer"
 )
 
 const (
@@ -12,11 +14,7 @@ const (
 	textOpening       kit.TextID = "folder.opening"
 	textFailed        kit.TextID = "folder.failed"
 	textStopped       kit.TextID = "folder.stopped"
-	textDenied        kit.TextID = "folder.denied"
-	textMissing       kit.TextID = "folder.missing"
-	textDisconnected  kit.TextID = "folder.disconnected"
 	textNoSearch      kit.TextID = "folder.nosearch"
-	textNoViewer      kit.TextID = "folder.noviewer"
 	textNoBack        kit.TextID = "folder.noback"
 	textNoForward     kit.TextID = "folder.noforward"
 	textNoParent      kit.TextID = "folder.noparent"
@@ -24,14 +22,6 @@ const (
 	textPicked        kit.TextID = "folder.picked"
 	textPickedFolders kit.TextID = "folder.pickedfolders"
 	textDestination   kit.TextID = "folder.destination"
-	textReadOnly      kit.TextID = "folder.readonly"
-
-	textKind        kit.TextID = "folder.kind"
-	textKindFolder  kit.TextID = "folder.kind.folder"
-	textKindLink    kit.TextID = "folder.kind.link"
-	textKindFile    kit.TextID = "folder.kind.file"
-	textKindSpecial kit.TextID = "folder.kind.special"
-	textTarget      kit.TextID = "folder.target"
 
 	textGoTitle  kit.TextID = "folder.go.title"
 	textGoYes    kit.TextID = "folder.go.yes"
@@ -64,9 +54,14 @@ const (
 
 func texts() i18n.Catalogs[kit.TextID] {
 	en, de := english(), german()
+	about := viewer.Texts()
+	maps.Copy(en, about[i18n.English])
+	maps.Copy(de, about[i18n.German])
 	maps.Copy(en, projectEnglish())
 	maps.Copy(de, projectGerman())
 	maps.Copy(en, changeEnglish())
+	maps.Copy(en, transferEnglish())
+	maps.Copy(de, transferGerman())
 	maps.Copy(de, changeGerman())
 	return i18n.Catalogs[kit.TextID]{i18n.English: en, i18n.German: de}
 }
@@ -77,11 +72,7 @@ func english() map[kit.TextID]string {
 		textOpening:       "Opening %s…",
 		textFailed:        "Could not open this place: %s {reload} tries again.",
 		textStopped:       "Stopped.",
-		textDenied:        "You have no permission for this.",
-		textMissing:       "It does not exist.",
-		textDisconnected:  "The connection to the host is lost.",
 		textNoSearch:      "qfiles cannot search below a folder yet.",
-		textNoViewer:      "qfiles cannot show the content of files yet.",
 		textNoBack:        "There is no folder to go back to.",
 		textNoForward:     "There is no folder to go forward to.",
 		textNoParent:      "There is no folder above this one.",
@@ -89,14 +80,6 @@ func english() map[kit.TextID]string {
 		textPicked:        "%d selected, %s",
 		textPickedFolders: "without the content of folders (%d)",
 		textDestination:   "Copies and moves go here",
-		textReadOnly:      "read-only",
-
-		textKind:        "Kind",
-		textKindFolder:  "folder",
-		textKindLink:    "link",
-		textKindFile:    "file",
-		textKindSpecial: "device, pipe or socket",
-		textTarget:      "Leads to",
 
 		textGoTitle:  "Go to path",
 		textGoYes:    "open",
@@ -134,11 +117,7 @@ func german() map[kit.TextID]string {
 		textOpening:       "Öffnet %s…",
 		textFailed:        "Der Ort ließ sich nicht öffnen: %s {reload} versucht es noch einmal.",
 		textStopped:       "Abgebrochen.",
-		textDenied:        "Dir fehlt dafür das Recht.",
-		textMissing:       "Das gibt es nicht.",
-		textDisconnected:  "Die Verbindung zum Host ist unterbrochen.",
 		textNoSearch:      "qfiles kann noch nicht unter einem Ordner suchen.",
-		textNoViewer:      "qfiles kann den Inhalt von Dateien noch nicht zeigen.",
 		textNoBack:        "Es gibt keinen Ordner, zu dem es zurück geht.",
 		textNoForward:     "Es gibt keinen Ordner, zu dem es vorwärts geht.",
 		textNoParent:      "Über diesem Ordner liegt keiner.",
@@ -146,14 +125,6 @@ func german() map[kit.TextID]string {
 		textPicked:        "%d ausgewählt, %s",
 		textPickedFolders: "ohne den Inhalt von Ordnern (%d)",
 		textDestination:   "Ziel für Kopieren und Verschieben",
-		textReadOnly:      "schreibgeschützt",
-
-		textKind:        "Art",
-		textKindFolder:  "Ordner",
-		textKindLink:    "Link",
-		textKindFile:    "Datei",
-		textKindSpecial: "Gerät, Pipe oder Socket",
-		textTarget:      "Führt zu",
 
 		textGoTitle:  "Pfad öffnen",
 		textGoYes:    "Öffnen",

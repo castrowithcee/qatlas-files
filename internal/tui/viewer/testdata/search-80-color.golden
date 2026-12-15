@@ -1,0 +1,20 @@
+[1;34mqfiles[m                                                         [90mthis device: file[m
+  [44m [m[44m≡ [m[1;44mapp.yaml[m[44m × [m [90m ▾ [m                                                            
+[90m────────────────────────────────────────────────────────────────────────────────[m
+         [1;34m R [m[7m reload [m [1;34m i [m[7m info [m [1;34m w [m[7m wrap lines [m [1;34m x [m[7m bytes [m [1;34m F [m[7m follow [m [1;34m g [m[7m go to [m
+ [1mthis device /app.yaml[m                                                          
+                                                                                
+[90m  1  [m[90m# Where the service listens.[m                                               
+[90m  2  [m[34mlisten[m:                                                                    
+[90m  3  [m  [34mhost[m: [32m"127.0.0.1"[m                                                        
+[90m  4  [m  [34mport[m: [36m8080[m                                                               
+[90m  5  [m[34mpaths[m: [/[1;7msrv[m/data, /[1;34msrv[m/logs] [90m# a comment at the end of a line that goes on[m
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+ [90myaml   186 B   100 %[m                                                           
+[1;34m/[m [90msearch[m  [1;34m:[m [90mcommands[m  [1;34mk[m [90mactions[m  [1;34m?[m [90mhelp[m  [1;34mq[m [90mquit[m  [1;34mt[m [90mnew tab[m  [1;34mctrl+][m [90mclose tab[m    

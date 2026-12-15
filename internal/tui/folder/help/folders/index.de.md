@@ -4,7 +4,7 @@ keywords: [Git, Projekt, Branch, Anheften, Dateien, Spalten, Sortieren, Auswahl,
 ---
 # Bewegen
 
-- {enter} oder ein zweiter Klick öffnet den markierten Ordner. {folder.parent} geht in den Ordner darüber, ebenso ein Klick auf den Pfad.
+- {enter} oder ein zweiter Klick öffnet den markierten Ordner oder die markierte Datei. {folder.parent} geht in den Ordner darüber, ebenso ein Klick auf den Pfad.
 - {folder.back} und {folder.forward} gehen durch die besuchten Ordner.
 - {folder.go} fragt nach einem Pfad. `host:/pfad` öffnet einen Ordner auf einem anderen Host.
 - {back} bricht das Laden eines Ordners ab und {reload} liest ihn noch einmal.
@@ -36,8 +36,16 @@ keywords: [Git, Projekt, Branch, Anheften, Dateien, Spalten, Sortieren, Auswahl,
 - {rename} benennt den markierten Eintrag um. Der erste getippte Text ersetzt den Namen bis zur Endung.
 - Vorhandenes wird nie ersetzt.
 
+# Kopieren und verschieben
+
+- {folder.copy.over} kopiert die ausgewählten Einträge in den anderen Ordner, {folder.move.over} verschiebt sie dorthin. Ohne Auswahl gilt der markierte Eintrag.
+- {copy} merkt Einträge zum Kopieren und {folder.cut} zum Verschieben. {folder.paste} bringt sie dann in den Ordner, in dem du bist, auch in einem anderen Tab oder auf einem anderen Host.
+- Ist ein Name belegt, fragt qfiles, ob es den Eintrag auslässt, umbenennt, den vorhandenen ersetzt oder zwei Ordner zusammenführt.
+- Links bleiben Links. Rechte und Zeiten bleiben erhalten, der Besitzer nur, wo du ihn setzen darfst.
+- Alles läuft im Hintergrund. Der Tab mit den Jobs zeigt, wie weit es ist.
+
 # Zwei Ordner
 
 - {folder.split} zeigt einen zweiten Ordner neben dem ersten. {next} oder ein Klick wechselt zum anderen.
 - Jeder kann auf einem eigenen Host liegen. Der andere Ordner ist das Ziel für Kopieren und Verschieben.
-- {folder.preview} blendet die Vorschau ein oder aus. Sie braucht ein breites Terminal.
+- {folder.preview} blendet die Vorschau mit dem Anfang des markierten Eintrags ein oder aus. Sie braucht ein breites Terminal.
