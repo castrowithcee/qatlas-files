@@ -42,7 +42,7 @@ func (t *Tab) Draw(r tui.Room) (string, []kit.Target) {
 		return view, targets
 	}
 	rest := r.Width - width - 2
-	side := t.drawSide(r.Styles, rest, r.Height)
+	side, more := t.drawSide(r.Styles, rest, r.Height)
 	rows, list := make([]string, r.Height), strings.Split(view, "\n")
 	line := "│"
 	if r.Styles.Charset() == kit.CharsetASCII {
@@ -62,7 +62,7 @@ func (t *Tab) Draw(r tui.Room) (string, []kit.Target) {
 		}
 		rows[i] = kit.Pad(kit.Clip(left, width), width) + r.Styles.Render(style, line) + " " + right
 	}
-	return strings.Join(rows, "\n"), append(targets, kit.Target{Rect: kit.Rect{X: width + 1, Width: rest + 1, Height: r.Height}, Zone: kit.ZoneRows, Item: sideItem})
+	return strings.Join(rows, "\n"), append(targets, kit.OffsetTargets(more, width+2, 0)...)
 }
 
 // say is what stands in place of the list.
@@ -79,19 +79,19 @@ func (t *Tab) say() string {
 }
 
 // drawSide shows the marked file, or why git says nothing about the marked repository.
-func (t *Tab) drawSide(styles kit.Styles, width, height int) []string {
+func (t *Tab) drawSide(styles kit.Styles, width, height int) ([]string, []kit.Target) {
 	if _, ok := t.marked(); ok {
-		return t.side.draw(styles, width, height)
+		return t.side.draw(styles, width, height, t.inSide)
 	}
 	r, ok := t.repo()
 	if !ok || r.err == nil {
-		return nil
+		return nil, nil
 	}
 	lines := fileinfo.Wrap(t.area.reason(r.err), width)
 	for i := range lines {
 		lines[i] = styles.Render(kit.StyleHint, lines[i])
 	}
-	return lines[:min(len(lines), height)]
+	return lines[:min(len(lines), height)], nil
 }
 
 func (f *form) draw(r tui.Room) (string, []kit.Target) {

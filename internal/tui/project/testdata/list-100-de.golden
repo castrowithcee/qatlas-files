@@ -2,15 +2,15 @@ qfiles                                                                         d
   [◆ shop ×]  ▾                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
              [ : Befehle ] [ t Neuer Tab ] [ R Neu laden ] [ e Öffnen ] [ K Commit ] [ s Vormerken ]
-          DATEI                         │ @@ -1,7 +1,7 @@                                           
-          ──────────────────────────────│  1  1  package main                                       
-    shop  main  kein Remote-Branch      │  2  2                                                     
-  ▾ vorgemerkt: 1                       │  3  3  // answer is known.                                
-      [ ] R new name.txt                │  4    -const answer = 41                                  
-  ▾ geändert: 2                         │     4 +const answer = 42                                  
->     [ ] M main.go                     │  5  5                                                     
-      [ ] D notes.md                    │  6  6  func main() {                                      
-  ▾ neu: 1                              │  7  7      println(answer)                                
+          DATEI                         │  @@ -1,7 +1,7 @@                                          
+          ──────────────────────────────│   1  1   package main                                     
+    shop  main  kein Remote-Branch      │   2  2                                                    
+  ▾ vorgemerkt: 1                       │   3  3   // answer is known.                              
+      [ ] R new name.txt                │   4     -const answer = 41                                
+  ▾ geändert: 2                         │      4  +const answer = 42                                
+>     [ ] M main.go                     │   5  5                                                    
+      [ ] D notes.md                    │   6  6   func main() {                                    
+  ▾ neu: 1                              │   7  7       println(answer)                              
       [ ] + todo.txt                    │                                                           
     tool  main  noch kein Commit  nicht…│                                                           
                                         │                                                           

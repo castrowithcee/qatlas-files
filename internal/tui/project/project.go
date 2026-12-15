@@ -105,7 +105,7 @@ func (a *area) actions() []tui.Action {
 	again := reload
 	again.Pages, again.Ready = []string{string(KindDiff)}, nil
 	again.Run = func(t tui.Tab) tea.Cmd { return t.(*diffTab).load() }
-	return []tui.Action{
+	return append(a.lineActions(), []tui.Action{
 		{Action: letter(ActOpen, "G", textOpen, textExplainOpen), Command: "project changes", Aliases: []string{"git status", "git"}, Does: kit.CommandGo,
 			Priority: 3, Ready: needsFolder, Run: a.openAround},
 		on(letter(actStage, "s", textStage, textExplainStage), "stage", 9, 1, canStage, (*Tab).stage),
@@ -116,7 +116,7 @@ func (a *area) actions() []tui.Action {
 		on(standard(kit.ActionSave, textCommitYes, textExplainCommitYes), "commit now", 9, 1, canSave, (*Tab).commit),
 		on(standard(kit.ActionEdit, textEdit, textExplainEdit), "open changed file", 6, 2, canEdit, (*Tab).edit),
 		reload, again,
-	}
+	}...)
 }
 
 func needsFolder(t tui.Tab) kit.TextID {

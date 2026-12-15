@@ -1,6 +1,7 @@
 package project
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"maps"
@@ -47,17 +48,31 @@ func (t *Tab) picked(fits func(entry) bool) []entry {
 func (e entry) toStage() bool   { return e.side != staged }
 func (e entry) toUnstage() bool { return e.side == staged }
 
-func canStage(t *Tab) kit.TextID { return t.needs(entry.toStage, textNothingToStage) }
+func canStage(t *Tab) kit.TextID {
+	if t.inSide {
+		return cmp.Or(t.idle(), t.side.canMove(false))
+	}
+	return t.needs(entry.toStage, textNothingToStage)
+}
 
 func canUnstage(t *Tab) kit.TextID {
+	if t.inSide {
+		return cmp.Or(t.idle(), t.side.canMove(true))
+	}
 	return t.needs(entry.toUnstage, textNothingStaged)
 }
 
 func (t *Tab) stage() tea.Cmd {
+	if t.inSide {
+		return t.area.shell.For(t, t.side.moveLines(t.files))
+	}
 	return t.change(t.batch(entry.toStage), git.Stage)
 }
 
 func (t *Tab) unstage() tea.Cmd {
+	if t.inSide {
+		return t.area.shell.For(t, t.side.moveLines(t.files))
+	}
 	return t.change(t.batch(entry.toUnstage), git.Unstage)
 }
 

@@ -1,0 +1,30 @@
+qfiles                                                                                           dieses Gerät: Vergleich
+   ◆ shop ×  [± notes.md ×]  ▾                                                                                          
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                           [ : Befehle ] [ t Neuer Tab ] [ R Neu laden ] [ s Vormerken ]
+ Nicht vorgemerkt: notes.md                                                                                             
+                                                                                                                        
+ @@ -1,5 +1,6 @@                                                                                                        
+  1   line a                                                 1   line a                                                 
+  2  -line b                                                 2  +line B                                                 
+>                                                            3 *+line B2                                                
+  3   line c                                                 4   line c                                                 
+  4   line d                                                 5   line d                                                 
+  5   line e                                                 6   line e                                                 
+ @@ -15,6 +16,6 @@ line n                                                                                               
+ 15   line o                                                16   line o                                                 
+ 16   line p                                                17   line p                                                 
+ 17   line q                                                18   line q                                                 
+ 18  -line r                                                19  +line R                                                 
+ 19   line s                                                20   line s                                                 
+ 20   line t                                                21   line t                                                 
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+space Zeile auswählen  k Aktionen  ? Hilfe  q Beenden  ctrl+] Tab schließen  F3 alle Tabs  ctrl+pgup voriger Tab        
