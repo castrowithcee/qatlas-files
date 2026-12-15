@@ -9,6 +9,7 @@ import (
 	"golang.org/x/term"
 
 	"github.com/castrowithcee/qatlas-files/internal/cli"
+	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
@@ -49,7 +50,7 @@ func openTUI(host, path string) error {
 		Root:  os.Geteuid() == 0,
 		Newer: cli.NewerRelease(),
 		Start: tui.Target{Host: host, Path: path},
-		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: connect(hosts), View: files.FolderView}),
+		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: connect(hosts), View: files.FolderView, Journal: &fileops.Journal{}}),
 			remote.Area(hosts), settings.Area(files)},
 	})
 }

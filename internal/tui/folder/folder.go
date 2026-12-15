@@ -10,6 +10,7 @@ import (
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
@@ -28,6 +29,8 @@ type Options struct {
 	Connect func(ctx context.Context, host string) (fsys.FS, error)
 	// View keeps how folders show.
 	View *store.File[store.FolderView]
+	// Journal takes every change, so that it can be undone.
+	Journal *fileops.Journal
 }
 
 // The actions of a folder, beside kit.ActionReload and the keys of the frame.
@@ -57,7 +60,7 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: "▤", Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
 				return newTab(s, o, fsys.Location{Host: t.Host, Path: t.Path})
 			}}},
-			Actions: actions(),
+			Actions: append(actions(), changeActions()...),
 			Keys: []kit.Action{secondWay(actParent2, actParent, textParent, "backspace"), secondWay(actBack2, actBack, textBack, "alt+left"),
 				secondWay(actForward2, actForward, textForward, "alt+right")},
 			Texts: texts(),

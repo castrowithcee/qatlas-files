@@ -1,6 +1,8 @@
 package folder
 
 import (
+	"maps"
+
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 )
@@ -61,7 +63,10 @@ const (
 )
 
 func texts() i18n.Catalogs[kit.TextID] {
-	return i18n.Catalogs[kit.TextID]{i18n.English: english(), i18n.German: german()}
+	en, de := english(), german()
+	maps.Copy(en, changeEnglish())
+	maps.Copy(de, changeGerman())
+	return i18n.Catalogs[kit.TextID]{i18n.English: en, i18n.German: de}
 }
 
 func english() map[kit.TextID]string {
