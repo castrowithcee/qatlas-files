@@ -1,11 +1,13 @@
 package tui
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"maps"
 	"slices"
+	"sync/atomic"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -40,7 +42,7 @@ type Terminal struct {
 }
 
 // Shell is the frame around the tabs: it holds the tabs, the actions and the prompts, and the areas reach all of
-// them through it. Except for Ask and Refresh, its methods belong to the event loop.
+// them through it. Except for Ask, Post and Text, its methods belong to the event loop.
 type Shell struct {
 	opts    Options
 	term    Terminal
@@ -49,7 +51,9 @@ type Shell struct {
 	actions *actionSet
 	help    helpSet
 	starts  []func() tea.Cmd
-	texts   i18n.Catalogs[kit.TextID]
+	// areaMarks are the marks of the areas for the header.
+	areaMarks []func() (kit.StatusMark, bool)
+	texts     i18n.Catalogs[kit.TextID]
 
 	prefs  uiprefs.Prefs
 	schema uiprefs.Schema
@@ -60,7 +64,9 @@ type Shell struct {
 
 	keys *kit.Keymap
 	text kit.Translator
-	docs *kit.DocTabs
+	// shared is text for other goroutines.
+	shared atomic.Pointer[kit.Translator]
+	docs   *kit.DocTabs
 
 	tabs   []openTab
 	active kit.DocTabID
@@ -135,11 +141,12 @@ func (s *Shell) register() error {
 			}
 		}
 		table = append(table, area.Keys...)
-		if area.Hosts != nil {
-			s.hosts = area.Hosts
-		}
+		s.hosts = cmp.Or(s.hosts, area.Hosts)
 		if area.Help != nil {
 			s.help = append(s.help, area.Help)
+		}
+		if area.Mark != nil {
+			s.areaMarks = append(s.areaMarks, area.Mark)
 		}
 		if area.Start != nil {
 			s.starts = append(s.starts, area.Start)
@@ -178,14 +185,15 @@ func (s *Shell) setTexts() error {
 		return err
 	}
 	s.text, s.docs = text, docs
+	s.shared.Store(&text)
 	return nil
 }
 
 // Hosts knows the connections to remote hosts. It is nil where no area brings it.
 func (s *Shell) Hosts() Hosts { return s.hosts }
 
-// Text returns the texts of the language in force.
-func (s *Shell) Text() kit.Translator { return s.text }
+// Text returns the texts of the language in force. Any goroutine may call it.
+func (s *Shell) Text() kit.Translator { return *s.shared.Load() }
 
 // Keys returns the keys that act in tabs of kind k.
 func (s *Shell) Keys(k Kind) *kit.Keymap { return s.keys.Page(string(k)) }
@@ -219,6 +227,8 @@ func (s *Shell) For(t Tab, cmd tea.Cmd) tea.Cmd {
 		switch msg := cmd().(type) {
 		case nil:
 			return nil
+		case thenMsg:
+			return msg
 		case tabMsg:
 			return msg // it is wrapped already
 		case tea.BatchMsg:
@@ -232,11 +242,19 @@ func (s *Shell) For(t Tab, cmd tea.Cmd) tea.Cmd {
 	}
 }
 
-// refreshMsg does nothing but draw the screen again, as every message does.
-type refreshMsg struct{}
+// thenMsg is work for the event loop.
+type thenMsg func() tea.Cmd
 
-// Refresh draws the screen again after something changed in the background. Any goroutine may call it.
-func (s *Shell) Refresh() { s.send(refreshMsg{}) }
+// Background returns a command that runs work outside the event loop and then on it.
+func (s *Shell) Background(work func(), then func() tea.Cmd) tea.Cmd {
+	return func() tea.Msg {
+		work()
+		return thenMsg(then)
+	}
+}
+
+// Post runs f on the event loop. Background work calls it, never the event loop itself.
+func (s *Shell) Post(f func() tea.Cmd) { s.send(thenMsg(f)) }
 
 // toTab hands msg to the active tab.
 func (s *Shell) toTab(msg tea.Msg) tea.Cmd {

@@ -42,6 +42,8 @@ type Area struct {
 	Keys []kit.Action
 	// Hosts knows the connections to remote hosts. One area brings it, the others leave it nil.
 	Hosts Hosts
+	// Mark, where not nil, stands in the header of every tab while it returns true.
+	Mark func() (kit.StatusMark, bool)
 	// Texts are English and German.
 	Texts i18n.Catalogs[kit.TextID]
 	// Help holds one folder of Markdown pages per topic, as HelpPages returns it; nil for none.

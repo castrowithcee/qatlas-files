@@ -40,7 +40,7 @@ type Connections interface {
 func Area(conns Connections) func(*tui.Shell) tui.Area {
 	return func(s *tui.Shell) tui.Area {
 		l := &link{shell: s, conns: conns}
-		conns.Attach(l.ask, func(string) { s.Refresh() })
+		conns.Attach(l.ask, func(string) { s.Post(func() tea.Cmd { return nil }) })
 		other := tui.Standard(kit.ActionNew, Kind)
 		other.Help, other.Explain = textKeyOther, textExplainOther
 		reload := tui.Standard(kit.ActionReload, Kind)

@@ -31,6 +31,8 @@ type Prompt struct {
 	Yes kit.TextID
 	// Danger marks a yes that destroys something.
 	Danger bool
+	// While, where not nil, takes the prompt off the screen as a no once it returns false.
+	While func() bool
 
 	// urgent puts the prompt before those that wait.
 	urgent bool
@@ -48,6 +50,7 @@ type ask struct {
 	// sudden marks a prompt that came up by itself, and quiet is since when the person has pressed no key under it.
 	sudden bool
 	quiet  time.Time
+	while  func() bool
 }
 
 // settle is how long a prompt that came up by itself ignores keys and clicks after it appeared and after every
@@ -87,13 +90,8 @@ func (s *Shell) AskText(p Prompt, then func(text string) tea.Cmd) tea.Cmd {
 // types text or has something else open over the tab, the prompt waits for that to end or for ActAnswer. Ask returns ErrDeclined for a no
 // and the cause of ctx once that ends, which also takes the prompt off the screen.
 func (s *Shell) Ask(ctx context.Context, p Prompt) (string, error) {
-	return s.AskWith(ctx, func() Prompt { return p })
-}
-
-// AskWith is Ask for a prompt that needs the texts of the Shell: build runs on the event loop.
-func (s *Shell) AskWith(ctx context.Context, build func() Prompt) (string, error) {
 	got := make(chan answer, 1)
-	open := &askMsg{build: build, got: got}
+	open := &askMsg{prompt: p, got: got}
 	s.send(open)
 	select {
 	case a := <-got:
@@ -110,15 +108,15 @@ func (s *Shell) AskWith(ctx context.Context, build func() Prompt) (string, error
 }
 
 type askMsg struct {
-	build func() Prompt
-	got   chan answer
-	shown *ask
+	prompt Prompt
+	got    chan answer
+	shown  *ask
 }
 
 type withdrawMsg struct{ open *askMsg }
 
 func (s *Shell) takeAsk(m *askMsg) {
-	m.shown = s.ask(m.build(), func(a answer) tea.Cmd {
+	m.shown = s.ask(m.prompt, func(a answer) tea.Cmd {
 		m.got <- a
 		return nil
 	})
@@ -160,6 +158,18 @@ func (s *Shell) answerHeld() tea.Cmd {
 	return nil
 }
 
+// dropAsks ends the prompts whose While is over.
+func (s *Shell) dropAsks() tea.Cmd {
+	var cmds []tea.Cmd
+	for _, a := range slices.Clone(s.asks) {
+		if a.while != nil && !a.while() {
+			s.withdraw(a)
+			cmds = append(cmds, a.done(answer{}))
+		}
+	}
+	return tea.Batch(cmds...)
+}
+
 func (s *Shell) withdraw(a *ask) {
 	s.asks = slices.DeleteFunc(s.asks, func(b *ask) bool { return a == b })
 }
@@ -172,7 +182,7 @@ func (s *Shell) ask(p Prompt, done func(answer) tea.Cmd) *ask {
 		done(answer{})
 		return nil
 	}
-	a := &ask{dialog: d, done: done}
+	a := &ask{dialog: d, done: done, while: p.While}
 	if p.urgent {
 		s.asks = slices.Insert(s.asks, 0, a)
 	} else {

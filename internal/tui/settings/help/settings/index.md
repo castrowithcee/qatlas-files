@@ -11,6 +11,7 @@ screens: [settings]
 - **Keep sudo open:** ask for every operation, for some minutes or until qfiles ends.
 - **Standard editor:** a command such as nano. Empty is the editor of qfiles.
 - **Folder for clones:** where new clones of Git repositories go.
+- **Vault (minutes):** how long without use until the vault locks.
 - **Language and theme:** kept for this device only.
 
 # Files

@@ -5,6 +5,8 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"path/filepath"
+	"time"
 
 	"golang.org/x/term"
 
@@ -18,6 +20,8 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 	remote "github.com/castrowithcee/qatlas-files/internal/tui/hosts"
 	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
+	vaulttab "github.com/castrowithcee/qatlas-files/internal/tui/vault"
+	"github.com/castrowithcee/qatlas-files/internal/vault"
 )
 
 func main() {
@@ -40,6 +44,15 @@ func openTUI(host, path string) error {
 	if err != nil {
 		return err
 	}
+	secrets, err := vault.New(vault.Options{Dir: filepath.Join(files.Local(), "vault"), Idle: func() time.Duration {
+		// Without a readable file these are the defaults.
+		config, _, _ := files.Config.Load()
+		return config.VaultIdle()
+	}})
+	if err != nil {
+		return err
+	}
+	defer secrets.Lock()
 	hosts, err := ssh.NewPool()
 	if err != nil {
 		return err
@@ -51,7 +64,7 @@ func openTUI(host, path string) error {
 		Newer: cli.NewerRelease(),
 		Start: tui.Target{Host: host, Path: path},
 		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: connect(hosts), View: files.FolderView, Journal: &fileops.Journal{}}),
-			remote.Area(hosts), settings.Area(files)},
+			remote.Area(hosts), settings.Area(files), vaulttab.New(secrets).Area},
 	})
 }
 

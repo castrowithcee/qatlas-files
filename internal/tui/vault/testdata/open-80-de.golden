@@ -1,0 +1,24 @@
+qfiles                                      dieses Gerät: Tresor  ● Tresor offen
+   ▤ srv ×  [■ Tresor ×]  ▾                                                     
+────────────────────────────────────────────────────────────────────────────────
+   [ d Löschen ] [ g Neuer Wiederherstellungsschlüssel ] [ p Passphrase ändern ]
+      NAME                           GEÄNDERT                                   
+      ──────────────────────────────────────────────────                        
+  ▾ ■ SSH-Schlüssel (1)                                                         
+>     id_web                         2000-01-01 00:00:00                        
+  ▾ ■ Ungespeicherte Änderungen (1)                                             
+      web1:/etc/hosts                2000-01-01 00:00:00                        
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+Der Tresor ist offen.                                                           
+enter Auswählen  / Suchen  esc Zurück  : Befehle  k Aktionen  ? Hilfe  q Beenden
