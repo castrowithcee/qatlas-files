@@ -1,0 +1,24 @@
+qfiles                                                web1: folder  ● connecting
+   ▤ / ×  [▤ ~ · web1 ×]  ▾                                                     
+────────────────────────────────────────────────────────────────────────────────
+          [ p preview ] [ w split ] [ g path ] [ B forward ] [ b back ] [ u up ]
+  web1 ~╔═ New host ═══════════════════════════════════════════════════╗        
+        ║ ⚠ Trust this new host key?                                   ║        
+  Openin║                                                              ║        
+        ║ ssh then remembers the key and connects. First compare the   ║        
+        ║ fingerprint with whoever runs the host.                      ║        
+        ║ For the connection to web1.                                  ║        
+        ║ The authenticity of host 'web1 (192.0.2.7)' can't be         ║        
+        ║ established.                                                 ║        
+        ║ ED25519 key fingerprint is:                                  ║        
+        ║ SHA256:Vbn4bQ5n9hZ6v1wBqJ3r7uKcXo2TtYf8sLmPdRaEgHi           ║        
+        ║ This key is not known by any other names.                    ║        
+        ║                                                              ║        
+        ║ [ trust ]  [ cancel ]                                        ║        
+        ║ y trust  esc cancel                                          ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+esc stop  : commands  k actions  ? help  q quit  t new tab  ctrl+] close tab    

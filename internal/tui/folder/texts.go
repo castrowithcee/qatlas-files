@@ -6,7 +6,7 @@ import (
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
-	"github.com/castrowithcee/qatlas-files/internal/tui/fileinfo"
+	"github.com/castrowithcee/qatlas-files/internal/tui/viewer"
 )
 
 const (
@@ -54,9 +54,11 @@ const (
 
 func texts() i18n.Catalogs[kit.TextID] {
 	en, de := english(), german()
-	about := fileinfo.Texts()
+	about := viewer.Texts()
 	maps.Copy(en, about[i18n.English])
 	maps.Copy(de, about[i18n.German])
+	maps.Copy(en, projectEnglish())
+	maps.Copy(de, projectGerman())
 	maps.Copy(en, changeEnglish())
 	maps.Copy(de, changeGerman())
 	return i18n.Catalogs[kit.TextID]{i18n.English: en, i18n.German: de}

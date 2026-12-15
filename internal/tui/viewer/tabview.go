@@ -3,8 +3,6 @@ package viewer
 import (
 	"strings"
 
-	"github.com/charmbracelet/x/ansi"
-
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-files/internal/tui"
@@ -31,14 +29,14 @@ func (t *Tab) Draw(r tui.Room) (string, []kit.Target) {
 			say = t.text(textEmpty)
 		}
 	case t.err != nil:
-		say = t.text(textFailed, fileinfo.Reason(t.shell.Text(), t.err))
+		say = t.text(textFailed, t.reason(t.err))
 	case t.found:
 		say = t.text(textSpecial)
 	default:
 		say = t.text(textOpening, t.shell.HostName(t.at.Host))
 	}
 	if say != "" {
-		for _, line := range strings.Split(ansi.Wrap(kit.Escape(say), max(room-1, 1), ""), "\n") {
+		for _, line := range fileinfo.Wrap(say, room-1) {
 			lines = append(lines, " "+line)
 		}
 	}
@@ -50,6 +48,16 @@ func (t *Tab) Draw(r tui.Room) (string, []kit.Target) {
 		lines[i] = kit.Clip(lines[i], r.Width)
 	}
 	return strings.Join(lines, "\n"), []kit.Target{{Rect: kit.Rect{Width: r.Width, Height: r.Height}, Zone: kit.ZoneRows}}
+}
+
+// reason is err as a sentence, or in several lines.
+func (t *Tab) reason(err error) string {
+	return fileinfo.Reason(t.shell.Text(), t.shell.Hosts(), err)
+}
+
+// complain shows err in the one line for messages.
+func (t *Tab) complain(err error) {
+	t.shell.Notify(kit.MessageError, strings.Join(strings.Fields(t.reason(err)), " "))
 }
 
 // status says what shows and what still runs.

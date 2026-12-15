@@ -65,17 +65,20 @@ func TestEverySettingSurvivesARestart(t *testing.T) {
 	s.Press("down")
 	clear(s)
 	s.Type("~/src")
+	s.Press("down")
+	clear(s)
+	s.Type("0")
 	// The choices take the next value with the right key.
-	s.Press("down", "right", "down", "right")
+	s.Press("down", "right", "down", "right", "down", "right")
 	s.Press("f2")
 	s.Has("Einstellungen gespeichert.")
-	if got := config(t, files); got != (store.Config{Sudo: store.Minutes(15), Editor: "nano -w", CloneDir: "~/src"}) {
+	if got := config(t, files); got != (store.Config{Sudo: store.Minutes(15), Editor: "nano -w", CloneDir: "~/src", VaultMinutes: 0}) {
 		t.Errorf("got %+v", got)
 	}
 
 	again := start(t, tuitest.Store(t, dir), 80, 60)
 	again.Press(",")
-	again.Has("15", "nano -w", "~/src", "Deutsch")
+	again.Has("15", "nano -w", "~/src", "nichts sagen", "Deutsch")
 	look, _, err := files.Appearance.Load()
 	if err != nil || look.Theme == "" || look.Theme == "terminal" || look.Language == "" {
 		t.Errorf("got %+v, %v", look, err)
@@ -104,8 +107,10 @@ func TestWrongValuesAreNotSaved(t *testing.T) {
 	s.Press("down", "down")
 	clear(s)
 	s.Type("repos")
+	s.Press("down")
+	s.Type("000")
 	s.Press("f2")
-	s.Has("This is no number of minutes.", "This is no full path.")
+	s.Has("This is no number of minutes.", "This is no full path.", "Locks after 0 to 1440")
 	if _, err := os.Stat(files.Config.Path()); err == nil {
 		t.Error("a wrong value was saved")
 	}

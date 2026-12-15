@@ -36,6 +36,8 @@ type Info struct {
 	Title  string
 	// Changed marks unsaved changes. Such a tab never closes without a question.
 	Changed bool
+	// Marks stand in the header beside the host while the tab is active.
+	Marks []kit.StatusMark
 }
 
 // Room is the part of the screen a tab draws in.
@@ -60,6 +62,15 @@ type Tab interface {
 	Hints() []kit.Hint
 	// Close releases what the tab holds. It is called once, after every question is answered.
 	Close()
+}
+
+// Hosts knows the connections to remote hosts.
+type Hosts interface {
+	// Mark stands in the header and says how the connection to host stands.
+	Mark(host string) kit.StatusMark
+	// Explain says in plain text, in several lines, why a connection failed or ended and what helps. It is "" for any
+	// other error.
+	Explain(err error) string
 }
 
 // Selector is a Tab with a marked entry, which the action for a new tab then opens.

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io/fs"
 	"path"
+	"strings"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -14,7 +15,6 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/excerpt"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
-	"github.com/castrowithcee/qatlas-files/internal/tui/fileinfo"
 )
 
 // sidestep is how many columns one key moves the text sideways.
@@ -296,7 +296,7 @@ func (t *Tab) receive(msg loaded) tea.Cmd {
 	}
 	t.stopLoading()
 	if msg.err != nil {
-		t.shell.Notify(kit.MessageError, fileinfo.Reason(t.shell.Text(), msg.err))
+		t.complain(msg.err)
 		return nil
 	}
 	return t.take(msg.ex, msg.goal)
@@ -348,7 +348,7 @@ func (t *Tab) grown(msg looked) tea.Cmd {
 	}
 	if msg.err != nil {
 		t.follow++
-		t.shell.Notify(kit.MessageError, t.text(textFollowEnded, fileinfo.Reason(t.shell.Text(), msg.err)))
+		t.shell.Notify(kit.MessageError, t.text(textFollowEnded, strings.Join(strings.Fields(t.reason(msg.err)), " ")))
 		return nil
 	}
 	// Another part of the file may have come meanwhile; the next look starts from that.

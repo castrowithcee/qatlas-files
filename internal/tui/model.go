@@ -2,6 +2,7 @@ package tui
 
 import (
 	"strings"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -27,6 +28,9 @@ func New(opts Options, term Terminal) (Model, error) {
 // Attach names the function that hands messages of background work to the event loop.
 func (m Model) Attach(send func(tea.Msg)) { m.s.send = send }
 
+// Clock replaces the clock for tests.
+func (m Model) Clock(now func() time.Time) { m.s.now = now }
+
 // Close releases the tabs and everyone who still waits for an answer. Nothing may run after it.
 func (m Model) Close() {
 	close(m.s.ended)
@@ -44,7 +48,7 @@ func (m Model) Init() tea.Cmd {
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	cmd := m.s.handle(msg)
+	cmd := tea.Batch(m.s.handle(msg), m.s.dropAsks())
 	m.s.draw()
 	return m, cmd
 }
@@ -67,16 +71,15 @@ func (s *Shell) handle(msg tea.Msg) tea.Cmd {
 		}
 		return tea.Batch(cmds...)
 	case tea.WindowSizeMsg:
-		s.width, s.height = msg.Width, msg.Height
-		if t := s.Active(); t != nil {
-			return func() tea.Msg { return tabMsg{t, Resized{}} }
-		}
+		return s.resize(msg)
 	case tea.ForegroundColorMsg:
 		s.fg = kit.ColorOf(msg.Color)
 		s.restyle()
 	case tea.BackgroundColorMsg:
 		s.bg = kit.ColorOf(msg.Color)
 		s.restyle()
+	case thenMsg:
+		return msg()
 	case newerMsg:
 		s.newer = string(msg)
 	case tabMsg:
@@ -93,6 +96,14 @@ func (s *Shell) handle(msg tea.Msg) tea.Cmd {
 		return s.paste(msg)
 	case tea.MouseMsg:
 		return s.mouseEvent(msg)
+	}
+	return nil
+}
+
+func (s *Shell) resize(msg tea.WindowSizeMsg) tea.Cmd {
+	s.width, s.height = msg.Width, msg.Height
+	if t := s.Active(); t != nil {
+		return func() tea.Msg { return tabMsg{t, Resized{}} }
 	}
 	return nil
 }
@@ -118,6 +129,9 @@ func (s *Shell) key(msg tea.KeyPressMsg) tea.Cmd {
 	// ctrl+c works under every prompt, so nothing a host asks can hold the person.
 	if s.keys.Is(msg, kit.ActionForceQuit, kit.InputText) {
 		return s.requestQuit()
+	}
+	if s.heldAsk() != nil && s.keys.Is(msg, ActAnswer, kit.InputText) {
+		return s.answerHeld()
 	}
 	if o := s.top(); o != nil {
 		// Nobody answers a question the terminal has no room to show.
@@ -236,6 +250,7 @@ func (s *Shell) draw() {
 	if o := s.top(); o != nil {
 		view, targets = s.drawOver(o, spec, view)
 	}
+	s.settleAsks()
 	s.view = s.styles.Paint(view, s.width, s.height)
 	s.mouse = kit.NewMouseMap(targets, s.prefs.MouseEnabled)
 }
@@ -266,9 +281,22 @@ func (s *Shell) drawOver(o overlay, spec kit.FrameSpec, screen string) (string, 
 func (s *Shell) marks() []kit.StatusMark {
 	var out []kit.StatusMark
 	if t := s.Active(); t != nil {
-		target := t.Info().Target
+		info := t.Info()
+		target := info.Target
 		kind, host := s.text.Lookup(s.kinds[target.Kind].Name), s.HostName(target.Host)
 		out = append(out, kit.StatusMark{Text: kit.Escape(host + ": " + kind), Short: []string{kit.Escape(host)}})
+		if target.Host != "" && s.hosts != nil {
+			out = append(out, s.hosts.Mark(target.Host))
+		}
+		out = append(out, info.Marks...)
+	}
+	if s.heldAsk() != nil {
+		out = append(out, kit.StatusMark{Kind: kit.StatusWarn, Text: s.text.Lookup(textQuestionWaits), Rank: kit.MarkAlways, Action: ActAnswer})
+	}
+	for _, mark := range s.areaMarks {
+		if m, ok := mark(); ok {
+			out = append(out, m)
+		}
 	}
 	if s.newer != "" {
 		out = append(out, kit.StatusMark{Kind: kit.StatusOK, Text: s.text.Lookup(textNewer, s.newer), Short: []string{s.newer}, NoGlyph: true})

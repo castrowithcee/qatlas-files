@@ -11,12 +11,12 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/charmbracelet/x/ansi"
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-files/internal/excerpt"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/fileinfo"
 )
 
@@ -167,13 +167,13 @@ func peekFolder(ctx context.Context, files fsys.FS, name string) content {
 }
 
 // Draw returns at most height lines of at most width cells.
-func (p *Preview) Draw(styles kit.Styles, text kit.Translator, width, height int) []string {
+func (p *Preview) Draw(styles kit.Styles, text kit.Translator, hosts tui.Hosts, width, height int) []string {
 	if width < 1 || height < 1 {
 		return nil
 	}
 	c := &p.content
 	hint := func(say string) []string {
-		lines := strings.Split(ansi.Wrap(kit.Escape(say), width, ""), "\n")
+		lines := fileinfo.Wrap(say, width)
 		for i := range lines {
 			lines[i] = styles.Render(kit.StyleHint, lines[i])
 		}
@@ -183,7 +183,7 @@ func (p *Preview) Draw(styles kit.Styles, text kit.Translator, width, height int
 	case p.stop != nil:
 		return hint(text.Lookup(textLoading))
 	case c.err != nil:
-		return hint(fileinfo.Reason(text, c.err))
+		return hint(fileinfo.Reason(text, hosts, c.err))
 	case c.folder:
 		count := text.Lookup(textEntries, len(c.entries))
 		if c.more {

@@ -55,7 +55,7 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 				return tab, tab.open()
 			}}},
 			Actions: actions(),
-			Texts:   texts(),
+			Texts:   Texts(),
 			Help:    tui.HelpPages(helpFiles),
 		}
 	}

@@ -21,7 +21,9 @@ type section struct {
 // register lists the sections in the order they run.
 var register = []section{
 	{name: "basics", run: sectionBasics},
+	{name: "git", run: sectionGit},
 	{name: "hosts", hosts: true, run: sectionHosts},
+	{name: "ssh", hosts: true, run: sectionSSH},
 	{name: "files", run: sectionFiles},
 	{name: "viewer", run: sectionViewer},
 	{name: "update", run: sectionUpdate},
@@ -118,7 +120,7 @@ func TestPlanSelectsSectionsOfChangedPaths(t *testing.T) {
 	for changed, want := range map[string]string{
 		"README.md\nLICENSE\n":             "",
 		"README.md\ninternal/cli/cli.go\n": "basics",
-		"e2e/run.sh\n":                     "basics hosts",
+		"e2e/run.sh\n":                     "basics hosts ssh",
 		"internal/release/release.go\n":    "update update-hosts",
 	} {
 		cmd := exec.Command("sh", "plan.sh")

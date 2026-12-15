@@ -99,8 +99,10 @@ func (p *pane) draw(styles kit.Styles, width, height int, active bool) ([]string
 			say = p.tab.text(textFailed, p.tab.reason(p.err))
 		}
 		lines := []string{"  " + styles.Render(kit.StyleTitle, styles.Truncate(kit.Escape(p.tab.shell.HostName(p.wanted.Host)+" "+where), max(width-2, 0))), ""}
-		for _, line := range strings.Split(ansi.Wrap(kit.Escape(say), max(width-4, 1), ""), "\n") {
-			lines = append(lines, "  "+line)
+		for text := range strings.SplitSeq(say, "\n") {
+			for line := range strings.SplitSeq(ansi.Wrap(kit.Escape(strings.TrimSpace(text)), max(width-4, 1), ""), "\n") {
+				lines = append(lines, "  "+line)
+			}
 		}
 		return lines, []kit.Target{{Rect: kit.Rect{Width: width, Height: height}, Zone: kit.ZoneRows}}
 	}
@@ -130,6 +132,9 @@ func (p *pane) status(styles kit.Styles, width int, active bool) string {
 			if p.me.readOnly(info) {
 				text += "  " + p.tab.text(fileinfo.TextReadOnly)
 			}
+			if _, word := p.gitState(info.Name); word != "" {
+				text += "  Git: " + p.tab.text(word)
+			}
 		}
 	}
 	return "  " + styles.Render(style, styles.Truncate(kit.Escape(text), max(width-2, 0)))
@@ -144,11 +149,15 @@ func (t *Tab) drawPreview(styles kit.Styles, width, height int) []string {
 	}
 	room := max(width-2, 0)
 	lines := []string{" " + styles.Render(kit.StyleTitle, styles.Truncate(kit.Escape(info.Name), room)), ""}
-	for _, line := range fileinfo.Draw(styles, t.shell.Text(), info, p.me.readOnly(info), room) {
+	var git []fileinfo.Fact
+	if _, word := p.gitState(info.Name); word != "" {
+		git = append(git, fileinfo.Fact{Label: textGit, Value: t.text(word)})
+	}
+	for _, line := range fileinfo.Draw(styles, t.shell.Text(), info, p.me.readOnly(info), room, git...) {
 		lines = append(lines, " "+line)
 	}
 	lines = append(lines, "")
-	for _, line := range t.preview.Draw(styles, t.shell.Text(), room, height-len(lines)) {
+	for _, line := range t.preview.Draw(styles, t.shell.Text(), t.shell.Hosts(), room, height-len(lines)) {
 		lines = append(lines, " "+line)
 	}
 	return lines

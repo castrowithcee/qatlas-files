@@ -45,6 +45,10 @@ type pane struct {
 	// reads counts the lists read; only parts of the last one are of use. whole says that it came to its end.
 	reads int
 	whole bool
+	// listed says that all parts came, looking that around is still due, and unmarked that entries went to the list
+	// before it came.
+	listed, looking, unmarked bool
+	around                    around
 	// infos are the entries of the folder by their shown names.
 	infos         map[string]fsys.Info
 	back, forward []place
@@ -108,7 +112,7 @@ func (p *pane) arrive(msg arrived) tea.Cmd {
 		if p.browser == nil {
 			p.err = msg.err
 		} else {
-			p.tab.shell.Notify(kit.MessageError, p.tab.reason(msg.err))
+			p.tab.complain(msg.err)
 		}
 		return nil
 	}
@@ -199,9 +203,12 @@ func (p *pane) start(load kit.FileLoad) tea.Cmd {
 	}
 	ctx, stop := context.WithCancel(context.Background())
 	p.loading, p.load, p.infos, p.whole = stop, load, map[string]fsys.Info{}, false
+	p.listed, p.looking, p.unmarked = false, true, false
+	p.around = around{}
 	p.reads++
 	p.at.dir, p.at.mark = join(load.Dir), ""
-	return p.run(take(list(ctx, p.files, p.at.dir, part{pane: p, read: p.reads})))
+	return p.run(tea.Batch(take(list(ctx, p.files, p.at.dir, part{pane: p, read: p.reads})),
+		look(ctx, p.files, p.at.dir, looked{pane: p, read: p.reads})))
 }
 
 func (p *pane) receive(msg part) tea.Cmd {
@@ -210,7 +217,7 @@ func (p *pane) receive(msg part) tea.Cmd {
 	}
 	entries := make([]kit.FileEntry, len(msg.infos))
 	for i, info := range msg.infos {
-		entries[i] = entry(info, p.me)
+		entries[i] = p.entry(info)
 		p.infos[entries[i].Name] = info
 	}
 	current, err := p.browser.AddEntries(p.load, entries)
@@ -222,12 +229,30 @@ func (p *pane) receive(msg part) tea.Cmd {
 		p.browser.SetError(p.load, errors.New(p.tab.reason(msg.err)))
 		return nil
 	case msg.done:
-		p.browser.EndEntries(p.load)
-		p.whole = true
-		p.sum()
+		p.listed = true
+		if !p.looking {
+			p.finish()
+		}
 		return nil
 	}
 	return p.run(take(msg.more))
+}
+
+// finish ends the list. The list takes marks only until then, so it stays open while git still works.
+func (p *pane) finish() {
+	if p.unmarked {
+		entries := make([]kit.FileEntry, 0, len(p.infos))
+		for _, info := range p.infos {
+			entries = append(entries, p.entry(info))
+		}
+		if _, err := p.browser.SetEntries(p.load, entries); err != nil {
+			p.tab.shell.Notify(kit.MessageError, err.Error())
+		}
+	} else {
+		p.browser.EndEntries(p.load)
+	}
+	p.whole = true
+	p.sum()
 }
 
 // stop ends what still runs and reports whether there was something.
@@ -240,6 +265,11 @@ func (p *pane) stop() bool {
 		}
 	case p.browser != nil && p.browser.Loading():
 		p.loading()
+		p.looking = false
+		if p.listed {
+			p.finish()
+			return true
+		}
 		p.browser.SetError(p.load, errors.New(p.tab.text(textStopped)))
 	default:
 		return false
@@ -320,7 +350,7 @@ func (p *pane) followed(msg linkRead) tea.Cmd {
 	p.stopOpening()
 	switch {
 	case msg.err != nil:
-		p.tab.shell.Notify(kit.MessageError, p.tab.reason(msg.err))
+		p.tab.complain(msg.err)
 		return nil
 	case msg.mode.IsDir():
 		return p.enter(msg.path, "")
@@ -362,5 +392,10 @@ func (p *pane) sum() {
 	}
 }
 
+// complain shows err in the one line for messages.
+func (t *Tab) complain(err error) {
+	t.shell.Notify(kit.MessageError, strings.Join(strings.Fields(t.reason(err)), " "))
+}
+
 // reason is err as a sentence.
-func (t *Tab) reason(err error) string { return fileinfo.Reason(t.shell.Text(), err) }
+func (t *Tab) reason(err error) string { return fileinfo.Reason(t.shell.Text(), t.shell.Hosts(), err) }

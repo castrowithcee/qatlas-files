@@ -55,7 +55,8 @@ const (
 	textExplainPrev    kit.TextID = "viewer.explain.prev"
 )
 
-func texts() i18n.Catalogs[kit.TextID] {
+// Texts belong to every area that shows a Preview, with those of package fileinfo.
+func Texts() i18n.Catalogs[kit.TextID] {
 	out := fileinfo.Texts()
 	maps.Copy(out[i18n.English], english())
 	maps.Copy(out[i18n.German], german())

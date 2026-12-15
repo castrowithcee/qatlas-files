@@ -13,7 +13,6 @@ import (
 
 	"github.com/castrowithcee/qatlas-files/internal/excerpt"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
-	"github.com/castrowithcee/qatlas-files/internal/tui/fileinfo"
 )
 
 const (
@@ -110,7 +109,7 @@ func (t *Tab) hear(msg progress) tea.Cmd {
 	t.stopHunt()
 	switch {
 	case msg.err != nil:
-		t.shell.Notify(kit.MessageError, fileinfo.Reason(t.shell.Text(), msg.err))
+		t.complain(msg.err)
 		return nil
 	case !msg.found:
 		t.shell.Notify(kit.MessageStatus, t.text(textNoMatch, kit.Escape(t.query)))

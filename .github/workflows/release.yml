@@ -3,8 +3,8 @@ name: Release
 # The only way to a release tag v*. Started by hand: starting it is the release approval for exactly that version.
 # It takes the commit of the input, or else the newest commit of main with a green final-check, and checks that the
 # commit is on main and that its final-check run or status is green. It never runs a check itself. It sets the tag only
-# then, and builds and publishes in the same run. A dry run builds the same files, signs them with a throwaway key and
-# installs them, but sets no tag, publishes nothing and never sees the release key.
+# then and with the right release key, and builds and publishes in the same run. A dry run builds the same files, signs
+# them with a throwaway key and installs them, but sets no tag, publishes nothing and never sees the release key.
 # A release candidate vX.Y.Z-rc.N is published as a prerelease, which neither the self-update nor the installer
 # picks without an explicit version. Its release vX.Y.Z goes on the same commit, given as commit, without new tests.
 on:
@@ -91,22 +91,51 @@ jobs:
         if: failure() && steps.verify.outputs.reason == 'unreadable'
         run: exit 1
 
+  # The tag would stay without a release if the signing failed, so the key is checked before. The secret may belong to
+  # the repository or to the environment, which only a job in that environment sees.
+  key:
+    name: key
+    needs: verify
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: release
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # The script comes from main, the trusted keys from the commit of the release.
+      - name: Check the release key
+        id: key
+        env:
+          COMMIT: ${{ needs.verify.outputs.commit }}
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: git show "$COMMIT:internal/release/allowed-signers" | scripts/release-key-check >>"$GITHUB_OUTPUT"
+      - name: "Refused: the commit names no release key"
+        if: failure() && steps.key.outputs.reason == 'no-signer'
+        run: exit 1
+      - name: "Refused: the secret RELEASE_SIGNING_KEY is not set"
+        if: failure() && steps.key.outputs.reason == 'no-secret'
+        run: exit 1
+      - name: "Refused: the secret RELEASE_SIGNING_KEY holds no usable private key"
+        if: failure() && steps.key.outputs.reason == 'unreadable'
+        run: exit 1
+      - name: "Refused: the secret RELEASE_SIGNING_KEY is no release key of the commit"
+        if: failure() && steps.key.outputs.reason == 'foreign'
+        run: exit 1
+
   tag:
     name: tag
-    needs: verify
+    needs: [verify, key]
     if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          ref: ${{ needs.verify.outputs.commit }}
-          persist-credentials: false
-      # Checked before the tag, which would otherwise stay without a release.
-      - name: "Refused: the commit names no release key"
-        run: grep -q '^qfiles-release ssh-ed25519 ' internal/release/allowed-signers
       # Creating the ref fails if the tag appeared since the verification, so a tag is never moved.
       - name: Create the tag on the verified commit
         env:

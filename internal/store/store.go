@@ -39,7 +39,9 @@ type Store struct {
 	Appearance *File[Appearance]
 	// FolderView is how folders show.
 	FolderView *File[FolderView]
-	dir        string
+	// Suggested are the projects qfiles has offered to pin.
+	Suggested *File[Projects]
+	dir       string
 }
 
 // Open prepares the folder dir, private to the user. It reads none of the files.
@@ -51,12 +53,13 @@ func Open(dir string) (*Store, error) {
 		return nil, err
 	}
 	s := &Store{dir: dir}
-	var errs [5]error
+	var errs [6]error
 	s.Config, errs[0] = newFile(filepath.Join(dir, "config.yaml"), configFormat)
 	s.Favorites, errs[1] = newFile(filepath.Join(dir, "favorites.yaml"), favoritesFormat)
 	s.Projects, errs[2] = newFile(filepath.Join(dir, "projects.yaml"), projectsFormat)
 	s.Appearance, errs[3] = newFile(filepath.Join(LocalDir(dir), "tui.yaml"), appearanceFormat)
 	s.FolderView, errs[4] = newFile(filepath.Join(LocalDir(dir), "folders.yaml"), folderViewFormat)
+	s.Suggested, errs[5] = newFile(filepath.Join(LocalDir(dir), "suggested.yaml"), projectsFormat)
 	return s, errors.Join(errs[:]...)
 }
 
@@ -77,6 +80,8 @@ func (s *Store) Check() []error {
 	_, _, err = s.Appearance.Load()
 	add(err)
 	_, _, err = s.FolderView.Load()
+	add(err)
+	_, _, err = s.Suggested.Load()
 	add(err)
 	return out
 }

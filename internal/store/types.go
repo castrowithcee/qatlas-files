@@ -63,6 +63,10 @@ type Config struct {
 	Editor string `yaml:"editor"`
 	// CloneDir is the folder new clones go to.
 	CloneDir string `yaml:"clone_dir"`
+	// SuggestProjects says once for each project qfiles finds that it can be pinned.
+	SuggestProjects bool `yaml:"suggest_projects"`
+	// VaultMinutes is how long the vault stays open without use; 0 is until qfiles ends.
+	VaultMinutes int `yaml:"vault_lock_minutes"`
 }
 
 // Appearance is the look on this device. The file holds further keys of the interface, which stay untouched.
@@ -207,14 +211,30 @@ func CheckCloneDir(s string) error {
 	return nil
 }
 
+// MaxVaultMinutes is the longest time for Config.VaultMinutes, one day.
+const MaxVaultMinutes = 24 * 60
+
+// VaultIdle is Config.VaultMinutes as a duration.
+func (c Config) VaultIdle() time.Duration { return time.Duration(c.VaultMinutes) * time.Minute }
+
+// CheckVaultMinutes says what is wrong with n for Config.VaultMinutes.
+func CheckVaultMinutes(n int) error {
+	if n < 0 || n > MaxVaultMinutes {
+		return fmt.Errorf("vault_lock_minutes must be 0 to %d", MaxVaultMinutes)
+	}
+	return nil
+}
+
 var (
 	configFormat = format[Config]{
-		defaults: func() Config { return Config{Sudo: Minutes(5), CloneDir: "~/repos"} },
+		defaults: func() Config {
+			return Config{Sudo: Minutes(5), CloneDir: "~/repos", SuggestProjects: true, VaultMinutes: 15}
+		},
 		check: func(c Config) error {
 			if !c.Sudo.Valid() {
 				return errors.New("sudo_duration is no valid duration")
 			}
-			return errors.Join(CheckEditor(c.Editor), CheckCloneDir(c.CloneDir))
+			return errors.Join(CheckEditor(c.Editor), CheckCloneDir(c.CloneDir), CheckVaultMinutes(c.VaultMinutes))
 		},
 	}
 	favoritesFormat = format[Favorites]{

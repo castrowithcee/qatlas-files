@@ -60,6 +60,8 @@ func entry(info fsys.Info, me user) kit.FileEntry {
 
 // user is who the rights on a host count for.
 type user struct {
+	// home is empty where the host does not say.
+	home   string
 	known  bool
 	uid    int
 	groups []int
@@ -68,25 +70,26 @@ type user struct {
 // whoami asks the host. The user stays unknown where it runs no commands.
 func whoami(ctx context.Context, files fsys.FS) user {
 	var out strings.Builder
+	home, _ := files.Home(ctx)
 	if !files.Can(fsys.CanRun) {
-		return user{}
+		return user{home: home}
 	}
 	code, err := files.Run(ctx, fsys.Command{Args: []string{"sh", "-c", "id -u && id -G"}, Stdout: &out})
 	if err != nil || code != 0 {
-		return user{}
+		return user{home: home}
 	}
 	var ids []int
 	for _, word := range strings.Fields(out.String()) {
 		n, err := strconv.Atoi(word)
 		if err != nil {
-			return user{}
+			return user{home: home}
 		}
 		ids = append(ids, n)
 	}
 	if len(ids) < 2 {
-		return user{}
+		return user{home: home}
 	}
-	return user{known: true, uid: ids[0], groups: ids[1:]}
+	return user{home: home, known: true, uid: ids[0], groups: ids[1:]}
 }
 
 // readOnly reports that the permissions keep u from writing. A link has none of its own, and nothing is said where
