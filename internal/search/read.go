@@ -40,7 +40,7 @@ const (
 // followed.
 func Read(ctx context.Context, t Tree) *Index {
 	x := &Index{}
-	ctx, stop := context.WithCancel(ctx)
+	ctx, stop := context.WithCancel(fsys.OwnRights(ctx))
 	r := &reader{Tree: t, index: x, ctx: ctx, stop: stop, gits: make(chan struct{}, gits)}
 	go func() {
 		defer stop()

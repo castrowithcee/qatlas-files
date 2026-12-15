@@ -27,8 +27,9 @@ const (
 	fieldTarget kit.FieldID = "target"
 )
 
-// changeTime bounds a change. It goes on when its tab closes, so that it never stops halfway for that.
-const changeTime = time.Minute
+// changeTime bounds a change with the password it may need. It goes on when its tab closes, so that it never stops
+// halfway for that.
+const changeTime = 5 * time.Minute
 
 // changed says that a change in the folder dir of a host has ended.
 type changed struct {
