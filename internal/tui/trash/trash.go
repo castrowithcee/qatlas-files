@@ -30,6 +30,9 @@ type Options struct {
 	Connect fileops.Connect
 	// Jobs runs what restores and deletes.
 	Jobs *jobs.Queue
+	// Root, where not nil, reports whether the rights of root are open on a host. Without them what lies in the trash of
+	// root does not show.
+	Root func(host string) bool
 }
 
 const (

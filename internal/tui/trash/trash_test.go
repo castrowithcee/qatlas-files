@@ -177,3 +177,42 @@ func TestRestoreAndEmpty(t *testing.T) {
 		t.Error("the entry is still there")
 	}
 }
+
+// asRoot lets the trash of root be read only while open is set.
+type asRoot struct {
+	*memfs.FS
+	open bool
+}
+
+func (a *asRoot) Can(c fsys.Capability) bool { return c == fsys.CanRoot || a.FS.Can(c) }
+
+func (a *asRoot) Lstat(ctx context.Context, name string) (fsys.Info, error) {
+	info, err := a.FS.Lstat(ctx, name)
+	if strings.HasPrefix(name, "/root") {
+		info.UID = 0
+		if !fsys.WithRoot(ctx) || !a.open {
+			return info, &fsys.Error{Op: fsys.OpLstat, Path: name, Kind: fsys.ErrPermission}
+		}
+	}
+	return info, err
+}
+
+func TestTrashOfRootShowsWhileSudoIsOpen(t *testing.T) {
+	f, ctx := &asRoot{FS: host(t), open: true}, t.Context()
+	at := ""
+	for _, name := range []string{"root", ".local", "share", "Trash", "files"} {
+		at += "/" + name
+		must(t, f.Mkdir(ctx, at, 0o700))
+	}
+	must(t, f.Mkdir(ctx, "/etc", 0o755))
+	must(t, f.Create(ctx, "/etc/passwd", 0o644, strings.NewReader("root:x:0:0:root:/root:/bin/sh\n")))
+	must(t, f.Create(ctx, at+"/secret", 0o600, strings.NewReader("x")))
+	s := tuitest.New(t, tuitest.Plain, 100, 24, tui.Options{Store: tuitest.Store(t, t.TempDir()), Start: tui.Target{Kind: trash.Kind}, Areas: []func(*tui.Shell) tui.Area{
+		trash.Area(trash.Options{Connect: func(context.Context, string) (fsys.FS, error) { return f, nil }, Jobs: &jobs.Queue{}, Root: func(string) bool { return f.open }}),
+		folder.Area(folder.Options{})}})
+	s.Has("secret", "notes.txt")
+	f.open = false
+	s.Press("down")
+	s.Lacks("secret")
+	s.Has("notes.txt")
+}

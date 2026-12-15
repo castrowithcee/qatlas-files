@@ -23,8 +23,11 @@ type Tab struct {
 	shell *tui.Shell
 	opts  Options
 	host  string
-	items []trash.Item
-	list  *kit.List
+	// items are those that show, and all holds the ones of root as well while those do not.
+	items, all []trash.Item
+	list       *kit.List
+	// root says that those of root show.
+	root bool
 	// err is why the trash cannot be read, and broken why there is no list, which is a mistake in this package.
 	err, broken error
 	loading     bool
@@ -56,6 +59,8 @@ func (t *Tab) show() {
 	if t.broken != nil {
 		return
 	}
+	t.root = t.opts.Root == nil || t.opts.Root(t.host)
+	t.items = slices.DeleteFunc(slices.Clone(t.all), func(i trash.Item) bool { return i.Root && !t.root })
 	items := make([]kit.ListItem, len(t.items))
 	for n, i := range t.items {
 		from, deleted, size := t.text(textUnknown), "", ""
@@ -151,7 +156,7 @@ func (t *Tab) Update(msg tea.Msg) tea.Cmd {
 	switch msg := msg.(type) {
 	case loaded:
 		if msg.reads == t.reads {
-			t.loading, t.items, t.err = false, msg.items, msg.err
+			t.loading, t.all, t.err = false, msg.items, msg.err
 			t.show()
 		}
 		return nil
@@ -186,6 +191,9 @@ func (t *Tab) Update(msg tea.Msg) tea.Cmd {
 
 // Draw implements tui.Tab.
 func (t *Tab) Draw(r tui.Room) (string, []kit.Target) {
+	if t.opts.Root != nil && t.opts.Root(t.host) != t.root {
+		t.show()
+	}
 	say := ""
 	switch {
 	case t.broken != nil:

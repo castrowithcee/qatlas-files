@@ -98,7 +98,7 @@ func openTUI(host, path string) error {
 			folder.Area(folder.Options{Connect: reach, View: files.FolderView, Projects: projects.Pins{Files: files}, Visit: places.Visit, Missing: places.Missing, Journal: &fileops.Journal{}, Jobs: background}),
 			places.Area, viewer.Area(viewer.Options{Connect: reach}),
 			searchtab.Area(searchtab.Options{Connect: reach, Folder: folder.Kind, File: viewer.Kind}),
-			trashtab.Area(trashtab.Options{Connect: reach, Jobs: background}),
+			trashtab.Area(trashtab.Options{Connect: reach, Jobs: background, Root: func(host string) bool { return rights.State(host).Open }}),
 			jobstab.Area(background), remote.Area(hosts), settings.Area(files), vaulttab.New(secrets).Area, sudotab.Area(rights),
 		},
 	})
