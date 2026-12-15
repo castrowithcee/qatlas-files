@@ -36,7 +36,9 @@ type Tab struct {
 	found bool
 	err   error
 
-	page     pager
+	page pager
+	// pending is a match to show once the file is open, nil for none.
+	pending  *excerpt.Span
 	language string
 	details  bool
 
@@ -289,7 +291,22 @@ func (t *Tab) receiveFile(msg opened) tea.Cmd {
 		return nil
 	}
 	t.page.hex = excerpt.Binary(msg.ex.Data)
-	return t.take(msg.ex, goal{})
+	cmd := t.take(msg.ex, goal{})
+	if t.pending != nil {
+		cmd = tea.Batch(cmd, t.ShowMatch(*t.pending))
+		t.pending = nil
+	}
+	return cmd
+}
+
+// ShowMatch goes to a part of the file that something else has found. It may be empty.
+func (t *Tab) ShowMatch(m excerpt.Span) tea.Cmd {
+	if t.page.ex == nil {
+		t.pending = &m
+		return nil
+	}
+	t.page.needle = nil
+	return t.jump(goal{how: goalMatch, off: m.Start, match: m})
 }
 
 func (t *Tab) receive(msg loaded) tea.Cmd {
