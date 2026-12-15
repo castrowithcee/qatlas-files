@@ -154,7 +154,7 @@ type askOverlay struct {
 
 func (o askOverlay) key(msg tea.KeyPressMsg) tea.Cmd { return o.take(o.Update(msg)) }
 func (o askOverlay) click(r kit.MouseResult) tea.Cmd { return o.take(o.Click(r)) }
-func (o askOverlay) paste(text string)               { o.Paste(text) }
+func (o askOverlay) paste(text string) tea.Cmd       { o.Paste(text); return nil }
 func (o askOverlay) take(id kit.ActionID, _ bool) tea.Cmd {
 	switch id {
 	case ActConfirm, ActEnter, kit.ActionBack:

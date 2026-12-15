@@ -1,0 +1,24 @@
+qfiles                                                       this device: folder
+  [▤ data ×]  ▾                                                                 
+────────────────────────────────────────────────────────────────────────────────
+          [ p preview ] [ w split ] [ g path ] [ B forward ] [ b back ] [ u up ]
+  this d╔═ Go to path ═════════════════════════════════════════════════╗        
+        ║        ╔═══════════════════════════════════════════════════╗ ║        
+        ║ > Path ║ /srv/data/_                                       ║ ║        
+> [ ]   ║        ╚═══════════════════════════════════════════════════╝ ║        
+  [ ]   ║          /srv/data/app.conf                                  ║        
+  [ ]   ║          /srv/data/archive                                   ║        
+  [ ] r ║          /srv/data/backup.sh                                 ║        
+  [ ]   ║          /srv/data/locked.txt                                ║        
+        ║          /srv/data/report 2026.csv                           ║        
+        ║        host:/path for another host                           ║        
+        ║                                                              ║        
+        ║ [ F2 open ]  [ esc cancel ]                                  ║        
+        ║                                                              ║        
+        ║ F2 save                         ↑ up  ↓ down  tab next field ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+  0 selected · range · clear selection · sort: name · ▲ ascending               
+  [x] folders first · [ ] hidden entries · columns                              
+  rwxr-xr-x user:user                                                           
+enter choose  space toggle  / search  esc back  : commands  ? help  q quit      

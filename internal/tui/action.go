@@ -178,7 +178,8 @@ func (s *Shell) hints() []kit.Hint {
 			continue
 		}
 		h := kit.Hint{Action: a.ID, Label: a.Help, Priority: a.Priority}
-		if a.ID == kit.ActionHelp || a.ID == kit.ActionQuit {
+		// The commands hold every action, so a click reaches each of them at every width.
+		if a.ID == kit.ActionHelp || a.ID == kit.ActionQuit || a.ID == kit.ActionCommand {
 			h.Kind = kit.HintAlways
 		}
 		out = append(out, h)

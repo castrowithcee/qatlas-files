@@ -1,0 +1,32 @@
+---
+title: Folders
+order: 2
+keywords: [files, columns, sort, select, preview, host, path]
+screens: [folder]
+---
+# Moving around
+
+- {enter} or a second click opens the marked folder. {folder.parent} goes to the folder above, and so does a click on the path.
+- {folder.back} and {folder.forward} go through the folders you have seen.
+- {folder.go} asks for a path. `host:/path` opens a folder on another host.
+- {back} stops a folder that is still loading, and {reload} reads it again.
+
+# What the list shows
+
+- {search} filters the list by name.
+- {folder.sort}, {folder.reverse} and {folder.dirsfirst} change the order. A click on a column title sorts by it.
+- {folder.hidden} shows hidden entries and {folder.columns} chooses the columns. qfiles keeps all of this for the next start.
+- An `r` before a name marks an entry that its permissions keep you from changing.
+- A `⧵` in a name stands for a backslash.
+
+# Selecting
+
+- {toggle} or a click on the box selects an entry. The selection stays when you go to another folder.
+- {folder.range} starts a range at the marked entry, and once more ends it.
+- The line under the list counts the selection with its size. The content of folders is not part of it.
+
+# Two folders
+
+- {folder.split} shows a second folder beside the first one. {next} or a click goes to the other.
+- Each can lie on a host of its own. The other folder is where copies and moves go.
+- {folder.preview} shows or hides the preview. It needs a wide terminal.

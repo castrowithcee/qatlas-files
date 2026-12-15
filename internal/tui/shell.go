@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"slices"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -144,7 +145,14 @@ func (s *Shell) register() error {
 		errs = append(errs, errors.New("no area brings a kind of tab"))
 	}
 	actions, err := newActionSet(areas)
-	keys, keyErr := kit.NewKeymap(append(actions.table(), table...), s.term.Charset)
+	table = append(actions.table(), table...)
+	// A form prompt reads the key to save, which areas bring only for their own kinds of tab.
+	if i := slices.IndexFunc(table, func(a kit.Action) bool { return a.ID == kit.ActionSave }); i < 0 {
+		table = append(table, Standard(kit.ActionSave, formPage))
+	} else if len(table[i].Pages) > 0 {
+		table[i].Pages = append(table[i].Pages, formPage)
+	}
+	keys, keyErr := kit.NewKeymap(table, s.term.Charset)
 	s.actions, s.keys = actions, keys
 	return errors.Join(append(errs, err, keyErr)...)
 }
@@ -201,6 +209,8 @@ func (s *Shell) For(t Tab, cmd tea.Cmd) tea.Cmd {
 		switch msg := cmd().(type) {
 		case nil:
 			return nil
+		case tabMsg:
+			return msg // it is wrapped already
 		case tea.BatchMsg:
 			for i, one := range msg {
 				msg[i] = s.For(t, one)

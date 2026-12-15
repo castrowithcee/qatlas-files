@@ -2,7 +2,6 @@
 title: Tabs and actions
 order: 1
 keywords: [tabs, commands, mouse, clipboard]
-screens: [place]
 ---
 # Tabs
 
