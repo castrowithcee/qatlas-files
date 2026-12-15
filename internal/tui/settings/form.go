@@ -18,6 +18,7 @@ const (
 	fieldMinutes  kit.FieldID = "minutes"
 	fieldEditor   kit.FieldID = "editor"
 	fieldClone    kit.FieldID = "clone"
+	fieldVault    kit.FieldID = "vault"
 	fieldLanguage kit.FieldID = "language"
 	fieldTheme    kit.FieldID = "theme"
 	fieldFile     kit.FieldID = "file"
@@ -51,6 +52,7 @@ func (p *page) spec() kit.FormSpec {
 			{ID: fieldMinutes, Section: general, Kind: kit.FieldText, Label: textMinutes, Hint: textMinutesHint, Value: kit.FormValue{Text: strconv.Itoa(minutes)}},
 			{ID: fieldEditor, Section: general, Kind: kit.FieldText, Label: textEditor, Hint: textEditorHint, Value: kit.FormValue{Text: c.Editor}},
 			{ID: fieldClone, Section: general, Kind: kit.FieldText, Label: textClone, Hint: textCloneHint, Value: kit.FormValue{Text: c.CloneDir}},
+			{ID: fieldVault, Section: general, Kind: kit.FieldText, Label: textVault, Hint: textVaultHint, Value: kit.FormValue{Text: strconv.Itoa(c.VaultMinutes)}},
 			{ID: fieldFile, Section: general, Kind: kit.FieldReadOnly, Label: textFile, Value: kit.FormValue{Text: short(p.files.Config.Path())}},
 			{ID: fieldLanguage, Section: device, Kind: kit.FieldChoice, Label: textLanguage, Value: kit.FormValue{Choice: kit.ChoiceID(look.Language)},
 				Choices: []kit.Choice{{ID: uiprefs.LanguageEnglish, Text: "English"}, {ID: uiprefs.LanguageGerman, Text: "Deutsch"}, {ID: uiprefs.LanguageSystem, Label: textSystem}}},
@@ -101,6 +103,11 @@ func (p *page) entered() (state, bool) {
 	if store.CheckCloneDir(next.config.CloneDir) != nil {
 		wrong(fieldClone, textCloneWrong, textCloneHint)
 	}
+	minutes, err := strconv.Atoi(strings.TrimSpace(values[fieldVault].Text))
+	if err != nil || store.CheckVaultMinutes(minutes) != nil {
+		wrong(fieldVault, textMinutesWrong, textVaultHint)
+	}
+	next.config.VaultMinutes = minutes
 	next.look = store.Appearance{Theme: string(values[fieldTheme].Choice), Language: string(values[fieldLanguage].Choice)}
 	p.form.SetProblems(problems)
 	return next, len(problems) == 0
@@ -140,6 +147,8 @@ const (
 	textClone         kit.TextID = "settings.clone"
 	textCloneHint     kit.TextID = "settings.clone.hint"
 	textCloneWrong    kit.TextID = "settings.clone.wrong"
+	textVault         kit.TextID = "settings.vault"
+	textVaultHint     kit.TextID = "settings.vault.hint"
 	textFile          kit.TextID = "settings.file"
 	textLanguage      kit.TextID = "settings.language"
 	textSystem        kit.TextID = "settings.language.system"
@@ -163,6 +172,7 @@ func texts() i18n.Catalogs[kit.TextID] {
 			textMinutes: "Minutes", textMinutesHint: "1 to 1440; counts only for some minutes.", textMinutesWrong: "This is no number of minutes.",
 			textEditor: "Standard editor", textEditorHint: "A command such as nano; empty is the editor of qfiles.", textEditorWrong: "The command holds a control character.",
 			textClone: "Folder for clones", textCloneHint: "Begins with / or ~/.", textCloneWrong: "This is no full path.",
+			textVault: "Vault (minutes)", textVaultHint: "Locks after 0 to 1440 minutes without use; 0 keeps it open until qfiles ends.",
 			textFile: "File", textLanguage: "Language", textSystem: "as the system", textTheme: "Theme",
 		},
 		i18n.German: {
@@ -180,6 +190,7 @@ func texts() i18n.Catalogs[kit.TextID] {
 			textMinutes: "Minuten", textMinutesHint: "1 bis 1440, zählt nur bei „für einige Minuten“.", textMinutesWrong: "Das ist keine Zahl von Minuten.",
 			textEditor: "Standardeditor", textEditorHint: "Ein Befehl wie nano, leer ist der Editor von qfiles.", textEditorWrong: "Der Befehl enthält ein Steuerzeichen.",
 			textClone: "Ordner für Klone", textCloneHint: "Beginnt mit / oder ~/.", textCloneWrong: "Das ist kein vollständiger Pfad.",
+			textVault: "Tresor (Minuten)", textVaultHint: "Sperrt nach 0 bis 1440 Minuten ohne Nutzung, 0 lässt ihn offen, bis qfiles endet.",
 			textFile: "Datei", textLanguage: "Sprache", textSystem: "wie das System", textTheme: "Theme",
 		},
 	}
