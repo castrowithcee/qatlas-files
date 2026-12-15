@@ -9,7 +9,7 @@ git config user.name e2e && git config user.email e2e@example.com
 echo "price 41" >book.txt; echo 1 >other.txt
 git add . && git commit -q -m first
 echo "price 42" >book.txt; echo 2 >other.txt
-printf '#!/bin/sh\necho "the hook ran"; test -e .git/allow\n' >.git/hooks/pre-commit; chmod +x .git/hooks/pre-commit`
+printf '#!/bin/sh\ntest -e .git/allow || { echo "the hook ran"; exit 1; }\n' >.git/hooks/pre-commit; chmod +x .git/hooks/pre-commit`
 
 // commitFile stages one of two changed files of a project at the terminal and commits it, first refused by a hook. sh
 // runs a script where the project lies.
@@ -31,16 +31,17 @@ func commitFile(t *testing.T, s *scenario, c *client, at string, sh func(string)
 	term.send("raise the price\x1bOQ")
 	term.waitFor("the hook ran")
 	term.answer("Git did not commit in ledger.", "\x1b")
+	// A key right behind escape would read as one with alt, so the screen has to come back first.
+	term.waitNext("Commit in ledger on topic")
 	if out, err := sh(`: >"$HOME/ledger/.git/allow"`); err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
 	term.send("\x1bOQ")
-	term.waitFor("Committed")
-	term.answer("The hooks of the repository said", "\x1b")
+	term.waitNext("Committed")
 	// The other file is marked now. Discarding it keeps its content in the trash.
 	term.send("d")
 	term.answer("Discard the changes", "y")
-	term.waitFor("nothing to commit")
+	term.waitFor("Everything is committed.")
 	term.send("q")
 	term.exit(0)
 	out, err := sh(`cd "$HOME/ledger" && git log -1 --format=%s && git show --format= --name-only && git status --porcelain && cat other.txt
