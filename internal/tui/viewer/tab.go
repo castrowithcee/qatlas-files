@@ -41,6 +41,8 @@ type Tab struct {
 	pending  *excerpt.Span
 	language string
 	details  bool
+	// bytes shows the file as bytes although it looks like text.
+	bytes bool
 
 	// asked counts the requests for a part of the file; only the last answer is of use. loading ends it, nil while
 	// none runs.
@@ -290,7 +292,7 @@ func (t *Tab) receiveFile(msg opened) tea.Cmd {
 	if msg.ex == nil {
 		return nil
 	}
-	t.page.hex = excerpt.Binary(msg.ex.Data)
+	t.page.hex = t.bytes || excerpt.Binary(msg.ex.Data)
 	cmd := t.take(msg.ex, goal{})
 	if t.pending != nil {
 		cmd = tea.Batch(cmd, t.ShowMatch(*t.pending))
@@ -327,6 +329,16 @@ func (t *Tab) reload() tea.Cmd {
 		return t.open()
 	}
 	return t.load(goal{how: goalStay})
+}
+
+// ShowBytes shows the file as bytes, at once or when it is open.
+func (t *Tab) ShowBytes() tea.Cmd {
+	t.bytes = true
+	if t.page.ex == nil || t.page.hex {
+		return nil
+	}
+	t.page.toggle(&t.page.hex)
+	return t.fill()
 }
 
 func (t *Tab) toggleInfo() tea.Cmd { t.details = !t.details; return nil }

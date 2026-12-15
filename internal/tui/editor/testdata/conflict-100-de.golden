@@ -1,0 +1,30 @@
+qfiles                                                                          dieses Gerät: Editor
+  [✎ app.yaml ● ×]  ▾                                                                               
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ dieses Gerät /srv/app.yaml  speichert…                                                             
+1 # mine |# Where the service listens.                                                              
+2 listen:                                                                                           
+3   host: 127.0.0.╔═ Speichern ══════════════════════════════════════════════════╗                  
+4   port: 8080    ║ ⚠ app.yaml wurde seit dem Laden geändert.                    ║                  
+5                 ║                                                              ║                  
+                  ║ Überschreiben verwirft, was nur in der Datei steht. Neu      ║                  
+                  ║ laden verwirft deine Änderungen.                             ║                  
+                  ║ - nur in der Datei, + nur in deinem Text                     ║                  
+                  ║                                                              ║                  
+                  ║ - 1  # Where the service listens.                            ║                  
+                  ║ + 1  # mine # Where the service listens.                     ║                  
+                  ║   2  listen:                                                 ║                  
+                  ║   3    host: 127.0.0.1                                       ║                  
+                  ║ - 4    port: 9090                                            ║                  
+                  ║ + 4    port: 8080                                            ║                  
+                  ║                                                              ║                  
+                  ║ [ Überschreiben ]  [ Neu laden, meine verwerfen ]            ║                  
+                  ║ [ Speichern unter ]  [ Abbrechen ]                           ║                  
+                  ║ e Überschrei…  l Neu laden, …  u Speichern u…  esc Abbrechen ║                  
+                  ╚══════════════════════════════════════════════════════════════╝                  
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+[ F2 Speichern ]  [ alt+z Rückgängig ]  [ alt+s Suchen ]  [ +6 › ]     ● geändert  Zeile 1, Spalte 8
+alt+s Suchen  alt+z Rückgängig  ctrl+y Wiederholen  alt+c Kopieren  ctrl+x Ausschneiden  F4 Aktionen

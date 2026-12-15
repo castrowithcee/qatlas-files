@@ -34,6 +34,8 @@ const (
 	textGo      kit.TextID = "folder.go"
 	textSplit   kit.TextID = "folder.split"
 	textPreview kit.TextID = "folder.preview"
+	textView    kit.TextID = "folder.view"
+	textNoFile  kit.TextID = "folder.nofile"
 	textStop    kit.TextID = "folder.stop"
 	textOther   kit.TextID = "folder.other"
 
@@ -43,6 +45,7 @@ const (
 	textExplainGo        kit.TextID = "folder.explain.go"
 	textExplainSplit     kit.TextID = "folder.explain.split"
 	textExplainPreview   kit.TextID = "folder.explain.preview"
+	textExplainView      kit.TextID = "folder.explain.view"
 	textExplainRange     kit.TextID = "folder.explain.range"
 	textExplainUnselect  kit.TextID = "folder.explain.unselect"
 	textExplainSort      kit.TextID = "folder.explain.sort"
@@ -98,6 +101,8 @@ func english() map[kit.TextID]string {
 		textGo:      "path",
 		textSplit:   "split",
 		textPreview: "preview",
+		textView:    "view",
+		textNoFile:  "No file is marked.",
 		textStop:    "stop",
 		textOther:   "other folder",
 
@@ -107,6 +112,7 @@ func english() map[kit.TextID]string {
 		textExplainGo:        "Asks for a path, also on another host, and opens it.",
 		textExplainSplit:     "Shows two folders side by side, or one again.",
 		textExplainPreview:   "Shows or hides the preview beside the list.",
+		textExplainView:      "Shows the marked file without changing it, also one that grows or is very large.",
 		textExplainRange:     "Starts a range at the marked entry and ends it at the next one.",
 		textExplainUnselect:  "Clears the selection in every folder.",
 		textExplainSort:      "Sorts by name, size, date or type in turn.",
@@ -143,6 +149,8 @@ func german() map[kit.TextID]string {
 		textGo:      "Pfad",
 		textSplit:   "Teilen",
 		textPreview: "Vorschau",
+		textView:    "Ansehen",
+		textNoFile:  "Keine Datei ist markiert.",
 		textStop:    "Abbrechen",
 		textOther:   "Anderer Ordner",
 
@@ -152,6 +160,7 @@ func german() map[kit.TextID]string {
 		textExplainGo:        "Fragt nach einem Pfad, auch auf einem anderen Host, und öffnet ihn.",
 		textExplainSplit:     "Zeigt zwei Ordner nebeneinander oder wieder einen.",
 		textExplainPreview:   "Blendet die Vorschau neben der Liste ein oder aus.",
+		textExplainView:      "Zeigt die markierte Datei, ohne sie zu ändern, auch eine, die wächst oder sehr groß ist.",
 		textExplainRange:     "Beginnt einen Bereich beim markierten Eintrag und beendet ihn beim nächsten.",
 		textExplainUnselect:  "Hebt die Auswahl in allen Ordnern auf.",
 		textExplainSort:      "Sortiert der Reihe nach nach Name, Größe, Datum oder Typ.",

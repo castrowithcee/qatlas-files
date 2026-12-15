@@ -111,7 +111,7 @@ func contentActions(s *tui.Shell, o Options) []tui.Action {
 	reload := tui.Standard(kit.ActionReload, ContentKind)
 	reload.Explain = textExplainAgain
 	return []tui.Action{
-		{Action: letter(actContent, "G", textContent, textExplainContent, o.Folder, Kind), Command: "find text in files", Does: kit.CommandGo, Button: 5, Priority: 2,
+		{Action: letter(actContent, "E", textContent, textExplainContent, o.Folder, Kind), Command: "find text in files", Does: kit.CommandGo, Button: 5, Priority: 2,
 			Run: func(t tui.Tab) tea.Cmd {
 				at := t.Info().Target
 				return s.Open(tui.Target{Kind: ContentKind, Host: at.Host, Path: at.Path}, tui.InNewTab)

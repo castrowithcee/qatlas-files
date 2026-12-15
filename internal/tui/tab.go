@@ -97,6 +97,19 @@ type Worker interface {
 	Reload() tea.Cmd
 }
 
+// Pointer is a Tab with a part that reads the mouse itself, such as a text to select in.
+type Pointer interface {
+	// Point reports whether the event was for that part. at is the map of the screen.
+	Point(at *kit.MouseMap, msg tea.MouseMsg) bool
+}
+
+// Awaiter is a Tab that does what the person has just asked for and may need an answer.
+type Awaiter interface {
+	// Awaits reports whether that still runs and no key has come since. A question then shows at once, although keys
+	// type text.
+	Awaits() bool
+}
+
 // Goer is a Tab that can show another place of its kind itself, such as to keep the way back.
 type Goer interface {
 	Go(Target) tea.Cmd

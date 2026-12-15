@@ -42,7 +42,7 @@ func startContent(t *testing.T, f *memfs.FS, width int, kind tui.Kind, async boo
 
 func TestGoldenContent(t *testing.T) {
 	s := startContent(t, onDevice(t), 80, folder.Kind, false)
-	s.Press("G")
+	s.Press("E")
 	s.Golden("content-ask-80-en")
 	s.Type("port")
 	s.Press("tab")
@@ -60,7 +60,7 @@ func TestGoldenContent(t *testing.T) {
 
 func TestOpeningMatches(t *testing.T) {
 	s := startContent(t, onDevice(t), 80, folder.Kind, false)
-	s.Press("G")
+	s.Press("E")
 	s.Type("far down")
 	s.Press("enter", "enter")
 	s.Has("long.log", "a port far down", "100000  nothing")

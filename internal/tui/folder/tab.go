@@ -11,6 +11,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
+	"github.com/castrowithcee/qatlas-files/internal/tui/editor"
 	"github.com/castrowithcee/qatlas-files/internal/tui/viewer"
 )
 
@@ -323,7 +324,13 @@ func (t *Tab) save() {
 	}
 }
 
-// openFile shows the content of a file in a tab of its own.
+// openFile edits a file in a tab of its own.
 func (t *Tab) openFile(loc fsys.Location) tea.Cmd {
+	return t.shell.Open(tui.Target{Kind: editor.Kind, Host: loc.Host, Path: loc.Path}, tui.InNewTab)
+}
+
+// viewFile shows the marked file without a way to change it, such as a log that grows.
+func (t *Tab) viewFile() tea.Cmd {
+	loc, _, _ := t.here().marked()
 	return t.shell.Open(tui.Target{Kind: viewer.Kind, Host: loc.Host, Path: loc.Path}, tui.InNewTab)
 }

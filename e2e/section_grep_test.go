@@ -20,7 +20,7 @@ func grepIn(t *testing.T, c *client, s *scenario, p place) {
 	}
 	term := c.start(t, s.qfiles, p.at+"/w")
 	term.waitFor("some folder/")
-	term.send("G")
+	term.send("E")
 	term.waitFor("Find text in files")
 	term.send("needle-far\r")
 	// The match itself has a colour of its own, so only the rest comes in one piece.
@@ -33,7 +33,7 @@ func grepIn(t *testing.T, c *client, s *scenario, p place) {
 
 	term = c.start(t, s.qfiles, p.at+"/w")
 	term.waitFor("some folder/")
-	term.send("G")
+	term.send("E")
 	term.waitFor("Find text in files")
 	term.send("-x $(touch owned) \"größe\"\r")
 	term.waitFor("ACCEPTED")

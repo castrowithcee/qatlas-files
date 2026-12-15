@@ -1,0 +1,20 @@
+qfiles                                   this device: editor
+  [✎ app.yaml ● ×]  ▾                                       
+────────────────────────────────────────────────────────────
+                                              [ F6 save as ]
+ this device /srv/app.yaml                                  
+1 x|# Where the service listens.                            
+2 listen:                                                   
+3   host: 127.0.0.1                                         
+4   port: 8080                                              
+5                                                           
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+[ F2 save ]  [ +8 › ]           ● modified  line 1, column 2
+alt+s search  alt+z undo  alt+c copy  F2 save  F4 actions   

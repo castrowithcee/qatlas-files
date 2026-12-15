@@ -38,7 +38,8 @@ type Action struct {
 type Area struct {
 	Kinds   []KindSpec
 	Actions []Action
-	// Keys are keys the parts of the area read themselves, and second ways of its actions. They are in no list.
+	// Keys are keys the parts of the area read themselves, and second ways of its actions. They are in no list. Several
+	// areas may bring the same one, each for its own kinds of tab.
 	Keys []kit.Action
 	// Hosts knows the connections to remote hosts. One area brings it, the others leave it nil.
 	Hosts Hosts
@@ -94,6 +95,20 @@ func (s *actionSet) table() []kit.Action {
 	return out
 }
 
+// addKeys puts keys into table. Two areas with a part of the kit, such as its editor, bring the same key for their own
+// kinds of tab, which is one entry then.
+func addKeys(table, keys []kit.Action) []kit.Action {
+	for _, k := range keys {
+		i := slices.IndexFunc(table, func(a kit.Action) bool { return a.ID == k.ID })
+		if i < 0 || len(table[i].Pages) == 0 || len(k.Pages) == 0 {
+			table = append(table, k)
+			continue
+		}
+		table[i].Pages = append(slices.Clone(table[i].Pages), k.Pages...)
+	}
+	return table
+}
+
 // in is every action once, each as it works in tabs of kind k where it does.
 func (s *actionSet) in(k Kind) []Action {
 	out := make([]Action, len(s.ids))
@@ -144,6 +159,9 @@ func (s *Shell) refusal(a Action) string {
 	}
 	return ""
 }
+
+// Do runs the action id as its key would, such as one of another area.
+func (s *Shell) Do(id kit.ActionID) tea.Cmd { return s.run(id) }
 
 // run does what a key, a click or a command asked for. An action of no area is a key the active tab reads.
 func (s *Shell) run(id kit.ActionID) tea.Cmd {

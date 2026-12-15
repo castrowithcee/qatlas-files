@@ -23,6 +23,8 @@ var register = []section{
 	{name: "basics", run: sectionBasics},
 	{name: "git", run: sectionGit},
 	{name: "git-hosts", hosts: true, run: sectionGitHosts},
+	{name: "project", run: sectionProject},
+	{name: "project-hosts", hosts: true, run: sectionProjectHosts},
 	{name: "clone", run: sectionClone},
 	{name: "clone-hosts", hosts: true, run: sectionCloneHosts},
 	{name: "hosts", hosts: true, run: sectionHosts},
@@ -43,6 +45,8 @@ var register = []section{
 	{name: "grep", run: sectionGrep},
 	{name: "grep-hosts", hosts: true, run: sectionGrepHosts},
 	{name: "viewer", run: sectionViewer},
+	{name: "editor", run: sectionEditor},
+	{name: "editor-hosts", hosts: true, run: sectionEditorHosts},
 	{name: "update", run: sectionUpdate},
 	{name: "update-hosts", hosts: true, run: sectionUpdateHosts},
 }
