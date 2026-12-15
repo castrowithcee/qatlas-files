@@ -128,7 +128,7 @@ func (h *Host) Run(ctx context.Context, c fsys.Command) (int, error) {
 	if err := ctx.Err(); err != nil {
 		return fail(nil, err)
 	}
-	r := &remoteRun{host: h, name: name, out: start{mark: rand.Text(), to: c.Stdout}}
+	r := &remoteRun{host: h, name: name, out: start{mark: rand.Text(), to: c.Stdout, named: make(chan struct{})}}
 	line, err := remoteCommand(r.out.mark, c)
 	if err != nil {
 		return fail(fsys.ErrInvalid, err)
@@ -210,12 +210,15 @@ func (r *remoteRun) run(ctx context.Context, c fsys.Command) (int, error) {
 
 // end stops the command on the host with everything in its process group.
 func (r *remoteRun) end() {
-	pid := r.out.pid()
-	if pid <= 1 {
-		return
-	}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*killDelay)
 	defer cancel()
+	// Right after the start the host may not have named the process yet.
+	select {
+	case <-r.out.named:
+	case <-time.After(killDelay):
+		return
+	}
+	pid := r.out.pid()
 	args, err := r.host.over("-n", "--", "host", fmt.Sprintf(
 		"exec /bin/sh -c 'kill -TERM -%[1]d; i=0; while kill -0 -%[1]d && [ $i -lt %[2]d ]; do i=$((i+1)); sleep 1; done; kill -KILL -%[1]d' >/dev/null 2>&1",
 		pid, int(killDelay.Seconds())))
@@ -252,6 +255,10 @@ func remoteCommand(mark string, c fsys.Command) (string, error) {
 		}
 		fmt.Fprintf(&p, "cd %[1]s || { [ -d %[1]s ] && exit 126; exit 127; }\n", quote(c.Dir))
 	}
+	if strings.Contains(c.Args[0], "/") {
+		// The shell of macOS says otherwise that the user may not run it.
+		fmt.Fprintf(&p, "[ -e %s ] || exit 127\n", quote(c.Args[0]))
+	}
 	p.WriteString("(exec")
 	for _, arg := range c.Args {
 		p.WriteString(" " + quote(arg))
@@ -287,8 +294,10 @@ type start struct {
 	mark string
 	to   io.Writer
 
+	head []byte
+	// named closes once group is known.
+	named chan struct{}
 	mu    sync.Mutex
-	head  []byte
 	group int
 }
 
@@ -318,6 +327,7 @@ func (s *start) Write(p []byte) (int, error) {
 		s.mu.Lock()
 		s.group, s.head = pid, nil
 		s.mu.Unlock()
+		close(s.named)
 	}
 	if len(rest) == 0 || s.to == nil {
 		return len(p), nil

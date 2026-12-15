@@ -184,6 +184,33 @@ func TestContractOverASlowConnection(t *testing.T) {
 	})
 }
 
+// TestRenameWithoutLinks is the way for files the host refuses to link.
+func TestRenameWithoutLinks(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	f, dir, ctx := New(newDevice(t)), t.TempDir(), t.Context()
+	defer f.Close()
+	for name, text := range map[string]string{"a": "a", "b": "b"} {
+		if err := f.Create(ctx, dir+"/"+name, 0o600, strings.NewReader(text)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	c, err := f.conn(ctx, fsys.OpRename, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := f.renameReserved(ctx, c, fsys.OpRename, dir+"/a", dir+"/b"); !errors.Is(err, fsys.ErrExist) {
+		t.Errorf("error %v", err)
+	}
+	if err := f.renameReserved(ctx, c, fsys.OpRename, dir+"/a", dir+"/c"); err != nil {
+		t.Error(err)
+	}
+	for name, want := range map[string]string{"b": "b", "c": "a"} {
+		if got, err := os.ReadFile(dir + "/" + name); string(got) != want {
+			t.Errorf("%s holds %q, %v", name, got, err)
+		}
+	}
+}
+
 func TestNamesOfOwners(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	me, err := user.Current()

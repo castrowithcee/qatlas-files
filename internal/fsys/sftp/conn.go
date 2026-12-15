@@ -74,7 +74,11 @@ func newConn(ctx context.Context, stream io.ReadWriteCloser) (*conn, error) {
 		return nil, c.err
 	}
 	c.client = client
-	return c, ctx.Err()
+	if err := ctx.Err(); err != nil {
+		c.end(err)
+		return nil, err
+	}
+	return c, nil
 }
 
 // end closes the service. Only the first reason counts.
@@ -210,6 +214,7 @@ func (o *outgoing) Write(p []byte) (int, error) {
 			break
 		}
 		if err := o.conn.write(o.conn.withMode(o.buf[:size:size])); err != nil {
+			o.conn.end(err)
 			return 0, err
 		}
 		o.buf = o.buf[:copy(o.buf, o.buf[size:])]

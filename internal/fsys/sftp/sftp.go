@@ -11,6 +11,7 @@ import (
 	"io"
 	"io/fs"
 	"math"
+	"os"
 	"path"
 	"strings"
 	"time"
@@ -224,7 +225,7 @@ func (f *FS) Mkdir(ctx context.Context, name string, perm fs.FileMode) error {
 	}
 	c.modes.Store(name, uint32(perm.Perm()))
 	err = do(ctx, c, func() error { return c.client.Mkdir(name) })
-	return f.taken(ctx, c, fsys.OpMkdir, name, err)
+	return f.taken(ctx, c, fsys.OpMkdir, name, name, err)
 }
 
 func (f *FS) Symlink(ctx context.Context, target, name string) error {
@@ -233,12 +234,12 @@ func (f *FS) Symlink(ctx context.Context, target, name string) error {
 		return err
 	}
 	err = do(ctx, c, func() error { return c.client.Symlink(target, name) })
-	return f.taken(ctx, c, fsys.OpSymlink, name, err)
+	return f.taken(ctx, c, fsys.OpSymlink, name, name, err)
 }
 
-// taken finds out whether a call that makes name failed because something has that name.
-func (f *FS) taken(ctx context.Context, c *conn, op fsys.Op, name string, err error) error {
-	if statusOf(err) == codeFailure && c.exists(ctx, name) {
+// taken finds out whether a call for name failed because something has the name it makes.
+func (f *FS) taken(ctx context.Context, c *conn, op fsys.Op, name, makes string, err error) error {
+	if statusOf(err) == codeFailure && c.exists(ctx, makes) {
 		return &fsys.Error{Op: op, Path: name, Kind: fsys.ErrExist}
 	}
 	return c.fail(op, name, err)
@@ -314,8 +315,31 @@ func (f *FS) renameFree(ctx context.Context, c *conn, op fsys.Op, from, to strin
 	if c.exists(ctx, to) {
 		return &fsys.Error{Op: op, Path: from, Kind: fsys.ErrExist}
 	}
-	// Linux does not let users link files of others, which they may rename all the same.
-	return f.renameOver(ctx, c, op, from, to)
+	return f.renameReserved(ctx, c, op, from, to)
+}
+
+// renameReserved is for files the host cannot link: Linux refuses that for files of others, and some file systems know
+// no links. It takes the new name with an empty file, which fails if something has it, and then replaces only that.
+func (f *FS) renameReserved(ctx context.Context, c *conn, op fsys.Op, from, to string) error {
+	st, err := await(ctx, c, func() (fs.FileInfo, error) { return c.client.Lstat(from) }, nil)
+	if err != nil {
+		return c.fail(op, from, err)
+	}
+	if !st.IsDir() {
+		h, err := await(ctx, c, func() (*sftp.File, error) { return c.client.OpenFile(to, os.O_WRONLY|os.O_CREATE|os.O_EXCL) },
+			func(h *sftp.File) { closeFile(h); _ = c.client.Remove(to) })
+		if err != nil {
+			return f.taken(ctx, c, op, from, to, err)
+		}
+		closeFile(h)
+	}
+	err = f.renameOver(ctx, c, op, from, to)
+	if err != nil && !st.IsDir() {
+		clean, cancel := context.WithTimeout(context.WithoutCancel(ctx), cleanUpTime)
+		defer cancel()
+		_ = do(clean, c, func() error { return c.client.Remove(to) })
+	}
+	return err
 }
 
 // otherCase reports whether from and to name one entry of a file system that ignores case.

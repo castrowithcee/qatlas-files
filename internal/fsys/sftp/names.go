@@ -10,8 +10,12 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
 
-// maxAsked is how many numbers one question for names holds.
-const maxAsked = 500
+const (
+	// maxAsked is how many numbers one question for names holds.
+	maxAsked = 500
+	// maxNames is how many numbers are looked up in all.
+	maxNames = 20_000
+)
 
 // names remembers the names of owners and groups, also that a number has none.
 type names struct {
@@ -35,6 +39,12 @@ func (n *names) unknown(infos []fsys.Info) (users, groups []int) {
 		}
 	}
 	return users, groups
+}
+
+func (n *names) count() int {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	return len(n.users) + len(n.groups)
 }
 
 func (n *names) learn(users, groups map[int]string) {
@@ -70,6 +80,10 @@ func (f *FS) addNames(ctx context.Context, c *conn, infos []fsys.Info) {
 // that runs no commands.
 func (f *FS) learnNames(ctx context.Context, c *conn, infos []fsys.Info) {
 	users, groups := c.names.unknown(infos)
+	// No honest host has so many, and without an end a list could cost any time and memory.
+	if c.names.count() > maxNames {
+		return
+	}
 	if len(users)+len(groups) == 0 {
 		return
 	}

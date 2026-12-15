@@ -3,6 +3,7 @@ package sftp
 import (
 	"errors"
 	"io/fs"
+	"unicode/utf8"
 
 	"github.com/pkg/sftp"
 
@@ -20,6 +21,11 @@ const (
 	codeLostConn    = 7
 	codeUnsupported = 8
 )
+
+var kinds = map[uint32]error{
+	codeNotExist: fsys.ErrNotExist, codePermission: fsys.ErrPermission, codeBadMessage: fsys.ErrInvalid,
+	codeNoConn: fsys.ErrDisconnected, codeLostConn: fsys.ErrDisconnected, codeUnsupported: fsys.ErrUnsupported,
+}
 
 // callerError carries an error of the reader the caller passed, which is returned as it is.
 type callerError struct{ error }
@@ -46,24 +52,16 @@ func (c *conn) fail(op fsys.Op, name string, err error) error {
 	if errors.As(err, &done) {
 		return err
 	}
-	var kind error
 	switch {
 	case c != nil && !c.alive() && errors.Is(err, c.err):
 		return &fsys.Error{Op: op, Path: name, Kind: fsys.ErrDisconnected}
 	case errors.Is(err, fsys.ErrChanged):
 		return &fsys.Error{Op: op, Path: name, Kind: fsys.ErrChanged}
 	}
-	switch statusOf(err) {
-	case codeNotExist:
-		kind = fsys.ErrNotExist
-	case codePermission:
-		kind = fsys.ErrPermission
-	case codeBadMessage:
+	kind := kinds[statusOf(err)]
+	if statusOf(err) == codeFailure && !utf8.ValidString(name) {
+		// macOS takes no such name, and the service has no code for that.
 		kind = fsys.ErrInvalid
-	case codeNoConn, codeLostConn:
-		kind = fsys.ErrDisconnected
-	case codeUnsupported:
-		kind = fsys.ErrUnsupported
 	}
 	if kind != nil {
 		return &fsys.Error{Op: op, Path: name, Kind: kind}
