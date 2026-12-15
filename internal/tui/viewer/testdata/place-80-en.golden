@@ -1,0 +1,20 @@
+qfiles                                                         this device: file
+  [≡ app.yaml ×]  ▾                                                             
+────────────────────────────────────────────────────────────────────────────────
+   [ R reload ] [ i info ] [ w wrap lines ] [ x bytes ] [ F follow ] [ g go to ]
+ this de╔═ Go to a place in the file ══════════════════════════════════╗        
+        ║         ╔══════════════════════════════════════════════════╗ ║        
+  1  # W║ > Place ║ 12x_                                             ║ ║        
+  2  lis║         ╚══════════════════════════════════════════════════╝ ║        
+  3    h║         50%, byte 4096 or address 0x1000                     ║        
+  4    p║         ⚠ Type a share such as 50%, a byte or an address     ║        
+  5  pat║         such as 0x1000.                                      ║ goes on
+        ║                                                              ║        
+        ║ [ F2 go ]  [ esc cancel ]                                    ║        
+        ║                                                              ║        
+        ║ F2 save             tab next field  shift+tab previous field ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
+ yaml   186 B   100 %                                                           
+/ search  : commands  k actions  ? help  q quit  t new tab  ctrl+] close tab    

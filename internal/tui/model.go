@@ -71,7 +71,7 @@ func (s *Shell) handle(msg tea.Msg) tea.Cmd {
 		}
 		return tea.Batch(cmds...)
 	case tea.WindowSizeMsg:
-		s.width, s.height = msg.Width, msg.Height
+		return s.resize(msg)
 	case tea.ForegroundColorMsg:
 		s.fg = kit.ColorOf(msg.Color)
 		s.restyle()
@@ -96,6 +96,14 @@ func (s *Shell) handle(msg tea.Msg) tea.Cmd {
 		return s.paste(msg)
 	case tea.MouseMsg:
 		return s.mouseEvent(msg)
+	}
+	return nil
+}
+
+func (s *Shell) resize(msg tea.WindowSizeMsg) tea.Cmd {
+	s.width, s.height = msg.Width, msg.Height
+	if t := s.Active(); t != nil {
+		return func() tea.Msg { return tabMsg{t, Resized{}} }
 	}
 	return nil
 }
