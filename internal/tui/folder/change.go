@@ -16,6 +16,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
+	"github.com/castrowithcee/qatlas-files/internal/tui/fileinfo"
 )
 
 const (
@@ -108,7 +109,7 @@ func (p *pane) askLink() tea.Cmd {
 		Title: textNewLink, Yes: textCreate,
 		Fields: []kit.FormField{
 			{ID: fieldName, Kind: kit.FieldText, Label: textNameField, Hint: textNewHint},
-			{ID: fieldTarget, Kind: kit.FieldPath, Label: textTarget, Hint: textTargetHint, Value: kit.FormValue{Text: target}, Path: kit.PathSpec{Kind: kit.PathFiles}},
+			{ID: fieldTarget, Kind: kit.FieldPath, Label: fileinfo.TextTarget, Hint: textTargetHint, Value: kit.FormValue{Text: target}, Path: kit.PathSpec{Kind: kit.PathFiles}},
 		},
 		Check: func(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]string {
 			wrong := p.checkNew(dir, values)
@@ -177,7 +178,7 @@ func (p *pane) checkNew(dir string, values map[kit.FieldID]kit.FormValue) map[ki
 		switch {
 		case !below:
 			id = textTaken
-		case kindOf(info.Mode) == kit.FileRegular:
+		case fileinfo.Kind(info.Mode) == kit.FileRegular:
 			id = textNoFolder
 		}
 	}

@@ -8,8 +8,8 @@ import (
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
-	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
+	"github.com/castrowithcee/qatlas-files/internal/tui/fileinfo"
 )
 
 // The widths from which each part has room. The list drops its columns by itself as it gets narrow.
@@ -58,7 +58,7 @@ func (t *Tab) Draw(r tui.Room) (string, []kit.Target) {
 		x += width + 1
 	}
 	if preview > 0 {
-		blocks = append(blocks, fit(t.preview(r.Styles, preview), preview, r.Height))
+		blocks = append(blocks, fit(t.drawPreview(r.Styles, preview, r.Height), preview, r.Height))
 	}
 	line := r.Styles.Render(kit.StyleHint, "│")
 	if r.Styles.Charset() == kit.CharsetASCII {
@@ -117,7 +117,7 @@ func (p *pane) status(styles kit.Styles, width int, active bool) string {
 	text, style := "", kit.StyleHint
 	switch n := len(p.picked.files) + len(p.picked.folders); {
 	case n > 0:
-		text, style = p.tab.text(textPicked, n, bytes(p.picked.size)), kit.StyleActive
+		text, style = p.tab.text(textPicked, n, fileinfo.Size(p.picked.size)), kit.StyleActive
 		if folders := len(p.picked.folders); folders > 0 {
 			text += " " + p.tab.text(textPickedFolders, folders)
 		}
@@ -125,12 +125,12 @@ func (p *pane) status(styles kit.Styles, width int, active bool) string {
 		text = p.tab.text(textDestination)
 	default:
 		if _, info, ok := p.marked(); ok && !info.NameOnly {
-			text = rights(info.Mode) + " " + owner(info) + ":" + group(info)
+			text = fileinfo.Rights(info.Mode) + " " + fileinfo.Owner(info) + ":" + fileinfo.Group(info)
 			if info.Mode.IsRegular() {
-				text += "  " + bytes(info.Size)
+				text += "  " + fileinfo.Size(info.Size)
 			}
 			if p.me.readOnly(info) {
-				text += "  " + p.tab.text(textReadOnly)
+				text += "  " + p.tab.text(fileinfo.TextReadOnly)
 			}
 			if _, word := p.gitState(info.Name); word != "" {
 				text += "  Git: " + p.tab.text(word)
@@ -140,8 +140,8 @@ func (p *pane) status(styles kit.Styles, width int, active bool) string {
 	return "  " + styles.Render(style, styles.Truncate(kit.Escape(text), max(width-2, 0)))
 }
 
-// preview describes the marked entry.
-func (t *Tab) preview(styles kit.Styles, width int) []string {
+// drawPreview describes the marked entry and shows the start of its content.
+func (t *Tab) drawPreview(styles kit.Styles, width, height int) []string {
 	p := t.here()
 	_, info, ok := p.marked()
 	if !ok {
@@ -149,51 +149,18 @@ func (t *Tab) preview(styles kit.Styles, width int) []string {
 	}
 	room := max(width-2, 0)
 	lines := []string{" " + styles.Render(kit.StyleTitle, styles.Truncate(kit.Escape(info.Name), room)), ""}
-	for _, f := range t.facts(p, info) {
-		label := kit.Pad(t.text(f.label), 11)
-		lines = append(lines, " "+styles.Render(kit.StyleHint, label)+" "+styles.Truncate(kit.Escape(f.value), max(room-12, 0)))
+	var git []fileinfo.Fact
+	if _, word := p.gitState(info.Name); word != "" {
+		git = append(git, fileinfo.Fact{Label: textGit, Value: t.text(word)})
+	}
+	for _, line := range fileinfo.Draw(styles, t.shell.Text(), info, p.me.readOnly(info), room, git...) {
+		lines = append(lines, " "+line)
+	}
+	lines = append(lines, "")
+	for _, line := range t.preview.Draw(styles, t.shell.Text(), t.shell.Hosts(), room, height-len(lines)) {
+		lines = append(lines, " "+line)
 	}
 	return lines
-}
-
-type fact struct {
-	label kit.TextID
-	value string
-}
-
-func (t *Tab) facts(p *pane, info fsys.Info) []fact {
-	out := []fact{{textKind, t.text(kindText(info))}}
-	if info.NameOnly {
-		return out
-	}
-	if _, word := p.gitState(info.Name); word != "" {
-		out = append(out, fact{textGit, t.text(word)})
-	}
-	if info.Link != "" {
-		out = append(out, fact{textTarget, info.Link})
-	}
-	if info.Mode.IsRegular() {
-		out = append(out, fact{kit.TextFileColSize, bytes(info.Size)})
-	}
-	access := rights(info.Mode)
-	if p.me.readOnly(info) {
-		access += ", " + t.text(textReadOnly)
-	}
-	return append(out, fact{kit.TextFileColModified, info.ModTime.Local().Format("2006-01-02 15:04:05")},
-		fact{kit.TextFileColRights, access}, fact{kit.TextFileColOwner, owner(info)}, fact{kit.TextFileColGroup, group(info)})
-}
-
-func kindText(info fsys.Info) kit.TextID {
-	switch kindOf(info.Mode) {
-	case kit.FileDir:
-		return textKindFolder
-	case kit.FileLink:
-		return textKindLink
-	}
-	if info.Mode.IsRegular() {
-		return textKindFile
-	}
-	return textKindSpecial
 }
 
 // The lists of both folders name their targets alike, and the wheel reports a zone alone. So each folder gets a zone

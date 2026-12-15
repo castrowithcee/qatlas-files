@@ -10,15 +10,15 @@ qfiles                                                                          
                                                                           │  [ ]   backup.sh          220 B  2026-05-17 09:30  rwxr-xr-x  user       │ Owner       user                                 
                                                                           │  [ ] r locked.txt          12 B  2026-05-17 09:30  r--r--r--  user       │ Group       user                                 
                                                                           │  [ ]   report 2026.csv  2.0 MiB  2026-05-17 09:30  rw-r-----  user       │                                                  
-                                                                          │                                                                          │                                                  
-                                                                          │                                                                          │                                                  
-                                                                          │                                                                          │                                                  
-                                                                          │                                                                          │                                                  
-                                                                          │                                                                          │                                                  
-                                                                          │                                                                          │                                                  
-                                                                          │                                                                          │                                                  
-                                                                          │                                                                          │                                                  
-  0 selected · range · clear selection · sort: name · ▲ ascending         │  0 selected · range · clear selection · sort: name · ▲ ascending         │                                                  
+                                                                          │                                                                          │ Entries: 8                                       
+                                                                          │                                                                          │ .cache/                                          
+                                                                          │                                                                          │ archive/                                         
+                                                                          │                                                                          │ .env                                             
+                                                                          │                                                                          │ app.conf                                         
+                                                                          │                                                                          │ backup.sh                                        
+                                                                          │                                                                          │ locked.txt                                       
+                                                                          │                                                                          │ logs                                             
+  0 selected · range · clear selection · sort: name · ▲ ascending         │  0 selected · range · clear selection · sort: name · ▲ ascending         │ report 2026.csv                                  
   [x] folders first · [ ] hidden entries · columns                        │  [x] folders first · [ ] hidden entries · columns                        │                                                  
   rwxr-xr-x user:user                                                     │  Copies and moves go here                                                │                                                  
 enter choose  space toggle  / search  esc back  tab other folder  k actions  ? help  q quit  ctrl+] close tab  F3 all tabs  P pin project  n new file  N new folder  l new link  r rename  , settings   
