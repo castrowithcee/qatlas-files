@@ -42,6 +42,11 @@ func (c *Conflict) Compare(most int) (lines []Line, more bool) {
 	return compare(c.now.raw, c.mine, most)
 }
 
+// Differences compares the document with a text in place of its own, as Conflict.Compare does.
+func (d *Document) Differences(text string, most int) (lines []Line, more bool) {
+	return compare(d.Text, text, most)
+}
+
 func compare(theirs, mine string, most int) (lines []Line, more bool) {
 	start, end := frame(theirs, mine)
 	number := strings.Count(theirs[:start], "\n")

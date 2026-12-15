@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -36,6 +37,7 @@ type Screen struct {
 	Raw string
 	// now is the clock of the interface. It moves only with Wait and WaitFor.
 	now time.Time
+	end sync.Once
 }
 
 // Plain is a terminal without colour that draws Unicode.
@@ -66,11 +68,14 @@ func start(t *testing.T, term tui.Terminal, width, height int, opts tui.Options,
 	s := &Screen{t: t, model: m, inbox: make(chan tea.Msg, 64), async: async, now: time.Unix(1e9, 0)}
 	m.Attach(func(msg tea.Msg) { s.inbox <- msg })
 	m.Clock(func() time.Time { return s.now })
-	t.Cleanup(m.Close)
+	t.Cleanup(s.End)
 	s.do(m.Init())
 	s.Send(tea.WindowSizeMsg{Width: width, Height: height})
 	return s
 }
+
+// End ends the program, as after a signal where the person has not ended it. Every other use comes before it.
+func (s *Screen) End() { s.end.Do(s.model.(tui.Model).Close) }
 
 // Store opens the files of qfiles in dir.
 func Store(t *testing.T, dir string) *store.Store {

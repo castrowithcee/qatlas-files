@@ -76,8 +76,10 @@ type Shell struct {
 	active kit.DocTabID
 	lastID int
 
-	over     overlay
-	asks     []*ask
+	over overlay
+	asks []*ask
+	// left says that the person has ended the program.
+	left     bool
 	quitting bool
 	// lastFolder is the local folder that was active last, and staying says that nobody wants to go there.
 	lastFolder string

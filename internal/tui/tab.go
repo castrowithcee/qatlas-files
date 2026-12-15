@@ -110,6 +110,12 @@ type Awaiter interface {
 	Awaits() bool
 }
 
+// Rescuer is a Tab that can keep unsaved changes for the next start.
+type Rescuer interface {
+	// Rescue comes in place of Tab.Close where the program ends without the person, such as after a signal.
+	Rescue()
+}
+
 // Goer is a Tab that can show another place of its kind itself, such as to keep the way back.
 type Goer interface {
 	Go(Target) tea.Cmd

@@ -2,7 +2,11 @@ package tui
 
 import (
 	"io"
+	"os"
+	"os/signal"
 	"strings"
+	"syscall"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -23,12 +27,39 @@ func Run(out io.Writer, environ []string, opts Options) error {
 	program := tea.NewProgram(m, tea.WithFilter(filter.Filter), tea.WithOutput(out), tea.WithEnvironment(environ))
 	filter.Attach(program.Send)
 	m.Attach(program.Send)
+	stop := onHangup(program)
 	_, err = program.Run()
+	stop()
 	m.Close()
 	if dir := m.LastFolder(); dir != "" && opts.Leave != nil && err == nil {
 		opts.Leave(dir)
 	}
 	return err
+}
+
+// hangupTime is how long the program may take to end by itself once its terminal is gone.
+const hangupTime = 2 * time.Second
+
+// onHangup ends the program when the terminal goes, as with the SSH connection it runs in. Unlike SIGTERM nothing else
+// takes this signal, which would end the process at once.
+func onHangup(program *tea.Program) (stop func()) {
+	hung, over := make(chan os.Signal, 1), make(chan struct{})
+	signal.Notify(hung, syscall.SIGHUP)
+	go func() {
+		select {
+		case <-hung:
+		case <-over:
+			return
+		}
+		go program.Quit()
+		select {
+		case <-time.After(hangupTime):
+			program.Kill()
+		case <-over:
+		}
+	}()
+	// The signal stays caught: what follows the end of the program must not be cut off.
+	return func() { close(over) }
 }
 
 // insideTmux also finds a tmux on the near side of an SSH connection, which shows only in TERM.
