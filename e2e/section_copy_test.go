@@ -1,0 +1,101 @@
+package e2e
+
+import (
+	"os"
+	"path/filepath"
+	"runtime"
+	"testing"
+	"time"
+
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
+)
+
+// makeTree fills the folder $1/tree with 2,000 files in 40 folders, links and a few special cases.
+const makeTree = `set -eu
+mkdir -p "$1/tree" && cd "$1/tree"
+d=0; while [ $d -lt 40 ]; do mkdir "folder $d"; d=$((d+1)); done
+i=0; while [ $i -lt 2000 ]; do echo "content of $i" >"folder $((i%40))/file-$i.txt"; i=$((i+1)); done
+ln -s "../folder 1/file-1.txt" "folder 2/link"; ln -s /nowhere broken
+mkdir empty; : >nothing; head -c 5000000 /dev/zero | tr '\0' x >"größe.bin"
+echo 'exit 0' >run.sh; chmod 750 run.sh; chmod 700 "folder 3"
+: >old; touch -t 202601020304 nothing "folder 4"; touch -t 202601020305 old`
+
+// listTree describes everything below the folder $1 with content, links, rights and what is as old as makeTree made it.
+const listTree = `cd "$1" 2>/dev/null || exit 0
+find . -type f -exec cksum {} + | LC_ALL=C sort
+find . -type l -exec sh -c 'for l; do echo "$l $(readlink "$l")"; done' sh {} + | LC_ALL=C sort
+find . ! -type l -exec ls -ld {} + | while read -r mode _; do echo "$mode" | cut -c1-10; done | LC_ALL=C sort | uniq -c
+find . ! -newer old | LC_ALL=C sort`
+
+// place is a folder a section works in, seen through a shell there.
+type place struct {
+	// at is the folder as qfiles takes it, and dir as the shell does.
+	at, dir string
+	sh      func(script, dir string) (string, error)
+}
+
+func (p place) tree(t *testing.T) string {
+	t.Helper()
+	out, err := p.sh(listTree, filepath.Join(p.dir, "tree"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+
+// localPlace is a new folder of the test on this device.
+func localPlace(t *testing.T, c *client, parent string) place {
+	t.Helper()
+	dir, err := os.MkdirTemp(parent, "qf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(dir) })
+	return place{at: dir, dir: dir, sh: func(script, dir string) (string, error) { return c.run(t, "", "/bin/sh", "-c", script, "sh", dir) }}
+}
+
+// transfer brings the tree from one place to another at the terminal, key being "c" to copy or "M" to move.
+func transfer(t *testing.T, c *client, s *scenario, from, to place, key string) {
+	t.Helper()
+	if _, err := from.sh(makeTree, from.dir); err != nil {
+		t.Fatal(err)
+	}
+	// Its name on the screen says that qfiles is there.
+	if _, err := to.sh(`: >"$1/arrived"`, to.dir); err != nil {
+		t.Fatal(err)
+	}
+	want := from.tree(t)
+	term := c.start(t, s.qfiles, from.at)
+	term.waitFor("tree/")
+	term.send(key + "g\x15" + to.at + "\r")
+	term.waitFor("arrived")
+	began := time.Now()
+	term.send("P")
+	var got string
+	testwait.Until(t, 4*stepTimeout, "the tree at "+to.at, func() bool { got = to.tree(t); return got == want })
+	t.Logf("%s to %s took %v", from.at, to.at, time.Since(began).Round(time.Millisecond))
+	if key == "M" {
+		testwait.Until(t, 4*stepTimeout, "the end of the source", func() bool { return from.tree(t) == "" })
+	} else if from.tree(t) != want {
+		t.Error("the copy changed its source")
+	}
+	// Quitting asks nothing once the job has ended.
+	testwait.Until(t, stepTimeout, "the end of the job", func() bool {
+		left, err := to.sh(`find "$1" -name '.qfiles-*'`, to.dir)
+		return err == nil && left == ""
+	})
+	term.waitFor("Done")
+	term.send("q")
+	term.exit(0)
+}
+
+// sectionCopy proves that a tree is the same after a copy and a move on this device.
+func sectionCopy(t *testing.T, s *scenario) {
+	c := newClient(t, nil)
+	transfer(t, c, s, localPlace(t, c, c.home), localPlace(t, c, c.home), "c")
+	if runtime.GOOS == "linux" {
+		// A file system of its own, so that the move has to copy.
+		transfer(t, c, s, localPlace(t, c, c.home), localPlace(t, c, "/dev/shm"), "M")
+	}
+	transfer(t, c, s, localPlace(t, c, c.home), localPlace(t, c, c.home), "M")
+}
