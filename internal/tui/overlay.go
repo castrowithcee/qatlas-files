@@ -1,6 +1,8 @@
 package tui
 
 import (
+	"slices"
+
 	tea "charm.land/bubbletea/v2"
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
@@ -22,8 +24,8 @@ type overlay interface {
 
 // top is the overlay that has the input, nil for the active tab. A prompt stands over everything else.
 func (s *Shell) top() overlay {
-	if len(s.asks) > 0 {
-		return askOverlay{s.asks[0].dialog, s, s.asks[0]}
+	if i := slices.IndexFunc(s.asks, func(a *ask) bool { return !a.held }); i >= 0 {
+		return askOverlay{s.asks[i].dialog, s, s.asks[i]}
 	}
 	return s.over
 }

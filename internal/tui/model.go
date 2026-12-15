@@ -2,6 +2,7 @@ package tui
 
 import (
 	"strings"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -26,6 +27,9 @@ func New(opts Options, term Terminal) (Model, error) {
 
 // Attach names the function that hands messages of background work to the event loop.
 func (m Model) Attach(send func(tea.Msg)) { m.s.send = send }
+
+// Clock replaces the clock for tests.
+func (m Model) Clock(now func() time.Time) { m.s.now = now }
 
 // Close releases the tabs and everyone who still waits for an answer. Nothing may run after it.
 func (m Model) Close() {
@@ -219,6 +223,9 @@ func (s *Shell) draw() {
 	targets = append(targets, kit.OffsetTargets(inner, room.X, room.Y)...)
 	if o := s.top(); o != nil {
 		view, targets = s.drawOver(o, spec, view)
+		if o, ok := o.(askOverlay); ok && o.a.quiet.IsZero() {
+			o.a.quiet = s.now()
+		}
 	}
 	s.view = s.styles.Paint(view, s.width, s.height)
 	s.mouse = kit.NewMouseMap(targets, s.prefs.MouseEnabled)
@@ -253,6 +260,9 @@ func (s *Shell) marks() []kit.StatusMark {
 		target := t.Info().Target
 		kind, host := s.text.Lookup(s.kinds[target.Kind].Name), s.hostName(target.Host)
 		out = append(out, kit.StatusMark{Text: kit.Escape(host + ": " + kind), Short: []string{kit.Escape(host)}})
+	}
+	if s.heldAsk() != nil {
+		out = append(out, kit.StatusMark{Kind: kit.StatusWarn, Text: s.text.Lookup(textQuestionWaits), Rank: kit.MarkAlways, Action: ActAnswer})
 	}
 	if s.newer != "" {
 		out = append(out, kit.StatusMark{Kind: kit.StatusOK, Text: s.text.Lookup(textNewer, s.newer), Short: []string{s.newer}, NoGlyph: true})

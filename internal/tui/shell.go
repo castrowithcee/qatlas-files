@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -38,7 +39,7 @@ type Terminal struct {
 }
 
 // Shell is the frame around the tabs: it holds the tabs, the actions and the prompts, and the areas reach all of
-// them through it. Except for Ask, its methods belong to the event loop.
+// them through it. Except for Ask and Refresh, its methods belong to the event loop.
 type Shell struct {
 	opts    Options
 	term    Terminal
@@ -75,6 +76,8 @@ type Shell struct {
 	sel           kit.TextSelection
 	view          string
 
+	now func() time.Time
+
 	// send reaches the event loop from other goroutines, and ended closes with it.
 	send  func(tea.Msg)
 	ended chan struct{}
@@ -82,7 +85,7 @@ type Shell struct {
 
 func newShell(opts Options, term Terminal) (*Shell, error) {
 	s := &Shell{opts: opts, term: term, kinds: map[Kind]KindSpec{}, mouse: kit.NewMouseMap(nil, false),
-		send: func(tea.Msg) {}, ended: make(chan struct{})}
+		send: func(tea.Msg) {}, now: time.Now, ended: make(chan struct{})}
 	if err := s.register(); err != nil {
 		return nil, err
 	}
@@ -211,6 +214,12 @@ func (s *Shell) For(t Tab, cmd tea.Cmd) tea.Cmd {
 		}
 	}
 }
+
+// refreshMsg does nothing but draw the screen again, as every message does.
+type refreshMsg struct{}
+
+// Refresh draws the screen again after something changed in the background. Any goroutine may call it.
+func (s *Shell) Refresh() { s.send(refreshMsg{}) }
 
 // toTab hands msg to the active tab.
 func (s *Shell) toTab(msg tea.Msg) tea.Cmd {

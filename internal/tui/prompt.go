@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -40,11 +41,23 @@ type answer struct {
 	text string
 }
 
-// ask is a prompt in the queue. Only the first one shows.
+// ask is a prompt in the queue. Only the first one that is not held shows.
 type ask struct {
 	dialog *kit.Dialog
 	done   func(answer) tea.Cmd
+	// sudden marks a prompt that came up by itself, and quiet is since when the person has pressed no key under it.
+	sudden bool
+	quiet  time.Time
+	// held keeps the prompt off the screen until the person asks for it with ActAnswer.
+	held bool
 }
+
+// settle is how long a prompt that came up by itself ignores keys and clicks after it appeared and after every
+// further key, so that it takes none meant for what was there before.
+const settle = 700 * time.Millisecond
+
+// early reports whether an input comes too soon to be meant for the prompt.
+func (a *ask) early(now time.Time) bool { return a.sudden && now.Sub(a.quiet) < settle }
 
 // Confirm asks p and runs yes after a yes. It is for the event loop; a command uses Ask.
 func (s *Shell) Confirm(p Prompt, yes func() tea.Cmd) tea.Cmd {
@@ -57,12 +70,30 @@ func (s *Shell) Confirm(p Prompt, yes func() tea.Cmd) tea.Cmd {
 	return nil
 }
 
+// AskText asks p, which has an Input or a Secret, and runs then with the text. It is for the event loop; a command
+// uses Ask.
+func (s *Shell) AskText(p Prompt, then func(text string) tea.Cmd) tea.Cmd {
+	s.ask(p, func(a answer) tea.Cmd {
+		if a.ok {
+			return then(a.text)
+		}
+		return nil
+	})
+	return nil
+}
+
 // Ask shows p and waits for the answer, the typed text for an input. Commands and background work such as an SSH
-// connection call it, never the event loop. Prompts of several callers show one after the other. It returns
-// ErrDeclined for a no and the cause of ctx once that ends, which also takes the prompt off the screen.
+// connection call it, never the event loop. Prompts of several callers show one after the other. While the person
+// types text or has something else open over the tab, the prompt waits for ActAnswer. Ask returns ErrDeclined for a no
+// and the cause of ctx once that ends, which also takes the prompt off the screen.
 func (s *Shell) Ask(ctx context.Context, p Prompt) (string, error) {
+	return s.AskWith(ctx, func() Prompt { return p })
+}
+
+// AskWith is Ask for a prompt that needs the texts of the Shell: build runs on the event loop.
+func (s *Shell) AskWith(ctx context.Context, build func() Prompt) (string, error) {
 	got := make(chan answer, 1)
-	open := &askMsg{prompt: p, got: got}
+	open := &askMsg{build: build, got: got}
 	s.send(open)
 	select {
 	case a := <-got:
@@ -79,18 +110,38 @@ func (s *Shell) Ask(ctx context.Context, p Prompt) (string, error) {
 }
 
 type askMsg struct {
-	prompt Prompt
-	got    chan answer
-	shown  *ask
+	build func() Prompt
+	got   chan answer
+	shown *ask
 }
 
 type withdrawMsg struct{ open *askMsg }
 
 func (s *Shell) takeAsk(m *askMsg) {
-	m.shown = s.ask(m.prompt, func(a answer) tea.Cmd {
+	m.shown = s.ask(m.build(), func(a answer) tea.Cmd {
 		m.got <- a
 		return nil
 	})
+	if m.shown != nil {
+		m.shown.sudden = true
+		m.shown.held = s.over != nil || s.input() == kit.InputText
+	}
+}
+
+// heldAsk is the first prompt that waits for ActAnswer, or nil.
+func (s *Shell) heldAsk() *ask {
+	if i := slices.IndexFunc(s.asks, func(a *ask) bool { return a.held }); i >= 0 {
+		return s.asks[i]
+	}
+	return nil
+}
+
+// answerHeld shows the first held prompt. The person asked for it, so it takes keys at once.
+func (s *Shell) answerHeld() tea.Cmd {
+	if a := s.heldAsk(); a != nil {
+		a.held, a.sudden = false, false
+	}
+	return nil
 }
 
 func (s *Shell) withdraw(a *ask) {
@@ -145,16 +196,34 @@ func orText(id, fallback kit.TextID) kit.TextID {
 	return id
 }
 
-// askOverlay shows the first prompt of the queue.
+// askOverlay shows a prompt of the queue.
 type askOverlay struct {
 	*kit.Dialog
 	s *Shell
 	a *ask
 }
 
-func (o askOverlay) key(msg tea.KeyPressMsg) tea.Cmd { return o.take(o.Update(msg)) }
-func (o askOverlay) click(r kit.MouseResult) tea.Cmd { return o.take(o.Click(r)) }
-func (o askOverlay) paste(text string)               { o.Paste(text) }
+func (o askOverlay) key(msg tea.KeyPressMsg) tea.Cmd {
+	if o.a.early(o.s.now()) {
+		o.a.quiet = o.s.now()
+		return nil
+	}
+	return o.take(o.Update(msg))
+}
+
+func (o askOverlay) click(r kit.MouseResult) tea.Cmd {
+	if o.a.early(o.s.now()) {
+		return nil
+	}
+	return o.take(o.Click(r))
+}
+
+func (o askOverlay) paste(text string) {
+	if !o.a.early(o.s.now()) {
+		o.Paste(text)
+	}
+}
+
 func (o askOverlay) take(id kit.ActionID, _ bool) tea.Cmd {
 	switch id {
 	case ActConfirm, ActEnter, kit.ActionBack:
