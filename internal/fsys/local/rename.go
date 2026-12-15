@@ -10,6 +10,13 @@ import (
 
 // renameNew moves from to to without replacing anything.
 func renameNew(from, to string) error {
+	if from == to {
+		// macOS takes this for a success.
+		if _, err := os.Lstat(from); err != nil {
+			return err
+		}
+		return syscall.EEXIST
+	}
 	err := retry(func() error { return renameExclusive(from, to) })
 	switch {
 	case errors.Is(err, syscall.EEXIST):
