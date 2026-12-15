@@ -4,6 +4,8 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
+
+	"github.com/castrowithcee/qatlas-files/internal/store"
 )
 
 // Kind is the kind of a tab, such as a folder or a file. It is also the page of the key table its actions name.
@@ -76,6 +78,22 @@ type Hosts interface {
 // Selector is a Tab with a marked entry, which the action for a new tab then opens.
 type Selector interface {
 	Selected() (Target, bool)
+}
+
+// Goer is a Tab that can show another place of its kind itself, such as to keep the way back.
+type Goer interface {
+	Go(Target) tea.Cmd
+}
+
+// Bookmark is a place a person may want to come back to.
+type Bookmark struct {
+	store.Place
+	Kind store.Kind
+}
+
+// Bookmarker is a Tab with places for a bookmark, the likeliest first.
+type Bookmarker interface {
+	Bookmarks() []Bookmark
 }
 
 // LanguageChanged tells a tab to build its parts again, since the parts of the kit keep their texts.

@@ -15,11 +15,13 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
+	"github.com/castrowithcee/qatlas-files/internal/history"
 	"github.com/castrowithcee/qatlas-files/internal/projects"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 	remote "github.com/castrowithcee/qatlas-files/internal/tui/hosts"
+	"github.com/castrowithcee/qatlas-files/internal/tui/quick"
 	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
 	vaulttab "github.com/castrowithcee/qatlas-files/internal/tui/vault"
 	"github.com/castrowithcee/qatlas-files/internal/vault"
@@ -59,13 +61,21 @@ func openTUI(host, path string) error {
 		return err
 	}
 	defer hosts.Close()
+	visits, err := history.Open(files.Local())
+	if err != nil {
+		// qfiles works without its history, but a person should know why the list of visited folders stays empty.
+		fmt.Fprintln(os.Stderr, "qfiles: "+err.Error())
+	} else {
+		defer visits.Close()
+	}
+	places := quick.New(quick.Options{Files: files, History: visits, Hosts: hosts.Hosts})
 	return tui.Run(os.Stdout, os.Environ(), tui.Options{
 		Store: files,
 		Root:  os.Geteuid() == 0,
 		Newer: cli.NewerRelease(),
 		Start: tui.Target{Host: host, Path: path},
-		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: connect(hosts), View: files.FolderView, Projects: projects.Pins{Files: files}, Journal: &fileops.Journal{}}),
-			remote.Area(hosts), settings.Area(files), vaulttab.New(secrets).Area},
+		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: connect(hosts), View: files.FolderView, Projects: projects.Pins{Files: files}, Visit: places.Visit, Missing: places.Missing, Journal: &fileops.Journal{}}),
+			places.Area, remote.Area(hosts), settings.Area(files), vaulttab.New(secrets).Area},
 	})
 }
 

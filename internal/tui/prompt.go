@@ -29,6 +29,8 @@ type Prompt struct {
 	Notice bool
 	// Yes is the word on the button that agrees; empty is "yes", or "ok" for an input.
 	Yes kit.TextID
+	// No is the word on the button that declines; empty is "cancel".
+	No kit.TextID
 	// Danger marks a yes that destroys something.
 	Danger bool
 	// While, where not nil, takes the prompt off the screen as a no once it returns false.
@@ -197,7 +199,7 @@ func (p Prompt) spec() kit.DialogSpec {
 	for _, line := range p.Details {
 		spec.Details = append(spec.Details, kit.DialogLine{Text: line})
 	}
-	no := kit.Answer{Action: kit.ActionBack, Label: textCancel}
+	no := kit.Answer{Action: kit.ActionBack, Label: orText(p.No, textCancel)}
 	switch {
 	case p.Notice:
 		no.Label = kit.TextHelpClose

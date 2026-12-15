@@ -65,16 +65,14 @@ func (p *pane) surround(msg looked) tea.Cmd {
 		return nil
 	}
 	p.looking, p.around, p.unmarked = false, msg.around, len(p.infos) > 0
+	var visit tea.Cmd
 	if p.listed {
-		p.finish()
+		visit = p.finish()
 	}
-	if p.tab.shell.Active() != tui.Tab(p.tab) {
-		return nil
-	}
-	if !p.reportGit() {
+	if p.tab.shell.Active() == tui.Tab(p.tab) && !p.reportGit() {
 		p.suggest()
 	}
-	return nil
+	return visit
 }
 
 // reportGit says once for each working tree why it shows no state.

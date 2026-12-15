@@ -55,6 +55,9 @@ func (s *Shell) Open(t Target, where Where) tea.Cmd {
 	if where == InNewTab || s.Active() == nil {
 		return s.place(spec, t, s.index(s.active)+1)
 	}
+	if g, ok := s.Active().(Goer); ok && s.activeKind() == t.Kind {
+		return s.For(s.Active(), g.Go(t))
+	}
 	old := s.active
 	return s.leave(old, func() tea.Cmd {
 		i := s.index(old)
