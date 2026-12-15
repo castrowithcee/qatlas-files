@@ -11,7 +11,7 @@ qfiles                                                                          
 > [ ] r locked.txt          12 B  2026-05-17 09:30  r--r--r--  user                                                                        │ Owner       user                                           
   [ ]   report 2026.csv  2.0 MiB  2026-05-17 09:30  rw-r-----  user                                                                        │ Group       user                                           
                                                                                                                                            │                                                            
-                                                                                                                                           │                                                            
+                                                                                                                                           │ xxxxxxxxxxxx                                               
                                                                                                                                            │                                                            
                                                                                                                                            │                                                            
                                                                                                                                            │                                                            
@@ -21,4 +21,4 @@ qfiles                                                                          
                                                                                                                                            │                                                            
   1 selected · range · clear selection · sort: name · ▲ ascending · [x] folders first · [ ] hidden entries · columns                       │                                                            
   1 selected, 1.3 KiB                                                                                                                      │                                                            
-enter choose  space toggle  / search  esc back  k actions  ? help  q quit  ctrl+] close tab  F3 all tabs  P pin project  O unpin project  n new file  N new folder  l new link  r rename  , settings    
+enter choose  space toggle  / search  esc back  k actions  ? help  q quit  ctrl+] close tab  F3 all tabs  P pin project  n new file  N new folder  l new link  r rename  c copy  M cut  , settings      

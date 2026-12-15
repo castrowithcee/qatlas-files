@@ -1,0 +1,20 @@
+qfiles                                   dieses Gerät: Datei
+  [≡ app.yaml ×]  ▾                                         
+────────────────────────────────────────────────────────────
+                    [ x Bytes ] [ F Mitlaufen ] [ g Stelle ]
+ dieses Gerät /app.yaml                                     
+ Art         Datei                                          
+ Größe       186 B                                          
+ Geändert    2026-05-17 09:30:00                            
+ Rechte      rw-r--r--                                      
+ Besitzer    user                                           
+ Gruppe      user                                           
+                                                            
+  1  # Where the service listens.                           
+  2  listen:                                                
+  3    host: "127.0.0.1"                                    
+  4    port: 8080                                           
+  5  paths: [/srv/data, /srv/logs] # a comment at the end of
+      a line that goes on beyond the right edge of most term
+ yaml   186 B   100 %                                       
+/ Suchen  : Befehle  k Aktionen  ? Hilfe  q Beenden         

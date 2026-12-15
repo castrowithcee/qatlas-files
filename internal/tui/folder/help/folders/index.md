@@ -6,7 +6,7 @@ screens: [folder]
 ---
 # Moving around
 
-- {enter} or a second click opens the marked folder. {folder.parent} goes to the folder above, and so does a click on the path.
+- {enter} or a second click opens the marked folder or file. {folder.parent} goes to the folder above, and so does a click on the path.
 - {folder.back} and {folder.forward} go through the folders you have seen.
 - {folder.go} asks for a path. `host:/path` opens a folder on another host.
 - {back} stops a folder that is still loading, and {reload} reads it again.
@@ -38,8 +38,16 @@ screens: [folder]
 - {rename} renames the marked entry. The first typed text replaces the name up to its ending.
 - Nothing that exists is ever replaced.
 
+# Copying and moving
+
+- {folder.copy.over} copies the selected entries to the other folder and {folder.move.over} moves them there. Without a selection that is the marked entry.
+- {copy} remembers entries to copy and {folder.cut} to move. {folder.paste} then brings them into the folder you are in, also in another tab or on another host.
+- Where a name is taken, qfiles asks whether to skip the entry, to rename it, to replace what is there or to merge two folders.
+- Links stay links. Rights and times stay as they are, the owner only where you may set it.
+- Everything runs in the background. The tab with the jobs shows how far it is.
+
 # Two folders
 
 - {folder.split} shows a second folder beside the first one. {next} or a click goes to the other.
 - Each can lie on a host of its own. The other folder is where copies and moves go.
-- {folder.preview} shows or hides the preview. It needs a wide terminal.
+- {folder.preview} shows or hides the preview with the start of the marked entry. It needs a wide terminal.

@@ -5,6 +5,7 @@ package folder
 import (
 	"context"
 	"embed"
+	"slices"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -12,6 +13,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/projects"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
@@ -37,6 +39,8 @@ type Options struct {
 	Projects projects.Pins
 	// Journal takes every change, so that it can be undone.
 	Journal *fileops.Journal
+	// Jobs runs what copies and moves.
+	Jobs *jobs.Queue
 }
 
 // The actions of a folder, beside kit.ActionReload and the keys of the frame.
@@ -63,13 +67,14 @@ const (
 func Area(o Options) func(*tui.Shell) tui.Area {
 	told := map[fsys.Location]bool{}
 	return func(s *tui.Shell) tui.Area {
+		shared := &shelf{}
 		return tui.Area{
 			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: "▤", Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
-				return newTab(s, o, told, fsys.Location{Host: t.Host, Path: t.Path})
+				return newTab(s, o, shared, told, fsys.Location{Host: t.Host, Path: t.Path})
 			}}},
-			Actions: append(actions(), changeActions()...),
-			Keys: []kit.Action{secondWay(actParent2, actParent, textParent, "backspace"), secondWay(actBack2, actBack, textBack, "alt+left"),
-				secondWay(actForward2, actForward, textForward, "alt+right")},
+			Actions: slices.Concat(actions(), changeActions(), transferActions()),
+			Keys: append(transferKeys(), secondWay(actParent2, actParent, textParent, "backspace"), secondWay(actBack2, actBack, textBack, "alt+left"),
+				secondWay(actForward2, actForward, textForward, "alt+right")),
 			Texts: texts(),
 			Help:  tui.HelpPages(helpFiles),
 		}

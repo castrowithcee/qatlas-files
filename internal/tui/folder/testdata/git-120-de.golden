@@ -11,9 +11,9 @@ qfiles                                                                          
   [ ] r locked.txt          12 B  2026-05-17 09:30  r--r--r--  user    │ Besitzer    user                               
   [ ] + report 2026.csv  2.0 MiB  2026-05-17 09:30  rw-r-----  user    │ Gruppe      user                               
                                                                        │                                                
-                                                                       │                                                
-                                                                       │                                                
-                                                                       │                                                
+                                                                       │ Einträge: 2                                    
+                                                                       │ .git/                                          
+                                                                       │ old.tar                                        
                                                                        │                                                
                                                                        │                                                
                                                                        │                                                

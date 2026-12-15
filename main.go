@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sync"
 	"time"
 
 	"golang.org/x/term"
@@ -14,18 +15,25 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/sftp"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
 	"github.com/castrowithcee/qatlas-files/internal/history"
+	"github.com/castrowithcee/qatlas-files/internal/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/projects"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 	remote "github.com/castrowithcee/qatlas-files/internal/tui/hosts"
+	jobstab "github.com/castrowithcee/qatlas-files/internal/tui/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/tui/quick"
 	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
 	vaulttab "github.com/castrowithcee/qatlas-files/internal/tui/vault"
+	"github.com/castrowithcee/qatlas-files/internal/tui/viewer"
 	"github.com/castrowithcee/qatlas-files/internal/vault"
 )
+
+// cleanupTime is how long jobs may remove their unfinished files when qfiles quits.
+const cleanupTime = 10 * time.Second
 
 func main() {
 	if ssh.Helping() {
@@ -69,25 +77,36 @@ func openTUI(host, path string) error {
 		defer visits.Close()
 	}
 	places := quick.New(quick.Options{Files: files, History: visits, Hosts: hosts.Hosts})
+	background := &jobs.Queue{}
+	defer background.Close(cleanupTime)
+	reach := connect(hosts)
 	return tui.Run(os.Stdout, os.Environ(), tui.Options{
 		Store: files,
 		Root:  os.Geteuid() == 0,
 		Newer: cli.NewerRelease(),
 		Start: tui.Target{Host: host, Path: path},
-		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: connect(hosts), View: files.FolderView, Projects: projects.Pins{Files: files}, Visit: places.Visit, Missing: places.Missing, Journal: &fileops.Journal{}}),
-			places.Area, remote.Area(hosts), settings.Area(files), vaulttab.New(secrets).Area},
+		Areas: []func(*tui.Shell) tui.Area{
+			folder.Area(folder.Options{Connect: reach, View: files.FolderView, Projects: projects.Pins{Files: files}, Visit: places.Visit, Missing: places.Missing, Journal: &fileops.Journal{}, Jobs: background}),
+			places.Area, viewer.Area(viewer.Options{Connect: reach}), jobstab.Area(background), remote.Area(hosts), settings.Area(files), vaulttab.New(secrets).Area,
+		},
 	})
 }
 
-// connect returns the access to a host. Others than this device show no files yet.
+// connect returns the access to a host, the same one for every tab.
 func connect(hosts *ssh.Pool) func(context.Context, string) (fsys.FS, error) {
+	var mu sync.Mutex
+	known := map[string]fsys.FS{"": local.New()}
 	return func(ctx context.Context, host string) (fsys.FS, error) {
-		if host == "" {
-			return local.New(), nil
+		if host != "" {
+			if err := hosts.Connect(ctx, host); err != nil {
+				return nil, err
+			}
 		}
-		if err := hosts.Connect(ctx, host); err != nil {
-			return nil, err
+		mu.Lock()
+		defer mu.Unlock()
+		if known[host] == nil {
+			known[host] = sftp.New(hosts.Host(host))
 		}
-		return nil, fmt.Errorf("connected to %s, but qfiles cannot show the files there yet", host)
+		return known[host], nil
 	}
 }

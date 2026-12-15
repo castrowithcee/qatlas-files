@@ -145,7 +145,11 @@ func (s *Screen) Wait(d time.Duration) { s.now = s.now.Add(d) }
 // WaitFor takes messages of background work until the screen shows text, and leaves the person the time to read it.
 func (s *Screen) WaitFor(text string) {
 	s.t.Helper()
-	for !strings.Contains(s.Text(), text) {
+	// Work that repeats itself sends messages without end.
+	for end := time.Now().Add(testwait.Scaled(10 * time.Second)); !strings.Contains(s.Text(), text); {
+		if time.Now().After(end) {
+			s.t.Fatalf("the screen never shows %q:\n%s", text, s.Text())
+		}
 		s.Receive()
 	}
 	s.Wait(time.Second)
@@ -157,7 +161,7 @@ var named = map[string]tea.Key{
 	"home": {Code: tea.KeyHome}, "end": {Code: tea.KeyEnd}, "space": {Code: tea.KeySpace, Text: " "},
 	"pgup": {Code: tea.KeyPgUp}, "pgdown": {Code: tea.KeyPgDown},
 	"alt+left": {Code: tea.KeyLeft, Mod: tea.ModAlt}, "alt+right": {Code: tea.KeyRight, Mod: tea.ModAlt},
-	"f2": {Code: tea.KeyF2}, "f3": {Code: tea.KeyF3}, "f4": {Code: tea.KeyF4}, "f6": {Code: tea.KeyF6}, "f7": {Code: tea.KeyF7}, "f8": {Code: tea.KeyF8}, "f9": {Code: tea.KeyF9},
+	"f2": {Code: tea.KeyF2}, "f3": {Code: tea.KeyF3}, "f4": {Code: tea.KeyF4}, "f5": {Code: tea.KeyF5}, "f6": {Code: tea.KeyF6}, "f7": {Code: tea.KeyF7}, "f8": {Code: tea.KeyF8}, "f9": {Code: tea.KeyF9},
 	"ctrl+c": {Code: 'c', Mod: tea.ModCtrl}, "ctrl+x": {Code: 'x', Mod: tea.ModCtrl}, "ctrl+l": {Code: 'l', Mod: tea.ModCtrl}, "ctrl+]": {Code: ']', Mod: tea.ModCtrl},
 	"ctrl+pgup": {Code: tea.KeyPgUp, Mod: tea.ModCtrl}, "ctrl+pgdown": {Code: tea.KeyPgDown, Mod: tea.ModCtrl},
 	"alt+shift+left":  {Code: tea.KeyLeft, Mod: tea.ModAlt | tea.ModShift},

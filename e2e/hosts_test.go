@@ -19,6 +19,9 @@ const (
 	userPlain    = "e2e-plain"    // no sudo
 )
 
+// smallDisk is a file system of every host that a test can fill up.
+const smallDisk = "/small"
+
 // host is a running container with an SSH server.
 type host struct {
 	name      string
@@ -54,7 +57,7 @@ func startHosts(t *testing.T) *hosts {
 func startHost(t *testing.T, name, password, authorized string) *host {
 	t.Helper()
 	id := strings.TrimSpace(mustRun(t, "", "docker", "run", "--detach", "--rm", "--init", "--pull", "never",
-		"--hostname", name, "--publish", "127.0.0.1::22", "qfiles-e2e-"+name))
+		"--hostname", name, "--publish", "127.0.0.1::22", "--tmpfs", smallDisk+":size=8m,mode=1777", "qfiles-e2e-"+name))
 	t.Cleanup(func() {
 		if t.Failed() {
 			log, _ := runCommand(t, nil, "", "/bin/sh", "-c", "docker logs "+id+" 2>&1")
