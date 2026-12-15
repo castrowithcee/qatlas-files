@@ -120,7 +120,13 @@ func (c *compare) show(files fsys.FS, s subject) tea.Cmd {
 			case <-time.After(pause):
 			}
 		}
-		d, err := git.Compare(ctx, files, s.root, s.change, s.staged)
+		var d git.Diff
+		var err error
+		if s.commit != "" {
+			d, err = git.CompareCommit(ctx, files, s.root, s.commit, s.parent, s.change)
+		} else {
+			d, err = git.Compare(ctx, files, s.root, s.change, s.staged)
+		}
 		return compared{asked: asked, diff: d, colors: colorsOf(s.change, d), err: err}
 	}
 }
@@ -295,8 +301,11 @@ func (c *compare) act(id kit.ActionID) {
 }
 
 func (c *compare) hints() []kit.Hint {
-	return []kit.Hint{{Action: tui.ActUp, Label: kit.TextKeyUp, Kind: kit.HintNavigation}, {Action: tui.ActDown, Label: kit.TextKeyDown, Kind: kit.HintNavigation},
-		{Action: tui.ActToggle, Label: textPick, Priority: 1}}
+	out := []kit.Hint{{Action: tui.ActUp, Label: kit.TextKeyUp, Kind: kit.HintNavigation}, {Action: tui.ActDown, Label: kit.TextKeyDown, Kind: kit.HintNavigation}}
+	if c.shown.commit == "" {
+		out = append(out, kit.Hint{Action: tui.ActToggle, Label: textPick, Priority: 1})
+	}
+	return out
 }
 
 // draw returns at most height lines of at most width cells, and a target for each row. The mark shows with focused.

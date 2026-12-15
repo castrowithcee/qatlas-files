@@ -112,7 +112,7 @@ func openTUI(host, path string) error {
 			commands.Area(commands.Options{Connect: reach, Shell: shell(hosts)}),
 			places.Area, viewer.Area(viewer.Options{Connect: reach}),
 			editor.Area(editor.Options{Connect: reach, Folder: folder.Kind, Unsaved: unsaved, Unlock: door.Need, Copies: copies, Config: files.Config}),
-			project.Area(project.Options{Connect: reach, Projects: projects.Pins{Files: files}, File: editor.Kind, Shell: commands.ActShell}),
+			project.Area(project.Options{Connect: reach, Jobs: background, Projects: projects.Pins{Files: files}, File: editor.Kind, Shell: commands.ActShell}),
 			searchtab.Area(searchtab.Options{Connect: reach, Folder: folder.Kind, File: editor.Kind}),
 			trashtab.Area(trashtab.Options{Connect: reach, Jobs: background, Root: func(host string) bool { return rights.State(host).Open }}),
 			jobstab.Area(background), remote.Area(hosts), settings.Area(files), door.Area, sudotab.Area(rights), guardtab.Area(system),

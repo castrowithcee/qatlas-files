@@ -26,6 +26,7 @@ const (
 
 	textCounting      kit.TextID = "jobs.counting"
 	textFailuresTitle kit.TextID = "jobs.failures"
+	textOutputTitle   kit.TextID = "jobs.output"
 
 	textColumnJob   kit.TextID = "jobs.column.job"
 	textColumnState kit.TextID = "jobs.column.state"
@@ -90,6 +91,7 @@ func english() map[kit.TextID]string {
 		textCount:         "%d of %d files, %s of %s",
 		textCounting:      "%d files done, %d found, %s of %s",
 		textFailuresTitle: "Left out",
+		textOutputTitle:   "Output",
 
 		textColumnJob:   "Job",
 		textColumnState: "State",
@@ -143,6 +145,7 @@ func german() map[kit.TextID]string {
 		textCount:         "%d von %d Dateien, %s von %s",
 		textCounting:      "%d Dateien fertig, %d gefunden, %s von %s",
 		textFailuresTitle: "Ausgelassen",
+		textOutputTitle:   "Ausgabe",
 
 		textColumnJob:   "Job",
 		textColumnState: "Stand",

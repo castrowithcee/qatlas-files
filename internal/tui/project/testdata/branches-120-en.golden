@@ -1,0 +1,30 @@
+qfiles                                                                                              this device: project
+  [◆ shop ×]  ▾                                                                                                         
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+                            [ : commands ] [ t new tab ] [ h history ] [ b branches ] [ p pull ] [ P push ] [ R reload ]
+  Everything is committed.                      │                                                                       
+>   shop  main  nothing to commit               │                                                                       
+    tool  main  no commit yet  nothing to commit│                                                                       
+                                                │                                                                       
+                                                │                                                                       
+                            ╔═ branches ═══════════════════════════════════════════════════╗                            
+                            ║ Type to search                                               ║                            
+                            ║       BRANCH          TIME              MESSAGE              ║                            
+                            ║       ───────────────────────────────────────────────        ║                            
+                            ║   ▾ here                                                     ║                            
+                            ║ >     * main          2026-01-02 03:04  first                ║                            
+                            ║   ▾ on the remote                                            ║                            
+                            ║         origin/main   2026-01-02 03:04  first                ║                            
+                            ║         origin/topic  2026-01-02 03:04  package topic        ║                            
+                            ║                                                              ║                            
+                            ║ enter choose  esc back                          ↑ up  ↓ down ║                            
+                            ╚══════════════════════════════════════════════════════════════╝                            
+                                                │                                                                       
+                                                │                                                                       
+                                                │                                                                       
+                                                │                                                                       
+                                                │                                                                       
+                                                │                                                                       
+                                                │                                                                       
+                                                │                                                                       
+enter choose  space toggle  / search  esc back  tab list or comparison  k actions  ? help  q quit  ctrl+] close tab     

@@ -1,7 +1,7 @@
 qfiles                                                                          this device: project
   [◆ shop ×]  ▾                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-                       [ : commands ] [ t new tab ] [ R reload ] [ e open ] [ K commit ] [ s stage ]
+            [ h history ] [ b branches ] [ P push ] [ R reload ] [ e open ] [ K commit ] [ s stage ]
           FILE                          │  @@ -1,7 +1,7 @@                                          
           ──────────────────────────────│   1  1   package main                                     
     shop  main  no remote branch        │   2  2                                                    
@@ -21,4 +21,4 @@ qfiles                                                                          
                                         │                                                           
                                         │                                                           
                                         │                                                           
-enter choose  space toggle  / search  esc back  tab list or comparison  k actions  ? help  q quit   
+enter choose  space toggle  / search  esc back  : commands  k actions  ? help  q quit  t new tab    

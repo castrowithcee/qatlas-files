@@ -56,7 +56,9 @@ type Status struct {
 	// Err ended the job early.
 	Err error
 	// Failures are what the job left out.
-	Failures       []Failure
+	Failures []Failure
+	// Said are the last lines of a program the job follows.
+	Said           []string
 	Started, Ended time.Time
 }
 
@@ -81,6 +83,7 @@ func (j *job) active() bool { return j.state == Waiting || j.state == Running }
 func (j *job) status() Status {
 	s := Status{ID: j.id, Title: j.spec.Title, State: j.state, Err: j.err, Started: j.started, Ended: j.ended}
 	s.Count, s.Speed, s.Failures = j.progress.read(j.state == Running)
+	s.Said = j.progress.output()
 	return s
 }
 

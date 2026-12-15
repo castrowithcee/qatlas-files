@@ -1,7 +1,7 @@
 qfiles                                                                                                                                                                              this device: project
   [◆ shop ×]  ▾                                                                                                                                                                                         
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-                                                                                                                           [ : commands ] [ t new tab ] [ R reload ] [ e open ] [ K commit ] [ s stage ]
+                                                                                   [ : commands ] [ t new tab ] [ h history ] [ b branches ] [ P push ] [ R reload ] [ e open ] [ K commit ] [ s stage ]
           FILE                                    FOLDER                        │  @@ -1,7 +1,7 @@                                                                                                      
           ──────────────────────────────────────────────────────                │   1   package main                                           1   package main                                         
     shop  main  no remote branch                                                │   2                                                          2                                                        
@@ -21,4 +21,4 @@ qfiles                                                                          
                                                                                 │                                                                                                                       
                                                                                 │                                                                                                                       
                                                                                 │                                                                                                                       
-enter choose  space toggle  / search  esc back  tab list or comparison  k actions  ? help  T theme  L language  q quit  ctrl+] close tab  F3 all tabs  d discard  G project  A amend  $ shell  ! run    
+enter choose  space toggle  / search  esc back  tab list or comparison  k actions  ? help  q quit  ctrl+] close tab  F3 all tabs  n new branch  d discard  F fetch  G project  A amend  $ shell  ! run  

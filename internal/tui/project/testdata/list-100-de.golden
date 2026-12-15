@@ -1,7 +1,7 @@
 qfiles                                                                         dieses Gerät: Projekt
   [◆ shop ×]  ▾                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-             [ : Befehle ] [ t Neuer Tab ] [ R Neu laden ] [ e Öffnen ] [ K Commit ] [ s Vormerken ]
+   [ h Verlauf ] [ b Branches ] [ P Push ] [ R Neu laden ] [ e Öffnen ] [ K Commit ] [ s Vormerken ]
           DATEI                         │  @@ -1,7 +1,7 @@                                          
           ──────────────────────────────│   1  1   package main                                     
     shop  main  kein Remote-Branch      │   2  2                                                    
@@ -21,4 +21,4 @@ qfiles                                                                         d
                                         │                                                           
                                         │                                                           
                                         │                                                           
-enter Auswählen  space Umschalten  / Suchen  esc Zurück  k Aktionen  ? Hilfe  q Beenden             
+enter Auswählen  space Umschalten  / Suchen  esc Zurück  : Befehle  k Aktionen  ? Hilfe  q Beenden  

@@ -119,6 +119,10 @@ func texts() i18n.Catalogs[kit.TextID] {
 	maps.Copy(out[i18n.German], german())
 	maps.Copy(out[i18n.English], commitEnglish())
 	maps.Copy(out[i18n.German], commitGerman())
+	maps.Copy(out[i18n.English], historyEnglish())
+	maps.Copy(out[i18n.German], historyGerman())
+	maps.Copy(out[i18n.English], remoteEnglish())
+	maps.Copy(out[i18n.German], remoteGerman())
 	return out
 }
 

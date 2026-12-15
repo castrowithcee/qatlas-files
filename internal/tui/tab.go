@@ -1,6 +1,8 @@
 package tui
 
 import (
+	"strings"
+
 	tea "charm.land/bubbletea/v2"
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
@@ -136,7 +138,16 @@ type Bookmarker interface {
 type LanguageChanged struct{}
 
 // FoldersChanged tells every tab that something has changed the entries of folders. See Shell.Tell.
-type FoldersChanged struct{ Places map[fsys.Location]bool }
+type FoldersChanged struct {
+	Places map[fsys.Location]bool
+	// Below, where not nil, is a folder in which any other one may have changed too.
+	Below *fsys.Location
+}
+
+// Has reports whether the folder at may have changed.
+func (c FoldersChanged) Has(at fsys.Location) bool {
+	return c.Places[at] || c.Below != nil && c.Below.Host == at.Host && (at.Path == c.Below.Path || strings.HasPrefix(at.Path, strings.TrimSuffix(c.Below.Path, "/")+"/"))
+}
 
 // On reports whether one of the folders is on host.
 func (c FoldersChanged) On(host string) bool {

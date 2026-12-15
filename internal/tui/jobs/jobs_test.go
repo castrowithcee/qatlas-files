@@ -7,6 +7,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/git"
 	"github.com/castrowithcee/qatlas-files/internal/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	jobstab "github.com/castrowithcee/qatlas-files/internal/tui/jobs"
@@ -65,6 +66,27 @@ func TestGoldenJobs(t *testing.T) {
 	s.Press("home")
 	s.WaitFor("jobs: 1, 50%")
 	s.Golden("running-120-en")
+}
+
+// TestOutput shows what a program said to a job, and its refusal only once.
+func TestOutput(t *testing.T) {
+	var q jobs.Queue
+	s := start(t, &q, 80)
+	q.Add(jobs.Spec{Title: title("push main"), Run: func(_ context.Context, p *jobs.Progress) error {
+		p.Step("", 0)
+		for i := range 30 {
+			p.Say(fmt.Sprintf("line %d", i))
+		}
+		p.Say("a hook said no")
+		return &git.Error{Text: "a hook said no"}
+	}})
+	s.WaitFor("Not complete: push main")
+	s.Press("J", "home")
+	s.Golden("output-80-en")
+	s.Press("enter")
+	s.Has("Output", "line 0")
+	s.Press("pgdown")
+	s.Has("a hook said no")
 }
 
 func TestActions(t *testing.T) {

@@ -5,6 +5,7 @@ import (
 	"context"
 	"embed"
 	"path"
+	"slices"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -12,15 +13,17 @@ import (
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/git"
+	"github.com/castrowithcee/qatlas-files/internal/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/projects"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
 
-// The kinds of the tabs: the changes of a project and the comparison of one file.
+// The kinds of the tabs: the changes of a project, the comparison of one file and the commits of a repository.
 const (
-	Kind     tui.Kind = "project"
-	KindDiff tui.Kind = "diff"
+	Kind        tui.Kind = "project"
+	KindDiff    tui.Kind = "diff"
+	KindHistory tui.Kind = "history"
 )
 
 // ActOpen opens the project of the shown folder.
@@ -31,6 +34,12 @@ const (
 	actUnstage kit.ActionID = "project.unstage"
 	actCommit  kit.ActionID = "project.commit"
 	actAmend   kit.ActionID = "project.amend"
+
+	actHistory  kit.ActionID = "project.history"
+	actBranches kit.ActionID = "project.branches"
+	actFetch    kit.ActionID = "project.fetch"
+	actPull     kit.ActionID = "project.pull"
+	actPush     kit.ActionID = "project.push"
 )
 
 //go:embed help
@@ -42,6 +51,8 @@ type Options struct {
 	Connect func(ctx context.Context, host string) (fsys.FS, error)
 	// Projects are the pinned projects.
 	Projects projects.Pins
+	// Jobs takes what goes to a remote.
+	Jobs *jobs.Queue
 	// File is the kind of tab a file opens in, and Shell the action that opens a shell in the folder of a tab.
 	File  tui.Kind
 	Shell kit.ActionID
@@ -54,16 +65,19 @@ type area struct {
 	next subject
 	// commits are the repositories in which a commit runs.
 	commits map[*Tab]string
+	// exchanges are the last exchanges with a remote by repository.
+	exchanges map[fsys.Location]running
 }
 
 // Area returns the area.
 func Area(o Options) func(*tui.Shell) tui.Area {
 	return func(s *tui.Shell) tui.Area {
-		a := &area{Options: o, shell: s, commits: map[*Tab]string{}}
+		a := &area{Options: o, shell: s, commits: map[*Tab]string{}, exchanges: map[fsys.Location]running{}}
 		return tui.Area{
 			Kinds: []tui.KindSpec{
 				{Kind: Kind, Name: textName, Icon: "◆", Single: true, Open: a.open},
 				{Kind: KindDiff, Name: textDiff, Icon: "±", Open: a.openDiff},
+				{Kind: KindHistory, Name: textHistory, Icon: "↺", Single: true, Open: a.openHistory},
 			},
 			Actions: a.actions(),
 			Keys:    editorKeys(),
@@ -84,28 +98,33 @@ func (a *area) work() []string {
 	return out
 }
 
+// onProject is an action for the changes of a project.
+func onProject(act kit.Action, command string, button, priority int, ready func(*Tab) kit.TextID, run func(*Tab) tea.Cmd) tui.Action {
+	act.Pages = []string{string(Kind)}
+	return tui.Action{Action: act, Command: command, Does: kit.CommandDo, Button: button, Priority: priority,
+		Ready: func(t tui.Tab) kit.TextID { return ready(t.(*Tab)) }, Run: func(t tui.Tab) tea.Cmd { return run(t.(*Tab)) }}
+}
+
+func letter(id kit.ActionID, key string, help, explain kit.TextID) kit.Action {
+	return kit.Action{ID: id, Level: kit.LevelLetter, DefaultKeys: []string{key}, Help: help, Explain: explain}
+}
+
+func standard(id kit.ActionID, help, explain kit.TextID) kit.Action {
+	act := tui.Standard(id)
+	if help != "" {
+		act.Help = help
+	}
+	act.Explain = explain
+	return act
+}
+
 func (a *area) actions() []tui.Action {
-	on := func(act kit.Action, command string, button, priority int, ready func(*Tab) kit.TextID, run func(*Tab) tea.Cmd) tui.Action {
-		act.Pages = []string{string(Kind)}
-		return tui.Action{Action: act, Command: command, Does: kit.CommandDo, Button: button, Priority: priority,
-			Ready: func(t tui.Tab) kit.TextID { return ready(t.(*Tab)) }, Run: func(t tui.Tab) tea.Cmd { return run(t.(*Tab)) }}
-	}
-	letter := func(id kit.ActionID, key string, help, explain kit.TextID) kit.Action {
-		return kit.Action{ID: id, Level: kit.LevelLetter, DefaultKeys: []string{key}, Help: help, Explain: explain}
-	}
-	standard := func(id kit.ActionID, help, explain kit.TextID) kit.Action {
-		act := tui.Standard(id)
-		if help != "" {
-			act.Help = help
-		}
-		act.Explain = explain
-		return act
-	}
+	on := onProject
 	reload := on(standard(kit.ActionReload, "", textExplainReload), "reload changes", 4, 7, func(*Tab) kit.TextID { return "" }, (*Tab).Reload)
 	again := reload
 	again.Pages, again.Ready = []string{string(KindDiff)}, nil
 	again.Run = func(t tui.Tab) tea.Cmd { return t.(*diffTab).load() }
-	return append(a.lineActions(), []tui.Action{
+	return slices.Concat(a.lineActions(), a.exchangeActions(), a.historyActions(), []tui.Action{
 		{Action: letter(ActOpen, "G", textOpen, textExplainOpen), Command: "project changes", Aliases: []string{"git status", "git"}, Does: kit.CommandGo,
 			Priority: 3, Ready: needsFolder, Run: a.openAround},
 		on(letter(actStage, "s", textStage, textExplainStage), "stage", 9, 1, canStage, (*Tab).stage),
@@ -116,7 +135,7 @@ func (a *area) actions() []tui.Action {
 		on(standard(kit.ActionSave, textCommitYes, textExplainCommitYes), "commit now", 9, 1, canSave, (*Tab).commit),
 		on(standard(kit.ActionEdit, textEdit, textExplainEdit), "open changed file", 6, 2, canEdit, (*Tab).edit),
 		reload, again,
-	}...)
+	})
 }
 
 func needsFolder(t tui.Tab) kit.TextID {
@@ -164,6 +183,8 @@ type subject struct {
 	host, root string
 	change     git.Change
 	staged     bool
+	// commit is the one that made the change to parent, both empty for a change that is in none.
+	commit, parent string
 }
 
 func (s subject) path() string { return path.Join(s.root, s.change.Path) }

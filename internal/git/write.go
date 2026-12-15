@@ -16,7 +16,7 @@ import (
 // since without them the index would hold something else than git add puts there.
 var changing = []string{"env", "-u", "GIT_DIR", "-u", "GIT_WORK_TREE", "-u", "GIT_INDEX_FILE", "GIT_TERMINAL_PROMPT=0"}
 
-// noHooks keeps the hooks for a commit, the one step that may run them.
+// noHooks keeps the hooks for a commit, a push, a pull and a switch, where a person expects them as in a shell.
 var noHooks = []string{"-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false"}
 
 // maxPaths is how many bytes of paths one command takes, since a host bounds the length of a line.
@@ -114,8 +114,7 @@ func Discard(ctx context.Context, files fsys.FS, root string, c Change, trash fu
 	return onPaths(ctx, files, root, []string{c.Path}, "checkout", "--quiet")
 }
 
-// Commit commits what is staged. Unlike everything else here it runs the hooks of the repository and signs as in a
-// shell. Nobody can answer a question of them. said gets what the hooks say, and git where something is wrong; the
+// Commit commits what is staged. It runs the hooks of the repository and signs as in a shell. Nobody can answer a question of them. said gets what the hooks say, and git where something is wrong; the
 // result is how git sums the commit up. With amend the commit takes the place of the last one.
 func Commit(ctx context.Context, files fsys.FS, root, message string, amend bool, said io.Writer) (string, error) {
 	ctx = fsys.OwnRights(ctx)

@@ -9,12 +9,6 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/tui/fileinfo"
 )
 
-const (
-	// sideFrom is the width from which the comparison stands beside the list.
-	sideFrom = 90
-	maxList  = 80
-)
-
 // Draw implements tui.Tab.
 func (t *Tab) Draw(r tui.Room) (string, []kit.Target) {
 	if t.broken != nil {
@@ -30,39 +24,7 @@ func (t *Tab) Draw(r tui.Room) (string, []kit.Target) {
 		}
 		return strings.Join(lines, "\n"), nil
 	}
-	width := r.Width
-	if t.wide = width >= sideFrom; t.wide {
-		width = min(width*2/5, maxList)
-	} else {
-		t.inSide = false
-	}
-	t.list.SetFocused(!t.inSide)
-	view, targets := t.list.View(r.Styles, width, r.Height)
-	if !t.wide {
-		return view, targets
-	}
-	rest := r.Width - width - 2
-	side, more := t.drawSide(r.Styles, rest, r.Height)
-	rows, list := make([]string, r.Height), strings.Split(view, "\n")
-	line := "│"
-	if r.Styles.Charset() == kit.CharsetASCII {
-		line = "|"
-	}
-	style := kit.StyleHint
-	if t.inSide {
-		style = kit.StyleActive
-	}
-	for i := range rows {
-		left, right := "", ""
-		if i < len(list) {
-			left = list[i]
-		}
-		if i < len(side) {
-			right = side[i]
-		}
-		rows[i] = kit.Pad(kit.Clip(left, width), width) + r.Styles.Render(style, line) + " " + right
-	}
-	return strings.Join(rows, "\n"), append(targets, kit.OffsetTargets(more, width+2, 0)...)
+	return t.pair.draw(r, t.drawSide)
 }
 
 // say is what stands in place of the list.
