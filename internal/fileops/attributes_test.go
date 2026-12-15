@@ -27,11 +27,11 @@ func TestAttributesBelow(t *testing.T) {
 	check(t, w.a.Chmod(t.Context(), "/src/dir/shut", 0))
 	a := w.attributes(AttributesSpec{Paths: []string{"/src/dir", "/src/dir/file"}, Below: true, UID: -1, GID: -1,
 		Folders: ModeChange{Set: 0o750 | fs.ModeSetgid, Clear: 0o007}, Files: ModeChange{Set: 0o640, Clear: 0o006}})
-	if n, err := a.Count(t.Context()); err != nil || n.Folders != 2 || n.Files != 2 {
+	if n, err := a.Count(t.Context()); err != nil || n != (Reach{2, 2, 1}) {
 		t.Errorf("counted %+v, %v", n, err)
 	}
 	check(t, w.a.Chmod(t.Context(), "/src/dir/shut", 0o700))
-	if n, err := a.Count(t.Context()); err != nil || n != (Reach{2, 3}) {
+	if n, err := a.Count(t.Context()); err != nil || n != (Reach{2, 3, 0}) {
 		t.Errorf("counted %+v, %v", n, err)
 	}
 	check(t, w.a.Chmod(t.Context(), "/src/dir/shut", 0))

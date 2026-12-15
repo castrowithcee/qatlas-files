@@ -160,6 +160,9 @@ func TestAllowAsksBefore(t *testing.T) {
 	if err := fsys.Allow(one, g, memfs.HomeDir+"/mine", "/etc/conf"); !errors.Is(err, fsys.ErrDeclined) {
 		t.Errorf("got %v", err)
 	}
+	if err := g.Remove(fsys.Quiet(t.Context()), "/etc/conf"); !errors.Is(err, fsys.ErrDeclined) || len(p.asked) != 1 {
+		t.Errorf("a quiet call: %v, asked %+v", err, p.asked)
+	}
 	if err := g.Remove(one, "/etc/conf"); !errors.Is(err, fsys.ErrDeclined) || len(p.asked) != 1 {
 		t.Errorf("got %v, asked %+v", err, p.asked)
 	}

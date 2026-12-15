@@ -83,14 +83,16 @@ func (t *Tab) askAttributes() tea.Cmd {
 	files, paths := p.files, p.chosen()
 	a := &attributes{tab: t, host: p.at.host, folders: rights{prefix: "folder."}, files: rights{prefix: "file."},
 		user: owner{field: fieldUser}, group: owner{field: fieldUserGroup}}
+	known := map[string]fsys.Info{}
+	for _, info := range p.infos {
+		known[path.Join(p.at.dir, info.Name)] = info
+	}
 	var infos []fsys.Info
 	var err error
 	return t.shell.Background(func() {
 		ctx, stop := context.WithTimeout(context.Background(), changeTime)
 		defer stop()
-		ctx, end := fsys.AsOne(ctx)
-		defer end()
-		if infos, err = fileops.Look(ctx, files, paths); err == nil {
+		if infos, err = fileops.Look(ctx, files, paths, known); err == nil {
 			all := fileops.ReadAccounts(ctx, files)
 			a.user.known, a.group.known = all.Users, all.Groups
 		}
@@ -283,8 +285,12 @@ func (a *attributes) done(map[kit.FieldID]kit.FormValue) tea.Cmd {
 			t.complain(err)
 			return nil
 		}
+		details := a.summary()
+		if reach.Closed > 0 {
+			details = append(details, t.text(textUncounted, reach.Closed))
+		}
 		return t.shell.Confirm(tui.Prompt{Title: textAttributesTitle, Question: t.text(textAskBelow, reach.Folders+reach.Files),
-			Consequence: t.text(textBelowThen, reach.Folders, reach.Files), Details: a.summary(), Yes: textApply}, func() tea.Cmd {
+			Consequence: t.text(textBelowThen, reach.Folders, reach.Files), Details: details, Yes: textApply}, func() tea.Cmd {
 			a.start(work)
 			return t.here().unselect()
 		})

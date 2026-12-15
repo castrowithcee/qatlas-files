@@ -54,36 +54,47 @@ func NewAttributes(s AttributesSpec) *Attributes {
 	return a
 }
 
-// Look returns what is at paths now, in their order.
-func Look(ctx context.Context, files fsys.FS, paths []string) ([]fsys.Info, error) {
+// Look returns what is at paths now, in their order. Where it may not look without a question, it takes known.
+func Look(ctx context.Context, files fsys.FS, paths []string, known map[string]fsys.Info) ([]fsys.Info, error) {
+	ctx = fsys.Quiet(ctx)
 	out, errs, all := make([]fsys.Info, len(paths)), make([]error, len(paths)), make([]int, len(paths))
 	for i := range all {
 		all[i] = i
 	}
-	each(all, func(i int) { out[i], errs[i] = files.Lstat(ctx, paths[i]) })
+	each(all, func(i int) {
+		out[i], errs[i] = files.Lstat(ctx, paths[i])
+		if info, ok := known[paths[i]]; ok && errors.Is(errs[i], fsys.ErrPermission) {
+			out[i], errs[i] = info, nil
+		}
+	})
 	return out, errors.Join(errs...)
 }
 
-// Reach is how many entries a change is about.
-type Reach struct{ Folders, Files int }
+// Reach is how many entries a change is about. Closed are the folders among them whose content nobody could count.
+type Reach struct{ Folders, Files, Closed int }
 
-// Count counts the entries Run will change.
+// Count counts the entries Run will change. It asks nothing, so that the question for more rights comes once, with Run.
 func (a *Attributes) Count(ctx context.Context) (Reach, error) {
 	files, err := a.spec.Connect(ctx, a.spec.Host)
 	if err != nil {
 		return Reach{}, err
 	}
-	ctx, end := fsys.AsOne(ctx)
-	defer end()
+	ctx = fsys.Quiet(ctx)
 	var out Reach
 	for _, name := range a.open {
 		tree, err := a.read(ctx, files, name)
+		if errors.Is(err, fsys.ErrPermission) {
+			out.Closed++
+			continue
+		}
 		if err != nil {
 			return out, err
 		}
 		tree.count(&out)
 	}
-	a.total = out.Folders + out.Files
+	if out.Closed == 0 {
+		a.total = out.Folders + out.Files
+	}
 	return out, nil
 }
 
@@ -100,6 +111,9 @@ func (t *twig) count(r *Reach) {
 	switch {
 	case t.info.Mode.IsDir():
 		r.Folders++
+		if t.err != nil {
+			r.Closed++
+		}
 	case t.info.Mode&fs.ModeSymlink == 0:
 		r.Files++
 	}

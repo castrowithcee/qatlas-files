@@ -34,6 +34,7 @@ const (
 	textCounting          kit.TextID = "folder.attributes.counting"
 	textAskBelow          kit.TextID = "folder.attributes.ask"
 	textBelowThen         kit.TextID = "folder.attributes.ask.then"
+	textUncounted         kit.TextID = "folder.attributes.uncounted"
 	textDeclined          kit.TextID = "folder.declined"
 )
 
@@ -70,6 +71,7 @@ func attributesEnglish() map[kit.TextID]string {
 		textCounting:          "Counting the entries…",
 		textAskBelow:          "Change %d entries?",
 		textBelowThen:         "Folders: %d, files: %d. This cannot be undone.",
+		textUncounted:         "Folders you may not read, with more in them: %d",
 		textDeclined:          "Nothing was changed.",
 	}
 }
@@ -107,6 +109,7 @@ func attributesGerman() map[kit.TextID]string {
 		textCounting:          "Zählt die Einträge…",
 		textAskBelow:          "%d Einträge ändern?",
 		textBelowThen:         "Ordner: %d, Dateien: %d. Das lässt sich nicht rückgängig machen.",
+		textUncounted:         "Ordner ohne Leserecht, deren Inhalt dazukommt: %d",
 		textDeclined:          "Nichts geändert.",
 	}
 }

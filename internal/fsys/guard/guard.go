@@ -164,6 +164,9 @@ func (g *guarded) check(ctx context.Context, o *operation, op fsys.Op, name stri
 	o.asking.Lock()
 	defer o.asking.Unlock()
 	answer, known := o.answers[root]
+	if !known && fsys.IsQuiet(ctx) {
+		return &fsys.Error{Op: op, Path: name, Err: fsys.ErrDeclined}
+	}
 	if !known && !g.keeper.allowed(g.host, root) {
 		if answer, err = g.keeper.ask(ctx, Question{Host: g.host, Path: real, Root: root}); err != nil {
 			return &fsys.Error{Op: op, Path: name, Err: err}
