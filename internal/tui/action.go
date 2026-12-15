@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"errors"
 	"fmt"
+	"io/fs"
 	"slices"
 
 	tea "charm.land/bubbletea/v2"
@@ -41,6 +42,10 @@ type Area struct {
 	Keys []kit.Action
 	// Texts are English and German.
 	Texts i18n.Catalogs[kit.TextID]
+	// Help holds one folder of Markdown pages per topic, as HelpPages returns it; nil for none.
+	Help fs.FS
+	// Start, where not nil, runs once when the interface starts.
+	Start func() tea.Cmd
 }
 
 // actionSet holds every registered action. Several areas may bring the same action, such as delete, each for its

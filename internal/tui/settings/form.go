@@ -1,0 +1,186 @@
+package settings
+
+import (
+	"os"
+	"strconv"
+	"strings"
+
+	"github.com/castrowithcee/qatlas-kit/i18n"
+	kit "github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/castrowithcee/qatlas-kit/uiprefs"
+
+	"github.com/castrowithcee/qatlas-files/internal/store"
+	"github.com/castrowithcee/qatlas-files/internal/tui"
+)
+
+const (
+	fieldSudo     kit.FieldID = "sudo"
+	fieldMinutes  kit.FieldID = "minutes"
+	fieldEditor   kit.FieldID = "editor"
+	fieldClone    kit.FieldID = "clone"
+	fieldLanguage kit.FieldID = "language"
+	fieldTheme    kit.FieldID = "theme"
+	fieldFile     kit.FieldID = "file"
+
+	everyOperation kit.ChoiceID = "every"
+	someMinutes    kit.ChoiceID = "minutes"
+	untilQuit      kit.ChoiceID = "quit"
+
+	general kit.SectionID = "general"
+	device  kit.SectionID = "device"
+)
+
+func (p *page) spec() kit.FormSpec {
+	c, look := p.shown.config, p.shown.look
+	mode, minutes := someMinutes, c.Sudo.InMinutes()
+	switch c.Sudo {
+	case store.EveryOperation:
+		mode, minutes = everyOperation, 5
+	case store.UntilQuit:
+		mode, minutes = untilQuit, 5
+	}
+	var themes []kit.Choice
+	for _, name := range p.shell.Themes() {
+		themes = append(themes, kit.Choice{ID: kit.ChoiceID(name), Text: name})
+	}
+	return kit.FormSpec{
+		Sections: []kit.FormSection{{ID: general, Title: textGeneral}, {ID: device, Title: textDevice}},
+		Fields: []kit.FormField{
+			{ID: fieldSudo, Section: general, Kind: kit.FieldChoice, Label: textSudo, Hint: textSudoHint, Value: kit.FormValue{Choice: mode},
+				Choices: []kit.Choice{{ID: everyOperation, Label: textSudoEvery}, {ID: someMinutes, Label: textSudoMinutes}, {ID: untilQuit, Label: textSudoQuit}}},
+			{ID: fieldMinutes, Section: general, Kind: kit.FieldText, Label: textMinutes, Hint: textMinutesHint, Value: kit.FormValue{Text: strconv.Itoa(minutes)}},
+			{ID: fieldEditor, Section: general, Kind: kit.FieldText, Label: textEditor, Hint: textEditorHint, Value: kit.FormValue{Text: c.Editor}},
+			{ID: fieldClone, Section: general, Kind: kit.FieldText, Label: textClone, Hint: textCloneHint, Value: kit.FormValue{Text: c.CloneDir}},
+			{ID: fieldFile, Section: general, Kind: kit.FieldReadOnly, Label: textFile, Value: kit.FormValue{Text: short(p.files.Config.Path())}},
+			{ID: fieldLanguage, Section: device, Kind: kit.FieldChoice, Label: textLanguage, Value: kit.FormValue{Choice: kit.ChoiceID(look.Language)},
+				Choices: []kit.Choice{{ID: uiprefs.LanguageEnglish, Text: "English"}, {ID: uiprefs.LanguageGerman, Text: "Deutsch"}, {ID: uiprefs.LanguageSystem, Label: textSystem}}},
+			{ID: fieldTheme, Section: device, Kind: kit.FieldChoice, Label: textTheme, Value: kit.FormValue{Choice: kit.ChoiceID(look.Theme)}, Choices: themes},
+		},
+		Keys: kit.FormKeys{Up: tui.ActUp, Down: tui.ActDown, Next: tui.ActNext, Prev: tui.ActPrevious, PageUp: tui.ActPageUp, PageDown: tui.ActPageDown,
+			Left: tui.ActLeft, Right: tui.ActRight, First: tui.ActFirst, Last: tui.ActLast, Enter: tui.ActEnter, Toggle: tui.ActToggle,
+			Save: kit.ActionSave, Back: kit.ActionBack},
+	}
+}
+
+// short writes the home of the user as "~".
+func short(path string) string {
+	if home, err := os.UserHomeDir(); err == nil {
+		if rest, ok := strings.CutPrefix(path, home+"/"); ok {
+			return "~/" + rest
+		}
+	}
+	return path
+}
+
+// entered is what the form holds. It shows what is wrong under its field and reports false then.
+func (p *page) entered() (state, bool) {
+	values := p.form.Values()
+	next := p.shown
+	var problems []kit.FormProblem
+	wrong := func(id kit.FieldID, cause, step kit.TextID) {
+		problems = append(problems, kit.FormProblem{Field: id, Cause: p.shell.Text().Lookup(cause), NextStep: p.shell.Text().Lookup(step)})
+	}
+	switch values[fieldSudo].Choice {
+	case everyOperation:
+		next.config.Sudo = store.EveryOperation
+	case untilQuit:
+		next.config.Sudo = store.UntilQuit
+	default:
+		n, err := strconv.Atoi(strings.TrimSpace(values[fieldMinutes].Text))
+		if err != nil || n < 1 || n > store.MaxSudoMinutes {
+			wrong(fieldMinutes, textMinutesWrong, textMinutesHint)
+			break
+		}
+		next.config.Sudo = store.Minutes(n)
+	}
+	next.config.Editor = strings.TrimSpace(values[fieldEditor].Text)
+	if store.CheckEditor(next.config.Editor) != nil {
+		wrong(fieldEditor, textEditorWrong, textEditorHint)
+	}
+	next.config.CloneDir = strings.TrimSpace(values[fieldClone].Text)
+	if store.CheckCloneDir(next.config.CloneDir) != nil {
+		wrong(fieldClone, textCloneWrong, textCloneHint)
+	}
+	next.look = store.Appearance{Theme: string(values[fieldTheme].Choice), Language: string(values[fieldLanguage].Choice)}
+	p.form.SetProblems(problems)
+	return next, len(problems) == 0
+}
+
+func (p *page) problem(field kit.FieldID, cause string, step kit.TextID) {
+	if p.form != nil {
+		p.form.SetProblems([]kit.FormProblem{{Field: field, Cause: cause, NextStep: p.shell.Text().Lookup(step)}})
+	}
+}
+
+const (
+	textName          kit.TextID = "settings.name"
+	textExplainOpen   kit.TextID = "settings.explain.open"
+	textExplainSave   kit.TextID = "settings.explain.save"
+	textNothing       kit.TextID = "settings.nothing"
+	textSaved         kit.TextID = "settings.saved"
+	textBroken        kit.TextID = "settings.broken"
+	textFixFile       kit.TextID = "settings.fix"
+	textConflictTitle kit.TextID = "settings.conflict.title"
+	textConflict      kit.TextID = "settings.conflict"
+	textConflictThen  kit.TextID = "settings.conflict.then"
+	textReload        kit.TextID = "settings.conflict.reload"
+	textGeneral       kit.TextID = "settings.general"
+	textDevice        kit.TextID = "settings.device"
+	textSudo          kit.TextID = "settings.sudo"
+	textSudoHint      kit.TextID = "settings.sudo.hint"
+	textSudoEvery     kit.TextID = "settings.sudo.every"
+	textSudoMinutes   kit.TextID = "settings.sudo.minutes"
+	textSudoQuit      kit.TextID = "settings.sudo.quit"
+	textMinutes       kit.TextID = "settings.minutes"
+	textMinutesHint   kit.TextID = "settings.minutes.hint"
+	textMinutesWrong  kit.TextID = "settings.minutes.wrong"
+	textEditor        kit.TextID = "settings.editor"
+	textEditorHint    kit.TextID = "settings.editor.hint"
+	textEditorWrong   kit.TextID = "settings.editor.wrong"
+	textClone         kit.TextID = "settings.clone"
+	textCloneHint     kit.TextID = "settings.clone.hint"
+	textCloneWrong    kit.TextID = "settings.clone.wrong"
+	textFile          kit.TextID = "settings.file"
+	textLanguage      kit.TextID = "settings.language"
+	textSystem        kit.TextID = "settings.language.system"
+	textTheme         kit.TextID = "settings.theme"
+)
+
+func texts() i18n.Catalogs[kit.TextID] {
+	return i18n.Catalogs[kit.TextID]{
+		i18n.English: {
+			textName: "settings", textExplainOpen: "Opens the settings of qfiles.", textExplainSave: "Saves the settings.",
+			textNothing: "Nothing has changed here.", textSaved: "Settings saved.",
+			textBroken:  "qfiles uses the defaults and leaves the file alone: %s",
+			textFixFile: "Correct the file. qfiles does not write it until then.",
+
+			textConflictTitle: "File changed", textConflict: "%s changed since you opened the settings. Read it again?",
+			textConflictThen: "What you entered here is dropped.", textReload: "read again",
+
+			textGeneral: "General", textDevice: "Only this device",
+			textSudo: "Keep sudo open", textSudoHint: "How long sudo stays open on a host after the password.",
+			textSudoEvery: "ask for every operation", textSudoMinutes: "for some minutes", textSudoQuit: "until qfiles ends",
+			textMinutes: "Minutes", textMinutesHint: "1 to 1440; counts only for some minutes.", textMinutesWrong: "This is no number of minutes.",
+			textEditor: "Standard editor", textEditorHint: "A command such as nano; empty is the editor of qfiles.", textEditorWrong: "The command holds a control character.",
+			textClone: "Folder for clones", textCloneHint: "Begins with / or ~/.", textCloneWrong: "This is no full path.",
+			textFile: "File", textLanguage: "Language", textSystem: "as the system", textTheme: "Theme",
+		},
+		i18n.German: {
+			textName: "Einstellungen", textExplainOpen: "Öffnet die Einstellungen von qfiles.", textExplainSave: "Speichert die Einstellungen.",
+			textNothing: "Hier ist nichts geändert.", textSaved: "Einstellungen gespeichert.",
+			textBroken:  "qfiles nutzt die Voreinstellungen und lässt die Datei unverändert: %s",
+			textFixFile: "Korrigiere die Datei. Bis dahin schreibt qfiles sie nicht.",
+
+			textConflictTitle: "Datei geändert", textConflict: "%s hat sich geändert, seit du die Einstellungen geöffnet hast. Neu lesen?",
+			textConflictThen: "Deine Eingaben hier gehen verloren.", textReload: "Neu lesen",
+
+			textGeneral: "Allgemein", textDevice: "Nur dieses Gerät",
+			textSudo: "sudo offen halten", textSudoHint: "Wie lange sudo auf einem Host nach dem Passwort offen bleibt.",
+			textSudoEvery: "bei jeder Operation fragen", textSudoMinutes: "für einige Minuten", textSudoQuit: "bis qfiles endet",
+			textMinutes: "Minuten", textMinutesHint: "1 bis 1440, zählt nur bei „für einige Minuten“.", textMinutesWrong: "Das ist keine Zahl von Minuten.",
+			textEditor: "Standardeditor", textEditorHint: "Ein Befehl wie nano, leer ist der Editor von qfiles.", textEditorWrong: "Der Befehl enthält ein Steuerzeichen.",
+			textClone: "Ordner für Klone", textCloneHint: "Beginnt mit / oder ~/.", textCloneWrong: "Das ist kein vollständiger Pfad.",
+			textFile: "Datei", textLanguage: "Sprache", textSystem: "wie das System", textTheme: "Theme",
+		},
+	}
+}

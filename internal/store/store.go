@@ -1,13 +1,22 @@
-// Package store knows where qfiles keeps its own files on this device.
+// Package store keeps the files of qfiles on this device: config.yaml, favorites.yaml and projects.yaml, which a
+// person may edit and synchronise, and the folder local, which belongs to this device alone. No secret belongs in
+// any of them.
 package store
 
 import (
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
+
+	"github.com/castrowithcee/qatlas-kit/configfile"
 )
 
 // DirEnv names the variable that moves the folder.
 const DirEnv = "QFILES_DIR"
+
+// ignore keeps what belongs to one device out of a Git repository made of the folder.
+const ignore = "# Written once by qfiles; change it as you like.\n/local/\n/backups/\n*.lock\n"
 
 // Dir is the folder of qfiles on this device. It may not exist yet.
 func Dir() (string, error) {
@@ -21,5 +30,54 @@ func Dir() (string, error) {
 	return filepath.Join(home, ".qatlas", "files"), nil
 }
 
-// LocalDir is the part of dir that belongs to this device alone and is not meant to be synchronised.
+// Store is the folder with its files. Every read goes to the disk, so a change by hand or by another qfiles counts
+// at once.
+type Store struct {
+	Config     *File[Config]
+	Favorites  *File[Favorites]
+	Projects   *File[Projects]
+	Appearance *File[Appearance]
+	dir        string
+}
+
+// Open prepares the folder dir, private to the user. It reads none of the files.
+func Open(dir string) (*Store, error) {
+	if err := os.MkdirAll(LocalDir(dir), 0o700); err != nil {
+		return nil, err
+	}
+	if err := configfile.WriteNewPrivateFile(filepath.Join(dir, ".gitignore"), []byte(ignore)); err != nil && !errors.Is(err, fs.ErrExist) {
+		return nil, err
+	}
+	s := &Store{dir: dir}
+	var errs [4]error
+	s.Config, errs[0] = newFile(filepath.Join(dir, "config.yaml"), configFormat)
+	s.Favorites, errs[1] = newFile(filepath.Join(dir, "favorites.yaml"), favoritesFormat)
+	s.Projects, errs[2] = newFile(filepath.Join(dir, "projects.yaml"), projectsFormat)
+	s.Appearance, errs[3] = newFile(filepath.Join(LocalDir(dir), "tui.yaml"), appearanceFormat)
+	return s, errors.Join(errs[:]...)
+}
+
+// Check reads every file and returns what is wrong with each.
+func (s *Store) Check() []error {
+	var out []error
+	add := func(err error) {
+		if err != nil {
+			out = append(out, err)
+		}
+	}
+	_, _, err := s.Config.Load()
+	add(err)
+	_, _, err = s.Favorites.Load()
+	add(err)
+	_, _, err = s.Projects.Load()
+	add(err)
+	_, _, err = s.Appearance.Load()
+	add(err)
+	return out
+}
+
+// Local is the folder for what belongs to this device alone: the appearance, the history and data of the runtime.
+func (s *Store) Local() string { return LocalDir(s.dir) }
+
+// LocalDir is Store.Local of the folder dir.
 func LocalDir(dir string) string { return filepath.Join(dir, "local") }

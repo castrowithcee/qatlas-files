@@ -33,6 +33,7 @@ const (
 	ActNext     kit.ActionID = "next"
 	ActPrevious kit.ActionID = "previous"
 	ActConfirm  kit.ActionID = "confirm"
+	ActToggle   kit.ActionID = "toggle"
 	ActOutline  kit.ActionID = "help.outline"
 )
 
@@ -44,7 +45,7 @@ func ListKeys() kit.ListKeys {
 
 // frameArea holds what the frame itself brings.
 func (s *Shell) frameArea() Area {
-	return Area{Actions: append(s.programActions(), s.tabActions()...), Keys: frameKeys(), Texts: frameTexts()}
+	return Area{Actions: append(s.programActions(), s.tabActions()...), Keys: frameKeys(), Texts: frameTexts(), Help: HelpPages(helpFiles)}
 }
 
 func frameKeys() []kit.Action {
@@ -61,6 +62,7 @@ func frameKeys() []kit.Action {
 		move(ActFirst, kit.TextKeyFirst, "home"), move(ActLast, kit.TextKeyLast, "end"),
 		move(ActEnter, kit.TextKeyEnter, "enter"),
 		move(ActNext, kit.TextKeyNext, "tab"), move(ActPrevious, kit.TextKeyPrevious, "shift+tab"),
+		move(ActToggle, kit.TextKeyToggle, "space"),
 		{ID: ActConfirm, Level: kit.LevelConfirm, DefaultKeys: []string{"y"}, Help: kit.TextKeyYes},
 		{ID: ActOutline, Level: kit.LevelHelp, DefaultKeys: []string{"o"}, Help: kit.TextHelpOutline},
 	}

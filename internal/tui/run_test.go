@@ -13,11 +13,12 @@ import (
 	"github.com/castrowithcee/qatlas-kit/ptytest"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/testwait"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
 
-// childEnv makes the test binary run the interface instead of the tests; its value is the PrefsDir.
+// childEnv makes the test binary run the interface instead of the tests; its value is the folder of its files.
 const childEnv = "QFILES_TEST_INTERFACE"
 
 func TestMain(m *testing.M) {
@@ -25,8 +26,13 @@ func TestMain(m *testing.M) {
 	if dir == "" {
 		os.Exit(m.Run())
 	}
+	files, err := store.Open(dir)
+	if err != nil {
+		fmt.Println(err)
+		os.Exit(1)
+	}
 	w := &world{}
-	err := tui.Run(os.Stdout, os.Environ(), tui.Options{PrefsDir: dir, Start: tui.Target{Path: "/srv/one"},
+	err = tui.Run(os.Stdout, os.Environ(), tui.Options{Store: files, Start: tui.Target{Path: "/srv/one"},
 		Areas: []func(*tui.Shell) tui.Area{w.area, copyArea}})
 	if err != nil {
 		fmt.Println(err)

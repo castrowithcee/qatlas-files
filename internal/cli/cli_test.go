@@ -61,7 +61,7 @@ func TestPlaceOpensTheInterface(t *testing.T) {
 		{[]string{"root@web1:"}, 0, "root@web1", ""},
 		{[]string{"[::1]:logs"}, 0, "::1", "logs"},
 		{[]string{"--", "-oProxyCommand=x:/"}, 2, "", ""},
-		{[]string{":x"}, 2, "", ""},
+		{[]string{":x"}, 0, "", filepath.Join(here, ":x")},
 		{[]string{"a", "b"}, 2, "", ""},
 	} {
 		var out, errOut bytes.Buffer

@@ -10,6 +10,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/place"
+	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
 )
 
 func main() {
@@ -25,11 +26,15 @@ func openTUI(host, path string) error {
 	if err != nil {
 		return err
 	}
+	files, err := store.Open(dir)
+	if err != nil {
+		return err
+	}
 	return tui.Run(os.Stdout, os.Environ(), tui.Options{
-		PrefsDir: store.LocalDir(dir),
-		Root:     os.Geteuid() == 0,
-		Newer:    cli.NewerRelease(),
-		Start:    tui.Target{Host: host, Path: path},
-		Areas:    []func(*tui.Shell) tui.Area{place.Area},
+		Store: files,
+		Root:  os.Geteuid() == 0,
+		Newer: cli.NewerRelease(),
+		Start: tui.Target{Host: host, Path: path},
+		Areas: []func(*tui.Shell) tui.Area{place.Area, settings.Area(files)},
 	})
 }

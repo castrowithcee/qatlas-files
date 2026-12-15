@@ -1,0 +1,178 @@
+package settings_test
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/castrowithcee/qatlas-files/internal/store"
+	"github.com/castrowithcee/qatlas-files/internal/tui"
+	"github.com/castrowithcee/qatlas-files/internal/tui/place"
+	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
+	"github.com/castrowithcee/qatlas-files/internal/tui/tuitest"
+)
+
+func start(t *testing.T, files *store.Store, width, height int) *tuitest.Screen {
+	t.Helper()
+	return tuitest.New(t, tuitest.Plain, width, height, tui.Options{Store: files, Start: tui.Target{Path: "/srv"},
+		Areas: []func(*tui.Shell) tui.Area{place.Area, settings.Area(files)}})
+}
+
+func write(t *testing.T, path, text string) {
+	t.Helper()
+	if err := os.WriteFile(path, []byte(text), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func config(t *testing.T, files *store.Store) store.Config {
+	t.Helper()
+	c, _, err := files.Config.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c
+}
+
+// clear empties the focused text field.
+func clear(s *tuitest.Screen) {
+	s.Press("end")
+	for range 20 {
+		s.Press("backspace")
+	}
+}
+
+func TestEverySettingSurvivesARestart(t *testing.T) {
+	dir := t.TempDir()
+	files := tuitest.Store(t, dir)
+	s := start(t, files, 80, 60)
+	s.Press(",")
+	s.Has("for some minutes", "~/repos", "English")
+	s.Press("f2")
+	s.Has("Nothing has changed here.")
+	s.Press("f9")
+	s.Has("Settings and files", "F2 saves them")
+	s.Press("esc")
+	s.Press("down")
+	clear(s)
+	s.Type("15")
+	s.Press("down")
+	s.Type("nano -w")
+	s.Press("down")
+	clear(s)
+	s.Type("~/src")
+	// The choices take the next value with the right key.
+	s.Press("down", "right", "down", "right")
+	s.Press("f2")
+	s.Has("Einstellungen gespeichert.")
+	if got := config(t, files); got != (store.Config{Sudo: store.Minutes(15), Editor: "nano -w", CloneDir: "~/src"}) {
+		t.Errorf("got %+v", got)
+	}
+
+	again := start(t, tuitest.Store(t, dir), 80, 60)
+	again.Press(",")
+	again.Has("15", "nano -w", "~/src", "Deutsch")
+	look, _, err := files.Appearance.Load()
+	if err != nil || look.Theme == "" || look.Theme == "terminal" || look.Language == "" {
+		t.Errorf("got %+v, %v", look, err)
+	}
+	again.Has(look.Theme)
+
+	for _, c := range []struct {
+		want store.SudoDuration
+		keys []string
+	}{{store.UntilQuit, []string{"down"}}, {store.EveryOperation, []string{"up", "up"}}} {
+		again.Click("sudo offen halten")
+		again.Press(c.keys...)
+		again.Press("enter", "f2")
+		if got := config(t, files); got.Sudo != c.want {
+			t.Errorf("sudo %v, want %v\n%s", got.Sudo, c.want, again.Text())
+		}
+	}
+}
+
+func TestWrongValuesAreNotSaved(t *testing.T) {
+	files := tuitest.Store(t, t.TempDir())
+	s := start(t, files, 80, 60)
+	s.Press(",", "down")
+	clear(s)
+	s.Type("0")
+	s.Press("down", "down")
+	clear(s)
+	s.Type("repos")
+	s.Press("f2")
+	s.Has("This is no number of minutes.", "This is no full path.")
+	if _, err := os.Stat(files.Config.Path()); err == nil {
+		t.Error("a wrong value was saved")
+	}
+	s.Press("ctrl+]")
+	s.Has("settings has unsaved changes.")
+}
+
+func TestChangeByHandIsTakenAndNeverOverwritten(t *testing.T) {
+	files := tuitest.Store(t, t.TempDir())
+	s := start(t, files, 80, 60)
+	s.Press(",")
+	write(t, files.Config.Path(), "editor: micro\n")
+	s.Press("down")
+	s.Has("micro")
+	s.Press("down")
+	s.Type("x")
+	const byHand = "editor: helix # mine\n"
+	write(t, files.Config.Path(), byHand)
+	s.Press("f2")
+	s.Has("File changed", "changed since you opened")
+	s.Press("esc")
+	s.Has("microx")
+	s.Press("f2", "y")
+	s.Has("helix")
+	if b, _ := os.ReadFile(files.Config.Path()); string(b) != byHand {
+		t.Errorf("the file became %q", b)
+	}
+}
+
+func TestBrokenFileIsReportedAndLeftAlone(t *testing.T) {
+	files := tuitest.Store(t, t.TempDir())
+	const text = "version: 1\nsudo_duration: soon\n"
+	write(t, files.Config.Path(), text)
+	s := start(t, files, 160, 60)
+	s.Has("qfiles uses the defaults", "config.yaml:2:")
+	s.Press(",")
+	s.Has("sudo_duration must be", "~/repos")
+	s.Press("down", "down")
+	s.Type("nano")
+	s.Press("f2")
+	s.Has("Correct the file.", "nano")
+	if b, _ := os.ReadFile(files.Config.Path()); string(b) != text {
+		t.Errorf("the file became %q", b)
+	}
+}
+
+func TestLookChangedElsewhereStays(t *testing.T) {
+	files := tuitest.Store(t, t.TempDir())
+	s := start(t, files, 80, 60)
+	s.Press(",", "right", "T", "L")
+	s.Has("Einstellungen", "bis qfiles endet")
+	look, _, _ := files.Appearance.Load()
+	s.Press("f2")
+	if now, _, err := files.Appearance.Load(); err != nil || now != look || config(t, files).Sudo != store.UntilQuit {
+		t.Errorf("got %+v, want %+v, %v", now, look, err)
+	}
+	s.Has(look.Theme, "Deutsch")
+}
+
+func TestGoldenSettings(t *testing.T) {
+	for name, c := range map[string]struct {
+		width  int
+		german bool
+	}{"settings-80-en": {80, false}, "settings-80-de": {80, true}, "settings-160-en": {160, false}} {
+		home := t.TempDir()
+		t.Setenv("HOME", home)
+		s := start(t, tuitest.Store(t, filepath.Join(home, ".qatlas", "files")), c.width, 24)
+		if c.german {
+			s.Press("L")
+		}
+		s.Press(",")
+		s.Golden(name)
+	}
+}
