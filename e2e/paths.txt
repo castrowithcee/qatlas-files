@@ -4,7 +4,7 @@
 ^(main\.go$|internal/cli/) basics
 ^(main\.go$|internal/fsys/ssh/|internal/tui/(folder/|hosts/|prompt\.go$)) ssh
 ^(main\.go$|internal/(fsys/ssh|sshkeys|vault|tui/vault)/) keys
-^(main\.go$|internal/fsys/(ssh|sftp|fsystest)/|internal/fsys/[a-z]*\.go$) sftp
+^(main\.go$|internal/(excerpt|fileops|fsys/(ssh|sftp|fsystest)|tui/viewer)/|internal/fsys/[a-z]*\.go$) sftp
 ^(e2e/(fakerelease/|hosts/|update\.sh$|section_update)|internal/(release|releasefake|transitions)/|internal/cli/update|go\.mod$) update update-hosts
 ^(e2e/section_git|internal/(git|projects)/|internal/tui/folder/project) git git-hosts
 ^(main\.go$|internal/(fileops|fsys|tui)/) files
