@@ -16,12 +16,14 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/sftp"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/sudo"
 	"github.com/castrowithcee/qatlas-files/internal/projects"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 	remote "github.com/castrowithcee/qatlas-files/internal/tui/hosts"
 	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
+	sudotab "github.com/castrowithcee/qatlas-files/internal/tui/sudo"
 	vaulttab "github.com/castrowithcee/qatlas-files/internal/tui/vault"
 	"github.com/castrowithcee/qatlas-files/internal/tui/viewer"
 	"github.com/castrowithcee/qatlas-files/internal/vault"
@@ -61,7 +63,12 @@ func openTUI(host, path string) error {
 		return err
 	}
 	defer hosts.Close()
-	reach := connect(hosts)
+	rights := sudo.New(func() time.Duration {
+		config, _, _ := files.Config.Load()
+		return time.Duration(config.Sudo)
+	})
+	defer rights.Close()
+	reach := connect(hosts, rights)
 	return tui.Run(os.Stdout, os.Environ(), tui.Options{
 		Store: files,
 		Root:  os.Geteuid() == 0,
@@ -69,15 +76,15 @@ func openTUI(host, path string) error {
 		Start: tui.Target{Host: host, Path: path},
 		Areas: []func(*tui.Shell) tui.Area{
 			folder.Area(folder.Options{Connect: reach, View: files.FolderView, Projects: projects.Pins{Files: files}, Journal: &fileops.Journal{}}),
-			viewer.Area(viewer.Options{Connect: reach}), remote.Area(hosts), settings.Area(files), vaulttab.New(secrets).Area,
+			viewer.Area(viewer.Options{Connect: reach}), remote.Area(hosts), settings.Area(files), vaulttab.New(secrets).Area, sudotab.Area(rights),
 		},
 	})
 }
 
 // connect returns the access to a host, the same one for every tab.
-func connect(hosts *ssh.Pool) func(context.Context, string) (fsys.FS, error) {
+func connect(hosts *ssh.Pool, rights *sudo.Keeper) func(context.Context, string) (fsys.FS, error) {
 	var mu sync.Mutex
-	known := map[string]fsys.FS{"": local.New()}
+	known := map[string]fsys.FS{"": rights.FS("", local.New(), sudo.Device{})}
 	return func(ctx context.Context, host string) (fsys.FS, error) {
 		if host != "" {
 			if err := hosts.Connect(ctx, host); err != nil {
@@ -87,7 +94,8 @@ func connect(hosts *ssh.Pool) func(context.Context, string) (fsys.FS, error) {
 		mu.Lock()
 		defer mu.Unlock()
 		if known[host] == nil {
-			known[host] = sftp.New(hosts.Host(host))
+			h := hosts.Host(host)
+			known[host] = rights.FS(host, sftp.New(h), h)
 		}
 		return known[host], nil
 	}

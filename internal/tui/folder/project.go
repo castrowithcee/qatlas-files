@@ -50,6 +50,7 @@ type looked struct {
 
 // look asks for what surrounds dir. The list is usable meanwhile.
 func look(ctx context.Context, files fsys.FS, dir string, answer looked) tea.Cmd {
+	ctx = fsys.Quiet(ctx)
 	return func() tea.Msg {
 		answer.project, answer.found = projects.Find(ctx, files, dir)
 		if answer.project.Git {
@@ -161,7 +162,7 @@ func (p *pane) askPin() tea.Cmd {
 	}
 	files, seen := p.files, projectSeen{pane: p, read: p.reads, root: p.at.dir}
 	return p.run(func() tea.Msg {
-		ctx, stop := context.WithTimeout(context.Background(), scanTime)
+		ctx, stop := context.WithTimeout(fsys.Quiet(context.Background()), scanTime)
 		defer stop()
 		if found, ok := projects.Find(ctx, files, seen.root); ok {
 			seen.root = found.Root

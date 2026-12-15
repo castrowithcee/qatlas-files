@@ -10,5 +10,7 @@ trap 'rm -rf "$work"' EXIT
 trap 'exit 1' INT TERM
 
 go build -o "$work/qfiles" .
+# Runs inside the hosts as well, whatever their C library is.
+[ "$(uname)" != Linux ] || CGO_ENABLED=0 go test -c -o "$work/inside" ./e2e
 # scripts/test-run bounds the time of the whole run.
-QFILES_E2E_BIN="$work/qfiles" QFILES_E2E_SECTIONS="$*" go test -count=1 -timeout 0 -v -run '^TestScenario$' ./e2e
+QFILES_E2E_BIN="$work/qfiles" QFILES_E2E_INSIDE_BIN="$work/inside" QFILES_E2E_SECTIONS="$*" go test -count=1 -timeout 0 -v -run '^TestScenario$' ./e2e
