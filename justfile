@@ -22,3 +22,7 @@ e2e-images:
 # Lowers the frozen size list to the current values and drops resolved entries.
 size-update:
     @{{run}} go test -count=1 -run '^TestSizeLimits$' . -update
+
+# Writes the golden screens again; check the diff afterwards.
+snap-update:
+    @SNAP_UPDATE=1 {{run}} go test -count=1 -run Golden ./internal/tui/...

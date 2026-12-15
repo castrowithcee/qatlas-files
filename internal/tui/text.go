@@ -1,0 +1,125 @@
+package tui
+
+import (
+	"github.com/castrowithcee/qatlas-kit/i18n"
+	kit "github.com/castrowithcee/qatlas-kit/tui"
+)
+
+const (
+	textProduct    kit.TextID = "files.product"
+	textTooSmall   kit.TextID = "files.toosmall"
+	textEmpty      kit.TextID = "files.empty"
+	textRoot       kit.TextID = "files.root"
+	textThisDevice kit.TextID = "files.thisdevice"
+	textThemeNow   kit.TextID = "files.theme"
+	textNotHere    kit.TextID = "files.refuse.here"
+	textNoTab      kit.TextID = "files.refuse.notab"
+	textOneTab     kit.TextID = "files.refuse.onetab"
+	textNoKind     kit.TextID = "files.refuse.kind"
+
+	textOK          kit.TextID = "files.ok"
+	textCancel      kit.TextID = "files.cancel"
+	textLeaveTab    kit.TextID = "files.leave.tab"
+	textLeaveAll    kit.TextID = "files.leave.all"
+	textQuitDiscard kit.TextID = "files.leave.quit"
+
+	textKeyTheme    kit.TextID = "files.key.theme"
+	textKeyLanguage kit.TextID = "files.key.language"
+	textKeyTabNew   kit.TextID = "files.key.tab.new"
+	textKeyTabClose kit.TextID = "files.key.tab.close"
+	textKeyTabLeft  kit.TextID = "files.key.tab.left"
+	textKeyTabRight kit.TextID = "files.key.tab.right"
+
+	textExplainQuit     kit.TextID = "files.explain.quit"
+	textExplainTheme    kit.TextID = "files.explain.theme"
+	textExplainLanguage kit.TextID = "files.explain.language"
+	textExplainTabNew   kit.TextID = "files.explain.tab.new"
+	textExplainTabClose kit.TextID = "files.explain.tab.close"
+	textExplainTabList  kit.TextID = "files.explain.tab.list"
+	textExplainTabPrev  kit.TextID = "files.explain.tab.prev"
+	textExplainTabNext  kit.TextID = "files.explain.tab.next"
+	textExplainTabLeft  kit.TextID = "files.explain.tab.left"
+	textExplainTabRight kit.TextID = "files.explain.tab.right"
+)
+
+func frameTexts() i18n.Catalogs[kit.TextID] {
+	return i18n.Catalogs[kit.TextID]{i18n.English: frameEnglish(), i18n.German: frameGerman()}
+}
+
+func frameEnglish() map[kit.TextID]string {
+	return map[kit.TextID]string{
+		textProduct:    "qfiles",
+		textTooSmall:   "The terminal is too small.",
+		textEmpty:      "No tab is open. {tab.new} opens one, {quit} quits.",
+		textRoot:       "You are root",
+		textThisDevice: "this device",
+		textThemeNow:   "Theme: %s",
+		textNotHere:    "This does not work in this kind of tab.",
+		textNoTab:      "No tab is open. Open one with {tab.new}.",
+		textOneTab:     "Only one tab is open. Open another with {tab.new}.",
+		textNoKind:     "qfiles cannot open this here: %q",
+
+		textOK:          "ok",
+		textCancel:      "cancel",
+		textLeaveTab:    "%s has unsaved changes. Discard them?",
+		textLeaveAll:    "Some tabs have unsaved changes. Discard them and quit?",
+		textQuitDiscard: "discard and quit",
+
+		textKeyTheme:    "theme",
+		textKeyLanguage: "language",
+		textKeyTabNew:   "new tab",
+		textKeyTabClose: "close tab",
+		textKeyTabLeft:  "move tab left",
+		textKeyTabRight: "move tab right",
+
+		textExplainQuit:     "Quits qfiles and asks first when changes are unsaved.",
+		textExplainTheme:    "Changes to the next theme.",
+		textExplainLanguage: "Changes between English and German.",
+		textExplainTabNew:   "Opens the marked entry or the current place in a new tab.",
+		textExplainTabClose: "Closes the tab and asks first when changes are unsaved.",
+		textExplainTabList:  "Lists all open tabs to switch, move or close them.",
+		textExplainTabPrev:  "Switches to the tab on the left.",
+		textExplainTabNext:  "Switches to the tab on the right.",
+		textExplainTabLeft:  "Moves the tab one place to the left.",
+		textExplainTabRight: "Moves the tab one place to the right.",
+	}
+}
+
+func frameGerman() map[kit.TextID]string {
+	return map[kit.TextID]string{
+		textProduct:    "qfiles",
+		textTooSmall:   "Das Terminal ist zu klein.",
+		textEmpty:      "Kein Tab offen. {tab.new} öffnet einen, {quit} beendet.",
+		textRoot:       "Du bist root",
+		textThisDevice: "dieses Gerät",
+		textThemeNow:   "Theme: %s",
+		textNotHere:    "Das geht in dieser Art von Tab nicht.",
+		textNoTab:      "Kein Tab ist offen. Öffne einen mit {tab.new}.",
+		textOneTab:     "Nur ein Tab ist offen. Öffne einen weiteren mit {tab.new}.",
+		textNoKind:     "qfiles kann das hier nicht öffnen: %q",
+
+		textOK:          "OK",
+		textCancel:      "Abbrechen",
+		textLeaveTab:    "%s hat ungespeicherte Änderungen. Verwerfen?",
+		textLeaveAll:    "Einige Tabs haben ungespeicherte Änderungen. Verwerfen und beenden?",
+		textQuitDiscard: "Verwerfen und beenden",
+
+		textKeyTheme:    "Theme",
+		textKeyLanguage: "Sprache",
+		textKeyTabNew:   "Neuer Tab",
+		textKeyTabClose: "Tab schließen",
+		textKeyTabLeft:  "Tab nach links",
+		textKeyTabRight: "Tab nach rechts",
+
+		textExplainQuit:     "Beendet qfiles und fragt vorher bei ungespeicherten Änderungen.",
+		textExplainTheme:    "Wechselt zum nächsten Theme.",
+		textExplainLanguage: "Wechselt zwischen Englisch und Deutsch.",
+		textExplainTabNew:   "Öffnet den markierten Eintrag oder den aktuellen Ort in einem neuen Tab.",
+		textExplainTabClose: "Schließt den Tab und fragt vorher bei ungespeicherten Änderungen.",
+		textExplainTabList:  "Zeigt alle offenen Tabs zum Wechseln, Verschieben und Schließen.",
+		textExplainTabPrev:  "Wechselt zum Tab links davon.",
+		textExplainTabNext:  "Wechselt zum Tab rechts davon.",
+		textExplainTabLeft:  "Verschiebt den Tab um einen Platz nach links.",
+		textExplainTabRight: "Verschiebt den Tab um einen Platz nach rechts.",
+	}
+}
