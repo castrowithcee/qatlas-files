@@ -64,6 +64,14 @@ func (s Pins) Unpin(p store.Place) error {
 	})
 }
 
+// Drop removes the entries written as loc, also while nobody knows the home directory of the host.
+func (s Pins) Drop(loc store.Location) error {
+	return s.Files.Projects.Update(func(list *store.Projects) error {
+		list.Projects = slices.DeleteFunc(list.Projects, func(one store.Project) bool { return one.Location == loc })
+		return nil
+	})
+}
+
 // Suggest reports whether someone should hear that p can be pinned, and remembers that it was said.
 func (s Pins) Suggest(p store.Place) (bool, error) {
 	if config, _, err := s.Files.Config.Load(); err != nil || !config.SuggestProjects {
