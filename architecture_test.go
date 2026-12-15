@@ -33,6 +33,12 @@ func rules() []archtest.Rule {
 			Hint:  "domain packages sit below the command line and the terminal interface and know neither",
 		},
 		{
+			Name:  "fsys-knows-no-domain",
+			Files: archtest.Files{Under: []string{"internal/fsys"}, Tests: archtest.WithTests},
+			Check: archtest.AllowImports("internal/fsys/...", "internal/testwait"),
+			Hint:  "the file access stands alone, so that other programs can use it",
+		},
+		{
 			Name:  "cli-does-not-import-tui",
 			Files: archtest.Files{Under: []string{"internal/cli"}, Tests: archtest.WithTests},
 			Check: archtest.ForbidImports("internal/tui/..."),
@@ -86,7 +92,7 @@ func TestRulesCatchViolations(t *testing.T) {
 		{"domain imports tui", "trash", imports(mod + "/internal/tui"), "domain-knows-no-surface"},
 		{"domain imports a package below tui", "trash", imports(mod + "/internal/tui/list"), "domain-knows-no-surface"},
 		{"domain imports cli", "trash", imports(mod + "/internal/cli"), "domain-knows-no-surface"},
-		{"file access imports tui", "fsys", imports(mod + "/internal/tui"), "domain-knows-no-surface"},
+		{"file access imports a domain package", "fsys", imports(mod + "/internal/trash"), "fsys-knows-no-domain"},
 		{"cli imports tui", "cli", imports(mod + "/internal/tui"), "cli-does-not-import-tui"},
 		{"tui imports cli", "tui", imports(mod + "/internal/cli"), "tui-does-not-import-cli"},
 		{"domain opens a file", "trash", "import \"os\"\nvar _, _ = os.Open(\"x\")\n", "files-only-through-fsys"},
