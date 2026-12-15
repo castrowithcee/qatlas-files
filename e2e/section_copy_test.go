@@ -71,7 +71,7 @@ func transfer(t *testing.T, c *client, s *scenario, from, to place, key string) 
 	term.send(key + "g\x15" + to.at + "\r")
 	term.waitFor("arrived")
 	began := time.Now()
-	term.send("P")
+	term.send("I")
 	var got string
 	testwait.Until(t, 4*stepTimeout, "the tree at "+to.at, func() bool { got = to.tree(t); return got == want })
 	t.Logf("%s to %s took %v", from.at, to.at, time.Since(began).Round(time.Millisecond))

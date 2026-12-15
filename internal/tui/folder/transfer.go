@@ -84,7 +84,7 @@ func transferActions() []tui.Action {
 		add(actMoveOver, kit.LevelGlobal, "f6", "move to other folder", textMoveOver, textExplainMoveOver, 2, over, func(t *Tab) tea.Cmd { return t.over(true) }),
 		take,
 		add(actCut, kit.LevelLetter, "M", "cut", textCut, textExplainCut, 5, chosen, func(t *Tab) tea.Cmd { return t.hold(true) }),
-		add(actPaste, kit.LevelLetter, "P", "paste", textPaste, textExplainPaste, 1, waiting, (*Tab).pasteHeld),
+		add(actPaste, kit.LevelLetter, "I", "paste", textPaste, textExplainPaste, 1, waiting, (*Tab).pasteHeld),
 	}
 }
 
