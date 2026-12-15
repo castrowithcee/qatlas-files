@@ -16,6 +16,13 @@ const about = `qfiles is a file manager for the terminal. It brings files, an ed
 projects together on this machine and on hosts reached over SSH, with and
 without sudo.
 
+- qfiles: open the current folder
+- qfiles <path>: open a folder or file on this machine
+- qfiles <host>:<path>: open a place on a host, named as for ssh
+
+A path named like a command needs a leading ./, and so does one with a colon
+before its first slash.
+
 The command line only starts qfiles and looks after the program itself. It has
 no commands for files: use the tools of your shell for those.
 

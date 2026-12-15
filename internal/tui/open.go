@@ -1,0 +1,193 @@
+package tui
+
+import (
+	"slices"
+	"strconv"
+	"strings"
+
+	tea "charm.land/bubbletea/v2"
+
+	kit "github.com/castrowithcee/qatlas-kit/tui"
+)
+
+// openTab is a tab with its ID in the tab line.
+type openTab struct {
+	id  kit.DocTabID
+	tab Tab
+}
+
+// Active is the active tab, nil while none is open.
+func (s *Shell) Active() Tab {
+	if i := s.index(s.active); i >= 0 {
+		return s.tabs[i].tab
+	}
+	return nil
+}
+
+func (s *Shell) activeKind() Kind {
+	if t := s.Active(); t != nil {
+		return t.Info().Target.Kind
+	}
+	return ""
+}
+
+func (s *Shell) index(id kit.DocTabID) int {
+	return slices.IndexFunc(s.tabs, func(t openTab) bool { return t.id == id })
+}
+
+// Open shows t in the active tab or in a new one. Every list opens its entries with it. It asks before it
+// replaces a tab with unsaved changes.
+func (s *Shell) Open(t Target, where Where) tea.Cmd {
+	if t.Kind == "" {
+		t.Kind = s.start
+	}
+	spec, ok := s.kinds[t.Kind]
+	if !ok {
+		s.Notify(kit.MessageError, s.text.Lookup(textNoKind, string(t.Kind)))
+		return nil
+	}
+	if spec.Single {
+		if i := slices.IndexFunc(s.tabs, func(o openTab) bool { return o.tab.Info().Target == t }); i >= 0 {
+			s.active = s.tabs[i].id
+			return nil
+		}
+	}
+	if where == InNewTab || s.Active() == nil {
+		return s.place(spec, t, s.index(s.active)+1)
+	}
+	old := s.active
+	return s.leave(old, func() tea.Cmd {
+		i := s.index(old)
+		if i < 0 {
+			return s.place(spec, t, len(s.tabs))
+		}
+		s.remove(i)
+		return s.place(spec, t, i)
+	})
+}
+
+// place opens t as the tab at index at and makes it active.
+func (s *Shell) place(spec KindSpec, t Target, at int) tea.Cmd {
+	tab, cmd := spec.Open(t)
+	s.lastID++
+	id := kit.DocTabID(strconv.Itoa(s.lastID))
+	s.tabs = slices.Insert(s.tabs, at, openTab{id: id, tab: tab})
+	s.active = id
+	return s.For(tab, cmd)
+}
+
+func (s *Shell) remove(i int) {
+	tab := s.tabs[i].tab
+	s.tabs = slices.Delete(s.tabs, i, i+1)
+	tab.Close()
+}
+
+// leave runs then at once, or after a yes where the tab id has unsaved changes.
+func (s *Shell) leave(id kit.DocTabID, then func() tea.Cmd) tea.Cmd {
+	i := s.index(id)
+	if i < 0 {
+		return nil
+	}
+	info := s.tabs[i].tab.Info()
+	if !info.Changed {
+		return then()
+	}
+	s.active = id
+	return s.Confirm(Prompt{
+		Title: kit.TextLeaveTitle, Question: s.text.Lookup(textLeaveTab, info.Title),
+		Consequence: s.text.Lookup(kit.TextLeaveConsequence), Yes: kit.TextKeyDiscard, Danger: true,
+	}, then)
+}
+
+// newTab opens the marked entry, else the place of the active tab once more, else the start.
+func (s *Shell) newTab() tea.Cmd {
+	t := s.opts.Start
+	if tab := s.Active(); tab != nil {
+		t = tab.Info().Target
+		if s.kinds[t.Kind].Single {
+			t = s.opts.Start
+		}
+		if sel, ok := tab.(Selector); ok {
+			if marked, ok := sel.Selected(); ok {
+				t = marked
+			}
+		}
+	}
+	return s.Open(t, InNewTab)
+}
+
+// tabRequest does what the tab line asked for.
+func (s *Shell) tabRequest(req kit.DocTabRequest) tea.Cmd {
+	i := s.index(req.ID)
+	if i < 0 {
+		return nil
+	}
+	switch req.Kind {
+	case kit.DocTabOpen:
+		s.active = req.ID
+	case kit.DocTabMove:
+		moved := s.tabs[i]
+		s.tabs = slices.Insert(slices.Delete(s.tabs, i, i+1), req.To, moved)
+	case kit.DocTabClose:
+		back := s.active
+		return s.leave(req.ID, func() tea.Cmd {
+			i := s.index(req.ID)
+			if i < 0 {
+				return nil
+			}
+			s.active = back
+			s.syncTabs()
+			s.active = s.docs.After(req.ID)
+			s.remove(i)
+			return nil
+		})
+	}
+	return nil
+}
+
+// requestQuit ends qfiles, after one question for all tabs with unsaved changes.
+func (s *Shell) requestQuit() tea.Cmd {
+	var changed []string
+	for _, t := range s.tabs {
+		if info := t.tab.Info(); info.Changed {
+			changed = append(changed, info.Title+" ("+s.hostName(info.Target.Host)+")")
+		}
+	}
+	if len(changed) == 0 {
+		return tea.Quit
+	}
+	if s.quitting {
+		return nil
+	}
+	s.quitting = true
+	s.ask(Prompt{
+		Title: kit.TextLeaveTitle, Question: s.text.Lookup(textLeaveAll), Details: changed,
+		Consequence: s.text.Lookup(kit.TextLeaveConsequence), Yes: textQuitDiscard, Danger: true, urgent: true,
+	}, func(a answer) tea.Cmd {
+		s.quitting = false
+		if a.ok {
+			return tea.Quit
+		}
+		return nil
+	})
+	return nil
+}
+
+// syncTabs hands the tabs to the tab line.
+func (s *Shell) syncTabs() {
+	docs := make([]kit.DocTab, len(s.tabs))
+	for i, t := range s.tabs {
+		info := t.tab.Info()
+		docs[i] = kit.DocTab{ID: t.id, Title: info.Title, Path: folders(info.Target.Path), Origin: info.Target.Host,
+			Icon: s.kinds[info.Target.Kind].Icon, Changed: info.Changed}
+	}
+	if err := s.docs.Set(docs, s.active); err != nil {
+		s.Notify(kit.MessageError, err.Error())
+	}
+}
+
+// folders are the names of the folders above path.
+func folders(path string) []string {
+	names := strings.FieldsFunc(path, func(r rune) bool { return r == '/' })
+	return names[:max(len(names)-1, 0)]
+}

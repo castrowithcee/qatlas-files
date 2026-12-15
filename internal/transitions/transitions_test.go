@@ -7,10 +7,12 @@ import (
 	"testing"
 
 	"github.com/castrowithcee/qatlas-kit/transition"
+
+	"github.com/castrowithcee/qatlas-files/internal/store"
 )
 
 func TestRunAppliesEachStepOnce(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	t.Setenv(store.DirEnv, t.TempDir())
 	if err := Run(context.Background(), "v0.1.0", &bytes.Buffer{}); err != nil {
 		t.Fatalf("empty register: %v", err)
 	}

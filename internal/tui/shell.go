@@ -1,0 +1,259 @@
+package tui
+
+import (
+	"errors"
+	"fmt"
+	"maps"
+
+	tea "charm.land/bubbletea/v2"
+
+	"github.com/castrowithcee/qatlas-kit/i18n"
+	kit "github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/castrowithcee/qatlas-kit/uiprefs"
+)
+
+// Options are what the frame needs from the program.
+type Options struct {
+	// PrefsDir holds the theme and the language of this device.
+	PrefsDir string
+	// Root says that the person is logged in as root.
+	Root bool
+	// Start is the first tab. An empty kind is the first kind of the first area.
+	Start Target
+	// Areas build what each area brings. They keep the Shell for their actions and tabs.
+	Areas []func(*Shell) Area
+}
+
+// Terminal is what the terminal can show and take.
+type Terminal struct {
+	Profile kit.ColorProfile
+	Charset kit.CharsetMode
+	// Tmux says that the output passes through tmux.
+	Tmux bool
+}
+
+// Shell is the frame around the tabs: it holds the tabs, the actions and the prompts, and the areas reach all of
+// them through it. Except for Ask, its methods belong to the event loop.
+type Shell struct {
+	opts    Options
+	term    Terminal
+	start   Kind
+	kinds   map[Kind]KindSpec
+	actions *actionSet
+	texts   i18n.Catalogs[kit.TextID]
+
+	prefs  uiprefs.Prefs
+	schema uiprefs.Schema
+	themes *kit.ThemeSet
+	// fg and bg are what the terminal reported; the terminal theme needs both.
+	fg, bg kit.Color
+	styles kit.Styles
+
+	keys *kit.Keymap
+	text kit.Translator
+	docs *kit.DocTabs
+
+	tabs   []openTab
+	active kit.DocTabID
+	lastID int
+
+	over     overlay
+	asks     []*ask
+	quitting bool
+	message  *kit.Message
+
+	width, height int
+	mouse         *kit.MouseMap
+	sel           kit.TextSelection
+	view          string
+
+	// send reaches the event loop from other goroutines, and ended closes with it.
+	send  func(tea.Msg)
+	ended chan struct{}
+}
+
+func newShell(opts Options, term Terminal) (*Shell, error) {
+	s := &Shell{opts: opts, term: term, kinds: map[Kind]KindSpec{}, mouse: kit.NewMouseMap(nil, false),
+		send: func(tea.Msg) {}, ended: make(chan struct{})}
+	if err := s.register(); err != nil {
+		return nil, err
+	}
+	themes, err := kit.NewThemeSet(nil)
+	if err != nil {
+		return nil, err
+	}
+	s.themes = themes
+	s.schema = uiprefs.Schema{Themes: themes.Names(), Areas: []string{string(s.start)}, DefaultArea: string(s.start)}
+	prefs, warnings := uiprefs.LoadWarnings(uiprefs.Path(opts.PrefsDir), s.schema)
+	s.prefs = prefs
+	if err := s.setTexts(); err != nil {
+		return nil, err
+	}
+	if len(warnings) > 0 {
+		s.Notify(kit.MessageWarning, warnings[0].Format(s.text))
+	}
+	// The command search checks every command, so a mistake in an area shows at the start.
+	s.openCommands()
+	if s.over == nil {
+		return nil, errors.New(s.message.Text)
+	}
+	s.over = nil
+	s.restyle()
+	return s, nil
+}
+
+// register takes what the areas bring, the frame first.
+func (s *Shell) register() error {
+	areas := []Area{s.frameArea()}
+	for _, build := range s.opts.Areas {
+		areas = append(areas, build(s))
+	}
+	s.texts = i18n.Catalogs[kit.TextID]{i18n.English: {}, i18n.German: {}}
+	var table []kit.Action
+	var errs []error
+	for _, area := range areas {
+		for _, k := range area.Kinds {
+			if _, dup := s.kinds[k.Kind]; dup || k.Kind == "" || k.Open == nil {
+				errs = append(errs, fmt.Errorf("tab kind %q is listed twice or lacks its name or function", k.Kind))
+			}
+			s.kinds[k.Kind] = k
+			if s.start == "" {
+				s.start = k.Kind
+			}
+		}
+		table = append(table, area.Keys...)
+		for lang, texts := range area.Texts {
+			maps.Copy(s.texts[lang], texts)
+		}
+	}
+	if s.start == "" {
+		errs = append(errs, errors.New("no area brings a kind of tab"))
+	}
+	actions, err := newActionSet(areas)
+	keys, keyErr := kit.NewKeymap(append(actions.table(), table...), s.term.Charset)
+	s.actions, s.keys = actions, keys
+	return errors.Join(append(errs, err, keyErr)...)
+}
+
+// setTexts builds what keeps texts for the language in force.
+func (s *Shell) setTexts() error {
+	text, err := kit.NewTranslator(uiprefs.Language(s.prefs.Language), s.texts, s.keys)
+	if err != nil {
+		return err
+	}
+	choice := ListKeys()
+	choice.Search = ""
+	docs, err := kit.NewDocTabs(kit.DocTabsKeys{Prev: ActTabPrev, Next: ActTabNext, MoveLeft: ActTabMoveLeft, MoveRight: ActTabMoveRight,
+		Close: ActTabClose, Choose: ActTabList, CloseOutside: true, Choice: choice}, s.keys, text)
+	if err != nil {
+		return err
+	}
+	s.text, s.docs = text, docs
+	return nil
+}
+
+// Text returns the texts of the language in force.
+func (s *Shell) Text() kit.Translator { return s.text }
+
+// Keys returns the keys that act in tabs of kind k.
+func (s *Shell) Keys(k Kind) *kit.Keymap { return s.keys.Page(string(k)) }
+
+func (s *Shell) page() *kit.Keymap { return s.Keys(s.activeKind()) }
+
+// Notify shows text under the tab until the next key or click.
+func (s *Shell) Notify(kind kit.MessageKind, text string) {
+	s.message = &kit.Message{Kind: kind, Text: text}
+}
+
+// Copy hands text to the clipboard of the terminal, also from a remote host and from inside tmux.
+func (s *Shell) Copy(text string) tea.Cmd {
+	s.Notify(kit.MessageStatus, s.text.Lookup(kit.TextCopyHandedOver))
+	return tea.Raw(clipboardSequence(text, s.term.Tmux))
+}
+
+// tabMsg is a message for one tab.
+type tabMsg struct {
+	tab Tab
+	msg tea.Msg
+}
+
+// For makes the messages of cmd reach only t, also while another tab is active. They are dropped once t is
+// closed. Commands of the program itself, such as Copy, stay unwrapped, and so does tea.Sequence.
+func (s *Shell) For(t Tab, cmd tea.Cmd) tea.Cmd {
+	if cmd == nil {
+		return nil
+	}
+	return func() tea.Msg {
+		switch msg := cmd().(type) {
+		case nil:
+			return nil
+		case tea.BatchMsg:
+			for i, one := range msg {
+				msg[i] = s.For(t, one)
+			}
+			return msg
+		default:
+			return tabMsg{t, msg}
+		}
+	}
+}
+
+// toTab hands msg to the active tab.
+func (s *Shell) toTab(msg tea.Msg) tea.Cmd {
+	if t := s.Active(); t != nil {
+		return t.Update(msg)
+	}
+	return nil
+}
+
+// stepTheme takes the next theme and keeps it.
+func (s *Shell) stepTheme() tea.Cmd {
+	s.prefs.Theme = s.themes.Step(s.prefs.Theme, 1)
+	s.restyle()
+	s.Notify(kit.MessageStatus, s.text.Lookup(textThemeNow, s.prefs.Theme))
+	s.savePrefs()
+	return s.askColors()
+}
+
+// switchLanguage changes between English and German and keeps the choice.
+func (s *Shell) switchLanguage() tea.Cmd {
+	before := s.prefs.Language
+	s.prefs.Language = uiprefs.LanguageGerman
+	if uiprefs.Language(before) == i18n.German {
+		s.prefs.Language = uiprefs.LanguageEnglish
+	}
+	if err := s.setTexts(); err != nil {
+		s.prefs.Language = before
+		s.Notify(kit.MessageError, err.Error())
+		return nil
+	}
+	s.savePrefs()
+	cmds := make([]tea.Cmd, len(s.tabs))
+	for i, t := range s.tabs {
+		cmds[i] = t.tab.Update(LanguageChanged{})
+	}
+	return tea.Batch(cmds...)
+}
+
+// savePrefs keeps the settings of the device. A failure leaves the change in force.
+func (s *Shell) savePrefs() {
+	if err := uiprefs.Save(uiprefs.Path(s.opts.PrefsDir), s.prefs, s.schema); err != nil {
+		s.Notify(kit.MessageError, err.Error())
+	}
+}
+
+func (s *Shell) restyle() {
+	var colors *kit.TerminalColors
+	if s.fg != "" && s.bg != "" {
+		colors = &kit.TerminalColors{Foreground: s.fg, Background: s.bg}
+	}
+	s.styles, _ = s.themes.Resolve(s.prefs.Theme, s.term.Profile, s.term.Charset, colors)
+}
+
+// askColors asks the terminal for its colours where the theme needs them.
+func (s *Shell) askColors() tea.Cmd {
+	if !s.themes.AsksTerminalColors(s.prefs.Theme, s.term.Profile) {
+		return nil
+	}
+	return tea.Batch(tea.RequestForegroundColor, tea.RequestBackgroundColor)
+}

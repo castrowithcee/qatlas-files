@@ -1,0 +1,208 @@
+// Package tuitest drives the interface in tests without a terminal: it types, clicks on what the screen shows and
+// compares the screen with golden files.
+package tuitest
+
+import (
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+	"time"
+
+	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
+
+	kit "github.com/castrowithcee/qatlas-kit/tui"
+
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
+	"github.com/castrowithcee/qatlas-files/internal/tui"
+)
+
+// updateEnv makes Golden write the files again; `just snap-update` sets it.
+const updateEnv = "SNAP_UPDATE"
+
+// Screen is a running interface.
+type Screen struct {
+	t     *testing.T
+	model tea.Model
+	inbox chan tea.Msg
+	// Quit is set once the program would end.
+	Quit bool
+	// Raw is what was written to the terminal past the screen, such as the clipboard.
+	Raw string
+}
+
+// Plain is a terminal without colour that draws Unicode.
+var Plain = tui.Terminal{Profile: kit.ProfileNone, Charset: kit.CharsetUnicode}
+
+// New starts the interface in width by height cells. An empty PrefsDir becomes a folder of the test.
+func New(t *testing.T, term tui.Terminal, width, height int, opts tui.Options) *Screen {
+	t.Helper()
+	if opts.PrefsDir == "" {
+		opts.PrefsDir = t.TempDir()
+	}
+	m, err := tui.New(opts, term)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := &Screen{t: t, model: m, inbox: make(chan tea.Msg, 64)}
+	m.Attach(func(msg tea.Msg) { s.inbox <- msg })
+	t.Cleanup(m.Close)
+	s.do(m.Init())
+	s.Send(tea.WindowSizeMsg{Width: width, Height: height})
+	return s
+}
+
+// Send hands msg to the interface and runs every command that follows. A command must not wait for an answer of
+// the person; start such work in a goroutine and use WaitFor.
+func (s *Screen) Send(msg tea.Msg) {
+	var cmd tea.Cmd
+	s.model, cmd = s.model.Update(msg)
+	s.do(cmd)
+}
+
+// Run runs a command an area returned outside of Update.
+func (s *Screen) Run(cmd tea.Cmd) { s.do(cmd) }
+
+func (s *Screen) do(cmd tea.Cmd) {
+	if cmd == nil {
+		return
+	}
+	switch msg := cmd().(type) {
+	case nil:
+	case tea.BatchMsg:
+		for _, one := range msg {
+			s.do(one)
+		}
+	case tea.QuitMsg:
+		s.Quit = true
+	case tea.RawMsg:
+		s.Raw += msg.Msg.(string)
+	default:
+		// What the runtime answers itself, such as a question for the colours, stays without effect.
+		if reflect.TypeOf(msg).PkgPath() != reflect.TypeOf(tea.QuitMsg{}).PkgPath() {
+			s.Send(msg)
+		}
+	}
+}
+
+// Receive waits for one message of background work and hands it to the interface.
+func (s *Screen) Receive() {
+	s.t.Helper()
+	select {
+	case msg := <-s.inbox:
+		s.Send(msg)
+	case <-time.After(testwait.Scaled(5 * time.Second)):
+		s.t.Fatalf("no message of background work arrives:\n%s", s.Text())
+	}
+}
+
+// WaitFor takes messages of background work until the screen shows text.
+func (s *Screen) WaitFor(text string) {
+	s.t.Helper()
+	for !strings.Contains(s.Text(), text) {
+		s.Receive()
+	}
+}
+
+var named = map[string]tea.Key{
+	"enter": {Code: tea.KeyEnter}, "esc": {Code: tea.KeyEscape}, "tab": {Code: tea.KeyTab}, "backspace": {Code: tea.KeyBackspace},
+	"up": {Code: tea.KeyUp}, "down": {Code: tea.KeyDown}, "left": {Code: tea.KeyLeft}, "right": {Code: tea.KeyRight},
+	"home": {Code: tea.KeyHome}, "end": {Code: tea.KeyEnd}, "space": {Code: tea.KeySpace, Text: " "},
+	"f2": {Code: tea.KeyF2}, "f3": {Code: tea.KeyF3}, "f4": {Code: tea.KeyF4}, "f9": {Code: tea.KeyF9},
+	"ctrl+c": {Code: 'c', Mod: tea.ModCtrl}, "ctrl+]": {Code: ']', Mod: tea.ModCtrl},
+	"ctrl+pgup": {Code: tea.KeyPgUp, Mod: tea.ModCtrl}, "ctrl+pgdown": {Code: tea.KeyPgDown, Mod: tea.ModCtrl},
+	"alt+shift+left":  {Code: tea.KeyLeft, Mod: tea.ModAlt | tea.ModShift},
+	"alt+shift+right": {Code: tea.KeyRight, Mod: tea.ModAlt | tea.ModShift},
+}
+
+// Press presses keys by name, such as "enter" or "q".
+func (s *Screen) Press(keys ...string) {
+	s.t.Helper()
+	for _, name := range keys {
+		key, ok := named[name]
+		if !ok {
+			runes := []rune(name)
+			if len(runes) != 1 {
+				s.t.Fatalf("unknown key %q", name)
+			}
+			key = tea.Key{Code: runes[0], Text: name}
+		}
+		s.Send(tea.KeyPressMsg(key))
+	}
+}
+
+// Type types text one character at a time.
+func (s *Screen) Type(text string) {
+	s.t.Helper()
+	for _, r := range text {
+		s.Press(string(r))
+	}
+}
+
+// Click clicks on the first place the screen shows text.
+func (s *Screen) Click(text string) {
+	s.t.Helper()
+	for y, line := range strings.Split(s.Text(), "\n") {
+		if before, _, ok := strings.Cut(line, text); ok {
+			s.ClickAt(ansi.StringWidth(before), y)
+			return
+		}
+	}
+	s.t.Fatalf("the screen does not show %q:\n%s", text, s.Text())
+}
+
+// ClickAt clicks on a cell.
+func (s *Screen) ClickAt(x, y int) {
+	mouse := tea.Mouse{X: x, Y: y, Button: tea.MouseLeft}
+	s.Send(tea.MouseClickMsg(mouse))
+	s.Send(tea.MouseReleaseMsg(mouse))
+}
+
+// Text is the screen without escape sequences.
+func (s *Screen) Text() string { return ansi.Strip(s.View()) }
+
+// View is the screen as the terminal gets it.
+func (s *Screen) View() string { return s.model.View().Content }
+
+// Has fails unless the screen shows every text.
+func (s *Screen) Has(texts ...string) {
+	s.t.Helper()
+	for _, text := range texts {
+		if !strings.Contains(s.Text(), text) {
+			s.t.Errorf("the screen lacks %q:\n%s", text, s.Text())
+		}
+	}
+}
+
+// Lacks fails if the screen shows one of the texts.
+func (s *Screen) Lacks(texts ...string) {
+	s.t.Helper()
+	for _, text := range texts {
+		if strings.Contains(s.Text(), text) {
+			s.t.Errorf("the screen shows %q:\n%s", text, s.Text())
+		}
+	}
+}
+
+// Golden compares the screen with testdata/<name>.golden, escape sequences included.
+func (s *Screen) Golden(name string) {
+	s.t.Helper()
+	got, file := s.View()+"\n", filepath.Join("testdata", name+".golden")
+	if os.Getenv(updateEnv) != "" {
+		if err := os.MkdirAll("testdata", 0o755); err != nil {
+			s.t.Fatal(err)
+		}
+		if err := os.WriteFile(file, []byte(got), 0o644); err != nil {
+			s.t.Fatal(err)
+		}
+	}
+	want, err := os.ReadFile(file)
+	if err != nil {
+		s.t.Fatal(err)
+	}
+	if got != string(want) {
+		s.t.Errorf("the screen differs from %s; `just snap-update` writes it again\ngot:\n%s\nwant:\n%s", file, got, want)
+	}
+}

@@ -16,6 +16,7 @@ import (
 	"github.com/castrowithcee/qatlas-kit/transition"
 
 	"github.com/castrowithcee/qatlas-files/internal/releasefake"
+	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/transitions"
 )
 
@@ -30,7 +31,7 @@ func TestMain(m *testing.M) {
 			_, _ = f.WriteString(strings.Join(os.Args[1:], " ") + "\n")
 			_ = f.Close()
 		}
-		os.Exit(Run(os.Args[1:], os.Stdout, os.Stderr))
+		os.Exit(Run(os.Args[1:], os.Stdout, os.Stderr, nil))
 	}
 	os.Exit(m.Run())
 }
@@ -61,7 +62,7 @@ func updateEnv(t *testing.T, running string, signer ssh.Signer, trusted ssh.Sign
 	selfUpdateHost.executable = func() (string, error) { return exe, nil }
 	version = running
 	t.Cleanup(func() { selfUpdateHost, version = oldHost, oldVersion })
-	t.Setenv("HOME", t.TempDir())
+	t.Setenv(store.DirEnv, t.TempDir())
 	t.Setenv(programEnv, "1")
 	return exe
 }
@@ -159,7 +160,7 @@ func TestUpdateRefusesUntrustedSignature(t *testing.T) {
 }
 
 func TestMigrateExitsRevertedWhenTakenBack(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	t.Setenv(store.DirEnv, t.TempDir())
 	old := transitions.Register
 	t.Cleanup(func() { transitions.Register = old })
 	transitions.Register = []transition.Transition{{

@@ -4,6 +4,7 @@ package cli
 
 import (
 	"io"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -16,13 +17,30 @@ import (
 // -ldflags "-X github.com/castrowithcee/qatlas-files/internal/cli.version=<v>".
 var version = "dev"
 
+// Open opens the terminal interface at path on host; an empty host is this machine.
+type Open func(host, path string) error
+
 // Run executes the command line against the given streams and returns the process exit code. It never
-// terminates the process, so callers and tests share the same path.
-func Run(args []string, stdout, stderr io.Writer) int {
+// terminates the process, so callers and tests share the same path. open is nil without a terminal. It is a
+// parameter because the command line and the terminal interface never import each other.
+func Run(args []string, stdout, stderr io.Writer, open Open) int {
 	root := &cobra.Command{
-		Use:   "qfiles",
+		Use:   "qfiles [path | host:path]",
 		Short: "Manage files on this machine and on remote hosts in the terminal",
-		RunE:  func(c *cobra.Command, _ []string) error { return c.Help() },
+		Args:  cobra.MaximumNArgs(1),
+		RunE: func(c *cobra.Command, args []string) error {
+			if open == nil && len(args) == 0 {
+				return c.Help()
+			}
+			host, path, err := parsePlace(strings.Join(args, ""))
+			if err != nil {
+				return cobracli.Syntax(err)
+			}
+			if open == nil {
+				return needsTerminal(args[0])
+			}
+			return open(host, path)
+		},
 	}
 	program, err := cobracli.New(root, cobracli.Options{Version: version, Topics: helptopics.All()})
 	if err != nil {
