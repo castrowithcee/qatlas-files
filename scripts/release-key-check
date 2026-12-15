@@ -1,0 +1,23 @@
+#!/bin/sh
+# Says whether the private key in RELEASE_SIGNING_KEY may sign a release, without ever printing it.
+# Usage: scripts/release-key-check < allowed-signers   prints reason=<word> and fails where it may not.
+set -eu
+
+refuse() {
+	echo "reason=$1"
+	exit 1
+}
+
+signers=$(grep '^qfiles-release ssh-ed25519 ' || true)
+[ -n "$signers" ] || refuse no-signer
+[ -n "${RELEASE_SIGNING_KEY:-}" ] || refuse no-secret
+
+umask 077
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT
+trap 'exit 1' INT TERM
+printf '%s\n' "$RELEASE_SIGNING_KEY" >"$dir/key"
+# An empty passphrase keeps ssh-keygen from asking for one.
+public=$(ssh-keygen -y -P '' -f "$dir/key" 2>/dev/null </dev/null | cut -d ' ' -f 1,2) || public=
+[ -n "$public" ] || refuse unreadable
+printf '%s\n' "$signers" | cut -d ' ' -f 2,3 | grep -Fxq "$public" || refuse foreign

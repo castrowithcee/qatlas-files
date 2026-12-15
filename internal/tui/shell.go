@@ -1,12 +1,14 @@
 package tui
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"maps"
 	"slices"
 	"sync/atomic"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -83,6 +85,9 @@ type Shell struct {
 	sel           kit.TextSelection
 	view          string
 
+	hosts Hosts
+	now   func() time.Time
+
 	// send reaches the event loop from other goroutines, and ended closes with it.
 	send  func(tea.Msg)
 	ended chan struct{}
@@ -90,7 +95,7 @@ type Shell struct {
 
 func newShell(opts Options, term Terminal) (*Shell, error) {
 	s := &Shell{opts: opts, term: term, kinds: map[Kind]KindSpec{}, mouse: kit.NewMouseMap(nil, false),
-		send: func(tea.Msg) {}, ended: make(chan struct{})}
+		send: func(tea.Msg) {}, now: time.Now, ended: make(chan struct{})}
 	if err := s.register(); err != nil {
 		return nil, err
 	}
@@ -138,6 +143,7 @@ func (s *Shell) register() error {
 			}
 		}
 		table = append(table, area.Keys...)
+		s.hosts = cmp.Or(s.hosts, area.Hosts)
 		if area.Help != nil {
 			s.help = append(s.help, area.Help)
 		}
@@ -185,6 +191,9 @@ func (s *Shell) setTexts() error {
 	s.shared.Store(&text)
 	return nil
 }
+
+// Hosts knows the connections to remote hosts. It is nil where no area brings it.
+func (s *Shell) Hosts() Hosts { return s.hosts }
 
 // Text returns the texts of the language in force. Any goroutine may call it.
 func (s *Shell) Text() kit.Translator { return *s.shared.Load() }

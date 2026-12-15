@@ -17,6 +17,7 @@ const (
 	ActTabList      kit.ActionID = "tab.list"
 	ActTheme        kit.ActionID = "theme"
 	ActLanguage     kit.ActionID = "language"
+	ActAnswer       kit.ActionID = "answer"
 )
 
 // The keys parts of the kit read, the same in every area.
@@ -77,6 +78,8 @@ func (s *Shell) programActions() []Action {
 	letter := func(id kit.ActionID, key string, help, explain kit.TextID) kit.Action {
 		return kit.Action{ID: id, Level: kit.LevelLetter, DefaultKeys: []string{key}, Help: help, Explain: explain}
 	}
+	// A function key also works where letters are typed text.
+	answer := kit.Action{ID: ActAnswer, Level: kit.LevelGlobal, DefaultKeys: []string{"f8"}, Help: textKeyAnswer, Explain: textExplainAnswer}
 	return []Action{
 		{Action: Standard(kit.ActionCommand), Command: "commands", Does: kit.CommandGo, Button: 1, Run: do(s.openCommands)},
 		{Action: Standard(kit.ActionActions), Command: "actions", Aliases: []string{"keys"}, Does: kit.CommandGo, Run: do(s.openActions)},
@@ -84,6 +87,7 @@ func (s *Shell) programActions() []Action {
 		{Action: letter(ActTheme, "T", textKeyTheme, textExplainTheme), Command: "theme", Does: kit.CommandDo, Priority: 9, Run: do(s.stepTheme)},
 		{Action: letter(ActLanguage, "L", textKeyLanguage, textExplainLanguage), Command: "language", Does: kit.CommandDo, Priority: 9, Run: do(s.switchLanguage)},
 		{Action: quit, Command: "quit", Aliases: []string{"exit"}, Does: kit.CommandDo, Run: do(s.requestQuit)},
+		{Action: answer, Command: "answer", Does: kit.CommandDo, Button: 9, Run: do(s.answerHeld), Ready: s.needsQuestion},
 	}
 }
 
@@ -114,6 +118,13 @@ func (s *Shell) tabActions() []Action {
 		several(tab(ActTabMoveLeft, "alt+shift+left", "move tab left", textKeyTabLeft, textExplainTabLeft, line(ActTabMoveLeft))),
 		several(tab(ActTabMoveRight, "alt+shift+right", "move tab right", textKeyTabRight, textExplainTabRight, line(ActTabMoveRight))),
 	}
+}
+
+func (s *Shell) needsQuestion(Tab) kit.TextID {
+	if s.heldAsk() == nil {
+		return textNoQuestion
+	}
+	return ""
 }
 
 func needsTab(t Tab) kit.TextID {

@@ -103,6 +103,8 @@ func (c *client) run(t *testing.T, stdin, name string, args ...string) (string, 
 type terminal struct {
 	t    *testing.T
 	term *ptytest.Terminal
+	// read is how much of the output waitNext has passed.
+	read int
 }
 
 // start runs a program, given by its path or its name in the bin folder of the client, at a terminal.
@@ -126,6 +128,29 @@ func (p *terminal) waitFor(text string) {
 	if err := p.term.WaitForText(testwait.Scaled(stepTimeout), text); err != nil {
 		p.t.Fatalf("waiting for %q: %v\n%q", text, err, p.term.Output())
 	}
+}
+
+// waitNext waits until text comes after what it found last.
+func (p *terminal) waitNext(text string) {
+	p.t.Helper()
+	err := p.term.WaitFor(testwait.Scaled(stepTimeout), func(out string) bool {
+		i := strings.Index(out[p.read:], text)
+		if i >= 0 {
+			p.read += i + len(text)
+		}
+		return i >= 0
+	})
+	if err != nil {
+		p.t.Fatalf("waiting for %q: %v\n%q", text, err, p.term.Output()[p.read:])
+	}
+}
+
+// answer types text once qfiles asks question. qfiles ignores keys for a moment after a question came up.
+func (p *terminal) answer(question, text string) {
+	p.t.Helper()
+	p.waitNext(question)
+	time.Sleep(time.Second)
+	p.send(text)
 }
 
 // send types text; the Enter key is "\r".

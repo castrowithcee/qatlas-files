@@ -5,6 +5,7 @@ import (
 	"io"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
@@ -98,14 +99,17 @@ func TestGoldenConflicts(t *testing.T) {
 	s.Press("space", ">")
 	s.WaitFor("The folder archive is there already.")
 	s.Golden("conflict-folder-80-en")
+	s.Wait(time.Second) // a question that comes up by itself takes no key at once
 	s.Press("m")
 	s.WaitFor("Done: copy archive")
 	s.Press("X", "down", "space", "down", "space", "down", "space", "L", ">")
 	s.WaitFor("gibt es dort schon.")
 	s.Has("app.conf gibt")
 	s.Golden("conflict-file-80-de")
+	s.Wait(time.Second)
 	s.Press("r")
 	s.WaitFor("backup.sh gibt es dort schon.")
+	s.Wait(time.Second)
 	s.Press("a", "o")
 	s.WaitFor("Fertig: Kopiere 3 Einträge")
 	if read(t, web, "/srv/logs/app.conf") != "old" || len(read(t, web, "/srv/logs/app (2).conf")) != 1300 || len(read(t, web, "/srv/logs/locked.txt")) != 12 {
@@ -114,6 +118,7 @@ func TestGoldenConflicts(t *testing.T) {
 
 	s.Press("L", "home", ">")
 	s.WaitFor("The folder archive is there already.")
+	s.Wait(time.Second)
 	s.Press("esc")
 	s.WaitFor("Stopped: copy archive")
 }

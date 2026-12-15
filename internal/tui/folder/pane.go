@@ -108,7 +108,7 @@ func (p *pane) arrive(msg arrived) tea.Cmd {
 		if p.browser == nil {
 			p.err = msg.err
 		} else {
-			p.tab.shell.Notify(kit.MessageError, p.tab.reason(msg.err))
+			p.tab.complain(msg.err)
 		}
 		return nil
 	}
@@ -320,7 +320,7 @@ func (p *pane) followed(msg linkRead) tea.Cmd {
 	p.stopOpening()
 	switch {
 	case msg.err != nil:
-		p.tab.shell.Notify(kit.MessageError, p.tab.reason(msg.err))
+		p.tab.complain(msg.err)
 		return nil
 	case msg.mode.IsDir():
 		return p.enter(msg.path, "")
@@ -362,5 +362,17 @@ func (p *pane) sum() {
 	}
 }
 
+// complain shows err in the one line for messages.
+func (t *Tab) complain(err error) {
+	t.shell.Notify(kit.MessageError, strings.Join(strings.Fields(t.reason(err)), " "))
+}
+
 // reason is err as a sentence.
-func (t *Tab) reason(err error) string { return fileinfo.Reason(t.shell.Text(), err) }
+func (t *Tab) reason(err error) string {
+	if hosts := t.shell.Hosts(); hosts != nil {
+		if text := hosts.Explain(err); text != "" {
+			return text
+		}
+	}
+	return fileinfo.Reason(t.shell.Text(), err)
+}
