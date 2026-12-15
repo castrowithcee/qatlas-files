@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -18,6 +19,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/guard"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
+	"github.com/castrowithcee/qatlas-files/internal/recovery"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/editor"
@@ -74,9 +76,11 @@ func content(t *testing.T, f *memfs.FS, name string) string {
 func options(t *testing.T, files fsys.FS, at tui.Target) tui.Options {
 	connect := func(context.Context, string) (fsys.FS, error) { return files, nil }
 	kept := tuitest.Store(t, t.TempDir())
+	unsaved := recovery.New(filepath.Join(t.TempDir(), "unsaved"), newVault(t))
+	t.Cleanup(unsaved.Close)
 	return tui.Options{Start: at, Store: kept, Areas: []func(*tui.Shell) tui.Area{
 		folder.Area(folder.Options{Connect: connect, View: kept.FolderView}),
-		viewer.Area(viewer.Options{Connect: connect}), editor.Area(editor.Options{Connect: connect, Folder: folder.Kind})}}
+		viewer.Area(viewer.Options{Connect: connect}), editor.Area(editor.Options{Connect: connect, Folder: folder.Kind, Unsaved: unsaved, Every: time.Millisecond})}}
 }
 
 func show(t *testing.T, files fsys.FS, name string, width, height int) *tuitest.Screen {

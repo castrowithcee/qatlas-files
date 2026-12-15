@@ -34,12 +34,17 @@ type Entry struct {
 	Changed time.Time `json:"changed"`
 	// Data belongs to the kind.
 	Data []byte `json:"data,omitempty"`
+	// Gone marks a waiting entry that takes the one with its ID out of the vault.
+	Gone bool `json:"gone,omitempty"`
 }
 
 // ErrNotFound reports an entry the vault does not hold.
 var ErrNotFound = errors.New("the vault has no such entry")
 
 func (e Entry) check() error {
+	if e.Gone && e.ID != "" {
+		return nil
+	}
 	if !slices.Contains(Kinds, e.Kind) {
 		return fmt.Errorf("the vault takes no entry of the kind %q", e.Kind)
 	}
@@ -82,16 +87,25 @@ func read(raw []byte, pending []kit.Pending) (document, []string, error) {
 		}
 	}
 	var done []string
+	var waiting []Entry
 	for _, p := range pending {
 		var e Entry
 		if json.Unmarshal(p.Payload, &e) != nil || e.check() != nil {
 			continue
 		}
-		// The names of waiting entries say nothing about their order.
-		if i := d.index(e.ID); i < 0 || !d.Entries[i].Changed.After(e.Changed) {
+		waiting, done = append(waiting, e), append(done, p.Name)
+	}
+	// The names of waiting entries say nothing about their order.
+	slices.SortStableFunc(waiting, func(a, b Entry) int { return a.Changed.Compare(b.Changed) })
+	for _, e := range waiting {
+		i := d.index(e.ID)
+		switch {
+		case i >= 0 && d.Entries[i].Changed.After(e.Changed):
+		case !e.Gone:
 			d.put(e)
+		case i >= 0:
+			d.Entries = slices.Delete(d.Entries, i, i+1)
 		}
-		done = append(done, p.Name)
 	}
 	return d, done, nil
 }
@@ -168,15 +182,43 @@ func (v *Vault) Put(e Entry) (id string, err error) {
 	}
 	err = v.update(func(d *document) bool { d.put(e); return true })
 	if errors.Is(err, ErrLocked) {
-		var payload []byte
-		if payload, err = json.Marshal(e); err != nil {
-			return "", err
-		}
-		if _, err = v.kit.AddPending(payload); err == nil {
+		if err = v.wait(e); err == nil {
 			v.changed()
 		}
 	}
 	return e.ID, err
+}
+
+// wait adds e to the waiting entries in place of the one with its ID from before, so that they do not pile up.
+func (v *Vault) wait(e Entry) error {
+	payload, err := json.Marshal(e)
+	if err != nil {
+		return err
+	}
+	v.queue.Lock()
+	defer v.queue.Unlock()
+	name, err := v.kit.AddPending(payload)
+	if err != nil {
+		return err
+	}
+	if before := v.waiting[e.ID]; before != "" {
+		// One that stays is older, so it does no harm.
+		_ = v.kit.RemovePending(before)
+	}
+	v.waiting[e.ID] = name
+	return nil
+}
+
+// Discard takes the entry id, which Put has made, out of the vault for good, also while that is locked. Then the rest
+// goes with the next Unlock.
+func (v *Vault) Discard(id string) error {
+	err := v.Delete(id)
+	if errors.Is(err, ErrLocked) {
+		if err = v.wait(Entry{ID: id, Gone: true, Changed: time.Now().UTC()}); err == nil {
+			v.changed()
+		}
+	}
+	return err
 }
 
 // Delete removes the entry id for good. One that is gone already is no error.

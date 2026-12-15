@@ -162,9 +162,9 @@ func TestEntryOfLockedVaultIsThereAfterUnlock(t *testing.T) {
 	v, dir, _ := created(t, 0)
 	id := put(t, v, "web", "old")
 	v.Lock()
-	// The later of two waiting versions counts, whatever their files are called.
+	// The later of two waiting versions counts, whatever their files are called. Each comes from another qfiles.
 	for _, data := range []string{"1", "2", "3", "4", "new"} {
-		if _, err := v.Put(Entry{ID: id, Kind: SSHKey, Name: "web", Data: []byte(data)}); err != nil {
+		if _, err := open(t, dir, 0).Put(Entry{ID: id, Kind: SSHKey, Name: "web", Data: []byte(data)}); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -407,4 +407,34 @@ func TestLocksWithoutUse(t *testing.T) {
 			t.Error("locked although it stays open")
 		}
 	})
+}
+
+// TestChangesOfLockedVault puts an entry again and again and takes another one out while the vault is locked.
+func TestChangesOfLockedVault(t *testing.T) {
+	v, dir, _ := created(t, 0)
+	kept, gone := put(t, v, "kept", "first"), put(t, v, "gone", "x")
+	v.Lock()
+	for _, text := range []string{"second", "third"} {
+		if _, err := v.Put(Entry{ID: kept, Kind: UnsavedChange, Name: "kept", Data: []byte(text)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	short := put(t, v, "short", "x")
+	// The waiting entry of another qfiles is one this Vault cannot remove.
+	other := open(t, dir, 0)
+	for _, id := range []string{gone, short} {
+		if err := other.Discard(id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if s, err := v.Status(); err != nil || s.Waiting != 4 {
+		t.Errorf("got %+v, %v", s, err)
+	}
+	if err := v.Unlock(pass); err != nil {
+		t.Fatal(err)
+	}
+	wantNames(t, v, "kept")
+	if e, err := v.Get(kept); err != nil || string(e.Data) != "third" {
+		t.Errorf("got %+v, %v", e, err)
+	}
 }

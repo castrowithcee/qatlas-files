@@ -17,6 +17,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
+	"github.com/castrowithcee/qatlas-files/internal/recovery"
 	"github.com/castrowithcee/qatlas-files/internal/testwait"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/editor"
@@ -320,7 +321,7 @@ func (s specialFS) Open(context.Context, string) (fsys.File, error) {
 func TestHelp(t *testing.T) {
 	f := device(t, map[string]string{"/log": "x"})
 	opts := options(f, "/log")
-	opts.Areas = append(opts.Areas, editor.Area(editor.Options{})) // the help names its key
+	opts.Areas = append(opts.Areas, editor.Area(editor.Options{Unsaved: recovery.New(t.TempDir(), nil)})) // the help names its key
 	s := tuitest.New(t, tuitest.Plain, 120, 60, opts)
 	for _, want := range []string{"Moving in a file", "In einer Datei bewegen"} {
 		s.Press("?")

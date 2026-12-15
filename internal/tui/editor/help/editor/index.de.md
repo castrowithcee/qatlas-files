@@ -28,4 +28,10 @@ keywords: [Bearbeiten, Text, Speichern, sudo, Konflikt, Kodierung, neue Datei, R
 # Was sich hier öffnet
 
 - Der Editor nimmt Text in UTF-8 bis 8 MiB. Alles andere erscheint in der Ansicht, als Bytes, wenn es kein Text ist.
-- Der Text liegt nur im Arbeitsspeicher. qfiles schreibt ihn nirgendwohin außer in seine Datei.
+
+# Wenn qfiles abbricht
+
+- qfiles sichert deine ungespeicherten Änderungen auf diesem Gerät, spätestens zwei Sekunden nach dem Tippen. Endet es ohne dich, etwa nach einer abgebrochenen SSH-Sitzung, zeigt der nächste Start sie in einer Liste. {unsaved} zeigt die Liste jederzeit.
+- {unsaved.restore} öffnet die Datei mit deinem Text, {unsaved.compare} zeigt die Unterschiede zur Datei, und {delete} verwirft den Text. Von selbst verschwindet nichts.
+- Der Text einer Datei, die nur root lesen darf, kommt verschlüsselt in den Tresor, auch wenn der gesperrt ist. Beim Wiederherstellen öffnest du ihn. Ohne Tresor sichert qfiles so einen Text nicht und sagt es darüber.
+- Sobald du speicherst oder verwirfst, ist die Sicherung weg.

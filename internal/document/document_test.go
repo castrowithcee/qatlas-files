@@ -364,3 +364,37 @@ func TestClosingLeavesNoHalfFile(t *testing.T) {
 		}
 	}
 }
+
+// TestTextOfEarlierStart saves a text whose file was read by another program.
+func TestTextOfEarlierStart(t *testing.T) {
+	f := memfs.New()
+	put(t, f, "old\n")
+	origin := open(t, f).Origin()
+	if d, err := open(t, f).From(origin).Save(t.Context(), "mine\n"); err != nil || d.Text != "mine\n" {
+		t.Errorf("over the same file: %v", err)
+	}
+
+	// The file holds something else now. That stays so however often the text changes hands.
+	d := open(t, f).From(origin)
+	d = open(t, f).From(d.Origin())
+	_, err := d.Save(t.Context(), "more\n")
+	c := conflict(t, err)
+	if got := content(t, f, name); got != "mine\n" {
+		t.Errorf("the file holds %q", got)
+	}
+	if d, err = d.Over(c).Save(t.Context(), "more\n"); err != nil || d.Origin() != open(t, f).Origin() {
+		t.Errorf("after the answer: %v", err)
+	}
+
+	// A file that is gone does not come back without a question, and one that nobody can read is never replaced.
+	must(t, f.Remove(t.Context(), name))
+	_, err = open(t, f).From(origin).Save(t.Context(), "x")
+	if c := conflict(t, err); !errors.Is(c, fsys.ErrNotExist) {
+		t.Errorf("gone: %v", c)
+	}
+	put(t, f, "\x00")
+	_, err = document.Unread(f, name).Save(t.Context(), "x")
+	conflict(t, err)
+	_, err = document.Unread(f, name).At(name+"2").Save(t.Context(), "x")
+	must(t, err)
+}

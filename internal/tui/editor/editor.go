@@ -7,12 +7,14 @@ import (
 	"path"
 	"slices"
 	"sync"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/recovery"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/viewer"
 )
@@ -29,6 +31,12 @@ type Options struct {
 	Connect func(ctx context.Context, host string) (fsys.FS, error)
 	// Folder is the kind of tab that shows a folder, in which a new file can begin.
 	Folder tui.Kind
+	// Unsaved keeps unsaved changes until they are saved. Nil keeps none.
+	Unsaved *recovery.Store
+	// Unlock returns once the vault is open, and asks the person for that. It runs outside the event loop.
+	Unlock func(ctx context.Context) error
+	// Every is how often a text that changes is kept; 0 is keepEvery.
+	Every time.Duration
 }
 
 const (
@@ -48,18 +56,27 @@ type area struct {
 	mu sync.Mutex
 	// saving names the files that are being saved, also those of closed tabs.
 	saving []*string
+	// list is the tab with the changes left by an earlier start, nil while it is not open.
+	list *list
 }
 
 // Area returns the area.
 func Area(o Options) func(*tui.Shell) tui.Area {
 	return func(s *tui.Shell) tui.Area {
 		a := &area{shell: s, opts: o}
+		if a.opts.Every == 0 {
+			a.opts.Every = keepEvery
+		}
 		return tui.Area{
 			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: "✎", Single: true, Open: func(at tui.Target) (tui.Tab, tea.Cmd) {
 				t := newTab(a, at)
 				return t, t.open()
+			}}, {Kind: UnsavedKind, Name: textUnsaved, Icon: "↺", Single: true, Open: func(tui.Target) (tui.Tab, tea.Cmd) {
+				a.list = newList(a)
+				return a.list, a.list.load()
 			}}},
-			Actions: a.actions(),
+			Actions: append(a.actions(), a.listActions()...),
+			Start:   a.lookForLeft,
 			Keys:    keys(),
 			Texts:   texts(),
 			Help:    tui.HelpPages(helpFiles),

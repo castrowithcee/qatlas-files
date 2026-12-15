@@ -1,6 +1,8 @@
 package search
 
 import (
+	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -8,6 +10,9 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
+
+	"github.com/castrowithcee/qatlas-files/internal/grep"
+	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
 
 // row is one result. Path is relative to the root of the search.
@@ -17,6 +22,8 @@ type row struct {
 	// text is what shows, and marks are the bytes of it that match.
 	text  string
 	marks [][2]int
+	// match is the line of a file that text is from, nil for an entry.
+	match *grep.Match
 }
 
 // results is the list of what was found.
@@ -58,6 +65,16 @@ func (l *results) move(by int) {
 	l.follow()
 }
 
+// act moves the mark as the key of id does.
+func (l *results) act(id kit.ActionID) {
+	page := max(l.height-1, 1)
+	by, ok := map[kit.ActionID]int{tui.ActUp: -1, tui.ActDown: 1, tui.ActPageUp: -page, tui.ActPageDown: page,
+		tui.ActFirst: -len(l.rows), tui.ActLast: len(l.rows)}[id]
+	if ok {
+		l.move(by)
+	}
+}
+
 // follow keeps the mark on the screen.
 func (l *results) follow() {
 	l.top = max(min(l.top, l.mark), l.mark-max(l.height, 1)+1)
@@ -82,15 +99,16 @@ func (l *results) clicked(r kit.MouseResult) (int, bool) {
 	return i, err == nil && i >= 0 && i < len(l.rows)
 }
 
-// draw writes the row in at most width cells. A long one loses its beginning, since the name stands at its end.
-func (r row) draw(styles kit.Styles, width int) string {
-	type cell struct {
-		text   string
-		marked bool
-		width  int
-	}
-	var cells []cell
-	total, next := 0, 0
+// cell is a character of a row.
+type cell struct {
+	text   string
+	marked bool
+	width  int
+}
+
+// cells are the characters of the row and their width.
+func (r row) cells() (cells []cell, total int) {
+	next := 0
 	for at, c := range r.text {
 		for next < len(r.marks) && at >= r.marks[next][1] {
 			next++
@@ -103,6 +121,15 @@ func (r row) draw(styles kit.Styles, width int) string {
 		cells = append(cells, one)
 		total += one.width
 	}
+	return cells, total
+}
+
+// draw writes the row in at most width cells. A long path loses its beginning, since the name stands at its end.
+func (r row) draw(styles kit.Styles, width int) string {
+	if r.match != nil {
+		return r.drawMatch(styles, width)
+	}
+	cells, total := r.cells()
 	var b strings.Builder
 	if total > width {
 		for len(cells) > 0 && total > width-1 {
@@ -111,6 +138,37 @@ func (r row) draw(styles kit.Styles, width int) string {
 		}
 		b.WriteString(styles.Render(kit.StyleHint, styles.Glyph(kit.GlyphEllipsis)))
 	}
+	b.WriteString(paint(styles, cells))
+	return b.String()
+}
+
+// drawMatch writes the number of the line and the line from its beginning, or from close to the first mark where that
+// would not show.
+func (r row) drawMatch(styles kit.Styles, width int) string {
+	number := fmt.Sprintf("%6d ", r.match.Line)
+	width = max(width-len(number), 0)
+	cells, total := r.cells()
+	cut := r.match.Skipped
+	if first := slices.IndexFunc(cells, func(c cell) bool { return c.marked }); first >= 0 && total > width {
+		at := 0
+		for _, c := range cells[:first+1] {
+			at += c.width
+		}
+		for at > max(width*2/3, 1) && first > 0 {
+			at -= cells[0].width
+			cells, first, cut = cells[1:], first-1, true
+		}
+	}
+	text := paint(styles, cells)
+	if cut {
+		text = styles.Render(kit.StyleHint, styles.Glyph(kit.GlyphEllipsis)) + text
+	}
+	return styles.Render(kit.StyleHint, number) + styles.Truncate(text, width)
+}
+
+// paint writes cells and gives the marked ones a colour of their own.
+func paint(styles kit.Styles, cells []cell) string {
+	var b strings.Builder
 	for i := 0; i < len(cells); {
 		part, marked := "", cells[i].marked
 		for ; i < len(cells) && cells[i].marked == marked; i++ {

@@ -59,6 +59,10 @@ type Vault struct {
 	used    time.Time // by the wall clock
 	timer   *time.Timer
 	watcher []func()
+
+	// queue guards waiting, the names of the waiting entries this Vault has added, by ID.
+	queue   sync.Mutex
+	waiting map[string]string
 }
 
 // New returns the vault in opts.Dir, locked or absent.
@@ -74,7 +78,7 @@ func New(opts Options) (*Vault, error) {
 	if err != nil {
 		return nil, err
 	}
-	v := &Vault{kit: k, idle: opts.Idle}
+	v := &Vault{kit: k, idle: opts.Idle, waiting: map[string]string{}}
 	// A folder nobody can read is an error of Status, so that qfiles starts all the same.
 	_ = v.hold(func() error { return nil })
 	return v, nil

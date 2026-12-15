@@ -35,6 +35,10 @@ func (m Model) Clock(now func() time.Time) { m.s.now = now }
 func (m Model) Close() {
 	close(m.s.ended)
 	for _, t := range m.s.tabs {
+		if r, ok := t.tab.(Rescuer); ok && !m.s.left {
+			r.Rescue()
+			continue
+		}
 		t.tab.Close()
 	}
 }

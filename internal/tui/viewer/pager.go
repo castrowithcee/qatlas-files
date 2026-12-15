@@ -25,6 +25,8 @@ type pager struct {
 	skip int
 	// left is how many columns are beyond the left edge.
 	left int
+	// unplaced says that match came before the size of the screen, which decides where it shows.
+	unplaced bool
 }
 
 // row is one row of text: a wrapped part of the line at an index.
@@ -47,6 +49,11 @@ func (p *pager) resize(width, height int) {
 	}
 	end := p.resting()
 	p.width, p.height = width, height
+	if p.unplaced {
+		p.unplaced = false
+		p.toMatch(p.match)
+		return
+	}
 	if end {
 		p.toEnd()
 	}
@@ -234,6 +241,10 @@ func (p *pager) toPlace(off int64, above int) {
 // toMatch shows a match, also where it is beyond the left or right edge.
 func (p *pager) toMatch(m excerpt.Span) {
 	p.match = m
+	if p.width == 0 {
+		p.top, p.skip, p.unplaced = m.Start, 0, true
+		return
+	}
 	p.toPlace(m.Start, p.height/3)
 	if p.hex || p.wrap || len(p.ex.Lines) == 0 {
 		return
