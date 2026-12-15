@@ -24,6 +24,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/history"
 	"github.com/castrowithcee/qatlas-files/internal/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/projects"
+	"github.com/castrowithcee/qatlas-files/internal/recovery"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/commands"
@@ -65,15 +66,13 @@ func openTUI(host, path string) error {
 	if err != nil {
 		return err
 	}
-	secrets, err := vault.New(vault.Options{Dir: filepath.Join(files.Local(), "vault"), Idle: func() time.Duration {
-		// Without a readable file these are the defaults.
-		config, _, _ := files.Config.Load()
-		return config.VaultIdle()
-	}})
+	secrets, err := openVault(files)
 	if err != nil {
 		return err
 	}
 	defer secrets.Lock()
+	unsaved := recovery.New(filepath.Join(files.Local(), "unsaved"), secrets)
+	defer unsaved.Close()
 	hosts, err := ssh.NewPool()
 	if err != nil {
 		return err
@@ -108,12 +107,20 @@ func openTUI(host, path string) error {
 			folder.Area(folder.Options{Connect: reach, View: files.FolderView, Projects: projects.Pins{Files: files}, Visit: places.Visit, Missing: places.Missing, Journal: &fileops.Journal{}, Jobs: background}),
 			commands.Area(commands.Options{Connect: reach, Shell: shell(hosts)}),
 			places.Area, viewer.Area(viewer.Options{Connect: reach}),
-			editor.Area(editor.Options{Connect: reach, Folder: folder.Kind}),
+			editor.Area(editor.Options{Connect: reach, Folder: folder.Kind, Unsaved: unsaved, Unlock: door.Need}),
 			searchtab.Area(searchtab.Options{Connect: reach, Folder: folder.Kind, File: editor.Kind}),
 			trashtab.Area(trashtab.Options{Connect: reach, Jobs: background, Root: func(host string) bool { return rights.State(host).Open }}),
 			jobstab.Area(background), remote.Area(hosts), settings.Area(files), door.Area, sudotab.Area(rights), guardtab.Area(system),
 		},
 	})
+}
+
+func openVault(files *store.Store) (*vault.Vault, error) {
+	return vault.New(vault.Options{Dir: filepath.Join(files.Local(), "vault"), Idle: func() time.Duration {
+		// Without a readable file these are the defaults.
+		config, _, _ := files.Config.Load()
+		return config.VaultIdle()
+	}})
 }
 
 // leave tells the function of shell-init where to go. It is nil where that function did not start qfiles.

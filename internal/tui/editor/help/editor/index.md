@@ -2,7 +2,7 @@
 title: Editor
 order: 3
 keywords: [edit, text, save, sudo, conflict, encoding, new file, undo, replace]
-screens: [editor]
+screens: [editor, unsaved]
 ---
 # Writing
 
@@ -30,4 +30,10 @@ screens: [editor]
 # What opens here
 
 - The editor takes UTF-8 text up to 8 MiB. Anything else shows in the viewer, as bytes where it is no text.
-- The text is only in memory. qfiles writes it nowhere but to its file.
+
+# If qfiles breaks off
+
+- qfiles keeps your unsaved changes on this device, at the latest two seconds after you type. When it ends without you, such as after a lost SSH session, the next start lists them. {unsaved} shows the list at any time.
+- {unsaved.restore} opens the file with your text, {unsaved.compare} shows what differs from the file, and {delete} discards the text. Nothing goes away by itself.
+- The text of a file that only root can read goes encrypted into the vault, also while that is locked. Restoring it opens the vault. Without a vault qfiles does not keep such a text and says so above it.
+- Once you save or discard a change, its copy is gone.

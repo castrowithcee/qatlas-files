@@ -49,6 +49,8 @@ type Tab struct {
 	// file.
 	trouble string
 	broken  bool
+
+	unsaved
 }
 
 // opened is the answer to open.
@@ -56,8 +58,11 @@ type opened struct {
 	job  int
 	path string
 	home string
-	doc  *document.Document
-	err  error
+	// files is nil where the host cannot be reached, and protected says that the user alone cannot read the file.
+	files     fsys.FS
+	protected bool
+	doc       *document.Document
+	err       error
 }
 
 // reread is the answer to reload. The text had the given revision when it began.
@@ -65,16 +70,17 @@ type reread struct {
 	job      int
 	doc      *document.Document
 	revision uint64
-	err      error
+	// protected says that the user alone cannot read the file.
+	protected bool
+	err       error
 }
 
 func newTab(a *area, at tui.Target) *Tab {
 	t := &Tab{area: a, at: at}
+	t.unsaved.begin(a.opts.Unsaved)
 	t.ctx, t.stop = context.WithCancel(context.Background())
 	return t
 }
-
-func (t *Tab) say(id kit.TextID, args ...any) string { return t.shell.Text().Lookup(id, args...) }
 
 // Info implements tui.Tab.
 func (t *Tab) Info() tui.Info {
@@ -82,7 +88,10 @@ func (t *Tab) Info() tui.Info {
 }
 
 // Close implements tui.Tab.
-func (t *Tab) Close() { t.stop() }
+func (t *Tab) Close() {
+	t.stop()
+	t.giveUp()
+}
 
 // Input implements tui.Tab.
 func (t *Tab) Input() kit.InputFocus {
@@ -143,7 +152,9 @@ func (t *Tab) open() tea.Cmd {
 			}
 			out.path = fsys.ExpandHome(out.home, out.path)
 		}
+		out.files = files
 		out.doc, out.err = document.Open(ctx, files, out.path)
+		out.protected = out.err == nil && protected(ctx, files, out.path)
 		return out
 	})
 }
@@ -160,7 +171,12 @@ func (t *Tab) show(msg opened) tea.Cmd {
 		return cmd
 	}
 	t.at, t.home, t.err = at, msg.home, msg.err
-	if refused := refusal(msg.err); refused != "" {
+	refused := refusal(msg.err)
+	if refused != "" && t.waiting != nil {
+		// The text that was left can still be saved elsewhere.
+		msg.doc, msg.err, t.err, refused = document.Unread(msg.files, at.Path), nil, nil, ""
+	}
+	if refused != "" {
 		return t.handOver(refused)
 	}
 	if msg.err != nil {
@@ -172,7 +188,9 @@ func (t *Tab) show(msg opened) tea.Cmd {
 		return nil
 	}
 	t.text = text
+	t.protected = msg.protected
 	t.take(msg.doc)
+	t.restorePending()
 	return nil
 }
 
@@ -241,7 +259,7 @@ func (t *Tab) take(doc *document.Document) {
 		t.shell.Notify(kit.MessageError, err.Error())
 		return
 	}
-	t.doc, t.trouble, t.broken = doc, "", false
+	t.doc, t.trouble, t.broken, t.dirty = doc, "", false, true
 }
 
 // askReload reads the file again, after a yes where that loses changes.
@@ -265,6 +283,7 @@ func (t *Tab) reload() tea.Cmd {
 		if out.err == nil && doc.Exists && !out.doc.Exists {
 			out.err = fsys.ErrNotExist
 		}
+		out.protected = out.err == nil && protected(ctx, doc.Files, doc.Path)
 		return out
 	})
 }
@@ -285,6 +304,7 @@ func (t *Tab) replaceText(msg reread) tea.Cmd {
 	case revision != msg.revision:
 		t.shell.Notify(kit.MessageWarning, t.say(textTyped))
 	default:
+		t.protected = msg.protected
 		t.take(msg.doc)
 	}
 	return nil
@@ -296,7 +316,7 @@ func (t *Tab) Update(msg tea.Msg) tea.Cmd {
 	if t.text == nil {
 		return cmd
 	}
-	return tea.Batch(cmd, t.shell.For(t, t.text.Recolor()))
+	return tea.Batch(cmd, t.shell.For(t, t.text.Recolor()), t.keepSoon())
 }
 
 func (t *Tab) handle(msg tea.Msg) tea.Cmd {
@@ -307,10 +327,19 @@ func (t *Tab) handle(msg tea.Msg) tea.Cmd {
 		return t.replaceText(msg)
 	case saved:
 		return t.settle(msg)
+	case keepNow:
+		return t.keep()
+	case kept:
+		return t.kept(msg)
 	}
 	if t.text == nil {
 		return nil
 	}
+	return t.toText(msg)
+}
+
+// toText hands msg to the editor of the kit and does what that asks for.
+func (t *Tab) toText(msg tea.Msg) tea.Cmd {
 	var res kit.EditorResult
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:
@@ -330,6 +359,7 @@ func (t *Tab) handle(msg tea.Msg) tea.Cmd {
 	default:
 		t.text.Handle(msg)
 	}
+	t.dirty = t.dirty || res.Changed
 	switch {
 	case errors.Is(res.Err, kit.ErrEditorTooLarge):
 		t.shell.Notify(kit.MessageError, t.say(textFull))
@@ -375,6 +405,9 @@ func (t *Tab) Draw(r tui.Room) (string, []kit.Target) {
 			lines = append(lines, " "+line)
 		}
 		return strings.Join(lines[:min(len(lines), r.Height)], "\n"), nil
+	}
+	if why := t.notKept(); why != "" {
+		lines = append(lines, " "+r.Styles.Render(kit.StyleWarn, r.Styles.Truncate(kit.Escape(why), room)))
 	}
 	if t.trouble != "" {
 		wrapped := fileinfo.Wrap(t.trouble, room)

@@ -215,6 +215,7 @@ func (s *Shell) requestQuit() tea.Cmd {
 		}
 	}
 	if len(changed)+len(works) == 0 {
+		s.left = true
 		return tea.Quit
 	}
 	if s.quitting {
@@ -234,6 +235,7 @@ func (s *Shell) requestQuit() tea.Cmd {
 	s.ask(p, func(a answer) tea.Cmd {
 		s.quitting = false
 		if a.ok {
+			s.left = true
 			return tea.Quit
 		}
 		return nil

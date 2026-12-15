@@ -17,3 +17,4 @@
 ^(main\.go$|e2e/section_permissions|internal/(fileops|jobs|fsys)/|internal/tui/(folder/|guard/|form\.go$|choice\.go$|prompt\.go$)) permissions
 ^(main\.go$|internal/(search|fsys)/|internal/tui/search/) search search-hosts
 ^(main\.go$|e2e/section_editor|internal/(document|fsys)/|internal/tui/([a-z]*\.go$|(editor|folder|guard|sudo)/)) editor editor-hosts
+^(main\.go$|e2e/section_recovery|internal/(recovery|vault|document)/|internal/tui/([a-z]*\.go$|(editor|vault)/)) recovery recovery-hosts

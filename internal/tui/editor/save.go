@@ -33,7 +33,9 @@ type saved struct {
 	// next is what the person chose in place of it: ansLoad with doc as the file is, or ansRename.
 	next kit.ActionID
 	path string
-	err  error
+	// protected says that the user alone cannot read the file.
+	protected bool
+	err       error
 }
 
 func (t *Tab) save() tea.Cmd { return t.write(t.doc) }
@@ -54,6 +56,7 @@ func (t *Tab) write(doc *document.Document) tea.Cmd {
 			out.doc, out.err = doc.Save(ctx, text)
 			var c *document.Conflict
 			if !errors.As(out.err, &c) {
+				out.protected = out.err == nil && protected(ctx, doc.Files, doc.Path)
 				return out
 			}
 			c.Broken = c.Broken || broken
@@ -62,6 +65,7 @@ func (t *Tab) write(doc *document.Document) tea.Cmd {
 				return out
 			case out.next == ansLoad:
 				out.doc, out.err = doc.Found(c)
+				out.protected = out.err == nil && protected(ctx, doc.Files, doc.Path)
 				return out
 			case out.next == ansRename:
 				return out
@@ -114,7 +118,13 @@ func (t *Tab) askConflict(ctx context.Context, p tui.Prompt) (kit.ActionID, erro
 // compared are the lines that differ, with a word on what the signs mean.
 func (t *Tab) compared(c *document.Conflict) []string {
 	lines, more := c.Compare(maxCompared)
-	out := []string{t.say(textSigns), ""}
+	return append([]string{t.say(textSigns), ""}, t.differences(lines, more)...)
+}
+
+func (a *area) say(id kit.TextID, args ...any) string { return a.shell.Text().Lookup(id, args...) }
+
+func (a *area) differences(lines []document.Line, more bool) []string {
+	var out []string
 	for _, l := range lines {
 		if l.Op == document.Gap {
 			out = append(out, "…")
@@ -125,13 +135,13 @@ func (t *Tab) compared(c *document.Conflict) []string {
 			text = string(runes[:maxColumn]) + "…"
 		}
 		if l.Open {
-			text += " " + t.say(textOpenLine)
+			text += " " + a.say(textOpenLine)
 		}
 		sign := map[document.Op]string{document.Both: " ", document.Theirs: "-", document.Mine: "+"}[l.Op]
 		out = append(out, strings.TrimRight(fmt.Sprintf("%s %d  %s", sign, l.Number, text), " "))
 	}
 	if more {
-		out = append(out, t.say(textMore))
+		out = append(out, a.say(textMore))
 	}
 	return out
 }
@@ -152,10 +162,13 @@ func (t *Tab) settle(msg saved) tea.Cmd {
 	case msg.next == ansRename:
 		return t.askSaveAs(msg.path)
 	case msg.next == ansLoad:
+		t.protected = msg.protected
 		t.take(msg.doc)
 		return nil
 	}
 	t.text.MarkSaved(msg.revision)
+	// Text that was typed meanwhile still comes from the file before.
+	t.protected, t.dirty = msg.protected || t.protected && t.text.Modified(), true
 	t.doc, t.broken, t.at.Path = msg.doc, false, msg.doc.Path
 	t.name.Store(t.at.Path)
 	t.shell.Notify(kit.MessageStatus, t.say(textSaved, kit.Escape(path.Base(t.at.Path))))

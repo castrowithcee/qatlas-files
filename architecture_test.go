@@ -13,7 +13,7 @@ const fileHint = "reach files and commands of a host only through internal/fsys"
 
 // fileOwners may use the file functions of the operating system. A package that stores the own data of qfiles
 // on this device belongs here, a domain package never does. The release server of the scenario is no part of qfiles.
-var fileOwners = []string{"main.go", "internal/fsys", "internal/store", "e2e/fakerelease"}
+var fileOwners = []string{"main.go", "internal/fsys", "internal/store", "internal/recovery", "e2e/fakerelease"}
 
 // osFiles are the functions of os that reach the file system or start a program.
 var osFiles = []string{
@@ -111,7 +111,7 @@ func TestRulesCatchViolations(t *testing.T) {
 
 				"e2e/fakerelease/main.go": {Data: []byte("package main\n")},
 			}
-			for _, p := range []string{"cli", "tui", "fsys", "store", "trash"} {
+			for _, p := range []string{"cli", "tui", "fsys", "store", "recovery", "trash"} {
 				src := "package " + p + "\n"
 				if p == c.pkg {
 					src += c.src

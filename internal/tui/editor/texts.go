@@ -71,6 +71,8 @@ func texts() i18n.Catalogs[kit.TextID] {
 	out := fileinfo.Texts()
 	maps.Copy(out[i18n.English], english())
 	maps.Copy(out[i18n.German], german())
+	maps.Copy(out[i18n.English], unsavedEnglish())
+	maps.Copy(out[i18n.German], unsavedGerman())
 	return out
 }
 
