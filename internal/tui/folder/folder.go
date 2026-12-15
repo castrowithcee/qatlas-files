@@ -39,7 +39,7 @@ type Options struct {
 	Projects projects.Pins
 	// Journal takes every change, so that it can be undone.
 	Journal *fileops.Journal
-	// Jobs runs what copies and moves.
+	// Jobs runs what copies, moves and deletes.
 	Jobs *jobs.Queue
 	// Project is the action that shows the changes of a project. A click on the branch runs it.
 	Project kit.ActionID
@@ -74,8 +74,8 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: "▤", Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
 				return newTab(s, o, shared, told, fsys.Location{Host: t.Host, Path: t.Path})
 			}}},
-			Actions: slices.Concat(actions(), changeActions(), transferActions()),
-			Keys: append(transferKeys(), secondWay(actParent2, actParent, textParent, "backspace"), secondWay(actBack2, actBack, textBack, "alt+left"),
+			Actions: slices.Concat(actions(), changeActions(), transferActions(), deleteActions(o.Journal), cloneActions()),
+			Keys: append(append(transferKeys(), deleteKeys()...), secondWay(actParent2, actParent, textParent, "backspace"), secondWay(actBack2, actBack, textBack, "alt+left"),
 				secondWay(actForward2, actForward, textForward, "alt+right")),
 			Texts: texts(),
 			Help:  tui.HelpPages(helpFiles),

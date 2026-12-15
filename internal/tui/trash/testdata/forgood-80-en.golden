@@ -1,0 +1,24 @@
+qfiles                                        this device: folder  ● jobs: 1, 0%
+  [▤ srv ×]  ▾                                                                  
+────────────────────────────────────────────────────────────────────────────────
+          [ p preview ] [ w split ] [ g path ] [ B forward ] [ b back ] [ u up ]
+  this device / srv                                                             
+        NAME ▲     SIZE  MODIFIED          RIGHTS     OWNER                     
+        ───────────────────────────────────────────────────                     
+> [ ]   ╔═ No trash ═══════════════════════════════════════════════════╗        
+  [ ]   ║ ⚠ 2 entries cannot go to the trash. The disk is full.        ║        
+  [ ]   ║                                                              ║        
+        ║ Deleting for good cannot be undone.                          ║        
+        ║ /srv/app.conf                                                ║        
+        ║ /srv/backup.sh                                               ║        
+        ║                                                              ║        
+        ║ [ delete for good ]  [ keep ]                                ║        
+        ║ y delete for good  esc keep                                  ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
+                                                                                
+  0 selected · range · clear selection · sort: name · ▲ ascending               
+  [x] folders first · [ ] hidden entries · columns                              
+  rwx------ user:user                                                           
+enter choose  space toggle  / search  esc back  : commands  ? help  q quit      

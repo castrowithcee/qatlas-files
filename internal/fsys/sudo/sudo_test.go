@@ -509,3 +509,30 @@ func TestContentIsNeverTakenTwice(t *testing.T) {
 	d.refused(files.Create(t.Context(), filepath.Join(d.log, "new"), 0o600, strings.NewReader("content")), nil)
 	d.wantQuestions(0)
 }
+
+// TestRightsTheCallerChooses asks nothing for calls that want the rights of the user, and at once for those of root.
+func TestRightsTheCallerChooses(t *testing.T) {
+	d := newDevice(t, UntilClose)
+	ctx := t.Context()
+	if _, err := d.files.Stat(fsys.OwnRights(ctx), d.log); !errors.Is(err, fsys.ErrPermission) {
+		t.Errorf("got %v", err)
+	}
+	d.wantQuestions(0)
+	if !d.files.Can(fsys.CanRoot) || local.New().Can(fsys.CanRoot) {
+		t.Error("only sudo offers the rights of root")
+	}
+	// The user may read the root folder as well.
+	if _, err := d.files.Stat(fsys.AsRoot(ctx), "/"); err != nil {
+		t.Error(err)
+	}
+	d.wantQuestions(1)
+	if d.questions()[0].Path != "/" {
+		t.Errorf("got %+v", d.questions())
+	}
+	if _, err := d.files.Stat(fsys.OwnRights(fsys.AsRoot(ctx)), d.log); !errors.Is(err, fsys.ErrPermission) {
+		t.Errorf("the inner choice does not count: %v", err)
+	}
+	if _, err := d.files.Stat(fsys.AsRoot(fsys.OwnRights(ctx)), d.log); err != nil {
+		t.Error(err)
+	}
+}

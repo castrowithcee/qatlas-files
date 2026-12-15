@@ -104,6 +104,8 @@ func (b *board) actions() []tui.Action {
 func (b *board) watch() {
 	for {
 		changed := b.queue.Changed()
+		// Only now does no change get lost between the look at the jobs and the wait for the next one.
+		b.shell.Post(b.show)
 		active := false
 		for _, j := range b.queue.List() {
 			active = active || j.State == jobs.Running
@@ -116,7 +118,6 @@ func (b *board) watch() {
 		case <-changed:
 		case <-tick:
 		}
-		b.shell.Post(b.show)
 	}
 }
 

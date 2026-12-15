@@ -1,6 +1,7 @@
 package fileops
 
 import (
+	"context"
 	"errors"
 	"path"
 
@@ -48,6 +49,16 @@ type Answer struct {
 	All    bool
 }
 
+func conflictOf(old, new fsys.Info) ConflictKind {
+	switch {
+	case old.Mode.IsDir() && new.Mode.IsDir():
+		return FolderOverFolder
+	case old.Mode.IsDir() || new.Mode.IsDir():
+		return Mixed
+	}
+	return FileOverFile
+}
+
 // tries is how often the name of one entry may be taken by another program right before it goes there.
 const tries = 5
 
@@ -55,20 +66,14 @@ const tries = 5
 func (r *run) decide(it *item, old *fsys.Info) (ok bool, err error) {
 	it.over = nil
 	if it.apart {
-		it.dst, err = r.freePath(it.dir, it.src, it.info.Mode.IsDir())
+		it.dst, err = freePath(r.ctx, r.to, path.Join(it.dir, it.name()), it.info.Mode.IsDir())
 		return err == nil, err
 	}
-	it.dst = path.Join(it.dir, path.Base(it.src))
+	it.dst = path.Join(it.dir, it.name())
 	if old == nil {
 		return true, nil
 	}
-	c := Conflict{Host: r.spec.ToHost, Path: it.dst, Old: *old, New: it.info}
-	switch {
-	case old.Mode.IsDir() && it.info.Mode.IsDir():
-		c.Kind = FolderOverFolder
-	case old.Mode.IsDir() || it.info.Mode.IsDir():
-		c.Kind = Mixed
-	}
+	c := Conflict{Kind: conflictOf(*old, it.info), Host: r.spec.ToHost, Path: it.dst, Old: *old, New: it.info}
 	choice, err := r.choose(c)
 	if err != nil {
 		return false, err
@@ -104,20 +109,21 @@ func (r *run) choose(c Conflict) (Choice, error) {
 	return a.Choice, nil
 }
 
-// freePath is a path in dir that nothing has yet, close to the name of src.
-func (r *run) freePath(dir, src string, folder bool) (string, error) {
+// freePath is a path beside at that nothing has yet, with a name close to it.
+func freePath(ctx context.Context, files fsys.FS, at string, folder bool) (string, error) {
+	dir, name := path.Split(at)
 	for n := 2; ; n++ {
-		at := path.Join(dir, numbered(path.Base(src), n, folder))
-		old, err := r.standing(at)
+		at := path.Join(dir, numbered(name, n, folder))
+		old, err := standing(ctx, files, at)
 		if err != nil || old == nil {
 			return at, err
 		}
 	}
 }
 
-// standing is what has the path at the destination, nil for nothing.
-func (r *run) standing(at string) (*fsys.Info, error) {
-	info, err := r.to.Lstat(r.ctx, at)
+// standing is what has a path, nil for nothing.
+func standing(ctx context.Context, files fsys.FS, at string) (*fsys.Info, error) {
+	info, err := files.Lstat(ctx, at)
 	switch {
 	case errors.Is(err, fsys.ErrNotExist):
 		return nil, nil
@@ -142,7 +148,7 @@ func (r *run) settle(it *item, old *fsys.Info, put func() error) (bool, error) {
 			return err == nil, err
 		}
 		it.decided = false
-		if old, err = r.standing(path.Join(it.dir, path.Base(it.src))); err != nil {
+		if old, err = standing(r.ctx, r.to, path.Join(it.dir, it.name())); err != nil {
 			return false, err
 		}
 	}

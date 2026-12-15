@@ -3,7 +3,6 @@ package folder
 import (
 	"path"
 	"reflect"
-	"slices"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -36,7 +35,6 @@ type Tab struct {
 
 func newTab(s *tui.Shell, o Options, shared *shelf, told map[fsys.Location]bool, loc fsys.Location) (*Tab, tea.Cmd) {
 	t := &Tab{shell: s, opts: o, shelf: shared, told: told}
-	shared.tabs = append(shared.tabs, t)
 	// A file that cannot be read gives the defaults; the frame says so at the start.
 	t.view, _, _ = o.View.Load()
 	p := &pane{tab: t}
@@ -127,7 +125,6 @@ func (t *Tab) Destination() (fsys.Location, bool) {
 
 // Close implements tui.Tab.
 func (t *Tab) Close() {
-	t.shelf.tabs = slices.DeleteFunc(t.shelf.tabs, func(o *Tab) bool { return o == t })
 	for _, p := range t.panes {
 		p.close()
 	}
@@ -185,6 +182,8 @@ func (t *Tab) handle(msg tea.Msg) tea.Cmd {
 		return t.hint(msg)
 	case kit.MouseResult:
 		return t.mouse(msg)
+	case tui.FoldersChanged:
+		return t.reread(msg.Places)
 	case tui.LanguageChanged:
 		var cmds []tea.Cmd
 		for _, p := range t.panes {

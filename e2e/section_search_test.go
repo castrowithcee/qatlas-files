@@ -23,14 +23,22 @@ func searchIn(t *testing.T, c *client, s *scenario, p place) {
 	term.send("fneedle")
 	// The matching letters have a colour of their own, so only the rest comes in one piece.
 	term.waitFor("-one.txt")
+	term.send("\tq")
+	term.exit(0)
+	if strings.Contains(term.term.Output(), "needle-dependency") {
+		t.Error("the search shows what is in node_modules")
+	}
+
+	// What Git ignores shows until Git has said so. Only one file matches this query, so its result never changes.
+	term = c.start(t, s.qfiles, p.at+"/w")
+	term.waitFor("some folder/")
+	term.send("fneedle-one")
+	term.waitFor(".txt")
 	// In its folder the file stands beside the link, whose target no search shows.
 	term.send("\tO")
 	term.waitFor("up -> ..")
 	term.send("q")
 	term.exit(0)
-	if strings.Contains(term.term.Output(), "needle-dependency") {
-		t.Error("the search shows what is in node_modules")
-	}
 }
 
 func sectionSearch(t *testing.T, s *scenario) {
