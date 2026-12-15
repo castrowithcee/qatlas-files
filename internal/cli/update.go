@@ -73,13 +73,33 @@ func manpageCompanions(exe string) []selfupdate.Companion {
 	return []selfupdate.Companion{{Entry: release.ManEntry, Path: man}}
 }
 
+// noUpdateCheck names the variable that, when not empty, keeps the interface from asking for a newer release.
+const noUpdateCheck = "QFILES_NO_UPDATE_CHECK"
+
+// NewerRelease returns the function that names the newest stable release when it is newer than this program, and ""
+// otherwise. It is nil in a development build and when the person switched the check off.
+func NewerRelease() func(context.Context) (string, error) {
+	updater, err := newUpdateClient()
+	if err != nil || version == "dev" || os.Getenv(noUpdateCheck) != "" {
+		return nil
+	}
+	return func(ctx context.Context) (string, error) {
+		latest, err := updater.Check(ctx)
+		if err != nil || !latest.UpdateAvailable {
+			return "", err
+		}
+		return latest.Latest, nil
+	}
+}
+
 const updateLong = "update installs the newest stable release of qfiles, or the release named with --version, which may be a\n" +
 	"release candidate or an older release. It verifies the signature over the checksums of the release against the key\n" +
 	"built into qfiles, then the checksum of the archive, before it changes anything; any failure leaves the\n" +
 	"installation unchanged. Then it replaces the program and its manpage, and the newly installed program runs the\n" +
 	"transitions of its release for the stored state, each once. If one fails, it is taken back and the previous\n" +
 	"program is put back. With --check it only reports the installed version and the release it would install.\n" +
-	"A development build cannot update; install a release first."
+	"The interface looks for a newer release when it starts and says so; a non-empty " + noUpdateCheck + "\n" +
+	"switches that off. A development build cannot update; install a release first."
 
 func newUpdateCommand(program *cobracli.Program) *cobra.Command {
 	var tag string

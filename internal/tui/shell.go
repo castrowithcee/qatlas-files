@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"maps"
@@ -18,6 +19,8 @@ type Options struct {
 	PrefsDir string
 	// Root says that the person is logged in as root.
 	Root bool
+	// Newer names a newer release of qfiles, or "". It runs once in the background; nil asks nothing.
+	Newer func(context.Context) (string, error)
 	// Start is the first tab. An empty kind is the first kind of the first area.
 	Start Target
 	// Areas build what each area brings. They keep the Shell for their actions and tabs.
@@ -60,6 +63,7 @@ type Shell struct {
 	over     overlay
 	asks     []*ask
 	quitting bool
+	newer    string // the newer release, once known
 	message  *kit.Message
 
 	width, height int

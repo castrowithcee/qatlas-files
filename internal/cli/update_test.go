@@ -118,6 +118,25 @@ func TestUpdateCheckChangesNothing(t *testing.T) {
 	}
 }
 
+func TestNewerRelease(t *testing.T) {
+	if NewerRelease() != nil {
+		t.Error("a development build asks for a newer release")
+	}
+	signer := releasetest.NewSigner(t)
+	updateEnv(t, "v0.1.0", signer, signer, "v0.2.0-rc.1", "v0.1.1")
+	if got, err := NewerRelease()(context.Background()); err != nil || got != "v0.1.1" {
+		t.Errorf("got %q, %v, want v0.1.1", got, err)
+	}
+	version = "v0.1.1"
+	if got, err := NewerRelease()(context.Background()); err != nil || got != "" {
+		t.Errorf("the newest release reports %q, %v", got, err)
+	}
+	t.Setenv(noUpdateCheck, "1")
+	if NewerRelease() != nil {
+		t.Error("the check runs although it is switched off")
+	}
+}
+
 func TestUpdateUpToDate(t *testing.T) {
 	signer := releasetest.NewSigner(t)
 	exe := updateEnv(t, "v0.1.1", signer, signer, "v0.1.1")

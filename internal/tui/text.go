@@ -11,6 +11,7 @@ const (
 	textEmpty      kit.TextID = "files.empty"
 	textRoot       kit.TextID = "files.root"
 	textThisDevice kit.TextID = "files.thisdevice"
+	textNewer      kit.TextID = "files.newer"
 	textThemeNow   kit.TextID = "files.theme"
 	textNotHere    kit.TextID = "files.refuse.here"
 	textNoTab      kit.TextID = "files.refuse.notab"
@@ -53,6 +54,7 @@ func frameEnglish() map[kit.TextID]string {
 		textEmpty:      "No tab is open. {tab.new} opens one, {quit} quits.",
 		textRoot:       "You are root",
 		textThisDevice: "this device",
+		textNewer:      "%s is out: qfiles update",
 		textThemeNow:   "Theme: %s",
 		textNotHere:    "This does not work in this kind of tab.",
 		textNoTab:      "No tab is open. Open one with {tab.new}.",
@@ -92,6 +94,7 @@ func frameGerman() map[kit.TextID]string {
 		textEmpty:      "Kein Tab offen. {tab.new} öffnet einen, {quit} beendet.",
 		textRoot:       "Du bist root",
 		textThisDevice: "dieses Gerät",
+		textNewer:      "%s ist da: qfiles update",
 		textThemeNow:   "Theme: %s",
 		textNotHere:    "Das geht in dieser Art von Tab nicht.",
 		textNoTab:      "Kein Tab ist offen. Öffne einen mit {tab.new}.",

@@ -35,6 +35,13 @@ Update to the latest version at any time:
 qfiles update   # with sudo, if it was installed for every user
 ```
 
+## First steps
+
+```sh
+qfiles          # open the current folder
+qfiles --help   # all commands
+```
+
 ## License
 
 [AGPL-3.0](LICENSE)
