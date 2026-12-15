@@ -22,6 +22,8 @@ type Tree struct {
 	Remote bool
 	// Hidden takes entries whose name begins with a dot as well, and All those in Excluded and what Git ignores.
 	Hidden, All bool
+	// Regular leaves out everything but folders and regular files.
+	Regular bool
 }
 
 // Excluded are the names of folders that hold nothing a person wrote.
@@ -39,10 +41,11 @@ const (
 // Read starts to read t until ctx ends and returns the index, which fills meanwhile. Links are entries and never
 // followed.
 func Read(ctx context.Context, t Tree) *Index {
-	x := &Index{}
+	x := &Index{done: make(chan struct{})}
 	ctx, stop := context.WithCancel(fsys.OwnRights(ctx))
 	r := &reader{Tree: t, index: x, ctx: ctx, stop: stop, gits: make(chan struct{}, gits)}
 	go func() {
+		defer close(x.done)
 		defer stop()
 		err := r.read()
 		r.repos.Wait()
@@ -194,8 +197,7 @@ func (r *reader) folder(name string) (below []string, err error) {
 	for {
 		part, err := listing.Next(r.ctx)
 		for _, info := range part {
-			// A name from a host must not lead out of the tree.
-			if info.Name == "" || info.Name == "." || info.Name == ".." || strings.Contains(info.Name, "/") {
+			if r.skips(info) {
 				continue
 			}
 			at := path.Join(name, info.Name)
@@ -210,6 +212,12 @@ func (r *reader) folder(name string) (below []string, err error) {
 			return below, err
 		}
 	}
+}
+
+func (r *reader) skips(info fsys.Info) bool {
+	// A name from a host must not lead out of the tree.
+	return info.Name == "" || info.Name == "." || info.Name == ".." || strings.Contains(info.Name, "/") ||
+		r.Regular && !info.Mode.IsDir() && !info.Mode.IsRegular()
 }
 
 // find lets the host read the tree in one command. A folder comes twice, one right after the other, because not every
@@ -234,7 +242,11 @@ func (r *reader) find() error {
 	if !r.Hidden {
 		prune("-name", ".?*")
 	}
-	args = append(args, "-o", "-type", "d", "-print0", "-print0", "-o", "-print0")
+	args = append(args, "-o", "-type", "d", "-print0", "-print0", "-o")
+	if r.Regular {
+		args = append(args, "-type", "f")
+	}
+	args = append(args, "-print0")
 	out := &stream{take: r.take}
 	var complaints lines
 	_, err := r.Files.Run(r.ctx, fsys.Command{Dir: r.Root, Args: args, Stdout: out, Stderr: &complaints})

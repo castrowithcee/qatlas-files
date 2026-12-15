@@ -48,6 +48,14 @@ func commitEnglish() map[kit.TextID]string {
 		textAndMore:        "and %d more",
 		textErrorsTitle:    "Not everything worked",
 		textErrors:         "Files with an error: %d",
+
+		textPick:                "pick line",
+		textExplainStageLines:   "Puts the picked lines, or all of the marked part, into the next commit.",
+		textExplainUnstageLines: "Takes the picked lines, or all of the marked part, out of the next commit.",
+		textStale:               "The file has changed since. This is how it is now.",
+		textFiltered:            "A text filter of the repository converts this file, so only the whole file can be staged.",
+		textWholeOnly:           "Only the whole file can be staged or taken back, from the list.",
+		textNoLine:              "Mark a changed part first.",
 	}
 }
 
@@ -96,5 +104,13 @@ func commitGerman() map[kit.TextID]string {
 		textAndMore:        "und %d weitere",
 		textErrorsTitle:    "Nicht alles hat geklappt",
 		textErrors:         "Dateien mit einem Fehler: %d",
+
+		textPick:                "Zeile auswählen",
+		textExplainStageLines:   "Merkt die ausgewählten Zeilen oder den ganzen markierten Abschnitt für den nächsten Commit vor.",
+		textExplainUnstageLines: "Nimmt die ausgewählten Zeilen oder den ganzen markierten Abschnitt aus dem nächsten Commit.",
+		textStale:               "Die Datei hat sich inzwischen geändert. So ist sie jetzt.",
+		textFiltered:            "Ein Textfilter des Repositorys wandelt diese Datei um, deshalb lässt sie sich nur ganz vormerken.",
+		textWholeOnly:           "Das geht nur für die ganze Datei, von der Liste aus.",
+		textNoLine:              "Markiere zuerst einen geänderten Abschnitt.",
 	}
 }

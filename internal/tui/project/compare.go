@@ -3,6 +3,8 @@ package project
 import (
 	"context"
 	"fmt"
+	"reflect"
+	"strconv"
 	"strings"
 	"time"
 
@@ -25,7 +27,8 @@ const (
 	// pause is how long a comparison waits while someone moves through the list.
 	pause = 80 * time.Millisecond
 
-	sideItem = "project.side"
+	// rowItem and the number of a row name a click on it.
+	rowItem = "project.row "
 )
 
 // compare shows how the two sides of a file differ.
@@ -51,6 +54,11 @@ type compare struct {
 	fresh bool
 
 	top, left, height int
+	// at is the row under the mark, and picked are the lines chosen to be staged or taken back.
+	at     int
+	picked git.Pick
+	// moving says that git changes the index for this comparison.
+	moving bool
 }
 
 type compared struct {
@@ -64,13 +72,17 @@ type compared struct {
 type row struct {
 	text  string
 	cells []cell
+	// hunk is the number of the hunk, or -1 outside of one.
+	hunk int
 }
 
 type cell struct {
 	// old and now are the numbers of the line on the two sides, 0 for none.
 	old, now int
-	line     git.Line
-	colors   []kit.TextSpan
+	// place is the number of the hunk and that of the line in it.
+	place  [2]int
+	line   git.Line
+	colors []kit.TextSpan
 }
 
 func (c *compare) clear() {
@@ -118,8 +130,14 @@ func (c *compare) take(msg compared) {
 		return
 	}
 	c.stop()
-	c.stop, c.known, c.fresh = nil, true, false
+	if !reflect.DeepEqual(c.diff, msg.diff) {
+		c.picked = nil // it names lines of the old one
+	}
+	c.stop, c.known, c.fresh = nil, true, true
 	c.diff, c.colors, c.err = msg.diff, msg.colors, msg.err
+	// A key may come before the next drawing, and the rows name lines of the diff.
+	c.lay()
+	c.at = min(c.at, max(len(c.rows)-1, 0))
 }
 
 // colorsOf are the syntax colours of every line. Each side of a hunk is coloured for itself.
@@ -164,14 +182,14 @@ func colorsOf(change git.Change, d git.Diff) [][][]kit.TextSpan {
 func (c *compare) lay() {
 	c.rows = nil
 	if d := c.diff; d.OldMode != "" && d.NewMode != "" && d.OldMode != d.NewMode {
-		c.rows = append(c.rows, row{text: c.area.text(textModes, d.OldMode, d.NewMode)})
+		c.rows = append(c.rows, row{text: c.area.text(textModes, d.OldMode, d.NewMode), hunk: -1})
 	}
 	for i, h := range c.diff.Hunks {
-		c.rows = append(c.rows, row{text: strings.TrimSpace(fmt.Sprintf("@@ -%d,%d +%d,%d @@ %s", h.OldStart, h.OldLines, h.NewStart, h.NewLines, h.Section))})
+		c.rows = append(c.rows, row{text: strings.TrimSpace(fmt.Sprintf("@@ -%d,%d +%d,%d @@ %s", h.OldStart, h.OldLines, h.NewStart, h.NewLines, h.Section)), hunk: i})
 		cells := make([]cell, len(h.Lines))
 		old, now := h.OldStart, h.NewStart
 		for j, l := range h.Lines {
-			cells[j] = cell{line: l, colors: c.colors[i][j]}
+			cells[j] = cell{place: [2]int{i, j}, line: l, colors: c.colors[i][j]}
 			if l.Sign != '+' {
 				cells[j].old = old
 				old++
@@ -181,10 +199,13 @@ func (c *compare) lay() {
 				now++
 			}
 		}
-		c.rows = append(c.rows, rowsOf(cells, c.split)...)
+		for _, r := range rowsOf(cells, c.split) {
+			r.hunk = i
+			c.rows = append(c.rows, r)
+		}
 	}
 	if c.diff.Cut {
-		c.rows = append(c.rows, row{text: c.area.text(textCut)})
+		c.rows = append(c.rows, row{text: c.area.text(textCut), hunk: -1})
 	}
 }
 
@@ -225,10 +246,19 @@ func rowsOf(cells []cell, split bool) []row {
 	return out
 }
 
-func (c *compare) move(n int) { c.top = max(min(c.top+n, len(c.rows)-c.height), 0) }
+// scroll moves the screen, and step the mark with the screen behind it.
+func (c *compare) scroll(n int) { c.top = max(min(c.top+n, len(c.rows)-c.height), 0) }
+
+func (c *compare) step(n int) {
+	c.at = max(min(c.at+n, len(c.rows)-1), 0)
+	if c.at < c.top {
+		c.top = c.at
+	}
+	c.top = max(c.top, c.at-c.height+1)
+}
 
 // compareKeys are the keys the comparison reads.
-var compareKeys = []kit.ActionID{tui.ActUp, tui.ActDown, tui.ActPageUp, tui.ActPageDown, tui.ActFirst, tui.ActLast, tui.ActLeft, tui.ActRight}
+var compareKeys = []kit.ActionID{tui.ActUp, tui.ActDown, tui.ActPageUp, tui.ActPageDown, tui.ActFirst, tui.ActLast, tui.ActLeft, tui.ActRight, tui.ActToggle}
 
 func (c *compare) key(keys *kit.Keymap, msg tea.KeyPressMsg) bool {
 	for _, id := range compareKeys {
@@ -243,60 +273,74 @@ func (c *compare) key(keys *kit.Keymap, msg tea.KeyPressMsg) bool {
 func (c *compare) act(id kit.ActionID) {
 	switch id {
 	case tui.ActUp:
-		c.move(-1)
+		c.step(-1)
 	case tui.ActDown:
-		c.move(1)
+		c.step(1)
 	case tui.ActPageUp:
-		c.move(1 - max(c.height, 2))
+		c.step(1 - max(c.height, 2))
 	case tui.ActPageDown:
-		c.move(max(c.height, 2) - 1)
+		c.step(max(c.height, 2) - 1)
 	case tui.ActFirst:
-		c.top, c.left = 0, 0
+		c.left = 0
+		c.step(-len(c.rows))
 	case tui.ActLast:
-		c.move(len(c.rows))
+		c.step(len(c.rows))
 	case tui.ActLeft:
 		c.left = max(c.left-sidestep, 0)
 	case tui.ActRight:
 		c.left += sidestep
+	case tui.ActToggle:
+		c.toggle(c.at)
 	}
 }
 
 func (c *compare) hints() []kit.Hint {
-	return []kit.Hint{{Action: tui.ActUp, Label: kit.TextKeyUp, Kind: kit.HintNavigation}, {Action: tui.ActDown, Label: kit.TextKeyDown, Kind: kit.HintNavigation}}
+	return []kit.Hint{{Action: tui.ActUp, Label: kit.TextKeyUp, Kind: kit.HintNavigation}, {Action: tui.ActDown, Label: kit.TextKeyDown, Kind: kit.HintNavigation},
+		{Action: tui.ActToggle, Label: textPick, Priority: 1}}
 }
 
-// draw returns at most height lines of at most width cells.
-func (c *compare) draw(styles kit.Styles, width, height int) []string {
+// draw returns at most height lines of at most width cells, and a target for each row. The mark shows with focused.
+func (c *compare) draw(styles kit.Styles, width, height int, focused bool) ([]string, []kit.Target) {
 	if say := c.say(); say != "" {
 		lines := fileinfo.Wrap(say, width)
 		for i := range lines {
 			lines[i] = styles.Render(kit.StyleHint, lines[i])
 		}
-		return lines[:min(len(lines), height)]
+		return lines[:min(len(lines), height)], nil
 	}
 	if split := width >= splitFrom; !c.fresh || split != c.split {
 		c.split, c.fresh = split, true
 		c.lay()
 	}
 	c.height = height
-	c.move(0)
-	digits := c.digits()
+	c.scroll(0)
+	c.at = min(c.at, max(len(c.rows)-1, 0))
 	var out []string
-	for _, r := range c.rows[c.top:min(c.top+height, len(c.rows))] {
-		switch {
-		case len(r.cells) == 0:
-			out = append(out, styles.Render(kit.StyleHint, styles.Truncate(kit.Escape(r.text), width)))
-		case !c.split:
-			numbers := styles.Render(kit.StyleHint, pad(r.cells[0].old, digits)+" "+pad(r.cells[0].now, digits)+" ")
-			out = append(out, numbers+c.drawCell(styles, r.cells[0], width-2*digits-2))
-		default:
-			half := (width - 1) / 2
-			left := styles.Render(kit.StyleHint, pad(r.cells[0].old, digits)+" ") + c.drawCell(styles, r.cells[0], half-digits-1)
-			right := styles.Render(kit.StyleHint, pad(r.cells[1].now, digits)+" ") + c.drawCell(styles, r.cells[1], width-1-half-digits-1)
-			out = append(out, kit.Pad(left, half)+styles.Render(kit.StyleHint, " ")+right)
+	var targets []kit.Target
+	for i := c.top; i < min(c.top+height, len(c.rows)); i++ {
+		mark := " "
+		if focused && i == c.at {
+			mark = styles.Render(kit.StyleActive, ">")
 		}
+		targets = append(targets, kit.Target{Rect: kit.Rect{Y: len(out), Width: width, Height: 1}, Zone: kit.ZoneRows, Item: rowItem + strconv.Itoa(i)})
+		out = append(out, mark+c.drawRow(styles, c.rows[i], width-1))
 	}
-	return out
+	return out, targets
+}
+
+func (c *compare) drawRow(styles kit.Styles, r row, width int) string {
+	digits := c.digits()
+	switch {
+	case len(r.cells) == 0:
+		return styles.Render(kit.StyleHint, styles.Truncate(kit.Escape(r.text), width))
+	case !c.split:
+		numbers := styles.Render(kit.StyleHint, pad(r.cells[0].old, digits)+" "+pad(r.cells[0].now, digits)+" ")
+		return numbers + c.drawCell(styles, r.cells[0], width-2*digits-2)
+	}
+	half := (width - 1) / 2
+	left := styles.Render(kit.StyleHint, pad(r.cells[0].old, digits)+" ") + c.drawCell(styles, r.cells[0], half-digits-1)
+	right := styles.Render(kit.StyleHint, pad(r.cells[1].now, digits)+" ") + c.drawCell(styles, r.cells[1], width-1-half-digits-1)
+	return kit.Pad(left, half) + " " + right
 }
 
 // say is what stands in place of a comparison.
@@ -339,15 +383,19 @@ func (c *compare) drawCell(styles kit.Styles, one cell, width int) string {
 	if one.line.Sign == 0 {
 		return ""
 	}
-	sign := " "
+	sign := "  "
+	mark := " "
+	if c.picked[one.place] {
+		mark = styles.Render(kit.StyleSelectionMark, "*")
+	}
 	switch one.line.Sign {
 	case '-':
-		sign = styles.Render(kit.StyleFail, "-")
+		sign = mark + styles.Render(kit.StyleFail, "-")
 	case '+':
-		sign = styles.Render(kit.StyleOK, "+")
+		sign = mark + styles.Render(kit.StyleOK, "+")
 	}
 	text := strings.TrimSuffix(one.line.Text, "\r")
-	out := sign + viewer.Row(styles, text, one.colors, c.left, max(width-1, 0))
+	out := sign + viewer.Row(styles, text, one.colors, c.left, max(width-2, 0))
 	if one.line.NoBreak && one.line.Sign != ' ' {
 		out += styles.Render(kit.StyleHint, " "+c.area.text(textNoBreak))
 	}

@@ -2,6 +2,7 @@
 package search
 
 import (
+	"slices"
 	"strings"
 	"sync"
 	"unicode"
@@ -28,6 +29,8 @@ type Index struct {
 	// version changes whenever entries go, which makes earlier matches worthless.
 	version int
 	status  Status
+	// done is closed when the reading ends.
+	done chan struct{}
 }
 
 // Status says how far the reading of a tree is.
@@ -56,6 +59,28 @@ func (x *Index) Status() Status {
 	s := x.status
 	s.Entries = x.count
 	return s
+}
+
+// Files returns the paths of everything but folders, in order.
+func (x *Index) Files() []string {
+	x.mu.RLock()
+	defer x.mu.RUnlock()
+	var out []string
+	for _, b := range x.blocks {
+		for i, p := range b.paths {
+			if b.masks[i] != 0 && !b.dirs[i] {
+				out = append(out, p)
+			}
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+// Wait returns the status once the reading has ended.
+func (x *Index) Wait() Status {
+	<-x.done
+	return x.Status()
 }
 
 // add takes the entry at path, relative to the root. It returns false once the index is full.
