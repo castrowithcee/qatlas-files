@@ -155,7 +155,10 @@ func checkRefused(t *testing.T, way userWay, user string, kind error, answers ..
 type noCommands struct{ fsys.FS }
 
 func (n noCommands) Can(c fsys.Capability) bool { return c != fsys.CanRun && n.FS.Can(c) }
-func (n noCommands) Run(context.Context, fsys.Command) (int, error) {
+func (n noCommands) Run(ctx context.Context, _ fsys.Command) (int, error) {
+	if err := ctx.Err(); err != nil {
+		return 0, &fsys.Error{Op: fsys.OpRun, Err: err}
+	}
 	return 0, &fsys.Error{Op: fsys.OpRun, Kind: fsys.ErrUnsupported}
 }
 
