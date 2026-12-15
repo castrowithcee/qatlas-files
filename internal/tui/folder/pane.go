@@ -3,7 +3,6 @@ package folder
 import (
 	"context"
 	"errors"
-	"io/fs"
 	"path"
 	"slices"
 	"strings"
@@ -13,6 +12,7 @@ import (
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/tui/fileinfo"
 )
 
 // step says how a move changes the way back.
@@ -398,19 +398,4 @@ func (t *Tab) complain(err error) {
 }
 
 // reason is err as a sentence.
-func (t *Tab) reason(err error) string {
-	if hosts := t.shell.Hosts(); hosts != nil {
-		if text := hosts.Explain(err); text != "" {
-			return text
-		}
-	}
-	for _, known := range []struct {
-		kind error
-		text kit.TextID
-	}{{fsys.ErrPermission, textDenied}, {fsys.ErrNotExist, textMissing}, {fs.ErrNotExist, textMissing}, {fsys.ErrDisconnected, textDisconnected}} {
-		if errors.Is(err, known.kind) {
-			return t.text(known.text)
-		}
-	}
-	return err.Error()
-}
+func (t *Tab) reason(err error) string { return fileinfo.Reason(t.shell.Text(), t.shell.Hosts(), err) }

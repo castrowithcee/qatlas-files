@@ -25,6 +25,7 @@ import (
 	remote "github.com/castrowithcee/qatlas-files/internal/tui/hosts"
 	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
 	vaulttab "github.com/castrowithcee/qatlas-files/internal/tui/vault"
+	"github.com/castrowithcee/qatlas-files/internal/tui/viewer"
 	"github.com/castrowithcee/qatlas-files/internal/vault"
 )
 
@@ -68,8 +69,11 @@ func openTUI(host, path string) error {
 		Newer: cli.NewerRelease(),
 		Start: tui.Target{Host: host, Path: path},
 		Leave: leave(),
-		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: connect(hosts), View: files.FolderView, Projects: projects.Pins{Files: files}, Journal: &fileops.Journal{}}),
-			commands.Area(commands.Options{Connect: connect(hosts), Shell: shell(hosts)}), remote.Area(hosts), settings.Area(files), vaulttab.New(secrets).Area},
+		Areas: []func(*tui.Shell) tui.Area{
+			folder.Area(folder.Options{Connect: connect(hosts), View: files.FolderView, Projects: projects.Pins{Files: files}, Journal: &fileops.Journal{}}),
+			commands.Area(commands.Options{Connect: connect(hosts), Shell: shell(hosts)}),
+			viewer.Area(viewer.Options{Connect: connect(hosts)}), remote.Area(hosts), settings.Area(files), vaulttab.New(secrets).Area,
+		},
 	})
 }
 

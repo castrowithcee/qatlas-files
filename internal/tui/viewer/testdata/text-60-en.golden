@@ -1,0 +1,20 @@
+qfiles                                     this device: file
+  [≡ app.yaml ×]  ▾                                         
+────────────────────────────────────────────────────────────
+       [ w wrap lines ] [ x bytes ] [ F follow ] [ g go to ]
+ this device /app.yaml                                      
+                                                            
+  1  # Where the service listens.                           
+  2  listen:                                                
+  3    host: "127.0.0.1"                                    
+  4    port: 8080                                           
+  5  paths: [/srv/data, /srv/logs] # a comment at the end of
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+ yaml   186 B   100 %                                       
+/ search  : commands  k actions  ? help  q quit  t new tab  
