@@ -41,6 +41,8 @@ var register = []section{
 	{name: "search", run: sectionSearch},
 	{name: "search-hosts", hosts: true, run: sectionSearchHosts},
 	{name: "viewer", run: sectionViewer},
+	{name: "editor", run: sectionEditor},
+	{name: "editor-hosts", hosts: true, run: sectionEditorHosts},
 	{name: "update", run: sectionUpdate},
 	{name: "update-hosts", hosts: true, run: sectionUpdateHosts},
 }

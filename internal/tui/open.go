@@ -47,7 +47,7 @@ func (s *Shell) Open(t Target, where Where) tea.Cmd {
 		return nil
 	}
 	if spec.Single {
-		if i := slices.IndexFunc(s.tabs, func(o openTab) bool { return o.tab.Info().Target == t }); i >= 0 {
+		if i := s.showing(t); i >= 0 {
 			s.active = s.tabs[i].id
 			return nil
 		}
@@ -67,6 +67,43 @@ func (s *Shell) Open(t Target, where Where) tea.Cmd {
 		s.remove(i)
 		return s.place(spec, t, i)
 	})
+}
+
+// showing is the index of the first tab for t, or -1.
+func (s *Shell) showing(t Target) int {
+	return slices.IndexFunc(s.tabs, func(o openTab) bool { return o.tab.Info().Target == t })
+}
+
+// Find is the first tab that shows t, nil without one.
+func (s *Shell) Find(t Target) Tab {
+	if i := s.showing(t); i >= 0 {
+		return s.tabs[i].tab
+	}
+	return nil
+}
+
+// Swap closes old, which holds nothing unsaved, and shows t at its place, or where t has a tab already. It returns that
+// tab, or nil without a change where no area brings the kind. Another tab that is active stays so.
+func (s *Shell) Swap(old Tab, t Target) (Tab, tea.Cmd) {
+	at := slices.IndexFunc(s.tabs, func(o openTab) bool { return o.tab == old })
+	spec, known := s.kinds[t.Kind]
+	if at < 0 || !known {
+		return nil, nil
+	}
+	gone, active := s.tabs[at].id, s.active
+	var cmd tea.Cmd
+	there := s.showing(t)
+	if there < 0 {
+		there = at + 1
+		cmd = s.place(spec, t, there)
+	}
+	shown := s.tabs[there]
+	s.active = active
+	if active == gone {
+		s.active = shown.id
+	}
+	s.remove(at)
+	return shown.tab, cmd
 }
 
 // place opens t as the tab at index at and makes it active.

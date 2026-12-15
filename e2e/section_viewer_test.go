@@ -36,7 +36,7 @@ func sectionViewer(t *testing.T, s *scenario) {
 	}
 	term := c.start(t, s.qfiles, huge)
 	term.waitFor("5.0 GiB")
-	term.send("\r")
+	term.send("\r") // the editor hands it over
 	term.waitFor("000000a0")
 	term.send("\x1b[F")
 	term.waitFor("THE LAST")
@@ -48,9 +48,11 @@ func sectionViewer(t *testing.T, s *scenario) {
 	writeFile(t, evil, strings.Repeat("\n", 8)+title+behindPreview+"OPENED\n", 0o600)
 	term = c.start(t, s.qfiles, evil)
 	term.waitFor(`\x1b]0;owned\a`)
-	term.send("\r")
+	term.send("W")
 	term.waitFor("OPENED")
-	term.send("q")
+	term.send("e")
+	term.waitFor(atStart)
+	term.send("\x03")
 	term.exit(0)
 	if strings.Contains(string(term.term.Output()), title) {
 		t.Error("the content of a file has changed the title of the terminal")
@@ -64,7 +66,7 @@ func followLog(t *testing.T, c *client, s *scenario, at string, sh func(script s
 	sh("printf '\\n\\n\\n\\n\\n\\n\\n\\n%s\\n' '" + behindPreview + "OPENED' >log")
 	term := c.start(t, s.qfiles, at)
 	term.waitFor("> [ ]   log")
-	term.send("\r")
+	term.send("W")
 	term.waitFor("OPENED")
 	term.send("F")
 	term.waitFor("following")
