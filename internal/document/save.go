@@ -36,7 +36,7 @@ func (c *Conflict) Unwrap() error { return c.Err }
 // Over is the document for a Save that may replace what c has found, but nothing that comes after it.
 func (d *Document) Over(c *Conflict) *Document {
 	out := *d
-	out.raw, out.Exists = c.now.raw, c.Err == nil
+	out.raw, out.Exists, out.from = c.now.raw, c.Err == nil, nil
 	return &out
 }
 
@@ -57,7 +57,7 @@ func (d *Document) Save(ctx context.Context, text string) (*Document, error) {
 	ctx, end := fsys.AsOne(ctx)
 	defer end()
 	next := *d
-	next.Text, next.raw, next.Exists = text, text, true
+	next.Text, next.raw, next.Exists, next.from = text, text, true, nil
 	if d.BOM {
 		next.raw = bom + text
 	}
@@ -83,7 +83,7 @@ func (d *Document) attempt(ctx context.Context, raw string) (info fsys.Info, aga
 	now, err := read(ctx, d.Files, d.Path)
 	gone := errors.Is(err, fsys.ErrNotExist)
 	switch {
-	case gone && !d.Exists:
+	case gone && !d.Exists && d.from == nil:
 		return d.create(ctx, raw)
 	case gone, errors.Is(err, ErrTooLarge), errors.Is(err, ErrSpecial):
 		return info, false, &Conflict{Err: err, mine: raw}
@@ -91,7 +91,7 @@ func (d *Document) attempt(ctx context.Context, raw string) (info fsys.Info, aga
 		return info, false, err
 	case now.raw == raw:
 		return now.info, false, nil
-	case !d.Exists || now.raw != d.raw:
+	case !d.Exists || d.from != nil || now.raw != d.raw:
 		return info, false, &Conflict{now: now, mine: raw}
 	}
 	info, err = replace(ctx, d.Files, d.Path, raw, now.info.Version())

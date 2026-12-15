@@ -4,6 +4,8 @@ package document
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"io"
 	"strings"
@@ -44,6 +46,45 @@ type Document struct {
 	BOM  bool
 	// raw is the content of the file, byte for byte.
 	raw string
+	// from is the other state of the file that the text comes from, nil where that is raw. Save then has to ask
+	// whatever it finds.
+	from *Origin
+}
+
+// Origin tells one state of a file from another without its content.
+type Origin struct {
+	Exists bool   `json:"exists"`
+	BOM    bool   `json:"bom,omitempty"`
+	Sum    string `json:"sum,omitempty"`
+}
+
+// Origin is what the text was made from.
+func (d *Document) Origin() Origin {
+	if d.from != nil {
+		return *d.from
+	}
+	o := Origin{Exists: d.Exists, BOM: d.BOM}
+	if d.Exists {
+		sum := sha256.Sum256([]byte(d.raw))
+		o.Sum = hex.EncodeToString(sum[:])
+	}
+	return o
+}
+
+// From is the document for a text that was made from o. Where the file is another one by now, Save asks before it
+// replaces that.
+func (d *Document) From(o Origin) *Document {
+	out := *d
+	out.BOM, out.from = o.BOM, &o
+	if now := d.Origin(); d.from == nil && now.Exists == o.Exists && now.Sum == o.Sum {
+		out.from = nil
+	}
+	return &out
+}
+
+// Unread is a document for a file that Open cannot take, so that a text can still be saved elsewhere.
+func Unread(files fsys.FS, name string) *Document {
+	return &Document{Files: files, Path: name, from: &Origin{Exists: true}}
 }
 
 // Open reads the file at name. Where nothing has that name, it returns an empty document that does not exist yet. Beside
@@ -73,7 +114,7 @@ func Open(ctx context.Context, files fsys.FS, name string) (*Document, error) {
 // text does not become public.
 func (d *Document) At(name string) *Document {
 	out := *d
-	out.Path, out.Exists, out.raw = name, false, ""
+	out.Path, out.Exists, out.raw, out.from = name, false, "", nil
 	return &out
 }
 
@@ -86,7 +127,7 @@ type state struct {
 // with is the document with the text the file holds in s.
 func (d *Document) with(s state) (*Document, error) {
 	out := *d
-	out.Info, out.Exists, out.raw = s.info, true, s.raw
+	out.Info, out.Exists, out.raw, out.from = s.info, true, s.raw, nil
 	out.Text, out.BOM = strings.CutPrefix(s.raw, bom)
 	switch {
 	case strings.HasPrefix(s.raw, "\xff\xfe"), strings.HasPrefix(s.raw, "\xfe\xff"):
