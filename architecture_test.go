@@ -65,7 +65,9 @@ func exceptions() []archtest.Exception {
 	}
 	out = append(out,
 		archtest.Exception{Rule: "files-only-through-fsys", File: "internal/releasegate/main.go", Item: "os.OpenFile",
-			Reason: "a tool of the release workflow, which takes its output from a file"})
+			Reason: "a tool of the release workflow, which takes its output from a file"},
+		archtest.Exception{Rule: "paths-only-through-fsys", File: "internal/cli/update.go", Item: "filepath.EvalSymlinks",
+			Reason: "the update replaces the running program on this device, not a link to it"})
 	return append(out, archtest.Exception{Rule: "files-only-through-fsys", File: "internal/cli/manpage_tree.go", Item: "os.WriteFile", Reason: reason})
 }
 

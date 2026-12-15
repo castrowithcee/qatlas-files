@@ -10,6 +10,38 @@ hosts, with and without sudo.
 You use it in the terminal interface, with mouse and keyboard alike. The program is called `qfiles`.
 It is in early development.
 
+## Installation
+
+Qatlas Files runs on Linux and macOS, on x86-64 and ARM64. On Windows, run it inside WSL2. It installs for your user
+only and needs no administrator rights:
+
+```sh
+curl -fsSL https://github.com/castrowithcee/qatlas-files/releases/latest/download/install.sh | sh
+```
+
+The installer checks the signature and the checksum of the release before it installs anything. For that it needs
+`ssh-keygen`, which is part of OpenSSH. If you prefer to read the script first, or want a specific version, see the
+[releases](https://github.com/castrowithcee/qatlas-files/releases).
+
+To install for every user of a machine, choose the folder yourself:
+
+```sh
+curl -fsSL https://github.com/castrowithcee/qatlas-files/releases/latest/download/install.sh | sudo QFILES_INSTALL_PREFIX=/usr/local sh
+```
+
+Update to the latest version at any time:
+
+```sh
+qfiles update
+```
+
+## First steps
+
+```sh
+qfiles          # start
+qfiles --help   # all commands
+```
+
 ## License
 
 [AGPL-3.0](LICENSE)
