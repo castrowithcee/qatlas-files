@@ -1,0 +1,24 @@
+qfiles                                        dieses Gerät: Jobs  ● Jobs: 1, 50%
+  [⇄ Jobs ×]  ▾                                                                 
+────────────────────────────────────────────────────────────────────────────────
+          [ : Befehle ] [ t Neuer Tab ] [ X Beendete entfernen ] [ x Abbrechen ]
+  JOB                       STAND           FERTIG  TEMPO                       
+  ───────────────────────────────────────────────────────                       
+> move logs to /mnt/backup  läuft              50%                              
+  copy site to web1:/srv    fehlgeschlagen      0%                              
+                                                                                
+                                                                                
+  move logs to /mnt/backup                                                      
+  ▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▊▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖                  
+  1 von 40 Dateien, 512.0 KiB von 1.0 MiB                                       
+  /var/log/nginx/access.log                                                     
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+enter Auswählen  / Suchen  esc Zurück  k Aktionen  ? Hilfe  q Beenden           
