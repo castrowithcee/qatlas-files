@@ -252,3 +252,24 @@ func TestMoveLinesRefuses(t *testing.T) {
 		t.Errorf("the index holds %q", got)
 	}
 }
+
+func TestMoveLinesOfARenamedFile(t *testing.T) {
+	root := repo(t)
+	write(t, root, map[string]string{"old": "1\n2\n3\n4\n5\n6\n7\n8\n9\n"})
+	run(t, root, "add", ".")
+	run(t, root, "commit", "-qm", "first")
+	run(t, root, "mv", "old", "new")
+	write(t, root, map[string]string{"new": "0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n"})
+	run(t, root, "add", ".")
+	c := find(t, root, "new")
+	if c.Index != git.Renamed {
+		t.Fatalf("got %+v", c)
+	}
+	d := diffOf(t, root, c, true)
+	if err := git.MoveLines(t.Context(), local.New(), root, c, true, d, choose(d, func(l git.Line) bool { return l.Text == "0" })); err != nil {
+		t.Fatal(err)
+	}
+	if got := inIndex(t, root, "new"); got != "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n" || inIndex(t, root, "old") != "nothing" {
+		t.Errorf("the index holds %q", got)
+	}
+}

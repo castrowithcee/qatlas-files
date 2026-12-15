@@ -20,6 +20,7 @@ keywords: [Git, Projekt, Änderungen, Diff, Vergleich, Vormerken, Zurücknehmen,
 - {project.stage} merkt die markierte Datei vor, und {project.unstage} nimmt sie zurück. Mit angekreuzten Dateien gilt das für alle diese, auf einer Überschrift für alles darunter.
 - {toggle} oder ein Klick auf das Kästchen kreuzt eine Datei an.
 - Eine Datei im Konflikt vorzumerken heißt, dass der Konflikt gelöst ist.
+- In einem Vergleich wählt {toggle} oder ein Klick eine Zeile aus und auf der Zeile mit `@@` den ganzen Abschnitt. {project.stage} merkt dann nur diese Zeilen vor, und {project.unstage} nimmt sie zurück. Ohne Auswahl gilt das für den markierten Abschnitt. Die Datei selbst bleibt, wie sie ist.
 - {delete} verwirft nach einer Rückfrage, was in einer Datei nicht vorgemerkt ist. Ihr Inhalt geht vorher in den Papierkorb ihres Hosts.
 
 # Committen

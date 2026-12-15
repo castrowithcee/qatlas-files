@@ -2,14 +2,14 @@ qfiles                                                                          
   [◆ shop ×]  ▾                                                                                                                                                                                         
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                                                                                                                            [ : commands ] [ t new tab ] [ R reload ] [ e open ] [ K commit ] [ s stage ]
-          FILE                                    FOLDER                        │ @@ -1,7 +1,7 @@                                                                                                       
-          ──────────────────────────────────────────────────────                │  1  package main                                            1  package main                                           
-    shop  main  no remote branch                                                │  2                                                          2                                                         
-  ▾ staged: 1                                                                   │  3  // answer is known.                                     3  // answer is known.                                    
-      [ ] R new name.txt                          ← old name.txt                │  4 -const answer = 41                                       4 +const answer = 42                                      
-  ▾ changed: 2                                                                  │  5                                                          5                                                         
->     [ ] M main.go                                                             │  6  func main() {                                           6  func main() {                                          
-      [ ] D notes.md                                                            │  7      println(answer)                                     7      println(answer)                                    
+          FILE                                    FOLDER                        │  @@ -1,7 +1,7 @@                                                                                                      
+          ──────────────────────────────────────────────────────                │   1   package main                                           1   package main                                         
+    shop  main  no remote branch                                                │   2                                                          2                                                        
+  ▾ staged: 1                                                                   │   3   // answer is known.                                    3   // answer is known.                                  
+      [ ] R new name.txt                          ← old name.txt                │   4  -const answer = 41                                      4  +const answer = 42                                    
+  ▾ changed: 2                                                                  │   5                                                          5                                                        
+>     [ ] M main.go                                                             │   6   func main() {                                          6   func main() {                                        
+      [ ] D notes.md                                                            │   7       println(answer)                                    7       println(answer)                                  
   ▾ new: 1                                                                      │                                                                                                                       
       [ ] + todo.txt                                                            │                                                                                                                       
     tool  main  no commit yet  nothing to commit                                │                                                                                                                       
