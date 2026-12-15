@@ -1,0 +1,120 @@
+package main
+
+import (
+	"os"
+	"strings"
+	"testing"
+	"testing/fstest"
+
+	"github.com/castrowithcee/qatlas-kit/archtest"
+)
+
+const fileHint = "reach files and commands of a host only through internal/fsys"
+
+// fileOwners may use the file functions of the operating system. A package that stores the own data of qfiles
+// on this device belongs here, a domain package never does.
+var fileOwners = []string{"main.go", "internal/fsys"}
+
+// osFiles are the functions of os that reach the file system or start a program.
+var osFiles = []string{
+	"Chdir", "Chmod", "Chown", "Chtimes", "CopyFS", "Create", "CreateTemp", "DirFS", "Lchown", "Link", "Lstat",
+	"Mkdir", "MkdirAll", "MkdirTemp", "Open", "OpenFile", "OpenInRoot", "OpenRoot", "ReadDir", "ReadFile",
+	"Readlink", "Remove", "RemoveAll", "Rename", "StartProcess", "Stat", "Symlink", "Truncate", "WriteFile",
+}
+
+func rules() []archtest.Rule {
+	noOwners := archtest.Files{Under: []string{"."}, Except: fileOwners}
+	return []archtest.Rule{
+		{
+			Name: "domain-knows-no-surface",
+			Files: archtest.Files{Under: []string{"internal"}, Except: []string{"internal/cli", "internal/tui"},
+				Tests: archtest.WithTests},
+			Check: archtest.ForbidImports("internal/cli/...", "internal/tui/..."),
+			Hint:  "domain packages sit below the command line and the terminal interface and know neither",
+		},
+		{
+			Name:  "cli-does-not-import-tui",
+			Files: archtest.Files{Under: []string{"internal/cli"}, Tests: archtest.WithTests},
+			Check: archtest.ForbidImports("internal/tui/..."),
+			Hint:  "main connects the two surfaces, they do not know each other",
+		},
+		{
+			Name:  "tui-does-not-import-cli",
+			Files: archtest.Files{Under: []string{"internal/tui"}, Tests: archtest.WithTests},
+			Check: archtest.ForbidImports("internal/cli/..."),
+			Hint:  "main connects the two surfaces, they do not know each other",
+		},
+		{Name: "files-only-through-fsys", Files: noOwners, Check: archtest.ForbidSelectors("os", osFiles...), Hint: fileHint},
+		{
+			Name: "paths-only-through-fsys", Files: noOwners, Hint: fileHint,
+			Check: archtest.ForbidSelectors("path/filepath", "EvalSymlinks", "Glob", "Walk", "WalkDir"),
+		},
+		{
+			Name: "commands-only-through-fsys", Files: noOwners, Hint: fileHint,
+			Check: archtest.ForbidImportPaths(archtest.Exact("os/exec", "io/ioutil")),
+		},
+	}
+}
+
+// exceptions lists each use outside the owners with its reason.
+func exceptions() []archtest.Exception {
+	const reason = "the manpage generator writes the pages into a directory of this device"
+	var out []archtest.Exception
+	for _, item := range []string{"os.MkdirTemp", "os.ReadFile", "os.RemoveAll"} {
+		out = append(out, archtest.Exception{Rule: "files-only-through-fsys", File: "internal/cli/manpage.go", Item: item, Reason: reason})
+	}
+	return append(out, archtest.Exception{Rule: "files-only-through-fsys", File: "internal/cli/manpage_tree.go", Item: "os.WriteFile", Reason: reason})
+}
+
+func TestArchitecture(t *testing.T) {
+	archtest.Check(t, os.DirFS("."), rules(), exceptions())
+}
+
+// TestRulesCatchViolations proves that each rule fails on what it forbids and only there.
+func TestRulesCatchViolations(t *testing.T) {
+	const mod = "github.com/castrowithcee/qatlas-files"
+	imports := func(path string) string { return "import _ \"" + path + "\"\n" }
+	cases := []struct{ name, pkg, src, rule string }{
+		{"domain imports tui", "trash", imports(mod + "/internal/tui"), "domain-knows-no-surface"},
+		{"domain imports a package below tui", "trash", imports(mod + "/internal/tui/list"), "domain-knows-no-surface"},
+		{"domain imports cli", "trash", imports(mod + "/internal/cli"), "domain-knows-no-surface"},
+		{"file access imports tui", "fsys", imports(mod + "/internal/tui"), "domain-knows-no-surface"},
+		{"cli imports tui", "cli", imports(mod + "/internal/tui"), "cli-does-not-import-tui"},
+		{"tui imports cli", "tui", imports(mod + "/internal/cli"), "tui-does-not-import-cli"},
+		{"domain opens a file", "trash", "import \"os\"\nvar _, _ = os.Open(\"x\")\n", "files-only-through-fsys"},
+		{"domain opens a file under an alias", "trash", "import o \"os\"\nvar _, _ = o.Open(\"x\")\n", "files-only-through-fsys"},
+		{"tui walks a directory", "tui", "import \"path/filepath\"\nvar _ = filepath.WalkDir\n", "paths-only-through-fsys"},
+		{"domain starts a command", "trash", imports("os/exec"), "commands-only-through-fsys"},
+		{"file access opens a file", "fsys", "import \"os\"\nvar _, _ = os.Open(\"x\")\n", ""},
+		{"file access starts a command", "fsys", imports("os/exec"), ""},
+		{"domain reads the environment", "trash", "import \"os\"\nvar _ = os.Getenv(\"x\")\n", ""},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			fsys := fstest.MapFS{
+				"go.mod":  {Data: []byte("module " + mod + "\n")},
+				"main.go": {Data: []byte("package main\n")},
+			}
+			for _, p := range []string{"cli", "tui", "fsys", "trash"} {
+				src := "package " + p + "\n"
+				if p == c.pkg {
+					src += c.src
+				}
+				fsys["internal/"+p+"/a.go"] = &fstest.MapFile{Data: []byte(src)}
+			}
+			findings, err := archtest.Find(fsys, rules()...)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if c.rule == "" {
+				if len(findings) != 0 {
+					t.Fatalf("want no finding, got %+v", findings)
+				}
+				return
+			}
+			if len(findings) != 1 || !strings.Contains(findings[0].Rule, c.rule) {
+				t.Fatalf("want one finding of %s, got %+v", c.rule, findings)
+			}
+		})
+	}
+}
