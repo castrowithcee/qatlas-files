@@ -144,6 +144,34 @@ favorites:
 	}
 }
 
+func TestChangeTouchesNoOtherEntry(t *testing.T) {
+	s := open(t)
+	write(t, s.Config.Path(), "clone_dir: &dir ~/repos # here\nother: *dir\n")
+	if err := s.Config.Update(func(c *Config) error { c.CloneDir = "~/src"; return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if got := read(t, s.Config.Path()); !strings.Contains(got, "clone_dir: ~/src # here") || !strings.Contains(got, "other: ~/repos") {
+		t.Errorf("got:\n%s", got)
+	}
+	for name, c := range map[string]struct {
+		text   string
+		change func(*Favorites)
+		want   string
+	}{
+		"alias":  {"favorites:\n  - &a {path: /x}\n  - *a\n", func(f *Favorites) { f.Favorites[0].Name = "mine" }, "  - {path: /x, name: mine}\n  - {path: /x}\n"},
+		"double": {"favorites:\n  - path: /x # one\n  - path: /x # two\n    name: n\n", func(f *Favorites) { f.Favorites = f.Favorites[1:] }, "  - path: /x # two\n    name: n\n"},
+		"moved":  {"favorites:\n  # why\n  - path: /x\n    colour: red\n", func(f *Favorites) { f.Favorites[0].Path = "/y" }, "  # why\n  - path: /y\n    colour: red\n"},
+	} {
+		write(t, s.Favorites.Path(), c.text)
+		if err := s.Favorites.Update(func(f *Favorites) error { c.change(f); return nil }); err != nil {
+			t.Errorf("%s: %v", name, err)
+		}
+		if got := read(t, s.Favorites.Path()); got != "version: 1\nfavorites:\n"+c.want {
+			t.Errorf("%s:\n%s", name, got)
+		}
+	}
+}
+
 func TestFileOfCommentsAloneKeepsThem(t *testing.T) {
 	s := open(t)
 	write(t, s.Config.Path(), "# only a note\n")

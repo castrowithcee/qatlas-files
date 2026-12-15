@@ -23,14 +23,19 @@ func child(m *yaml.Node, key string) *yaml.Node {
 	return nil
 }
 
-// setVersion writes the version, in a file without one at its top.
+// setVersion writes the version, in a file without one at its top where no comment stands.
 func setVersion(root *yaml.Node, version int) {
 	value := &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!int", Value: strconv.Itoa(version)}
 	if i := keyIndex(root, "version"); i >= 0 {
 		root.Content[i+1].Value = value.Value
 		return
 	}
-	root.Content = slices.Insert(root.Content, 0, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: "version"}, value)
+	at := 0
+	if len(root.Content) > 0 && root.Content[0].HeadComment != "" {
+		// The comment may be about the first key, so the version does not come between them.
+		at = len(root.Content)
+	}
+	root.Content = slices.Insert(root.Content, at, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: "version"}, value)
 }
 
 // equal compares values and ignores comments and style.
@@ -77,21 +82,72 @@ func mergeMap(dst, before, after *yaml.Node, identity []string) {
 
 // mergeList takes the order of after. Before names the entries of dst one by one, since it was read from it.
 func mergeList(dst, before, after *yaml.Node, identity []string) {
-	used := make([]bool, len(before.Content))
+	// from is the entry of dst each entry of after continues, -1 for a new one.
+	from := make([]int, len(after.Content))
+	used := make([]bool, len(dst.Content))
+	for i := range from {
+		from[i] = -1
+	}
+	pair := func(same func(i, j int) bool) {
+		for i := range from {
+			for j := 0; from[i] < 0 && j < len(used) && j < len(before.Content); j++ {
+				if !used[j] && same(i, j) {
+					from[i], used[j] = j, true
+				}
+			}
+		}
+	}
+	// An untouched entry comes first, so that two entries for one place are not mixed up.
+	pair(func(i, j int) bool { return equal(before.Content[j], after.Content[i]) })
+	pair(func(i, j int) bool { return sameEntry(before.Content[j], after.Content[i], identity) })
+	if len(before.Content) == len(after.Content) {
+		// What is left at its old position got another place.
+		pair(func(i, j int) bool { return i == j })
+	}
 	out := make([]*yaml.Node, len(after.Content))
 	for i, value := range after.Content {
 		out[i] = value
-		for j, old := range before.Content {
-			if !used[j] && j < len(dst.Content) && sameEntry(old, value, identity) {
-				used[j], out[i] = true, dst.Content[j]
-				merge(out[i], old, value, identity)
-				break
-			}
+		if j := from[i]; j >= 0 {
+			out[i] = dst.Content[j]
+			merge(out[i], before.Content[j], value, identity)
 		}
 	}
 	dst.Content = out
 	// An empty list is written as [], which cannot hold entries on lines of their own.
 	dst.Style = 0
+}
+
+// expand writes out every alias below n, so that a change of one entry never changes another that shares it. The
+// document was decoded before, which refuses an alias that holds itself.
+func expand(n *yaml.Node) {
+	if n.Kind == yaml.AliasNode {
+		head, line, foot := n.HeadComment, n.LineComment, n.FootComment
+		*n = *clone(n.Alias)
+		n.HeadComment, n.LineComment, n.FootComment = head, line, foot
+	}
+	for _, c := range n.Content {
+		expand(c)
+	}
+}
+
+func clone(n *yaml.Node) *yaml.Node {
+	out := *n
+	out.Content = make([]*yaml.Node, len(n.Content))
+	for i, c := range n.Content {
+		out.Content[i] = clone(c)
+	}
+	return &out
+}
+
+func dropAnchors(n *yaml.Node) {
+	n.Anchor = ""
+	for _, c := range n.Content {
+		dropAnchors(c)
+	}
+}
+
+func hasAlias(n *yaml.Node) bool {
+	return n.Kind == yaml.AliasNode || slices.ContainsFunc(n.Content, hasAlias)
 }
 
 func sameEntry(a, b *yaml.Node, identity []string) bool {

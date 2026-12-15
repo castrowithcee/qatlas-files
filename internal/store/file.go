@@ -142,6 +142,10 @@ func (f *File[T]) apply(data []byte, change func(*T) error) ([]byte, error) {
 		return nil, err
 	}
 	root := doc.Content[0]
+	if !equal(&before, &after) && hasAlias(root) {
+		expand(root)
+		dropAnchors(root)
+	}
 	setVersion(root, f.format.version())
 	merge(root, &before, &after, f.format.identity)
 	var out bytes.Buffer
