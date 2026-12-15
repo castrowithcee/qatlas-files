@@ -3,6 +3,8 @@ package main
 
 import (
 	"os"
+	"path/filepath"
+	"time"
 
 	"golang.org/x/term"
 
@@ -11,6 +13,8 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/place"
 	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
+	vaulttab "github.com/castrowithcee/qatlas-files/internal/tui/vault"
+	"github.com/castrowithcee/qatlas-files/internal/vault"
 )
 
 func main() {
@@ -30,11 +34,20 @@ func openTUI(host, path string) error {
 	if err != nil {
 		return err
 	}
+	secrets, err := vault.New(vault.Options{Dir: filepath.Join(files.Local(), "vault"), Idle: func() time.Duration {
+		// Without a readable file these are the defaults.
+		config, _, _ := files.Config.Load()
+		return config.VaultIdle()
+	}})
+	if err != nil {
+		return err
+	}
+	defer secrets.Lock()
 	return tui.Run(os.Stdout, os.Environ(), tui.Options{
 		Store: files,
 		Root:  os.Geteuid() == 0,
 		Newer: cli.NewerRelease(),
 		Start: tui.Target{Host: host, Path: path},
-		Areas: []func(*tui.Shell) tui.Area{place.Area, settings.Area(files)},
+		Areas: []func(*tui.Shell) tui.Area{place.Area, settings.Area(files), vaulttab.New(secrets).Area},
 	})
 }

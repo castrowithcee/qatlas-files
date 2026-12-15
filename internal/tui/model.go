@@ -44,7 +44,7 @@ func (m Model) Init() tea.Cmd {
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	cmd := m.s.handle(msg)
+	cmd := tea.Batch(m.s.handle(msg), m.s.dropAsks())
 	m.s.draw()
 	return m, cmd
 }
@@ -74,6 +74,8 @@ func (s *Shell) handle(msg tea.Msg) tea.Cmd {
 	case tea.BackgroundColorMsg:
 		s.bg = kit.ColorOf(msg.Color)
 		s.restyle()
+	case thenMsg:
+		return msg()
 	case newerMsg:
 		s.newer = string(msg)
 	case tabMsg:
@@ -82,10 +84,8 @@ func (s *Shell) handle(msg tea.Msg) tea.Cmd {
 				return t.tab.Update(msg.msg)
 			}
 		}
-	case *askMsg:
-		s.takeAsk(msg)
-	case withdrawMsg:
-		s.withdraw(msg.open.shown)
+	case *askMsg, withdrawMsg:
+		s.promptMsg(msg)
 	case tea.KeyPressMsg:
 		return s.key(msg)
 	case tea.PasteMsg:
@@ -94,6 +94,16 @@ func (s *Shell) handle(msg tea.Msg) tea.Cmd {
 		return s.mouseEvent(msg)
 	}
 	return nil
+}
+
+// promptMsg takes what background work has for a prompt.
+func (s *Shell) promptMsg(msg tea.Msg) {
+	switch msg := msg.(type) {
+	case *askMsg:
+		s.takeAsk(msg)
+	case withdrawMsg:
+		s.withdraw(msg.open.shown)
+	}
 }
 
 func (s *Shell) key(msg tea.KeyPressMsg) tea.Cmd {
@@ -253,6 +263,11 @@ func (s *Shell) marks() []kit.StatusMark {
 		target := t.Info().Target
 		kind, host := s.text.Lookup(s.kinds[target.Kind].Name), s.hostName(target.Host)
 		out = append(out, kit.StatusMark{Text: kit.Escape(host + ": " + kind), Short: []string{kit.Escape(host)}})
+	}
+	for _, mark := range s.areaMarks {
+		if m, ok := mark(); ok {
+			out = append(out, m)
+		}
 	}
 	if s.newer != "" {
 		out = append(out, kit.StatusMark{Kind: kit.StatusOK, Text: s.text.Lookup(textNewer, s.newer), Short: []string{s.newer}, NoGlyph: true})

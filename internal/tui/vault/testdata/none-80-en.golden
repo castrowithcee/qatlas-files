@@ -1,0 +1,24 @@
+qfiles                                                        this device: vault
+   ◆ srv ×  [■ vault ×]  ▾                                                      
+────────────────────────────────────────────────────────────────────────────────
+                                 [ : commands ] [ t new tab ] [ a create vault ]
+                                                                                
+There is no vault, and qfiles works without one. It keeps SSH keys and unsaved  
+changes to protected files encrypted on this device.                            
+                                                                                
+Only your passphrase and a recovery key open it, not sudo.                      
+                                                                                
+a creates the vault.                                                            
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+k actions  ? help  q quit  ctrl+] close tab  F3 all tabs  V vault               

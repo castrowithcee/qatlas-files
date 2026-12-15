@@ -122,7 +122,7 @@ var named = map[string]tea.Key{
 	"up": {Code: tea.KeyUp}, "down": {Code: tea.KeyDown}, "left": {Code: tea.KeyLeft}, "right": {Code: tea.KeyRight},
 	"home": {Code: tea.KeyHome}, "end": {Code: tea.KeyEnd}, "space": {Code: tea.KeySpace, Text: " "},
 	"f2": {Code: tea.KeyF2}, "f3": {Code: tea.KeyF3}, "f4": {Code: tea.KeyF4}, "f9": {Code: tea.KeyF9},
-	"ctrl+c": {Code: 'c', Mod: tea.ModCtrl}, "ctrl+]": {Code: ']', Mod: tea.ModCtrl},
+	"ctrl+c": {Code: 'c', Mod: tea.ModCtrl}, "ctrl+l": {Code: 'l', Mod: tea.ModCtrl}, "ctrl+]": {Code: ']', Mod: tea.ModCtrl},
 	"ctrl+pgup": {Code: tea.KeyPgUp, Mod: tea.ModCtrl}, "ctrl+pgdown": {Code: tea.KeyPgDown, Mod: tea.ModCtrl},
 	"alt+shift+left":  {Code: tea.KeyLeft, Mod: tea.ModAlt | tea.ModShift},
 	"alt+shift+right": {Code: tea.KeyRight, Mod: tea.ModAlt | tea.ModShift},

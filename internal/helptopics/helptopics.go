@@ -45,6 +45,7 @@ To edit and synchronise yourself:
 
 For this device alone:
 - local/: theme and language, history and data of the running program
+- local/vault/: the encrypted vault, once you create one
 - backups/: earlier versions of the files above
 
 An entry without host is on this machine, and a path may begin with ~/. Comments

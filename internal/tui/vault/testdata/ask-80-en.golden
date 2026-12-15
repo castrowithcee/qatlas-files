@@ -1,0 +1,24 @@
+qfiles                                          this device: vault  vault locked
+   ◆ srv ×  [■ vault ×]  ▾                                                      
+────────────────────────────────────────────────────────────────────────────────
+                            [ : commands ] [ t new tab ] [ p change passphrase ]
+                                                                                
+The vault is locked. ctrl+l opens it.                                           
+                                                                                
+Forgot the passphrase? p sets a new one with the recovery key.                  
+        ╔═ vault ══════════════════════════════════════════════════════╗        
+        ║ Passphrase or recovery key:                                  ║        
+        ║                                                              ║        
+        ║ _                                                            ║        
+        ║                                                              ║        
+        ║ [ enter ok ]  [ cancel ]                                     ║        
+        ║ enter ok  esc cancel                                         ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+k actions  ? help  q quit  ctrl+] close tab  ctrl+l lock or unlock vault        
