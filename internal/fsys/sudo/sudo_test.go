@@ -466,6 +466,7 @@ func TestQuietAsksNothing(t *testing.T) {
 	d.wantQuestions(0)
 	d.ok(d.look(t.Context()))
 	d.ok(d.look(quiet))
+	d.refused(d.look(fsys.OwnRights(t.Context())), nil)
 	d.wantQuestions(1)
 }
 

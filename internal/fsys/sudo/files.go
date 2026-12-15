@@ -26,7 +26,7 @@ func (f *files) Run(ctx context.Context, c fsys.Command) (int, error) { return f
 // enter returns a service with one use after a call has failed with denied, or the error for the caller.
 func (f *files) enter(ctx context.Context, op fsys.Op, name string, denied error) (*session, error) {
 	// A call that already changed something must not start anew.
-	if !errors.Is(denied, fsys.ErrPermission) || errors.Is(denied, fsys.ErrIncomplete) {
+	if fsys.WithOwnRights(ctx) || !errors.Is(denied, fsys.ErrPermission) || errors.Is(denied, fsys.ErrIncomplete) {
 		return nil, denied
 	}
 	s, err := f.door.enter(ctx, name)
