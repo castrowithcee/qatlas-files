@@ -139,7 +139,11 @@ func (s *Screen) Receive() {
 // WaitFor takes messages of background work until the screen shows text.
 func (s *Screen) WaitFor(text string) {
 	s.t.Helper()
-	for !strings.Contains(s.Text(), text) {
+	// Work that repeats itself sends messages without end.
+	for end := time.Now().Add(testwait.Scaled(10 * time.Second)); !strings.Contains(s.Text(), text); {
+		if time.Now().After(end) {
+			s.t.Fatalf("the screen never shows %q:\n%s", text, s.Text())
+		}
 		s.Receive()
 	}
 }

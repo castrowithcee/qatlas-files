@@ -16,6 +16,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
+	"github.com/castrowithcee/qatlas-files/internal/tui/viewer"
 )
 
 func main() {
@@ -40,7 +41,10 @@ func openTUI(host, path string) error {
 		Root:  os.Geteuid() == 0,
 		Newer: cli.NewerRelease(),
 		Start: tui.Target{Host: host, Path: path},
-		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: connect, View: files.FolderView, Journal: &fileops.Journal{}}), settings.Area(files)},
+		Areas: []func(*tui.Shell) tui.Area{
+			folder.Area(folder.Options{Connect: connect, View: files.FolderView, Journal: &fileops.Journal{}}),
+			viewer.Area(viewer.Options{Connect: connect}), settings.Area(files),
+		},
 	})
 }
 

@@ -29,6 +29,9 @@ func (n *note) Info() tui.Info {
 	return tui.Info{Target: n.target, Title: n.target.Path[strings.LastIndex(n.target.Path, "/")+1:], Changed: n.changed}
 }
 func (n *note) Update(msg tea.Msg) tea.Cmd {
+	if msg == (tui.Resized{}) {
+		return nil
+	}
 	n.got = append(n.got, msg)
 	if key, ok := msg.(tea.KeyPressMsg); ok && n.typing {
 		n.typed += key.Text

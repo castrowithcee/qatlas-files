@@ -4,3 +4,4 @@
 ^(main\.go$|internal/cli/) basics
 ^(e2e/(fakerelease/|hosts/|update\.sh$|section_update)|internal/(release|releasefake|transitions)/|internal/cli/update|go\.mod$) update update-hosts
 ^(main\.go$|internal/(fileops|fsys|tui)/) files
+^(main\.go$|internal/(excerpt|fsys|tui)/) viewer

@@ -68,6 +68,9 @@ func (s *Shell) handle(msg tea.Msg) tea.Cmd {
 		return tea.Batch(cmds...)
 	case tea.WindowSizeMsg:
 		s.width, s.height = msg.Width, msg.Height
+		if t := s.Active(); t != nil {
+			return func() tea.Msg { return tabMsg{t, Resized{}} }
+		}
 	case tea.ForegroundColorMsg:
 		s.fg = kit.ColorOf(msg.Color)
 		s.restyle()

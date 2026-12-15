@@ -4,7 +4,7 @@ keywords: [Dateien, Spalten, Sortieren, Auswahl, Vorschau, Host, Pfad]
 ---
 # Bewegen
 
-- {enter} oder ein zweiter Klick öffnet den markierten Ordner. {folder.parent} geht in den Ordner darüber, ebenso ein Klick auf den Pfad.
+- {enter} oder ein zweiter Klick öffnet den markierten Ordner oder die markierte Datei. {folder.parent} geht in den Ordner darüber, ebenso ein Klick auf den Pfad.
 - {folder.back} und {folder.forward} gehen durch die besuchten Ordner.
 - {folder.go} fragt nach einem Pfad. `host:/pfad` öffnet einen Ordner auf einem anderen Host.
 - {back} bricht das Laden eines Ordners ab und {reload} liest ihn noch einmal.
@@ -33,4 +33,4 @@ keywords: [Dateien, Spalten, Sortieren, Auswahl, Vorschau, Host, Pfad]
 
 - {folder.split} zeigt einen zweiten Ordner neben dem ersten. {next} oder ein Klick wechselt zum anderen.
 - Jeder kann auf einem eigenen Host liegen. Der andere Ordner ist das Ziel für Kopieren und Verschieben.
-- {folder.preview} blendet die Vorschau ein oder aus. Sie braucht ein breites Terminal.
+- {folder.preview} blendet die Vorschau mit dem Anfang des markierten Eintrags ein oder aus. Sie braucht ein breites Terminal.

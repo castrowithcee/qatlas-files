@@ -6,7 +6,7 @@ screens: [folder]
 ---
 # Moving around
 
-- {enter} or a second click opens the marked folder. {folder.parent} goes to the folder above, and so does a click on the path.
+- {enter} or a second click opens the marked folder or file. {folder.parent} goes to the folder above, and so does a click on the path.
 - {folder.back} and {folder.forward} go through the folders you have seen.
 - {folder.go} asks for a path. `host:/path` opens a folder on another host.
 - {back} stops a folder that is still loading, and {reload} reads it again.
@@ -35,4 +35,4 @@ screens: [folder]
 
 - {folder.split} shows a second folder beside the first one. {next} or a click goes to the other.
 - Each can lie on a host of its own. The other folder is where copies and moves go.
-- {folder.preview} shows or hides the preview. It needs a wide terminal.
+- {folder.preview} shows or hides the preview with the start of the marked entry. It needs a wide terminal.

@@ -11,6 +11,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
+	"github.com/castrowithcee/qatlas-files/internal/tui/viewer"
 )
 
 // Tab shows one folder, or two side by side of which one is active.
@@ -25,6 +26,8 @@ type Tab struct {
 	view store.FolderView
 	// width is that of the last drawing.
 	width int
+	// preview shows the marked entry of the active folder.
+	preview viewer.Preview
 }
 
 func newTab(s *tui.Shell, o Options, loc fsys.Location) (*Tab, tea.Cmd) {
@@ -74,6 +77,7 @@ func (t *Tab) Close() {
 	for _, p := range t.panes {
 		p.close()
 	}
+	t.preview.Clear()
 }
 
 // Input implements tui.Tab.
@@ -86,6 +90,24 @@ func (t *Tab) Input() kit.InputFocus {
 
 // Update implements tui.Tab.
 func (t *Tab) Update(msg tea.Msg) tea.Cmd {
+	return tea.Batch(t.handle(msg), t.look())
+}
+
+// look lets the preview follow the marked entry. It reads nothing while there is no room to show it.
+func (t *Tab) look() tea.Cmd {
+	loc, info, ok := t.here().marked()
+	if _, width := t.columns(t.width); !ok || width == 0 {
+		t.preview.Clear()
+		return nil
+	}
+	// A folder that is read again knows its entries a moment later.
+	if info.Name == "" {
+		return nil
+	}
+	return t.shell.For(t, t.preview.Show(t.here().files, loc, info))
+}
+
+func (t *Tab) handle(msg tea.Msg) tea.Cmd {
 	switch msg := msg.(type) {
 	case arrived:
 		return msg.pane.arrive(msg)
@@ -95,6 +117,8 @@ func (t *Tab) Update(msg tea.Msg) tea.Cmd {
 		return msg.pane.followed(msg)
 	case changed:
 		return t.refresh(msg)
+	case viewer.Previewed:
+		t.preview.Take(msg)
 	case tea.KeyPressMsg:
 		return t.key(msg)
 	case tea.PasteMsg:
@@ -242,8 +266,7 @@ func (t *Tab) save() {
 	}
 }
 
-// openFile is where the content of a file will show.
-func (t *Tab) openFile(fsys.Location) tea.Cmd {
-	t.shell.Notify(kit.MessageStatus, t.text(textNoViewer))
-	return nil
+// openFile shows the content of a file in a tab of its own.
+func (t *Tab) openFile(loc fsys.Location) tea.Cmd {
+	return t.shell.Open(tui.Target{Kind: viewer.Kind, Host: loc.Host, Path: loc.Path}, tui.InNewTab)
 }
