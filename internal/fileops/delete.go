@@ -79,6 +79,9 @@ func (d *Deletion) Run(ctx context.Context, p *jobs.Progress) error {
 	if err != nil {
 		return err
 	}
+	if err := fsys.Allow(ctx, files, d.open...); err != nil {
+		return stopped(err)
+	}
 	defer d.record()
 	b := &bins{files: files, local: d.spec.Host == ""}
 	if b.user, err = trash.Open(ctx, files, b.local); err != nil {
@@ -102,8 +105,8 @@ func (d *Deletion) Run(ctx context.Context, p *jobs.Progress) error {
 			p.File()
 		case errors.Is(err, trash.ErrNone):
 			none = group(none, d.spec.Host, name, err)
-		case errors.Is(err, fsys.ErrDisconnected):
-			abort(err)
+		case errors.Is(err, fsys.ErrDisconnected), errors.Is(err, fsys.ErrDeclined):
+			abort(stopped(err))
 		case inner.Err() == nil:
 			p.Fail(name, err)
 		}
@@ -269,8 +272,8 @@ func eachItem(ctx context.Context, p *jobs.Progress, host string, connect Connec
 		mu.Lock()
 		defer mu.Unlock()
 		left = append(left, item)
-		if errors.Is(err, fsys.ErrDisconnected) || errors.Is(err, jobs.ErrStopped) {
-			abort(err)
+		if errors.Is(err, fsys.ErrDisconnected) || errors.Is(err, jobs.ErrStopped) || errors.Is(err, fsys.ErrDeclined) {
+			abort(stopped(err))
 		} else if ctx.Err() == nil {
 			p.Fail(cmp.Or(item.From, item.Path), err)
 		}

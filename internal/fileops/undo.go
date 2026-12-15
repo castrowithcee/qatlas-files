@@ -182,12 +182,39 @@ func (u *Undo) Run(ctx context.Context, p *jobs.Progress) error {
 		}
 		u.checked = true
 	}
+	if err := u.allow(ctx, files, from); err != nil {
+		return stopped(err)
+	}
 	u.spec.Journal.takenBack(rec.id, false)
 	if err := u.act(ctx, files, from, p); err != nil {
-		return err
+		return stopped(err)
 	}
 	if !p.Failed() {
 		u.spec.Journal.takenBack(rec.id, true)
+	}
+	return nil
+}
+
+// allow asks what has to be asked before anything changes.
+func (u *Undo) allow(ctx context.Context, files, from fsys.FS) error {
+	rec := u.spec.Record
+	if rec.Kind == Rename {
+		return fsys.Allow(ctx, files, rec.From, rec.Entries[0].Path)
+	}
+	for _, p := range u.parts {
+		if err := fsys.Allow(ctx, files, p.Path); err != nil {
+			return err
+		}
+		if rec.Kind == Delete || rec.Kind == Move {
+			if err := fsys.Allow(ctx, from, p.From); err != nil {
+				return err
+			}
+		}
+	}
+	for _, e := range rec.Left {
+		if err := fsys.Allow(ctx, from, e.Path); err != nil {
+			return err
+		}
 	}
 	return nil
 }

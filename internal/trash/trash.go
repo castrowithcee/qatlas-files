@@ -253,7 +253,7 @@ func (t *Trash) drop(ctx context.Context, info string) {
 
 // unusable says that err keeps the trash from working, unless it ends everything.
 func unusable(ctx context.Context, err error) error {
-	if ctx.Err() != nil || errors.Is(err, fsys.ErrDisconnected) {
+	if ctx.Err() != nil || errors.Is(err, fsys.ErrDisconnected) || errors.Is(err, fsys.ErrDeclined) {
 		return err
 	}
 	return &noTrash{err}

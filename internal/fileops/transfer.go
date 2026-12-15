@@ -231,8 +231,8 @@ func (r *run) fail(path string, err error) {
 		return
 	}
 	r.note(path, err)
-	if errors.Is(err, fsys.ErrDisconnected) || errors.Is(err, fsys.ErrNoSpace) {
-		r.abort(err)
+	if errors.Is(err, fsys.ErrDisconnected) || errors.Is(err, fsys.ErrNoSpace) || errors.Is(err, fsys.ErrDeclined) {
+		r.abort(stopped(err))
 	}
 }
 
@@ -275,7 +275,29 @@ func (r *run) check() ([]*item, error) {
 			return nil, context.Cause(r.ctx)
 		}
 	}
-	return open, nil
+	return open, r.allow(open)
+}
+
+// allow asks what has to be asked before anything changes, also for the sources a move deletes at its end.
+func (r *run) allow(open []*item) error {
+	for _, it := range open {
+		err := fsys.Allow(r.ctx, r.to, path.Join(it.dir, it.name()))
+		if err == nil && r.spec.Move {
+			err = fsys.Allow(r.ctx, r.from, it.src)
+		}
+		if err != nil {
+			return stopped(err)
+		}
+	}
+	return nil
+}
+
+// stopped ends a job as the person wants it where err is a no to a question.
+func stopped(err error) error {
+	if errors.Is(err, fsys.ErrDeclined) {
+		return errors.Join(jobs.ErrStopped, err)
+	}
+	return err
 }
 
 // checkPlace compares places on one host with all links followed.

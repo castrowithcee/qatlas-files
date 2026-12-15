@@ -30,7 +30,10 @@ func (p Prompt) choices(spec *kit.DialogSpec, no kit.Answer) {
 			spec.Danger = c.Action
 		}
 	}
-	spec.Answers = append(spec.Answers, kit.Answer{Action: ActForAll, Label: textOnlyThis}, no)
+	if !p.Single {
+		spec.Answers = append(spec.Answers, kit.Answer{Action: ActForAll, Label: textOnlyThis})
+	}
+	spec.Answers = append(spec.Answers, no)
 }
 
 func (p Prompt) offers(id kit.ActionID) bool {
@@ -39,7 +42,7 @@ func (p Prompt) offers(id kit.ActionID) bool {
 
 // turnAll switches between an answer for this question and one for all of its kind.
 func (a *ask) turnAll(s *Shell) {
-	if len(a.prompt.Choices) == 0 {
+	if len(a.prompt.Choices) == 0 || a.prompt.Single {
 		return
 	}
 	a.all = !a.all
