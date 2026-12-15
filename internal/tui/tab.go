@@ -36,6 +36,8 @@ type Info struct {
 	Title  string
 	// Changed marks unsaved changes. Such a tab never closes without a question.
 	Changed bool
+	// Marks stand in the header beside the host while the tab is active.
+	Marks []kit.StatusMark
 }
 
 // Room is the part of the screen a tab draws in.

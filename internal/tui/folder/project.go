@@ -1,0 +1,220 @@
+package folder
+
+import (
+	"context"
+	"errors"
+	"path"
+	"strconv"
+	"strings"
+	"time"
+
+	tea "charm.land/bubbletea/v2"
+
+	kit "github.com/castrowithcee/qatlas-kit/tui"
+
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/git"
+	"github.com/castrowithcee/qatlas-files/internal/projects"
+	"github.com/castrowithcee/qatlas-files/internal/tui"
+)
+
+const (
+	actPin   kit.ActionID = "folder.pin"
+	actUnpin kit.ActionID = "folder.unpin"
+
+	// scanTime bounds the search for the repositories of a project. After it the prompt comes without them.
+	scanTime = 20 * time.Second
+
+	fieldProject kit.FieldID = "project"
+	fieldRoot    kit.FieldID = "root"
+	// fieldRepo is followed by the number of the repository.
+	fieldRepo = "repo"
+)
+
+// around is what surrounds the folder of a pane: its project and the state git gives its entries.
+type around struct {
+	project projects.Found
+	found   bool
+	status  git.Status
+	// err is why a working tree has no state.
+	err error
+}
+
+// looked is the answer to pane.look.
+type looked struct {
+	pane *pane
+	read int
+	around
+}
+
+// look asks for what surrounds dir. The list is usable meanwhile.
+func look(ctx context.Context, files fsys.FS, dir string, answer looked) tea.Cmd {
+	return func() tea.Msg {
+		answer.project, answer.found = projects.Find(ctx, files, dir)
+		if answer.project.Git {
+			answer.status, answer.err = git.Read(ctx, files, answer.project.Root, dir)
+		}
+		return answer
+	}
+}
+
+// surround takes what look found. The entries that are listed already get their marks with the last part.
+func (p *pane) surround(msg looked) tea.Cmd {
+	if msg.read != p.reads || !p.looking {
+		return nil
+	}
+	p.looking, p.around, p.unmarked = false, msg.around, len(p.infos) > 0
+	if p.listed {
+		p.finish()
+	}
+	if p.tab.shell.Active() != tui.Tab(p.tab) {
+		return nil
+	}
+	if !p.reportGit() {
+		p.suggest()
+	}
+	return nil
+}
+
+// reportGit says once for each working tree why it shows no state.
+func (p *pane) reportGit() bool {
+	if p.around.err == nil || errors.Is(p.around.err, git.ErrOutside) || errors.Is(p.around.err, context.Canceled) {
+		return false
+	}
+	text, about := p.tab.text(textGitFailed, p.around.err.Error()), p.around.project.Root
+	if errors.Is(p.around.err, git.ErrMissing) {
+		text, about = p.tab.text(textGitMissing, p.tab.shell.HostName(p.at.host)), ""
+	}
+	place := fsys.Location{Host: p.at.host, Path: about}
+	if p.tab.told[place] {
+		return false
+	}
+	p.tab.told[place] = true
+	p.tab.shell.Notify(kit.MessageWarning, text)
+	return true
+}
+
+func (p *pane) suggest() {
+	if !p.around.found {
+		return
+	}
+	root := p.place(p.around.project.Root)
+	if yes, err := p.tab.opts.Projects.Suggest(root); err == nil && yes {
+		p.tab.shell.Notify(kit.MessageStatus, p.tab.text(textSuggest, path.Base(root.Path)))
+	}
+}
+
+func (p *pane) place(dir string) projects.Place {
+	return projects.Place{Host: p.at.host, Home: p.me.home, Path: dir}
+}
+
+// gitState is the state of an entry and the sign and word for it.
+func (p *pane) gitState(name string) (kit.FileMark, kit.TextID) {
+	switch p.around.status.State(name) {
+	case git.Conflict:
+		return kit.FileMark{Sign: "!", Style: kit.StyleFail}, textGitConflict
+	case git.Changed:
+		return kit.FileMark{Sign: "M", Style: kit.StyleWarn}, textGitChanged
+	case git.New:
+		return kit.FileMark{Sign: "+", Style: kit.StyleOK}, textGitNew
+	case git.Ignored:
+		return kit.FileMark{Sign: "i", Style: kit.StyleHint}, textGitIgnored
+	}
+	return kit.FileMark{}, ""
+}
+
+// entry is info as the list shows it. What git says goes before a missing right to write, except for an ignored one.
+func (p *pane) entry(info fsys.Info) kit.FileEntry {
+	e := entry(info, p.me)
+	if mark, word := p.gitState(info.Name); word != "" && (word != textGitIgnored || e.Mark.Sign == "") {
+		e.Mark = mark
+	}
+	return e
+}
+
+// branch is the mark in the header for the working tree of the folder.
+func (p *pane) branch() []kit.StatusMark {
+	switch {
+	case p.around.status.Branch != "":
+		name := kit.Escape(p.around.status.Branch)
+		return []kit.StatusMark{{Text: "git: " + name, Short: []string{name}}}
+	case p.around.err != nil && !errors.Is(p.around.err, git.ErrOutside):
+		return []kit.StatusMark{{Kind: kit.StatusWarn, Text: p.tab.text(textNoGit)}}
+	}
+	return nil
+}
+
+// projectSeen brings what the prompt for a pin shows.
+type projectSeen struct {
+	pane  *pane
+	read  int
+	root  string
+	repos []string
+}
+
+// askPin looks for the repositories in the project of the shown folder and asks for its name. Without a project the
+// folder itself is meant.
+func (p *pane) askPin() tea.Cmd {
+	if p.browser == nil {
+		return nil
+	}
+	files, seen := p.files, projectSeen{pane: p, read: p.reads, root: p.at.dir}
+	return p.run(func() tea.Msg {
+		ctx, stop := context.WithTimeout(context.Background(), scanTime)
+		defer stop()
+		if found, ok := projects.Find(ctx, files, seen.root); ok {
+			seen.root = found.Root
+		}
+		seen.repos, _ = projects.Repos(ctx, files, seen.root)
+		return seen
+	})
+}
+
+func (p *pane) showPin(msg projectSeen) tea.Cmd {
+	if msg.read != p.reads {
+		return nil
+	}
+	at, title, yes, name := p.place(msg.root), textPinTitle, textPinYes, path.Base(msg.root)
+	if pinned, ok := p.tab.opts.Projects.At(at); ok {
+		title, yes, name = textRenameTitle, textRenameYes, projects.Name(pinned)
+	}
+	fields := []kit.FormField{
+		{ID: fieldProject, Kind: kit.FieldText, Label: textProjectName, Value: kit.FormValue{Text: name}},
+		{ID: fieldRoot, Kind: kit.FieldReadOnly, Label: textKindFolder, Value: kit.FormValue{Text: kit.Escape(msg.root)}},
+	}
+	for i, repo := range msg.repos {
+		rel := strings.TrimPrefix(strings.TrimPrefix(repo, msg.root), "/")
+		if rel == "" {
+			rel = "."
+		}
+		fields = append(fields, kit.FormField{ID: kit.FieldID(fieldRepo + strconv.Itoa(i)), Kind: kit.FieldReadOnly, Label: textRepo,
+			Value: kit.FormValue{Text: kit.Escape(rel)}})
+	}
+	return p.tab.shell.AskForm(tui.FormPrompt{Title: title, Yes: yes, Fields: fields, Done: func(values map[kit.FieldID]kit.FormValue) tea.Cmd {
+		if err := p.tab.opts.Projects.Pin(at, values[fieldProject].Text); err != nil {
+			p.tab.shell.Notify(kit.MessageError, err.Error())
+			return nil
+		}
+		p.tab.shell.Notify(kit.MessageResult, p.tab.text(textPinned, path.Base(at.Path)))
+		return nil
+	}})
+}
+
+// askUnpin asks before it removes the pin of the project around the shown folder.
+func (p *pane) askUnpin() tea.Cmd {
+	if p.browser == nil {
+		return nil
+	}
+	pinned, at, ok := p.tab.opts.Projects.Around(p.place(p.at.dir))
+	if !ok {
+		p.tab.shell.Notify(kit.MessageStatus, p.tab.text(textNotPinned))
+		return nil
+	}
+	return p.tab.shell.Confirm(tui.Prompt{Title: textUnpinTitle, Question: p.tab.text(textUnpin, projects.Name(pinned)),
+		Consequence: p.tab.text(textUnpinThen), Details: []string{at.Path}, Yes: textUnpinYes}, func() tea.Cmd {
+		if err := p.tab.opts.Projects.Unpin(at); err != nil {
+			p.tab.shell.Notify(kit.MessageError, err.Error())
+		}
+		return nil
+	})
+}

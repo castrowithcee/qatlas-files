@@ -1,0 +1,24 @@
+qfiles                                                                                   dieses Gerät: Ordner  git: main
+  [▤ data ×]  ▾                                                                                                         
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+           [ t Neuer Tab ] [╔═ Projekt anheften ═══════════════════════════════════════════╗ts ] [ b Zurück ] [ u Hoch ]
+  dieses Gerät / srv / data ║              ╔═════════════════════════════════════════════╗ ║                            
+        NAME ▲             G║ > Name       ║ data_                                       ║ ║                            
+        ────────────────────║              ╚═════════════════════════════════════════════╝ ║                            
+> [ ] i archive/            ║              ╭─────────────────────────────────────────────╮ ║rt                          
+  [ ] M app.conf         1.3║   Ordner     │ /srv/data                                   │ ║-17 09:30:00                
+  [ ] ! backup.sh          2║              ╰─────────────────────────────────────────────╯ ║-x                          
+  [ ] r locked.txt          ║              ╭─────────────────────────────────────────────╮ ║                            
+  [ ] + report 2026.csv  2.0║   Repository │ .                                           │ ║                            
+                            ║              ╰─────────────────────────────────────────────╯ ║                            
+                            ║              ╭─────────────────────────────────────────────╮ ║                            
+                            ║   Repository │ archive                                     │ ║                            
+                            ║              ╰─────────────────────────────────────────────╯ ║                            
+                            ║                                                              ║                            
+                            ║ [ F2 Anheften ]  [ esc Abbrechen ]                           ║                            
+                            ║                                                              ║                            
+                            ║ F2 Speichern       tab Nächstes Feld  shift+tab Voriges Feld ║                            
+  0 ausgewählt · Bereich · A╚══════════════════════════════════════════════════════════════╝                            
+  ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten│                                                
+  rwxr-xr-x user:user  Git: ignoriert                                  │                                                
+enter Auswählen  space Umschalten  / Suchen  esc Zurück  : Befehle  k Aktionen  ? Hilfe  q Beenden  ctrl+] Tab schließen

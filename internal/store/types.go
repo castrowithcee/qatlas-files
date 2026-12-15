@@ -63,6 +63,8 @@ type Config struct {
 	Editor string `yaml:"editor"`
 	// CloneDir is the folder new clones go to.
 	CloneDir string `yaml:"clone_dir"`
+	// SuggestProjects says once for each project qfiles finds that it can be pinned.
+	SuggestProjects bool `yaml:"suggest_projects"`
 	// VaultMinutes is how long the vault stays open without use; 0 is until qfiles ends.
 	VaultMinutes int `yaml:"vault_lock_minutes"`
 }
@@ -225,7 +227,9 @@ func CheckVaultMinutes(n int) error {
 
 var (
 	configFormat = format[Config]{
-		defaults: func() Config { return Config{Sudo: Minutes(5), CloneDir: "~/repos", VaultMinutes: 15} },
+		defaults: func() Config {
+			return Config{Sudo: Minutes(5), CloneDir: "~/repos", SuggestProjects: true, VaultMinutes: 15}
+		},
 		check: func(c Config) error {
 			if !c.Sudo.Valid() {
 				return errors.New("sudo_duration is no valid duration")

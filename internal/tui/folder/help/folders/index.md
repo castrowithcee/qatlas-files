@@ -1,7 +1,7 @@
 ---
 title: Folders
 order: 2
-keywords: [files, columns, sort, select, preview, host, path]
+keywords: [git, project, branch, pin, files, columns, sort, select, preview, host, path]
 screens: [folder]
 ---
 # Moving around
@@ -18,6 +18,13 @@ screens: [folder]
 - {folder.hidden} shows hidden entries and {folder.columns} chooses the columns. qfiles keeps all of this for the next start.
 - An `r` before a name marks an entry that its permissions keep you from changing.
 - A `⧵` in a name stands for a backslash.
+
+# Projects and Git
+
+- In a Git repository the header names the branch, and a sign before a name shows its state: `M` changed, `+` new, `!` in conflict, `i` ignored. A folder shows the strongest state of what lies in it.
+- {reload} asks Git again. qfiles uses the `git` of the host, writes nothing and runs no code from the repository, so files that a text filter such as Git LFS converts may show as changed.
+- {folder.pin} pins the project of the folder under a name, or renames it, and lists the repositories in it. {folder.unpin} removes the pin and leaves the files alone.
+- qfiles offers once to pin a project it finds. {settings} switches that off.
 
 # Selecting
 
