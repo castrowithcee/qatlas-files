@@ -27,7 +27,7 @@ type repoChanged struct{ host, root string }
 // changedLines are the places of the lines that differ in the row at, or in its whole hunk where the row is the head of
 // one.
 func (c *compare) changedLines(at int) [][2]int {
-	if at < 0 || at >= len(c.rows) || c.rows[at].hunk < 0 {
+	if c.shown.commit != "" || at < 0 || at >= len(c.rows) || c.rows[at].hunk < 0 {
 		return nil
 	}
 	if len(c.rows[at].cells) == 0 {
@@ -89,6 +89,8 @@ func (c *compare) canMove(staged bool) kit.TextID {
 	switch {
 	case c.moving:
 		return textBusy
+	case c.shown.commit != "":
+		return textInHistory
 	case !c.known || c.err != nil || c.shown.staged != staged || len(d.Hunks) == 0 && !d.Binary:
 		if staged {
 			return textNothingStaged
