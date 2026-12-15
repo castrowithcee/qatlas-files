@@ -36,9 +36,12 @@ type master struct {
 
 // startMaster starts ssh in a session of its own, so it has no terminal to ask at. The socket appears once the login
 // has succeeded.
-func startMaster(program, host, socket string, set Settings, env []string) (*master, error) {
+func startMaster(program, host, socket string, set Settings, keys *agentSocket, env []string) (*master, error) {
 	args := append([]string{"-c", guard, "sh", program, "-N", "-T", "-x",
 		"-S", strings.ReplaceAll(socket, "%", "%%"), "-o", "ControlMaster=yes", "-o", "ControlPersist=no"}, set.options()...)
+	if keys != nil {
+		args, env = append(args, keys.options...), withAgent(env, keys.env)
+	}
 	m := &master{host: host, socket: socket, agent: set.agent, ended: make(chan struct{})}
 	m.cmd = exec.Command("/bin/sh", append(args, destination(host)...)...)
 	m.cmd.Env = env

@@ -41,11 +41,11 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
-      - name: Install just
+      - name: Install just and the shells of the tests
         run: |
           case "$RUNNER_OS" in
-            Linux) sudo apt-get update -q && sudo apt-get install -y -q just ;;
-            macOS) brew install just ;;
+            Linux) sudo apt-get update -q && sudo apt-get install -y -q just zsh fish ;;
+            macOS) brew install just fish ;;
           esac
       - name: Dependencies
         run: go mod download

@@ -13,6 +13,10 @@ func All() []helptopics.Topic {
 		Name:  "files",
 		Short: "Where qfiles keeps its settings, favorites and projects",
 		Text:  files,
+	}, {
+		Name:  "shell",
+		Short: "How your shell goes to the last folder when qfiles ends",
+		Text:  shell,
 	}}
 }
 
@@ -61,3 +65,15 @@ Example for favorites.yaml:
       path: /etc/nginx
       kind: folder
       tags: [web]`
+
+const shell = `A program cannot change the folder of the shell that started it. With a small
+function your shell goes to the local folder that was open last when you quit
+qfiles.
+
+Add the line for your shell to its configuration:
+- bash, in ~/.bashrc: eval "$(qfiles shell-init bash)"
+- zsh, in ~/.zshrc: eval "$(qfiles shell-init zsh)"
+- fish, in ~/.config/fish/config.fish: qfiles shell-init fish | source
+
+Open a new shell and start qfiles as before. Quit with Q instead of q to stay
+in the folder you came from.`

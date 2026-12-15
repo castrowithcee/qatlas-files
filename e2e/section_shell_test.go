@@ -1,0 +1,63 @@
+package e2e
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+// sectionShell opens a shell in the shown folder, comes back to the list, and lets the calling shell follow at the end.
+func sectionShell(t *testing.T, s *scenario) {
+	c := newClient(t, nil)
+	// bash drops a PS1 it inherits, so the shell gets its prompt from a file.
+	writeFile(t, filepath.Join(c.home, "shrc"), "PS1='ready> '\n", 0o600)
+	c.env = append(c.env, "ENV="+filepath.Join(c.home, "shrc"))
+	for _, dir := range []string{"bin", "work", "work/inner"} {
+		if err := os.MkdirAll(filepath.Join(c.home, dir), 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Symlink(s.qfiles, filepath.Join(c.home, "bin", "qfiles")); err != nil {
+		t.Fatal(err)
+	}
+	term := c.start(t, "/bin/bash", "-c", `eval "$(qfiles shell-init bash)"; qfiles "$HOME/work"; echo "left in ${PWD#"$HOME"}."`)
+	term.waitFor("inner")
+	term.send("$")
+	// What is typed before the shell reads is lost.
+	term.waitFor("ready> ")
+	term.send("echo shell in ${PWD#\"$HOME\"}.; mkdir made-there; exit\r")
+	term.waitFor("shell in /work.")
+	term.waitFor("made-there/")
+	term.send("\x1b[H\r") // the first folder, inner
+	term.waitFor("This folder is empty.")
+	term.send("q")
+	term.waitFor("left in /work/inner.")
+	term.exit(0)
+}
+
+// sectionShellHosts opens a shell on every host in the shown folder, over the connection of the tab, and runs a command
+// on an entry there.
+func sectionShellHosts(t *testing.T, s *scenario) {
+	for _, h := range s.hosts.all {
+		t.Run(h.name, func(t *testing.T) {
+			c := newClient(t, s.hosts)
+			work := "/home/" + userPassword + "/it's a shell"
+			h.run(t, "mkdir", "-p", work+"/inner")
+			t.Cleanup(func() { h.run(t, "rm", "-r", work) })
+			term := c.start(t, s.qfiles, h.name+":"+work)
+			term.waitFor("inner")
+			term.send("$")
+			term.waitFor(userPassword + "@" + h.name)
+			term.send("echo shell on $(hostname) in ${PWD#\"$HOME\"}.; mkdir made-there; exit\r")
+			term.waitFor("shell on " + h.name + " in /it's a shell.")
+			term.waitFor("made-there/")
+			term.send("!")
+			term.waitFor("Run a command")
+			term.send("echo $(hostname) has {}\r")
+			term.waitFor(h.name + " has " + work + "/")
+			term.waitFor("Ended with code 0.")
+			term.send("q")
+			term.exit(0)
+		})
+	}
+}

@@ -1,6 +1,8 @@
 package vault
 
 import (
+	"maps"
+
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
@@ -71,7 +73,10 @@ const (
 var kindNames = map[vault.Kind]kit.TextID{vault.SSHKey: textKindKeys, vault.UnsavedChange: textKindChanges}
 
 func texts() i18n.Catalogs[kit.TextID] {
-	return i18n.Catalogs[kit.TextID]{i18n.English: english(), i18n.German: german()}
+	out := i18n.Catalogs[kit.TextID]{i18n.English: english(), i18n.German: german()}
+	maps.Copy(out[i18n.English], keysEnglish())
+	maps.Copy(out[i18n.German], keysGerman())
+	return out
 }
 
 func english() map[kit.TextID]string {
