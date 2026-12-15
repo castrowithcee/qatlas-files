@@ -16,6 +16,8 @@ import (
 
 const pass = "correct horse"
 
+var origin = document.Origin{Exists: true, BOM: true, Sum: "sum of the file"}
+
 func must(t *testing.T, err error) {
 	t.Helper()
 	if err != nil {
@@ -45,7 +47,7 @@ func kill(t *testing.T, s *Store) {
 
 func keep(t *testing.T, s *Slot, c Change, text string) {
 	t.Helper()
-	must(t, s.Keep(s.Next(), c, text))
+	must(t, s.Keep(s.Next(), c, Content{Text: []byte(text), Origin: origin}))
 }
 
 func left(t *testing.T, s *Store, want int) []Change {
@@ -72,7 +74,7 @@ func assertNowhere(t *testing.T, dir, text string) {
 			t.Errorf("%s has the mode %v", at, info.Mode())
 		}
 		data, err := os.ReadFile(at)
-		if bytes.Contains(data, []byte(text)) || bytes.Contains(data, []byte(`"text"`)) {
+		if bytes.Contains(data, []byte(text)) || bytes.Contains(data, []byte(`"text"`)) || bytes.Contains(data, []byte(origin.Sum)) {
 			t.Errorf("%s holds the text", at)
 		}
 		return err
@@ -83,21 +85,20 @@ func TestChangeOfKilledProgram(t *testing.T) {
 	dir := t.TempDir()
 	one, other := start(t, dir), start(t, dir)
 	const text = "\xef\xbb\xbf\r\nodd \xff bytes\x00"
-	origin := document.Origin{Exists: true, BOM: true, Sum: "12"}
 	slot := one.Slot("a")
 	keep(t, slot, Change{Host: "web1", Path: "/a"}, "before")
-	keep(t, slot, Change{Host: "web1", Path: "/a", Origin: origin}, text)
+	keep(t, slot, Change{Host: "web1", Path: "/a"}, text)
 	must(t, os.WriteFile(filepath.Join(one.dir, one.name+".1"+halfEnding), []byte("half"), 0o600))
 	// While its qfiles runs, the change belongs to that alone.
 	left(t, other, 0)
 	left(t, one, 0)
 	kill(t, one)
 	c := left(t, other, 1)[0]
-	if c.Host != "web1" || c.Path != "/a" || c.Origin != origin || c.Protected || time.Since(c.Kept) > time.Minute {
+	if c.Host != "web1" || c.Path != "/a" || c.Protected || time.Since(c.Kept) > time.Minute {
 		t.Errorf("got %+v", c)
 	}
-	if got, err := other.Text(c); err != nil || got != text {
-		t.Errorf("got %q, %v", got, err)
+	if got, err := other.Content(c); err != nil || string(got.Text) != text || got.Origin != origin {
+		t.Errorf("got %q, %v", got.Text, err)
 	}
 	must(t, other.Drop(c))
 	must(t, other.Drop(c))
@@ -118,7 +119,7 @@ func TestOrderlyEnd(t *testing.T) {
 	if c := left(t, start(t, dir), 1)[0]; c.Path != "/kept" {
 		t.Errorf("got %+v", c)
 	}
-	if err := given.Keep(given.Next(), Change{Path: "/given"}, "x"); !errors.Is(err, os.ErrClosed) {
+	if err := given.Keep(given.Next(), Change{Path: "/given"}, Content{}); !errors.Is(err, os.ErrClosed) {
 		t.Errorf("after the end: %v", err)
 	}
 }
@@ -132,7 +133,7 @@ func TestLateKeep(t *testing.T) {
 	late, drop := slot.Next(), slot.Next()
 	slot.Drop(drop)
 	s.work.Wait()
-	must(t, slot.Keep(late, Change{Path: "/a"}, "2"))
+	must(t, slot.Keep(late, Change{Path: "/a"}, Content{}))
 	kill(t, s)
 	left(t, start(t, dir), 0)
 }
@@ -144,7 +145,7 @@ func TestProtectedTextIsOnlyInTheVault(t *testing.T) {
 		s := start(t, dir)
 		c := Change{Path: "/etc/secret", Protected: true}
 		slot := s.Slot("a")
-		if err := slot.Keep(slot.Next(), c, secret); !errors.Is(err, vault.ErrAbsent) || s.Vault() {
+		if err := slot.Keep(slot.Next(), c, Content{Text: []byte(secret)}); !errors.Is(err, vault.ErrAbsent) || s.Vault() {
 			t.Fatalf("without a vault: %v", err)
 		}
 		_, err := s.vault.Create(pass)
@@ -161,12 +162,12 @@ func TestProtectedTextIsOnlyInTheVault(t *testing.T) {
 
 		next := start(t, dir)
 		c = left(t, next, 1)[0]
-		if _, err := next.Text(c); !errors.Is(err, vault.ErrLocked) || !c.Protected {
+		if _, err := next.Content(c); !errors.Is(err, vault.ErrLocked) || !c.Protected {
 			t.Errorf("locked: %v, %+v", err, c)
 		}
 		must(t, next.vault.Unlock(pass))
-		if got, err := next.Text(c); err != nil || got != secret {
-			t.Errorf("got %q, %v", got, err)
+		if got, err := next.Content(c); err != nil || string(got.Text) != secret || got.Origin != origin {
+			t.Errorf("got %q, %v", got.Text, err)
 		}
 		// Discarding works while the vault is locked.
 		next.vault.Lock()
@@ -177,6 +178,29 @@ func TestProtectedTextIsOnlyInTheVault(t *testing.T) {
 			t.Errorf("the vault still holds %+v, %v", entries, err)
 		}
 	}
+}
+
+// TestProtectionThatFails keeps what was there until the new version is.
+func TestProtectionThatFails(t *testing.T) {
+	dir := t.TempDir()
+	s := start(t, dir)
+	slot := s.Slot("a")
+	keep(t, slot, Change{Path: "/a"}, "before")
+	if err := slot.Keep(slot.Next(), Change{Path: "/a", Protected: true}, Content{Text: []byte("after")}); !errors.Is(err, vault.ErrAbsent) {
+		t.Fatalf("without a vault: %v", err)
+	}
+	if got, err := s.Content(Change{ID: slot.id}); err != nil || string(got.Text) != "before" {
+		t.Errorf("got %q, %v", got.Text, err)
+	}
+	_, err := s.vault.Create(pass)
+	must(t, err)
+	keep(t, slot, Change{Path: "/a", Protected: true}, "secret")
+	keep(t, slot, Change{Path: "/a"}, "public")
+	if entries, err := s.vault.List(); err != nil || len(entries) != 0 {
+		t.Errorf("the vault still holds %+v, %v", entries, err)
+	}
+	kill(t, s)
+	left(t, start(t, dir), 1)
 }
 
 // TestUnknownFilesStay leaves alone what another version or a person has put there.

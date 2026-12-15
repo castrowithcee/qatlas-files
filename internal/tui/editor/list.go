@@ -152,7 +152,11 @@ func (l *list) read(c recovery.Change, work func(left) error, then func(left) te
 				return
 			}
 		}
-		if out.text, err = l.opts.Unsaved.Text(c); err == nil && work != nil {
+		var content recovery.Content
+		if content, err = l.opts.Unsaved.Content(c); err != nil {
+			return
+		}
+		if out.origin, out.text = content.Origin, string(content.Text); work != nil {
 			err = work(out)
 		}
 	}, func() tea.Cmd {

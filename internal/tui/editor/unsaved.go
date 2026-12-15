@@ -38,7 +38,8 @@ type unsaved struct {
 // left is a change of an earlier start with its text.
 type left struct {
 	recovery.Change
-	text string
+	origin document.Origin
+	text   string
 }
 
 type (
@@ -103,10 +104,11 @@ func (t *Tab) homeless() bool { return t.protected && !t.opts.Unsaved.Vault() }
 // writing returns the work to keep the text as it is now.
 func (t *Tab) writing() func() kept {
 	text, _ := t.text.Snapshot()
-	change := recovery.Change{Host: t.at.Host, Path: t.at.Path, Protected: t.protected, Origin: t.doc.Origin()}
+	change := recovery.Change{Host: t.at.Host, Path: t.at.Path, Protected: t.protected}
+	content := recovery.Content{Origin: t.doc.Origin(), Text: []byte(text)}
 	slot, n, adopted, store := t.slot, t.slot.Next(), t.adopted, t.opts.Unsaved
 	return func() kept {
-		if err := slot.Keep(n, change, text); err != nil {
+		if err := slot.Keep(n, change, content); err != nil {
 			return kept{err: err}
 		}
 		if adopted == nil {
@@ -183,7 +185,7 @@ func (t *Tab) restorePending() {
 		return
 	}
 	t.waiting, t.adopted = nil, &l.Change
-	if t.doc.Exists && l.text == t.doc.Text && l.Origin.BOM == t.doc.BOM {
+	if t.doc.Exists && l.text == t.doc.Text && l.origin.BOM == t.doc.BOM {
 		// It was saved right before the end. The next keep gives the change up.
 		t.shell.Notify(kit.MessageStatus, t.say(textSavedAlready, kit.Escape(path.Base(t.at.Path))))
 		return
@@ -195,7 +197,7 @@ func (t *Tab) restorePending() {
 	}
 	// No text has the revision 0, so this one counts as unsaved.
 	t.text.MarkSaved(0)
-	t.doc, t.protected, t.dirty = t.doc.From(l.Origin), t.protected || l.Protected, true
+	t.doc, t.protected, t.dirty = t.doc.From(l.origin), t.protected || l.Protected, true
 	t.shell.Notify(kit.MessageStatus, t.say(textRestored))
 }
 

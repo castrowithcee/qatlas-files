@@ -41,15 +41,23 @@ type Change struct {
 	Kept time.Time `json:"kept"`
 	// Protected says that the text is in the vault.
 	Protected bool `json:"protected"`
-	// Origin is the state of the file the text was made from.
-	Origin document.Origin `json:"origin"`
 }
 
-// file is a Change as the disk holds it. Bytes keep a text that is no valid UTF-8.
+// Content is what a Change holds.
+type Content struct {
+	// Origin is the state of the file the text was made from. Its sum could confirm a guess at a short content, so
+	// that of a protected file goes into the vault as well.
+	Origin document.Origin `json:"origin"`
+	// Text may be no valid UTF-8.
+	Text []byte `json:"text"`
+}
+
+// file is a Change as the disk holds it.
 type file struct {
 	Format int `json:"format"`
 	Change
-	Text []byte `json:"text,omitempty"`
+	// Content is nil for a protected one.
+	Content *Content `json:"content,omitempty"`
 }
 
 // Store holds the changes of all qfiles on this device. It is safe for concurrent use.
@@ -206,14 +214,24 @@ func (s *Store) read(id string) (file, error) {
 	return f, nil
 }
 
-// Text reads the text of c. For a protected one the vault has to be open.
-func (s *Store) Text(c Change) (string, error) {
+// Content reads what c holds. For a protected one the vault has to be open.
+func (s *Store) Content(c Change) (Content, error) {
+	var out Content
 	if c.Protected {
 		e, err := s.vault.Get(c.ID)
-		return string(e.Data), err
+		if err != nil {
+			return out, err
+		}
+		return out, json.Unmarshal(e.Data, &out)
 	}
 	f, err := s.read(c.ID)
-	return string(f.Text), err
+	if err == nil && f.Content == nil {
+		err = fmt.Errorf("%s holds no text", s.at(c.ID))
+	}
+	if err != nil {
+		return out, err
+	}
+	return *f.Content, nil
 }
 
 // Drop gives c up for good.
@@ -233,8 +251,8 @@ func (s *Store) Drop(c Change) error {
 // DropSoon is Drop without a wait for its end, see Close. What fails stays in the list.
 func (s *Store) DropSoon(c Change) { s.work.Go(func() { _ = s.Drop(c) }) }
 
-// keep writes c with its text.
-func (s *Store) keep(c Change, text string) error {
+// keep writes c with its content in place of what has its ID.
+func (s *Store) keep(c Change, content Content) error {
 	if err := s.hold(); err != nil {
 		return err
 	}
@@ -244,11 +262,15 @@ func (s *Store) keep(c Change, text string) error {
 		if c.Host != "" {
 			name = c.Host + ":" + name
 		}
-		if _, err := s.vault.Put(vault.Entry{ID: c.ID, Kind: vault.UnsavedChange, Name: name, Data: []byte(text)}); err != nil {
+		data, err := json.Marshal(content)
+		if err != nil {
+			return err
+		}
+		if _, err := s.vault.Put(vault.Entry{ID: c.ID, Kind: vault.UnsavedChange, Name: name, Data: data}); err != nil {
 			return err
 		}
 	} else {
-		f.Text = []byte(text)
+		f.Content = &content
 	}
 	data, err := json.Marshal(f)
 	if err != nil {

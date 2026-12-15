@@ -36,24 +36,23 @@ func (s *Slot) turn(n int) (release func(), latest bool) {
 	return s.mu.Unlock, true
 }
 
-// Keep writes text for c, whose ID and time it sets. What was protected once stays in the vault alone.
-func (s *Slot) Keep(n int, c Change, text string) error {
+// Keep writes c, whose ID and time it sets. What was kept before goes only once that has worked.
+func (s *Slot) Keep(n int, c Change, content Content) error {
 	release, latest := s.turn(n)
 	defer release()
 	if !latest {
 		return nil
 	}
 	c.ID, c.Kept = s.id, time.Now().UTC()
-	if s.kept != nil && s.kept.Protected != c.Protected {
-		if err := s.store.Drop(*s.kept); err != nil {
-			return err
-		}
-		s.kept = nil
-	}
-	if err := s.store.keep(c, text); err != nil {
+	if err := s.store.keep(c, content); err != nil {
 		return err
 	}
+	was := s.kept
 	s.kept = &c
+	// The file was replaced, but not an entry of the vault.
+	if was != nil && was.Protected && !c.Protected {
+		return s.store.vault.Discard(c.ID)
+	}
 	return nil
 }
 
