@@ -31,8 +31,8 @@ func deleteActions(journal *fileops.Journal) []tui.Action {
 	return []tui.Action{
 		{Action: del, Command: "delete", Does: kit.CommandDo, Priority: 3, Run: func(t tui.Tab) tea.Cmd { return t.(*Tab).delete() },
 			Ready: func(t tui.Tab) kit.TextID {
-				if len(t.(*Tab).here().chosen()) == 0 {
-					return textNoEntry
+				if p := t.(*Tab).here(); len(p.chosen()) == 0 {
+					return p.unmarkedText(textNoEntry)
 				}
 				return ""
 			}},

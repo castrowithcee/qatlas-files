@@ -108,7 +108,7 @@ func actions() []tui.Action {
 	view := add(actView, "W", "view file", textView, textExplainView, (*Tab).viewFile)
 	view.Ready = func(t tui.Tab) kit.TextID {
 		if _, ok := t.(*Tab).File(); !ok {
-			return textNoFile
+			return t.(*Tab).here().unmarkedText(textNoFile)
 		}
 		return ""
 	}

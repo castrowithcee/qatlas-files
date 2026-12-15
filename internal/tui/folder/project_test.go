@@ -119,8 +119,9 @@ func TestListIsUsableWhileGitWorks(t *testing.T) {
 	s.Has("> [x]   app.conf")
 	s.Lacks("so far", "git: main")
 	s.Press("R")
-	s.WaitFor("report 2026.csv")
-	<-asked
+	for len(asked) == 0 {
+		s.Drain() // the list shows all the time, so nothing on the screen tells
+	}
 	s.Press("/")
 	s.Type("conf")
 	s.Press("enter")

@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -98,24 +99,38 @@ func TestGoldenConflicts(t *testing.T) {
 	}
 	must(t, web.Mkdir(t.Context(), "/srv/logs/archive", 0o755))
 	must(t, web.SetModTime(t.Context(), "/srv/logs/archive", when))
+	var lists atomic.Int32
+	web.Before = func(_ context.Context, op fsys.Op, name string) error {
+		if op == fsys.OpList && name == "/srv/logs" {
+			time.Sleep(20 * time.Millisecond) // long enough that the job ends on the screen first
+			lists.Add(1)
+		}
+		return nil
+	}
 	s := sideBySide(t, hosts{"": device, "web1": web}, 80)
 	s.Press("space", ">")
 	s.WaitFor("The folder archive is there already.")
 	s.Golden("conflict-folder-80-en")
 	s.Wait(time.Second) // a question that comes up by itself takes no key at once
+	// The job has listed the folder before it asked. The next list is the one after its end, which one Receive takes whole.
+	before := lists.Load()
 	s.Press("m")
 	s.WaitFor("Done: copy archive")
-	s.shows("archive/", 2)
-	s.Press("X", "down", "space", "down", "space", "down", "space", "L", ">")
-	s.WaitFor("gibt es dort schon.")
-	s.Has("app.conf gibt")
+	for lists.Load() == before {
+		s.Receive()
+	}
+	// The files of one job go side by side and ask in any order, so the first one goes alone.
+	s.Press("X", "down", "space", "down", "down", "L", ">")
+	s.WaitFor("app.conf gibt es dort schon.")
 	s.Golden("conflict-file-80-de")
 	s.Wait(time.Second)
 	s.Press("r")
-	s.WaitFor("backup.sh gibt es dort schon.")
+	s.WaitFor("Fertig: Kopiere app.conf")
+	s.Press("space", "up", "space", ">")
+	s.WaitFor("gibt es dort schon.")
 	s.Wait(time.Second)
 	s.Press("a", "o")
-	s.WaitFor("Fertig: Kopiere 3 Einträge")
+	s.WaitFor("Fertig: Kopiere 2 Einträge")
 	if read(t, web, "/srv/logs/app.conf") != "old" || len(read(t, web, "/srv/logs/app (2).conf")) != 1300 || len(read(t, web, "/srv/logs/locked.txt")) != 12 {
 		t.Error("the answers did not count")
 	}

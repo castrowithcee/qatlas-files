@@ -48,8 +48,9 @@ func changeActions() []tui.Action {
 		return ""
 	}
 	marked := func(t tui.Tab) kit.TextID {
-		if _, _, ok := t.(*Tab).here().marked(); !ok {
-			return textNoEntry
+		p := t.(*Tab).here()
+		if _, _, ok := p.marked(); !ok {
+			return p.unmarkedText(textNoEntry)
 		}
 		return ""
 	}
@@ -233,7 +234,7 @@ func (t *Tab) refresh(msg changed) tea.Cmd {
 		if p.browser == nil || p.at.host != msg.host || p.at.dir != msg.dir {
 			continue
 		}
-		mark := p.spot().mark
+		mark := ""
 		if msg.err == nil && i == t.active {
 			mark = path.Base(msg.at)
 			if strings.HasPrefix(mark, ".") && !p.browser.ShowsHidden() {
@@ -244,7 +245,7 @@ func (t *Tab) refresh(msg changed) tea.Cmd {
 				continue
 			}
 		}
-		cmds = append(cmds, p.show(p.at.dir, mark))
+		cmds = append(cmds, p.reload(mark))
 	}
 	if msg.err != nil {
 		t.shell.Notify(kit.MessageError, t.changeReason(msg.err))

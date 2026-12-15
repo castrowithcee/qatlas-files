@@ -46,8 +46,8 @@ type held struct {
 // transferActions are what copies and moves entries.
 func transferActions() []tui.Action {
 	chosen := func(t tui.Tab) kit.TextID {
-		if len(t.(*Tab).here().chosen()) == 0 {
-			return textNoEntry
+		if p := t.(*Tab).here(); len(p.chosen()) == 0 {
+			return p.unmarkedText(textNoEntry)
 		}
 		return ""
 	}
@@ -175,7 +175,7 @@ func (t *Tab) reread(changed tui.FoldersChanged) tea.Cmd {
 	var cmds []tea.Cmd
 	for _, p := range t.panes {
 		if p.browser != nil && changed.Has(p.at.location()) {
-			cmds = append(cmds, p.show(p.at.dir, p.spot().mark))
+			cmds = append(cmds, p.reload(""))
 		}
 	}
 	return tea.Batch(cmds...)

@@ -3,6 +3,7 @@ package folder
 import (
 	"path"
 	"reflect"
+	"strings"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -208,7 +209,8 @@ func (t *Tab) key(msg tea.KeyPressMsg) tea.Cmd {
 			return nil
 		}
 	}
-	return t.here().do(func(b *kit.FileBrowser) (kit.FileResult, bool) { return b.Update(msg) })
+	p := t.here()
+	return p.do(p.keyed(msg), func(b *kit.FileBrowser) (kit.FileResult, bool) { return b.Update(msg) })
 }
 
 // own runs what the tab does before the list: back ends what still loads, and tab goes to the other folder.
@@ -251,14 +253,22 @@ func (t *Tab) mouse(r kit.MouseResult) tea.Cmd {
 	if !ok || i >= len(t.panes) {
 		return nil
 	}
+	p, id := t.panes[i], r.Action
 	if r.WheelSteps != 0 {
-		if b := t.panes[i].browser; b != nil {
+		return p.do(tui.ActDown, func(b *kit.FileBrowser) (kit.FileResult, bool) {
 			b.Wheel(r.WheelSteps)
+			return kit.FileResult{}, true
+		})
+	}
+	// The list names an entry by its quoted name. A click on one marks it as the keys do.
+	if strings.HasSuffix(r.Item, `"`) {
+		id = tui.ActDown
+		if p.browser != nil && p.lost != "" {
+			p.browser.SetFocused(false)
 		}
-		return nil
 	}
 	// The list still knows here whether it had the focus: without it, a click on the marked entry only takes it.
-	cmd := t.panes[i].do(func(b *kit.FileBrowser) (kit.FileResult, bool) { return b.Click(r) })
+	cmd := p.do(id, func(b *kit.FileBrowser) (kit.FileResult, bool) { return b.Click(r) })
 	t.active = i
 	return cmd
 }

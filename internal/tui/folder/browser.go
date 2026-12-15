@@ -44,14 +44,9 @@ func (p *pane) translate() tea.Cmd {
 	if !p.whole {
 		return p.show(spot.dir, spot.mark)
 	}
+	p.target = ""
 	p.load = loadMarked(p.browser, spot.dir, spot.mark)
-	entries := make([]kit.FileEntry, 0, len(p.infos))
-	for _, info := range p.infos {
-		entries = append(entries, p.entry(info))
-	}
-	if _, err := p.browser.SetEntries(p.load, entries); err != nil {
-		p.tab.shell.Notify(kit.MessageError, err.Error())
-	}
+	p.fill(spot.mark)
 	return nil
 }
 

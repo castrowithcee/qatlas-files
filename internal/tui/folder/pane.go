@@ -52,7 +52,19 @@ type pane struct {
 	// visited is the folder Visit heard of last.
 	visited fsys.Location
 	// infos are the entries of the folder by their shown names.
-	infos         map[string]fsys.Info
+	infos map[string]fsys.Info
+	// lost is the entry that should have the mark while it is not listed; the list then marks another one, which nobody
+	// meant. entered says that the folder was not shown before, so the first entry will do where lost never comes.
+	lost    string
+	entered bool
+	// again says that the folder is read once more while what shows stays. news are the entries read by now, and failed
+	// is why there are none. due says that they wait for renew, and target is an entry that gets the mark with them.
+	again, due bool
+	news       map[string]fsys.Info
+	failed     error
+	target     string
+	// height is that of the list as it was drawn last.
+	height        int
 	back, forward []place
 	picked        picked
 }
@@ -142,7 +154,9 @@ func (p *pane) arrive(msg arrived) tea.Cmd {
 func (p *pane) spot() place {
 	at := p.at
 	if p.browser != nil {
-		if e, ok := p.browser.Selected(); ok {
+		if e, ok := p.browser.Selected(); p.lost != "" {
+			at.mark = p.lost
+		} else if ok {
 			at.mark = nameReal.Replace(e.Name)
 		}
 	}
@@ -198,20 +212,28 @@ func (p *pane) enter(dir, mark string) tea.Cmd {
 
 // show loads dir, an absolute path on the host of the pane, and marks an entry once it comes.
 func (p *pane) show(dir, mark string) tea.Cmd {
-	return p.start(loadMarked(p.browser, dir, mark))
+	cmd := p.start(loadMarked(p.browser, dir, mark))
+	p.lost = mark
+	return cmd
 }
 
 // start answers a request of the list.
 func (p *pane) start(load kit.FileLoad) tea.Cmd {
+	p.load, p.infos, p.whole = load, map[string]fsys.Info{}, false
+	p.lost, p.entered, p.again, p.due, p.target = "", true, false, false, ""
+	p.around = around{}
+	p.at.dir, p.at.mark = join(load.Dir), ""
+	return p.read()
+}
+
+// read reads the folder of the pane.
+func (p *pane) read() tea.Cmd {
 	if p.loading != nil {
 		p.loading()
 	}
 	ctx, stop := context.WithCancel(context.Background())
-	p.loading, p.load, p.infos, p.whole = stop, load, map[string]fsys.Info{}, false
-	p.listed, p.looking, p.unmarked = false, true, false
-	p.around = around{}
+	p.loading, p.listed, p.looking, p.unmarked = stop, false, true, false
 	p.reads++
-	p.at.dir, p.at.mark = join(load.Dir), ""
 	return p.run(tea.Batch(take(list(ctx, p.files, p.at.dir, part{pane: p, read: p.reads})),
 		look(ctx, p.files, p.at.dir, looked{pane: p, read: p.reads})))
 }
@@ -219,6 +241,9 @@ func (p *pane) start(load kit.FileLoad) tea.Cmd {
 func (p *pane) receive(msg part) tea.Cmd {
 	if msg.read != p.reads {
 		return nil
+	}
+	if p.again {
+		return p.collect(msg)
 	}
 	entries := make([]kit.FileEntry, len(msg.infos))
 	for i, info := range msg.infos {
@@ -233,7 +258,9 @@ func (p *pane) receive(msg part) tea.Cmd {
 	case msg.err != nil:
 		p.browser.SetError(p.load, errors.New(p.tab.brief(msg.err)))
 		return nil
-	case msg.done:
+	}
+	p.found(msg.done)
+	if msg.done {
 		p.listed = true
 		if !p.looking {
 			return p.finish()
@@ -243,21 +270,34 @@ func (p *pane) receive(msg part) tea.Cmd {
 	return p.run(take(msg.more))
 }
 
+// collect keeps a part of a folder that is read again until all came.
+func (p *pane) collect(msg part) tea.Cmd {
+	for _, info := range msg.infos {
+		p.news[nameShown.Replace(info.Name)] = info
+	}
+	if msg.err != nil {
+		p.failed = errors.New(p.tab.brief(msg.err))
+	} else if !msg.done {
+		return p.run(take(msg.more))
+	}
+	p.listed = true
+	return p.renew()
+}
+
 // finish ends the list. The list takes marks only until then, so it stays open while git still works.
 func (p *pane) finish() tea.Cmd {
 	if p.unmarked {
-		entries := make([]kit.FileEntry, 0, len(p.infos))
-		for _, info := range p.infos {
-			entries = append(entries, p.entry(info))
-		}
-		if _, err := p.browser.SetEntries(p.load, entries); err != nil {
-			p.tab.shell.Notify(kit.MessageError, err.Error())
-		}
+		p.fill(p.spot().mark)
 	} else {
 		p.browser.EndEntries(p.load)
 	}
 	p.whole = true
 	p.sum()
+	return p.visit()
+}
+
+// visit tells of a folder that shows for the first time.
+func (p *pane) visit() tea.Cmd {
 	if now := p.at.location(); now != p.visited && p.tab.opts.Visit != nil {
 		p.visited = now
 		return p.tab.opts.Visit(now)
@@ -273,6 +313,18 @@ func (p *pane) stop() bool {
 		if p.browser == nil {
 			p.err = errors.New(p.tab.text(textStopped))
 		}
+	case p.rereading():
+		p.loading()
+		p.looking = false
+		if p.listed {
+			p.renew()
+			return true
+		}
+		p.again, p.target = false, ""
+		if p.browser.Loading() {
+			p.browser.SetError(p.load, errors.New(p.tab.text(textStopped)))
+		}
+		p.tab.shell.Notify(kit.MessageStatus, p.tab.text(textStopped))
 	case p.browser != nil && p.browser.Loading():
 		p.loading()
 		p.looking = false
@@ -288,7 +340,12 @@ func (p *pane) stop() bool {
 }
 
 // busy reports whether the pane waits for its host.
-func (p *pane) busy() bool { return p.opening != nil || p.browser != nil && p.browser.Loading() }
+func (p *pane) busy() bool {
+	return p.opening != nil || p.rereading() || p.browser != nil && p.browser.Loading()
+}
+
+// rereading reports whether the host still works on a folder that is read again.
+func (p *pane) rereading() bool { return p.again && (!p.listed || p.looking) }
 
 // act runs an action of the list.
 func (p *pane) act(id kit.ActionID) tea.Cmd {
@@ -298,17 +355,33 @@ func (p *pane) act(id kit.ActionID) tea.Cmd {
 		}
 		return nil
 	}
-	return p.do(func(b *kit.FileBrowser) (kit.FileResult, bool) { return b.Act(id) })
+	if id == kit.ActionReload {
+		return p.reload("")
+	}
+	return p.do(id, func(b *kit.FileBrowser) (kit.FileResult, bool) { return b.Act(id) })
 }
 
-// do lets the list read an event and does what it asks for.
-func (p *pane) do(event func(*kit.FileBrowser) (kit.FileResult, bool)) tea.Cmd {
-	if p.browser == nil {
+// do lets the list read an event that stands for the action id, "" for none of marking and using, and does what it
+// asks for.
+func (p *pane) do(id kit.ActionID, event func(*kit.FileBrowser) (kit.FileResult, bool)) tea.Cmd {
+	if p.browser == nil || p.refuses(id) {
 		return nil
 	}
 	was := p.spot()
 	count := p.browser.SelectionCount()
 	res, _ := event(p.browser)
+	if res.Load == nil && slices.Contains(marking, id) {
+		p.settle()
+	}
+	cmd := p.answer(res, was, count)
+	if p.due {
+		cmd = tea.Batch(cmd, p.renew())
+	}
+	return cmd
+}
+
+// answer does what the list asks for after an event. was and count are the place and the selection before it.
+func (p *pane) answer(res kit.FileResult, was place, count int) tea.Cmd {
 	if p.browser.SelectionCount() != count {
 		p.sum()
 	}
@@ -368,13 +441,13 @@ func (p *pane) followed(msg linkRead) tea.Cmd {
 	return p.tab.openFile(fsys.Location{Host: p.at.host, Path: msg.path})
 }
 
-// marked is the marked entry with its path.
+// marked is the marked entry with its path, none while the one that should have the mark is not listed.
 func (p *pane) marked() (fsys.Location, fsys.Info, bool) {
 	if p.browser == nil {
 		return fsys.Location{}, fsys.Info{}, false
 	}
 	e, ok := p.browser.Selected()
-	if !ok {
+	if !ok || p.lost != "" {
 		return fsys.Location{}, fsys.Info{}, false
 	}
 	info := p.infos[e.Name]
