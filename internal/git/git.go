@@ -24,8 +24,9 @@ type Error struct {
 func (e *Error) Error() string { return e.Text }
 
 // environment keeps a git that started qfiles from naming the repository, and git from writing, asking and fetching.
+// A fetch would run the ssh command of the repository. Older versions know only GIT_ALLOW_PROTOCOL against it.
 var environment = []string{"env", "-u", "GIT_DIR", "-u", "GIT_WORK_TREE", "-u", "GIT_INDEX_FILE", "GIT_OPTIONAL_LOCKS=0",
-	"GIT_NO_LAZY_FETCH=1", "GIT_TERMINAL_PROMPT=0", "GIT_LITERAL_PATHSPECS=1"}
+	"GIT_NO_LAZY_FETCH=1", "GIT_ALLOW_PROTOCOL=none", "GIT_TERMINAL_PROMPT=0", "GIT_LITERAL_PATHSPECS=1"}
 
 // run starts git in dir and returns its output. Any exit code beside 0 is an *Error.
 func run(ctx context.Context, files fsys.FS, dir string, settings []string, args ...string) (string, error) {

@@ -270,3 +270,24 @@ func TestWritesNothing(t *testing.T) {
 		t.Errorf("the index changed, %v", err)
 	}
 }
+
+// TestFetchesNothing looks at a partial clone that lacks an object. A fetch would run the ssh command it names.
+func TestFetchesNothing(t *testing.T) {
+	root := repo(t)
+	proof := filepath.Join(filepath.Dir(root), "proof")
+	write(t, root, map[string]string{"file": "1"})
+	run(t, root, "add", ".")
+	run(t, root, "commit", "-qm", "first")
+	tree := strings.TrimSpace(run(t, root, "rev-parse", "HEAD^{tree}"))
+	if err := os.Remove(filepath.Join(root, ".git/objects", tree[:2], tree[2:])); err != nil {
+		t.Fatal(err)
+	}
+	for key, value := range map[string]string{"core.repositoryformatversion": "1", "extensions.partialClone": "origin",
+		"remote.origin.url": "ssh://host.invalid/x", "remote.origin.promisor": "true", "core.sshCommand": "echo ran >> '" + proof + "'; false"} {
+		run(t, root, "config", key, value)
+	}
+	_, _ = git.Read(t.Context(), local.New(), root, root)
+	if _, err := os.Stat(proof); err == nil {
+		t.Error("looking at the repository ran its ssh command")
+	}
+}
