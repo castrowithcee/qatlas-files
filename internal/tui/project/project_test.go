@@ -193,6 +193,39 @@ func TestStaging(t *testing.T) {
 	}
 }
 
+func TestNameWithControlCharacter(t *testing.T) {
+	root := shop(t)
+	const name = "a\nb"
+	write(t, root, map[string]string{name: "odd name\n"})
+	index := func() string { return run(t, root, "diff", "--cached", "--name-only", "-z", "--", name) }
+	s := start(t, root, 120, 30, project.Kind)
+	s.Has("todo.txt", "new: 2")
+	mark(t, s, "+ a")
+	s.Has("+odd name")
+	s.Press("s")
+	if got := index(); got != name+"\x00" {
+		t.Errorf("staged is %q", got)
+	}
+	mark(t, s, "A a")
+	s.Press("u")
+	if got := index(); got != "" {
+		t.Errorf("staged is %q", got)
+	}
+	mark(t, s, "new: 2")
+	s.Press("s")
+	if got := index(); got != name+"\x00" {
+		t.Errorf("staged is %q", got)
+	}
+	mark(t, s, "staged: 3")
+	s.Press("u")
+	mark(t, s, "+ a")
+	s.Press("d", "y")
+	s.Lacks("+ a")
+	if got := trashed(t, name); got != "odd name\n" {
+		t.Errorf("the trash holds %q", got)
+	}
+}
+
 func TestCommitting(t *testing.T) {
 	root := shop(t)
 	s := start(t, root, 100, 30, project.Kind)
