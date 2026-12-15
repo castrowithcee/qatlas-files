@@ -36,7 +36,7 @@ func (m Model) Close() {
 }
 
 func (m Model) Init() tea.Cmd {
-	cmds := []tea.Cmd{m.s.askColors(), m.s.Open(m.s.opts.Start, InNewTab)}
+	cmds := []tea.Cmd{m.s.askColors(), m.s.askNewer(), m.s.Open(m.s.opts.Start, InNewTab)}
 	for _, start := range m.s.starts {
 		cmds = append(cmds, start())
 	}
@@ -74,6 +74,8 @@ func (s *Shell) handle(msg tea.Msg) tea.Cmd {
 	case tea.BackgroundColorMsg:
 		s.bg = kit.ColorOf(msg.Color)
 		s.restyle()
+	case newerMsg:
+		s.newer = string(msg)
 	case tabMsg:
 		for _, t := range s.tabs {
 			if t.tab == msg.tab {
@@ -251,6 +253,9 @@ func (s *Shell) marks() []kit.StatusMark {
 		target := t.Info().Target
 		kind, host := s.text.Lookup(s.kinds[target.Kind].Name), s.hostName(target.Host)
 		out = append(out, kit.StatusMark{Text: kit.Escape(host + ": " + kind), Short: []string{kit.Escape(host)}})
+	}
+	if s.newer != "" {
+		out = append(out, kit.StatusMark{Kind: kit.StatusOK, Text: s.text.Lookup(textNewer, s.newer), Short: []string{s.newer}, NoGlyph: true})
 	}
 	if s.opts.Root {
 		out = append(out, kit.StatusMark{Kind: kit.StatusWarn, Text: s.text.Lookup(textRoot), Short: []string{"root"}, Rank: kit.MarkAlways})

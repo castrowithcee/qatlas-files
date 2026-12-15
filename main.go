@@ -33,6 +33,7 @@ func openTUI(host, path string) error {
 	return tui.Run(os.Stdout, os.Environ(), tui.Options{
 		Store: files,
 		Root:  os.Geteuid() == 0,
+		Newer: cli.NewerRelease(),
 		Start: tui.Target{Host: host, Path: path},
 		Areas: []func(*tui.Shell) tui.Area{place.Area, settings.Area(files)},
 	})
