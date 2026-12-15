@@ -1,0 +1,154 @@
+// Package search finds entries below a folder of any host by a part of their path.
+package search
+
+import (
+	"strings"
+	"sync"
+	"unicode"
+	"unicode/utf8"
+)
+
+// The most an index takes. A tree beyond that is cut off, and the index says so.
+const (
+	maxEntries = 1_000_000
+	maxBytes   = 200 << 20
+)
+
+// blockSize is how many entries one worker looks at in a row.
+const blockSize = 4096
+
+// Index holds the paths of a tree, also while it is still read. Its methods are safe for concurrent use.
+type Index struct {
+	mu     sync.RWMutex
+	blocks []*block
+	count  int
+	bytes  int
+	// ignored holds the paths that do not show with all that is below them.
+	ignored map[string]bool
+	// version changes whenever entries go, which makes earlier matches worthless.
+	version int
+	status  Status
+}
+
+// Status says how far the reading of a tree is.
+type Status struct {
+	// Entries is how many there are, Done that no more come, and Cut that the tree is larger than an index.
+	Entries   int
+	Done, Cut bool
+	// Unreadable is how many folders gave nothing, and Err why the reading ended early.
+	Unreadable int
+	Err        error
+}
+
+// block holds entries. Those once in it never change, except that an ignored one loses its mask.
+type block struct {
+	paths []string
+	// folded are the paths in small letters, and masks the characters they hold, see maskOf.
+	folded []string
+	masks  []uint64
+	dirs   []bool
+}
+
+// Status returns how far the reading is.
+func (x *Index) Status() Status {
+	x.mu.RLock()
+	defer x.mu.RUnlock()
+	s := x.status
+	s.Entries = x.count
+	return s
+}
+
+// add takes the entry at path, relative to the root. It returns false once the index is full.
+func (x *Index) add(path string, dir bool) bool {
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	if x.count >= maxEntries || x.bytes+len(path) > maxBytes {
+		x.status.Cut = true
+		return false
+	}
+	if len(x.ignored) > 0 && x.isIgnored(path) {
+		return true
+	}
+	if len(x.blocks) == 0 || len(x.blocks[len(x.blocks)-1].paths) == blockSize {
+		x.blocks = append(x.blocks, &block{paths: make([]string, 0, blockSize), folded: make([]string, 0, blockSize),
+			masks: make([]uint64, 0, blockSize), dirs: make([]bool, 0, blockSize)})
+	}
+	b := x.blocks[len(x.blocks)-1]
+	small := fold(path)
+	b.paths, b.folded = append(b.paths, path), append(b.folded, small)
+	b.masks, b.dirs = append(b.masks, maskOf(small)), append(b.dirs, dir)
+	x.count++
+	x.bytes += len(path)
+	return true
+}
+
+// ignore takes paths with everything below them out, also what comes later.
+func (x *Index) ignore(paths []string) {
+	if len(paths) == 0 {
+		return
+	}
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	if x.ignored == nil {
+		x.ignored = map[string]bool{}
+	}
+	for _, p := range paths {
+		x.ignored[p] = true
+	}
+	for _, b := range x.blocks {
+		for i, p := range b.paths {
+			if b.masks[i] != 0 && x.isIgnored(p) {
+				b.masks[i] = 0
+				x.count--
+			}
+		}
+	}
+	x.version++
+}
+
+// isIgnored looks for path and every folder above it.
+func (x *Index) isIgnored(path string) bool {
+	for {
+		if x.ignored[path] {
+			return true
+		}
+		cut := strings.LastIndexByte(path, '/')
+		if cut < 0 {
+			return false
+		}
+		path = path[:cut]
+	}
+}
+
+func (x *Index) update(change func(*Status)) {
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	change(&x.status)
+}
+
+// fold writes s so that two spellings that differ only in case are the same, rune by rune.
+func fold(s string) string {
+	for i := 0; i < len(s); i++ {
+		if c := s[i]; c >= utf8.RuneSelf || 'A' <= c && c <= 'Z' {
+			return strings.Map(unicode.ToLower, s)
+		}
+	}
+	return s
+}
+
+// maskOf has a bit for every letter, digit and group of other characters in s. A path lacks a query whose mask has a
+// bit it lacks. It is never 0.
+func maskOf(s string) uint64 {
+	mask := uint64(1) << 63
+	for i := 0; i < len(s); i++ {
+		switch c := s[i]; {
+		case 'a' <= c && c <= 'z':
+			mask |= 1 << (c - 'a')
+		case '0' <= c && c <= '9':
+			mask |= 1 << (26 + c - '0')
+		default:
+			mask |= 1 << (36 + c%26)
+		}
+	}
+	return mask
+}

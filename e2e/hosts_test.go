@@ -60,7 +60,7 @@ func startHost(t *testing.T, name, password, authorized string) *host {
 		"--hostname", name, "--publish", "127.0.0.1::22", "--tmpfs", smallDisk+":size=8m,mode=1777", "qfiles-e2e-"+name))
 	t.Cleanup(func() {
 		if t.Failed() {
-			log, _ := runCommand(t, nil, "", "/bin/sh", "-c", "docker logs "+id+" 2>&1")
+			log, _ := runCommand(t, nil, "", "/bin/sh", "-c", "docker logs --tail 20 "+id+" 2>&1")
 			t.Logf("%s:\n%s", name, log)
 		}
 		mustRun(t, "", "docker", "rm", "--force", id)

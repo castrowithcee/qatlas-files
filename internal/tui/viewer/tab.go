@@ -153,6 +153,8 @@ func (t *Tab) open() tea.Cmd {
 	ctx, asked := t.begin()
 	at, connect := t.at, t.opts.Connect
 	return t.shell.For(t, func() tea.Msg {
+		ctx, end := fsys.AsOne(ctx)
+		defer end()
 		out := opened{asked: asked}
 		if out.files, out.err = connect(ctx, at.Host); out.err != nil {
 			return out
@@ -325,7 +327,7 @@ func (t *Tab) toggleFollow() tea.Cmd {
 
 // look reads what is new after a while.
 func (t *Tab) look() tea.Cmd {
-	ctx, s, every := t.ctx, t.source(), t.opts.Every
+	ctx, s, every := fsys.Quiet(t.ctx), t.source(), t.opts.Every
 	out := looked{follow: t.follow, from: t.page.ex}
 	return t.shell.For(t, func() tea.Msg {
 		select {

@@ -1,0 +1,24 @@
+qfiles                                                              web1: Ordner
+  [▤ user · web1 ×]  ▾                                                          
+────────────────────────────────────────────────────────────────────────────────
+   [ p Vorschau ] [ w Teilen ] [ g Pfad ] [ B Vorwärts ] [ b Zurück ] [ u Hoch ]
+  web1 / home / user                                                            
+  Dieser Ordner ist leer.                                                       
+        ╔═ sudo ═══════════════════════════════════════════════════════╗        
+        ║ ⚠ Mit sudo weitermachen? Host: dieses Gerät. sudo will dort  ║        
+        ║   kein Passwort.                                             ║        
+        ║                                                              ║        
+        ║ sudo bleibt dann auf diesem Host offen, bis qfiles endet.    ║        
+        ║ Dir fehlt das Recht hierfür:                                 ║        
+        ║ /root                                                        ║        
+        ║                                                              ║        
+        ║ [ sudo nutzen ]  [ Abbrechen ]                               ║        
+        ║ y sudo nutzen  esc Abbrechen                                 ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
+                                                                                
+  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name · ▲ Aufsteigend    
+  [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten                         
+                                                                                
+enter Auswählen  space Umschalten  / Suchen  : Befehle  ? Hilfe  q Beenden      

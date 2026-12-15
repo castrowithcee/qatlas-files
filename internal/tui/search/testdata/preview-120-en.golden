@@ -1,0 +1,24 @@
+qfiles                                                                                                      web1: search
+  [◎ find in app · web1 ×]  ▾                                                                                           
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Find: config go[7m [27m                                                                                                       
+ 2 of 11                                                                                                                
+                                                                                                                        
+> src/config.go                                                        │ package main                                   
+  src/very/deeply/nested/configuration reader.go                       │                                                
+                                                                       │                                                
+                                                                       │                                                
+                                                                       │                                                
+                                                                       │                                                
+                                                                       │                                                
+                                                                       │                                                
+                                                                       │                                                
+                                                                       │                                                
+                                                                       │                                                
+                                                                       │                                                
+                                                                       │                                                
+                                                                       │                                                
+                                                                       │                                                
+                                                                       │                                                
+                                                                       │                                                
+enter open  tab to the list  ctrl+] close tab  F3 all tabs  F4 actions                                                  

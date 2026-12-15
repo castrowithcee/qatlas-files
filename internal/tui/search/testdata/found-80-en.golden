@@ -1,0 +1,24 @@
+qfiles                                                              web1: search
+   ▤ app · web1 ×  [◎ find in app · web1 ×]  ▾                                  
+────────────────────────────────────────────────────────────────────────────────
+ Find: conf[7m [27m                                                                    
+ 4 of 11                                                                        
+                                                                                
+> config/                                                                       
+  src/config.go                                                                 
+  src/very/deeply/nested/configuration reader.go                                
+  config/main.yaml                                                              
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+enter open  tab to the list  ctrl+] close tab  F3 all tabs  F4 actions          

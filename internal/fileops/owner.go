@@ -30,6 +30,8 @@ const specialBits = fs.ModeSetuid | fs.ModeSetgid
 // dress gives a new file or folder the owner, rights and time of src as far as the host lets the user, and returns
 // its state. made is its state before.
 func (r *run) dress(ctx context.Context, at string, src, made fsys.Info) (fsys.Info, error) {
+	// Owner and rights are kept where that works; they are no reason to ask for more rights.
+	ctx = fsys.Quiet(ctx)
 	made, kept, err := r.giveTo(ctx, at, src, made)
 	if err != nil {
 		return made, err
