@@ -10,12 +10,14 @@ import (
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 	"github.com/castrowithcee/qatlas-kit/uiprefs"
+
+	"github.com/castrowithcee/qatlas-files/internal/store"
 )
 
 // Options are what the frame needs from the program.
 type Options struct {
-	// PrefsDir holds the theme and the language of this device.
-	PrefsDir string
+	// Store holds the files of qfiles on this device, with the theme and the language among them.
+	Store *store.Store
 	// Root says that the person is logged in as root.
 	Root bool
 	// Start is the first tab. An empty kind is the first kind of the first area.
@@ -40,6 +42,8 @@ type Shell struct {
 	start   Kind
 	kinds   map[Kind]KindSpec
 	actions *actionSet
+	help    helpSet
+	starts  []func() tea.Cmd
 	texts   i18n.Catalogs[kit.TextID]
 
 	prefs  uiprefs.Prefs
@@ -84,7 +88,7 @@ func newShell(opts Options, term Terminal) (*Shell, error) {
 	}
 	s.themes = themes
 	s.schema = uiprefs.Schema{Themes: themes.Names(), Areas: []string{string(s.start)}, DefaultArea: string(s.start)}
-	prefs, warnings := uiprefs.LoadWarnings(uiprefs.Path(opts.PrefsDir), s.schema)
+	prefs, warnings := uiprefs.LoadWarnings(opts.Store.Appearance.Path(), s.schema)
 	s.prefs = prefs
 	if err := s.setTexts(); err != nil {
 		return nil, err
@@ -122,6 +126,12 @@ func (s *Shell) register() error {
 			}
 		}
 		table = append(table, area.Keys...)
+		if area.Help != nil {
+			s.help = append(s.help, area.Help)
+		}
+		if area.Start != nil {
+			s.starts = append(s.starts, area.Start)
+		}
 		for lang, texts := range area.Texts {
 			maps.Copy(s.texts[lang], texts)
 		}
@@ -206,40 +216,70 @@ func (s *Shell) toTab(msg tea.Msg) tea.Cmd {
 	return nil
 }
 
+// Themes are the names of all themes.
+func (s *Shell) Themes() []string { return s.themes.Names() }
+
+// Appearance is the theme and the language in force.
+func (s *Shell) Appearance() store.Appearance {
+	return store.Appearance{Theme: s.prefs.Theme, Language: s.prefs.Language}
+}
+
+// SetAppearance puts a into force and keeps it. It stays in force for this run even where it cannot be kept; then
+// the error says why.
+func (s *Shell) SetAppearance(a store.Appearance) (tea.Cmd, error) {
+	before := s.Appearance()
+	s.prefs.Theme, s.prefs.Language = a.Theme, a.Language
+	var cmds []tea.Cmd
+	if a.Language != before.Language {
+		if err := s.setTexts(); err != nil {
+			s.prefs.Theme, s.prefs.Language = before.Theme, before.Language
+			return nil, err
+		}
+		for _, t := range s.tabs {
+			cmds = append(cmds, t.tab.Update(LanguageChanged{}))
+		}
+	}
+	if a.Theme != before.Theme {
+		s.restyle()
+		cmds = append(cmds, s.askColors())
+	}
+	err := s.opts.Store.Appearance.Update(func(kept *store.Appearance) error {
+		if a.Theme != before.Theme {
+			kept.Theme = a.Theme
+		}
+		if a.Language != before.Language {
+			kept.Language = a.Language
+		}
+		return nil
+	})
+	return tea.Batch(cmds...), err
+}
+
 // stepTheme takes the next theme and keeps it.
 func (s *Shell) stepTheme() tea.Cmd {
-	s.prefs.Theme = s.themes.Step(s.prefs.Theme, 1)
-	s.restyle()
-	s.Notify(kit.MessageStatus, s.text.Lookup(textThemeNow, s.prefs.Theme))
-	s.savePrefs()
-	return s.askColors()
+	a := s.Appearance()
+	a.Theme = s.themes.Step(a.Theme, 1)
+	s.Notify(kit.MessageStatus, s.text.Lookup(textThemeNow, a.Theme))
+	return s.keep(a)
 }
 
 // switchLanguage changes between English and German and keeps the choice.
 func (s *Shell) switchLanguage() tea.Cmd {
-	before := s.prefs.Language
-	s.prefs.Language = uiprefs.LanguageGerman
-	if uiprefs.Language(before) == i18n.German {
-		s.prefs.Language = uiprefs.LanguageEnglish
+	a := s.Appearance()
+	if uiprefs.Language(a.Language) == i18n.German {
+		a.Language = uiprefs.LanguageEnglish
+	} else {
+		a.Language = uiprefs.LanguageGerman
 	}
-	if err := s.setTexts(); err != nil {
-		s.prefs.Language = before
-		s.Notify(kit.MessageError, err.Error())
-		return nil
-	}
-	s.savePrefs()
-	cmds := make([]tea.Cmd, len(s.tabs))
-	for i, t := range s.tabs {
-		cmds[i] = t.tab.Update(LanguageChanged{})
-	}
-	return tea.Batch(cmds...)
+	return s.keep(a)
 }
 
-// savePrefs keeps the settings of the device. A failure leaves the change in force.
-func (s *Shell) savePrefs() {
-	if err := uiprefs.Save(uiprefs.Path(s.opts.PrefsDir), s.prefs, s.schema); err != nil {
+func (s *Shell) keep(a store.Appearance) tea.Cmd {
+	cmd, err := s.SetAppearance(a)
+	if err != nil {
 		s.Notify(kit.MessageError, err.Error())
 	}
+	return cmd
 }
 
 func (s *Shell) restyle() {

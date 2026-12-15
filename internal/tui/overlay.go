@@ -45,7 +45,7 @@ type helpOverlay struct {
 
 func (s *Shell) openHelp() tea.Cmd {
 	h, err := kit.NewHelp(kit.HelpSpec{
-		Pages: helpPages(), Lang: uiprefs.Language(s.prefs.Language), CloseOutside: true,
+		Pages: s.help, Lang: uiprefs.Language(s.prefs.Language), CloseOutside: true,
 		Keys: kit.HelpKeys{Left: ActLeft, Right: ActRight, Next: ActNext, Prev: ActPrevious, Up: ActUp, Down: ActDown,
 			PageUp: ActPageUp, PageDown: ActPageDown, First: ActFirst, Last: ActLast, Back: kit.ActionBack, Help: kit.ActionHelp,
 			Outline: ActOutline, Enter: ActEnter, Search: kit.ActionSearch},

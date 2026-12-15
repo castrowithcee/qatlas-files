@@ -390,13 +390,13 @@ func TestClipboard(t *testing.T) {
 
 func TestLanguageAndThemeAreKept(t *testing.T) {
 	dir := t.TempDir()
-	s, w := start(t, tuitest.Plain, 100, 24, tui.Options{PrefsDir: dir})
+	s, w := start(t, tuitest.Plain, 100, 24, tui.Options{Store: tuitest.Store(t, dir)})
 	s.Press("T", "L")
 	s.Has("Beenden", "dieses Gerät: Notiz")
 	if w.tabs[0].got[len(w.tabs[0].got)-1] != (tui.LanguageChanged{}) {
 		t.Error("the tab does not learn about the language")
 	}
-	again, _ := start(t, tuitest.Plain, 100, 24, tui.Options{PrefsDir: dir})
+	again, _ := start(t, tuitest.Plain, 100, 24, tui.Options{Store: tuitest.Store(t, dir)})
 	again.Has("Beenden")
 	again.Press("L")
 	again.Has("quit")

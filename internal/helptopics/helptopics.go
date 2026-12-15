@@ -9,6 +9,10 @@ func All() []helptopics.Topic {
 		Name:  "about",
 		Short: "What qfiles is and what it is for",
 		Text:  about,
+	}, {
+		Name:  "files",
+		Short: "Where qfiles keeps its settings, favorites and projects",
+		Text:  files,
 	}}
 }
 
@@ -30,3 +34,29 @@ More help:
 - qfiles --help: all commands and help topics
 - qfiles <command> --help: one command
 - qfiles help <topic>: one help topic`
+
+const files = `qfiles keeps its own files in ~/.qatlas/files, or in the folder named by
+QFILES_DIR.
+
+To edit and synchronise yourself:
+- config.yaml: settings, also on the settings page of qfiles
+- favorites.yaml: bookmarks with host, path, kind (folder or file), name, tags
+- projects.yaml: pinned projects with host, path, name
+
+For this device alone:
+- local/: theme and language, history and data of the running program
+- backups/: earlier versions of the files above
+
+An entry without host is on this machine, and a path may begin with ~/. Comments
+and unknown keys stay when qfiles changes a file. A file that qfiles cannot
+read, or that a newer qfiles wrote, is never written: qfiles names the line and
+starts with the defaults.
+
+Example for favorites.yaml:
+
+  version: 1
+  favorites:
+    - host: web1
+      path: /etc/nginx
+      kind: folder
+      tags: [web]`

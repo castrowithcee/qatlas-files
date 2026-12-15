@@ -36,7 +36,11 @@ func (m Model) Close() {
 }
 
 func (m Model) Init() tea.Cmd {
-	return tea.Batch(m.s.askColors(), m.s.Open(m.s.opts.Start, InNewTab))
+	cmds := []tea.Cmd{m.s.askColors(), m.s.Open(m.s.opts.Start, InNewTab)}
+	for _, start := range m.s.starts {
+		cmds = append(cmds, start())
+	}
+	return tea.Batch(cmds...)
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {

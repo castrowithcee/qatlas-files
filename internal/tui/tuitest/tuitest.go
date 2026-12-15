@@ -15,6 +15,7 @@ import (
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/testwait"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
@@ -36,11 +37,11 @@ type Screen struct {
 // Plain is a terminal without colour that draws Unicode.
 var Plain = tui.Terminal{Profile: kit.ProfileNone, Charset: kit.CharsetUnicode}
 
-// New starts the interface in width by height cells. An empty PrefsDir becomes a folder of the test.
+// New starts the interface in width by height cells. Without a Store it gets one in a folder of the test.
 func New(t *testing.T, term tui.Terminal, width, height int, opts tui.Options) *Screen {
 	t.Helper()
-	if opts.PrefsDir == "" {
-		opts.PrefsDir = t.TempDir()
+	if opts.Store == nil {
+		opts.Store = Store(t, t.TempDir())
 	}
 	m, err := tui.New(opts, term)
 	if err != nil {
@@ -51,6 +52,16 @@ func New(t *testing.T, term tui.Terminal, width, height int, opts tui.Options) *
 	t.Cleanup(m.Close)
 	s.do(m.Init())
 	s.Send(tea.WindowSizeMsg{Width: width, Height: height})
+	return s
+}
+
+// Store opens the files of qfiles in dir.
+func Store(t *testing.T, dir string) *store.Store {
+	t.Helper()
+	s, err := store.Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
 	return s
 }
 
