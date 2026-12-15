@@ -190,8 +190,7 @@ func (t *Tab) show(msg opened) tea.Cmd {
 	t.text = text
 	t.protected = msg.protected
 	t.take(msg.doc)
-	t.restorePending()
-	return nil
+	return t.restorePending()
 }
 
 // refusal says why a file cannot be edited whatever the person does, or "".

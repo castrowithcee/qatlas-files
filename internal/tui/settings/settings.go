@@ -4,6 +4,7 @@ package settings
 import (
 	"embed"
 	"errors"
+	"reflect"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -110,7 +111,7 @@ func (p *page) follow() {
 	if p.form == nil || p.form.Changed() || p.form.Open() {
 		return
 	}
-	if now, rev, err := p.read(); rev != p.seen || err == nil && now != p.shown {
+	if now, rev, err := p.read(); rev != p.seen || err == nil && !reflect.DeepEqual(now, p.shown) {
 		p.load()
 	}
 }
@@ -120,7 +121,7 @@ func (p *page) save() tea.Cmd {
 	if !ok {
 		return nil
 	}
-	if next.config != p.shown.config {
+	if !reflect.DeepEqual(next.config, p.shown.config) {
 		err := p.files.Config.UpdateFrom(p.seen, func(c *store.Config) error { *c = next.config; return nil })
 		if errors.Is(err, store.ErrChanged) {
 			return p.askReload()

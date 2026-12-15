@@ -22,6 +22,8 @@ const (
 	bom = "\xef\xbb\xbf"
 	// maxRaw is the most a file can hold with a text of MaxBytes.
 	maxRaw = MaxBytes + len(bom)
+	// MaxAny is the longest content that OpenAny takes.
+	MaxAny = 64 << 20
 )
 
 // What keeps a file from being edited.
@@ -44,6 +46,8 @@ type Document struct {
 	// Text is the content without the byte order mark, which BOM stands for.
 	Text string
 	BOM  bool
+	// any says that the content need not be a text. Text is then all of it, byte for byte.
+	any bool
 	// raw is the content of the file, byte for byte.
 	raw string
 	// from is the other state of the file that the text comes from, nil where that is raw. Save then has to ask
@@ -82,6 +86,13 @@ func (d *Document) From(o Origin) *Document {
 	return &out
 }
 
+// AsText is the document for the editor, which takes only text.
+func (d *Document) AsText() *Document {
+	out := *d
+	out.any = false
+	return &out
+}
+
 // Unread is a document for a file that Open cannot take, so that a text can still be saved elsewhere.
 func Unread(files fsys.FS, name string) *Document {
 	return &Document{Files: files, Path: name, from: &Origin{Exists: true}}
@@ -90,10 +101,19 @@ func Unread(files fsys.FS, name string) *Document {
 // Open reads the file at name. Where nothing has that name, it returns an empty document that does not exist yet. Beside
 // the errors of files it returns those of this package.
 func Open(ctx context.Context, files fsys.FS, name string) (*Document, error) {
+	return open(ctx, &Document{Files: files, Path: name})
+}
+
+// OpenAny is Open for a program that also takes what is no text, up to MaxAny.
+func OpenAny(ctx context.Context, files fsys.FS, name string) (*Document, error) {
+	return open(ctx, &Document{Files: files, Path: name, any: true})
+}
+
+func open(ctx context.Context, d *Document) (*Document, error) {
 	ctx, end := fsys.AsOne(ctx)
 	defer end()
-	d := &Document{Files: files, Path: name}
-	now, err := read(ctx, files, name)
+	files, name := d.Files, d.Path
+	now, err := d.read(ctx)
 	if errors.Is(err, fsys.ErrNotExist) {
 		// A link that leads nowhere has the name, so no file could be made under it.
 		_, lerr := files.Lstat(ctx, name)
@@ -129,22 +149,37 @@ func (d *Document) with(s state) (*Document, error) {
 	out := *d
 	out.Info, out.Exists, out.raw, out.from = s.info, true, s.raw, nil
 	out.Text, out.BOM = strings.CutPrefix(s.raw, bom)
-	switch {
-	case strings.HasPrefix(s.raw, "\xff\xfe"), strings.HasPrefix(s.raw, "\xfe\xff"):
-		return nil, ErrEncoding // UTF-16 says so at its start
-	case strings.ContainsRune(s.raw, 0), excerpt.Binary([]byte(s.raw[:min(len(s.raw), 64<<10)])):
-		return nil, ErrBinary
-	case !utf8.ValidString(s.raw):
-		return nil, ErrEncoding
-	case len(out.Text) > MaxBytes:
-		return nil, ErrTooLarge
+	if err := Check(s.raw); err != nil {
+		if !d.any {
+			return nil, err
+		}
+		out.Text, out.BOM = s.raw, false
 	}
 	return &out, nil
 }
 
+// Check says why the editor cannot take content, or nil.
+func Check(content string) error {
+	switch {
+	case strings.HasPrefix(content, "\xff\xfe"), strings.HasPrefix(content, "\xfe\xff"):
+		return ErrEncoding // UTF-16 says so at its start
+	case strings.ContainsRune(content, 0), excerpt.Binary([]byte(content[:min(len(content), 64<<10)])):
+		return ErrBinary
+	case !utf8.ValidString(content):
+		return ErrEncoding
+	case len(strings.TrimPrefix(content, bom)) > MaxBytes:
+		return ErrTooLarge
+	}
+	return nil
+}
+
 // read reads the whole file. The state comes from before the content, so a change in between can only make the two look
 // older than they are.
-func read(ctx context.Context, files fsys.FS, name string) (state, error) {
+func (d *Document) read(ctx context.Context) (state, error) {
+	files, name, limit := d.Files, d.Path, maxRaw
+	if d.any {
+		limit = MaxAny
+	}
 	info, err := files.Stat(ctx, name)
 	if err != nil {
 		return state{}, err
@@ -160,7 +195,7 @@ func read(ctx context.Context, files fsys.FS, name string) (state, error) {
 	if info, err = f.Stat(ctx); err != nil {
 		return state{}, err
 	}
-	if info.Size > int64(maxRaw) {
+	if info.Size > int64(limit) {
 		return state{}, ErrTooLarge
 	}
 	// Some files, such as those in /proc, hold more than their size says.
@@ -173,7 +208,7 @@ func read(ctx context.Context, files fsys.FS, name string) (state, error) {
 			return state{info, string(data[:n])}, nil
 		case err != nil:
 			return state{}, err
-		case n > maxRaw:
+		case n > limit:
 			return state{}, ErrTooLarge
 		}
 		data = append(data, make([]byte, len(data))...)

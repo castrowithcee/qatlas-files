@@ -9,7 +9,8 @@ screens: [settings]
 {settings} opens the settings and {save} saves them. The frame asks before it drops a change.
 
 - **Keep sudo open:** ask for every operation, for some minutes or until qfiles ends.
-- **Standard editor:** a command such as nano. Empty is the editor of qfiles.
+- **Standard editor:** whether a file opens in the editor of qfiles or in an external one.
+- **External editor:** a command such as nano. Empty is `VISUAL`, `EDITOR` or the first of micro, nano and vi.
 - **Folder for clones:** where new clones of Git repositories go.
 - **Vault (minutes):** how long without use until the vault locks.
 - **Found projects:** whether qfiles offers once to pin a project it finds.

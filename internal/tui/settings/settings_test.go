@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
@@ -60,7 +61,7 @@ func TestEverySettingSurvivesARestart(t *testing.T) {
 	s.Press("down")
 	clear(s)
 	s.Type("15")
-	s.Press("down")
+	s.Press("down", "right", "down")
 	s.Type("nano -w")
 	s.Press("down")
 	clear(s)
@@ -72,7 +73,7 @@ func TestEverySettingSurvivesARestart(t *testing.T) {
 	s.Press("down", "right", "down", "right", "down", "right")
 	s.Press("f2")
 	s.Has("Einstellungen gespeichert.")
-	if got := config(t, files); got != (store.Config{Sudo: store.Minutes(15), Editor: "nano -w", CloneDir: "~/src", VaultMinutes: 0}) {
+	if got := config(t, files); !reflect.DeepEqual(got, store.Config{Sudo: store.Minutes(15), Standard: store.External, Editor: "nano -w", CloneDir: "~/src"}) {
 		t.Errorf("got %+v", got)
 	}
 
@@ -104,7 +105,7 @@ func TestWrongValuesAreNotSaved(t *testing.T) {
 	s.Press(",", "down")
 	clear(s)
 	s.Type("0")
-	s.Press("down", "down")
+	s.Press("down", "down", "down")
 	clear(s)
 	s.Type("repos")
 	s.Press("down")
@@ -125,7 +126,7 @@ func TestChangeByHandIsTakenAndNeverOverwritten(t *testing.T) {
 	write(t, files.Config.Path(), "editor: micro\n")
 	s.Press("down")
 	s.Has("micro")
-	s.Press("down")
+	s.Press("down", "down")
 	s.Type("x")
 	const byHand = "editor: helix # mine\n"
 	write(t, files.Config.Path(), byHand)
@@ -148,7 +149,7 @@ func TestBrokenFileIsReportedAndLeftAlone(t *testing.T) {
 	s.Has("qfiles uses the defaults", "config.yaml:2:")
 	s.Press(",")
 	s.Has("sudo_duration must be", "~/repos")
-	s.Press("down", "down")
+	s.Press("down", "down", "down")
 	s.Type("nano")
 	s.Press("f2")
 	s.Has("Correct the file.", "nano")

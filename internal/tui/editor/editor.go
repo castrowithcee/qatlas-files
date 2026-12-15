@@ -11,10 +11,13 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/castrowithcee/qatlas-kit/exteditor"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-files/internal/external"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/recovery"
+	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/viewer"
 )
@@ -37,6 +40,14 @@ type Options struct {
 	Unlock func(ctx context.Context) error
 	// Every is how often a text that changes is kept; 0 is keepEvery.
 	Every time.Duration
+	// Copies holds the files that are open outside of qfiles. Nil leaves only the editor of qfiles.
+	Copies *external.Copies
+	// Config holds the standard editor and the programs to open a file with.
+	Config *store.File[store.Config]
+	// Edit hands the terminal to an editor; nil is exteditor.Edit.
+	Edit func(exteditor.Request) (tea.Cmd, error)
+	// Exec hands the terminal to any other program; nil is tea.Exec.
+	Exec func(tea.ExecCommand, tea.ExecCallback) tea.Cmd
 }
 
 const (
@@ -54,8 +65,10 @@ type area struct {
 	opts  Options
 
 	mu sync.Mutex
-	// saving names the files that are being saved, also those of closed tabs.
-	saving []*string
+	// work names what is under way outside of a tab: files being saved, also those of closed tabs, and programs.
+	work []*string
+	// running are the files that are open in a program which may change them.
+	running map[tui.Target]bool
 	// list is the tab with the changes left by an earlier start, nil while it is not open.
 	list *list
 }
@@ -63,12 +76,18 @@ type area struct {
 // Area returns the area.
 func Area(o Options) func(*tui.Shell) tui.Area {
 	return func(s *tui.Shell) tui.Area {
-		a := &area{shell: s, opts: o}
+		a := &area{shell: s, opts: o, running: map[tui.Target]bool{}}
 		if a.opts.Every == 0 {
 			a.opts.Every = keepEvery
 		}
+		if a.opts.Edit == nil {
+			a.opts.Edit = exteditor.Edit
+		}
+		if a.opts.Exec == nil {
+			a.opts.Exec = tea.Exec
+		}
 		return tui.Area{
-			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: "✎", Single: true, Open: func(at tui.Target) (tui.Tab, tea.Cmd) {
+			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: "✎", Single: true, Outside: a.outside, Open: func(at tui.Target) (tui.Tab, tea.Cmd) {
 				t := newTab(a, at)
 				return t, t.open()
 			}}, {Kind: UnsavedKind, Name: textUnsaved, Icon: "↺", Single: true, Open: func(tui.Target) (tui.Tab, tea.Cmd) {
@@ -85,27 +104,29 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 	}
 }
 
-// pending names what is being saved, since quitting could leave half a file.
+// pending names what quitting would break off: it could leave half a file or a program without its copy.
 func (a *area) pending() []string {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	var out []string
-	for _, place := range a.saving {
-		out = append(out, a.shell.Text().Lookup(textWork, *place))
+	for _, one := range a.work {
+		out = append(out, *one)
 	}
 	return out
 }
 
 // saves notes a file that is being saved until end.
-func (a *area) saves(at fsys.Location) (end func()) {
-	place := at.String()
+func (a *area) saves(at fsys.Location) (end func()) { return a.busy(a.say(textWork, at.String())) }
+
+// busy notes work until end.
+func (a *area) busy(what string) (end func()) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	a.saving = append(a.saving, &place)
+	a.work = append(a.work, &what)
 	return func() {
 		a.mu.Lock()
 		defer a.mu.Unlock()
-		a.saving = slices.DeleteFunc(a.saving, func(p *string) bool { return p == &place })
+		a.work = slices.DeleteFunc(a.work, func(p *string) bool { return p == &what })
 	}
 }
 
@@ -126,8 +147,9 @@ func (a *area) actions() []tui.Action {
 	save.Explain = textExplainSave
 	saveAs := kit.Action{ID: actSaveAs, Level: kit.LevelGlobal, DefaultKeys: []string{"f6"}, Help: textSaveAs, Explain: textExplainSaveAs, Pages: []string{string(Kind)}}
 	create := kit.Action{ID: actNew, Level: kit.LevelGlobal, DefaultKeys: []string{"f7"}, Help: textNew, Explain: textExplainNew, Pages: []string{string(Kind)}}
+	with := kit.Action{ID: actOpenWith, Level: kit.LevelLetter, DefaultKeys: []string{"j"}, Help: textOpenWith, Explain: textExplainOpenWith, Pages: []string{string(viewer.Kind)}}
 	if a.opts.Folder != "" {
-		create.Pages = append(create.Pages, string(a.opts.Folder))
+		create.Pages, with.Pages = append(create.Pages, string(a.opts.Folder)), append(with.Pages, string(a.opts.Folder))
 	}
 	reload, edit := tui.Standard(kit.ActionReload, Kind), tui.Standard(kit.ActionEdit, viewer.Kind)
 	reload.Explain, edit.Explain = textExplainReload, textExplainEdit
@@ -146,6 +168,12 @@ func (a *area) actions() []tui.Action {
 			at := t.Info().Target
 			at.Kind = Kind
 			return a.shell.Open(at, tui.InNewTab)
+		}},
+		{Action: with, Command: "open with", Does: kit.CommandGo, Priority: 5, Run: a.openWith, Ready: func(t tui.Tab) kit.TextID {
+			if _, ok := fileOf(t); !ok || a.opts.Copies == nil {
+				return textNoFileMarked
+			}
+			return ""
 		}},
 	}
 }

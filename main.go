@@ -14,6 +14,7 @@ import (
 	"golang.org/x/term"
 
 	"github.com/castrowithcee/qatlas-files/internal/cli"
+	"github.com/castrowithcee/qatlas-files/internal/external"
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/guard"
@@ -74,6 +75,8 @@ func openTUI(host, path string) error {
 	defer secrets.Lock()
 	unsaved := recovery.New(filepath.Join(files.Local(), "unsaved"), secrets)
 	defer unsaved.Close()
+	copies := &external.Copies{}
+	defer copies.Close()
 	hosts, err := ssh.NewPool()
 	if err != nil {
 		return err
@@ -108,7 +111,7 @@ func openTUI(host, path string) error {
 			folder.Area(folder.Options{Connect: reach, View: files.FolderView, Projects: projects.Pins{Files: files}, Visit: places.Visit, Missing: places.Missing, Journal: &fileops.Journal{}, Jobs: background, Project: project.ActOpen}),
 			commands.Area(commands.Options{Connect: reach, Shell: shell(hosts)}),
 			places.Area, viewer.Area(viewer.Options{Connect: reach}),
-			editor.Area(editor.Options{Connect: reach, Folder: folder.Kind, Unsaved: unsaved, Unlock: door.Need}),
+			editor.Area(editor.Options{Connect: reach, Folder: folder.Kind, Unsaved: unsaved, Unlock: door.Need, Copies: copies, Config: files.Config}),
 			project.Area(project.Options{Connect: reach, Projects: projects.Pins{Files: files}, File: editor.Kind, Shell: commands.ActShell}),
 			searchtab.Area(searchtab.Options{Connect: reach, Folder: folder.Kind, File: editor.Kind}),
 			trashtab.Area(trashtab.Options{Connect: reach, Jobs: background, Root: func(host string) bool { return rights.State(host).Open }}),

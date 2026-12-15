@@ -6,6 +6,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/castrowithcee/qatlas-kit/exteditor"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 )
 
@@ -92,7 +93,7 @@ func (s *Shell) handle(msg tea.Msg) tea.Cmd {
 				return t.tab.Update(msg.msg)
 			}
 		}
-	case *askMsg, withdrawMsg, formMsg, tea.ClipboardMsg:
+	case *askMsg, withdrawMsg, formMsg, tea.ClipboardMsg, exteditor.UnchangedMsg, exteditor.ChangedMsg, exteditor.FailedMsg:
 		return s.promptMsg(msg)
 	case tea.KeyPressMsg:
 		return s.key(msg)
@@ -112,13 +113,15 @@ func (s *Shell) resize(msg tea.WindowSizeMsg) tea.Cmd {
 	return nil
 }
 
-// promptMsg takes what background work or the terminal has for a prompt.
+// promptMsg takes what background work or the terminal has for a prompt, and the result of an external editor.
 func (s *Shell) promptMsg(msg tea.Msg) tea.Cmd {
 	switch msg := msg.(type) {
 	case *askMsg:
 		s.takeAsk(msg)
 	case withdrawMsg:
 		s.withdraw(msg.open.shown)
+	case exteditor.UnchangedMsg, exteditor.ChangedMsg, exteditor.FailedMsg:
+		return s.handed(msg)
 	case formMsg:
 		// The answer may come after the prompt is gone.
 		if s.over == overlay(msg.overlay) {

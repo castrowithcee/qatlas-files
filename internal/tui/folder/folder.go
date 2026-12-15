@@ -107,7 +107,7 @@ func actions() []tui.Action {
 	reload.Action = tui.Standard(kit.ActionReload, Kind)
 	view := add(actView, "W", "view file", textView, textExplainView, (*Tab).viewFile)
 	view.Ready = func(t tui.Tab) kit.TextID {
-		if _, info, ok := t.(*Tab).here().marked(); !ok || info.Mode.IsDir() {
+		if _, ok := t.(*Tab).File(); !ok {
 			return textNoFile
 		}
 		return ""

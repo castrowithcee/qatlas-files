@@ -7,7 +7,8 @@ keywords: [Einstellungen, sudo, Editor, Theme, Sprache, YAML]
 {settings} öffnet die Einstellungen und {save} speichert sie. Bevor eine Änderung verloren geht, fragt qfiles nach.
 
 - **sudo offen halten:** bei jeder Operation fragen, für einige Minuten oder bis qfiles endet.
-- **Standardeditor:** ein Befehl wie nano. Leer ist der Editor von qfiles.
+- **Standardeditor:** ob sich eine Datei im Editor von qfiles oder in einem externen öffnet.
+- **Externer Editor:** ein Befehl wie nano. Leer ist `VISUAL`, `EDITOR` oder das erste vorhandene Programm aus micro, nano und vi.
 - **Ordner für Klone:** wohin neue Klone von Git-Repos kommen.
 - **Tresor (Minuten):** wie lange ohne Nutzung, bis der Tresor sperrt.
 - **Gefundene Projekte:** ob qfiles einmal anbietet, ein gefundenes Projekt anzuheften.

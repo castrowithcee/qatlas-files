@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -43,7 +44,7 @@ func read(t *testing.T, path string) string {
 func TestDefaultsAndPrivateFiles(t *testing.T) {
 	s := open(t)
 	config, _, err := s.Config.Load()
-	if err != nil || config != (Config{Sudo: Minutes(5), CloneDir: "~/repos", SuggestProjects: true, VaultMinutes: 15}) {
+	if err != nil || !reflect.DeepEqual(config, Config{Sudo: Minutes(5), Standard: BuiltIn, CloneDir: "~/repos", SuggestProjects: true, VaultMinutes: 15}) {
 		t.Fatalf("got %+v, %v", config, err)
 	}
 	if err := errors.Join(
@@ -78,7 +79,7 @@ func TestDefaultsAndPrivateFiles(t *testing.T) {
 		if info.Mode().Perm()&0o077 != 0 {
 			t.Errorf("%s has mode %v", path, info.Mode())
 		}
-		if strings.HasSuffix(path, ".yaml") && !strings.HasPrefix(read(t, path), "version: 1\n") {
+		if strings.HasSuffix(path, ".yaml") && !strings.HasPrefix(read(t, path), "version: ") {
 			t.Errorf("%s has no version:\n%s", path, read(t, path))
 		}
 		return nil
@@ -238,7 +239,7 @@ func TestBrokenFilesGiveDefaultsAndStayUntouched(t *testing.T) {
 			if name == "syntax" && broken.Line == 0 {
 				t.Errorf("no line in %v", err)
 			}
-			if config != configFormat.defaults() {
+			if !reflect.DeepEqual(config, configFormat.defaults()) {
 				t.Errorf("got %+v instead of the defaults", config)
 			}
 			change := func(c *Config) error { c.Editor = "nano"; return nil }
@@ -272,10 +273,10 @@ func TestBrokenEntriesNameTheirLine(t *testing.T) {
 
 func TestNewerVersionIsNeverWritten(t *testing.T) {
 	s := open(t)
-	const text = "version: 2\neditor: vi\n"
+	const text = "version: 3\neditor: vi\n"
 	write(t, s.Config.Path(), text)
 	var newer *NewerError
-	if _, _, err := s.Config.Load(); !errors.As(err, &newer) || newer.Found != 2 || newer.Known != 1 {
+	if _, _, err := s.Config.Load(); !errors.As(err, &newer) || newer.Found != 3 || newer.Known != 2 {
 		t.Errorf("got %v", err)
 	}
 	if err := s.Config.Update(func(c *Config) error { c.Editor = "nano"; return nil }); !errors.As(err, &newer) {
@@ -283,6 +284,64 @@ func TestNewerVersionIsNeverWritten(t *testing.T) {
 	}
 	if got := read(t, s.Config.Path()); got != text {
 		t.Errorf("the file changed:\n%s", got)
+	}
+}
+
+func TestConfigKeepsTheEditorOfVersion1(t *testing.T) {
+	for text, want := range map[string]StandardEditor{
+		"version: 1\neditor: nano # mine\n": External, "editor: \"\"\n": BuiltIn, "version: 1\n": BuiltIn,
+		"version: 2\neditor: nano\n": BuiltIn,
+	} {
+		s := open(t)
+		write(t, s.Config.Path(), text)
+		if c, _, err := s.Config.Load(); err != nil || c.Standard != want {
+			t.Errorf("%q: got %q, %v", text, c.Standard, err)
+		}
+		if err := s.Config.Update(func(c *Config) error { c.VaultMinutes = 7; return nil }); err != nil {
+			t.Fatal(err)
+		}
+		if c, _, err := s.Config.Load(); err != nil || c.Standard != want || !strings.Contains(read(t, s.Config.Path()), "version: 2\n") {
+			t.Errorf("%q became %v\n%s", text, err, read(t, s.Config.Path()))
+		}
+	}
+}
+
+func TestProgramsToOpenWith(t *testing.T) {
+	s := open(t)
+	write(t, s.Config.Path(), `version: 2
+open_with:
+  # pictures
+  - name: GIMP
+    command: gimp -n
+    files: ["*.png", "*.JPG"]
+  - {name: less, command: less, terminal: true, view_only: true}
+`)
+	c, _, err := s.Config.Load()
+	want := []Program{{Name: "GIMP", Command: "gimp -n", Files: []string{"*.png", "*.JPG"}}, {Name: "less", Command: "less", Terminal: true, ViewOnly: true}}
+	if err != nil || !reflect.DeepEqual(c.Programs, want) {
+		t.Fatalf("got %+v, %v", c.Programs, err)
+	}
+	for name, takes := range map[string]bool{"a.PNG": true, "b.jpg": true, "png": false} {
+		if c.Programs[0].Takes(name) != takes || !c.Programs[1].Takes(name) {
+			t.Errorf("%s: want %v", name, takes)
+		}
+	}
+	if err := s.Config.Update(func(c *Config) error { c.Editor = "nano"; return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if got := read(t, s.Config.Path()); !strings.Contains(got, "# pictures") || !strings.Contains(got, "gimp -n") {
+		t.Errorf("got:\n%s", got)
+	}
+	for text, line := range map[string]int{
+		"version: 2\nopen_with:\n  - name: a\n":                                                          3,
+		"version: 2\nopen_with:\n  - {name: a, command: b}\n  - {name: a, command: b, files: [\"[\"]}\n": 4,
+		"version: 2\nstandard_editor: vi\n":                                                              2,
+	} {
+		write(t, s.Config.Path(), text)
+		var broken *FormatError
+		if _, _, err := s.Config.Load(); !errors.As(err, &broken) || broken.Line != line {
+			t.Errorf("%q: got %v, want line %d", text, err, line)
+		}
 	}
 }
 

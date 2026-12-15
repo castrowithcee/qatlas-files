@@ -20,3 +20,4 @@
 ^(main\.go$|e2e/(hosts/|section_grep)|internal/(grep|search|excerpt|fsys)/|internal/tui/(search|viewer)/) grep grep-hosts
 ^(main\.go$|e2e/section_editor|internal/(document|fsys)/|internal/tui/([a-z]*\.go$|(editor|folder|guard|sudo)/)) editor editor-hosts
 ^(main\.go$|e2e/section_recovery|internal/(recovery|vault|document)/|internal/tui/([a-z]*\.go$|(editor|vault)/)) recovery recovery-hosts
+^(main\.go$|e2e/section_external|internal/(external|document|fsys|store)/|internal/tui/([a-z]*\.go$|(editor|viewer|folder)/)) external external-hosts
