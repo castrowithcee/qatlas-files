@@ -1,8 +1,8 @@
 qfiles                                                                web1: note
-  [Files]                                                                       
+  [▱ Files]                                                                     
 ────────────────────────────────────────────────────────────────────────────────
                                          [ : commands ] [ t new tab ] [ e edit ]
-   ◆ one ×  [◆ nginx.conf · web1 ● ×]  ◆ fstab ×   ▾                            
+   ◊ one ×  [◊ nginx.conf · web1 ● ×]  ◊ fstab ×   ▾                            
 note /etc/nginx/nginx.conf                                                      
                                                                                 
                                                                                 

@@ -9,6 +9,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/castrowithcee/qatlas-kit/tui/icons"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
@@ -44,10 +45,10 @@ const (
 func Area(o Options) func(*tui.Shell) tui.Area {
 	return func(s *tui.Shell) tui.Area {
 		return tui.Area{
-			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: "◎", Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
+			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: icons.Search, Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
 				tab := newTab(s, o, fsys.Location{Host: t.Host, Path: t.Path})
 				return tab, tab.open()
-			}}, {Kind: ContentKind, Name: textContentName, Icon: "◉", Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
+			}}, {Kind: ContentKind, Name: textContentName, Icon: icons.ZoomIn, Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
 				tab := newContentTab(s, o, fsys.Location{Host: t.Host, Path: t.Path})
 				return tab, tea.Batch(tab.open(), tab.ask())
 			}}},

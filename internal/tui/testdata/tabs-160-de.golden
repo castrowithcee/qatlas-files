@@ -1,8 +1,8 @@
 qfiles                                                                                                                               web1: Notiz  ● Du bist root
-  [Dateien]                                                                                                                                                     
+  [▱ Dateien]                                                                                                                                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                                                                                                                   [ : Befehle ] [ t Neuer Tab ] [ e Bearbeiten ]
-   ◆ one ×  [◆ nginx.conf · web1 ● ×]  ◆ fstab ×   ▾                                                                                                            
+   ◊ one ×  [◊ nginx.conf · web1 ● ×]  ◊ fstab ×   ▾                                                                                                            
 note /etc/nginx/nginx.conf                                                                                                                                      
                                                                                                                                                                 
                                                                                                                                                                 

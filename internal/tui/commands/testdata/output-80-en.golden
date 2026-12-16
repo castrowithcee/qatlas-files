@@ -1,8 +1,8 @@
 qfiles                                                       this device: output
-  [Files]                                                                       
+  [▱ Files]                                                                     
 ────────────────────────────────────────────────────────────────────────────────
                                [ : commands ] [ t new tab ] [ ctrl+r run again ]
-   ▤ srv ×  [› seq ×]  ▾                                                        
+   ▱ srv ×  [› seq ×]  ▾                                                        
   $ seq 30                                                                      
   line 15                                                                       
   line 16                                                                       

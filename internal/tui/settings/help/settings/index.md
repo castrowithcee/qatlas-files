@@ -1,7 +1,7 @@
 ---
 title: Settings and files
 order: 2
-keywords: [settings, sudo, editor, theme, language, yaml]
+keywords: [settings, sudo, editor, theme, language, icons, pictures, mouse, footer, yaml]
 screens: [settings]
 ---
 # Settings
@@ -14,7 +14,14 @@ screens: [settings]
 - **Folder for clones:** where new clones of Git repositories go.
 - **Vault (minutes):** how long without use until the vault locks.
 - **Found projects:** whether qfiles offers once to pin a project it finds.
-- **Language and theme:** kept for this device only.
+
+These are kept for this device only and work as soon as they are saved:
+
+- **Theme and language:** the colours, and English, German or the language of the system.
+- **Icons:** symbols that every font has, the glyphs of a Nerd Font, or none.
+- **Pictures:** whether icons show as pictures where the terminal can draw them. The tabs always show characters.
+- **Mouse:** off leaves clicks and the selection of text to the terminal. Every action has a key as well.
+- **Footer:** whether the keys at the bottom may take one or two lines.
 
 # Files
 

@@ -1,8 +1,8 @@
 qfiles                                             web1: folder  ● not connected
-  [Files]  Hosts                                                                
+  [▱ Files]  ⇄ Hosts                                                            
 ────────────────────────────────────────────────────────────────────────────────
         [ i info ] [ D dual ] [ g go to path ] [ ] forward ] [ b back ] [ u up ]
-   ▤ / ×  [▤ ~ · web1 ×]  ▾                                                     
+   ▱ / ×  [▱ ~ · web1 ×]  ▾                                                     
   web1 ~                                                                        
                                                                                 
   Could not open this place: web1 shows another key than the one ssh knows, so  

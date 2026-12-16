@@ -151,7 +151,7 @@ func TestMouse(t *testing.T) {
 	s.Click("quick access")
 	s.Type("shop")
 	s.Click("F6 new tab")
-	if n := strings.Count(s.Text(), "▤ www"); n != 2 {
+	if n := strings.Count(s.Text(), "▱ www"); n != 2 {
 		t.Errorf("%d tabs show the project:\n%s", n, s.Text())
 	}
 	s.Click("quick access")

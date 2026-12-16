@@ -1,8 +1,8 @@
 qfiles                                                                                                                         this device: folder  quick access
-  [Files]                                       ╔═ quick access ═══════════════════════════════════════════════╗                                                
+  [▱ Files]                                     ╔═ quick access ═══════════════════════════════════════════════╗                                                
 ────────────────────────────────────────────────║ w_                                                           ║────────────────────────────────────────────────
                                               [ ║       NAME        PLACE                       TAGS           ║g go to path ] [ ] forward ] [ b back ] [ u up ]
-  [▤ srv ×]  ▾                                  ║       ─────────────────────────────────────────────          ║                                                
+  [▱ srv ×]  ▾                                  ║       ─────────────────────────────────────────────          ║                                                
   this device / srv                             ║   ▾ Favorites                                                ║                                                
         NAME ▲  SIZE  MODIFIED          RIGHTS  ║ >     nginx.conf  web1:/etc/nginx/nginx.conf  proxy          ║                                                
         ────────────────────────────────────────║       gone        web1:~/gone                                ║ folder                                         

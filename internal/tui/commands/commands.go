@@ -10,6 +10,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/castrowithcee/qatlas-kit/tui/icons"
 
 	"github.com/castrowithcee/qatlas-files/internal/command"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
@@ -68,7 +69,7 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 		}
 		again := kit.Action{ID: actAgain, Level: kit.LevelCtrl, DefaultKeys: []string{"ctrl+r"}, Help: textAgain, Explain: textExplainAgain, Pages: []string{string(Kind)}}
 		return tui.Area{
-			Kinds: []tui.KindSpec{{Kind: Kind, Name: textOutput, Icon: "›", Open: a.open}},
+			Kinds: []tui.KindSpec{{Kind: Kind, Name: textOutput, Icon: icons.Terminal, Open: a.open}},
 			Actions: []tui.Action{
 				{Action: letter(ActShell, "$", textShell, textExplainShell), Command: "shell", Aliases: []string{"terminal"}, Does: kit.CommandGo,
 					Priority: 7, Ready: needsFolder, Run: a.startShell},

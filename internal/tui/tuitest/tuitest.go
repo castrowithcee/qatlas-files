@@ -245,6 +245,12 @@ func (s *Screen) Text() string { return ansi.Strip(s.View()) }
 // View is the screen as the terminal gets it.
 func (s *Screen) View() string { return s.model.View().Content }
 
+// Mouse says whether the interface asks the terminal for the mouse.
+func (s *Screen) Mouse() bool { return s.model.View().MouseMode != tea.MouseModeNone }
+
+// Pictures counts the pictures on the screen.
+func (s *Screen) Pictures() int { return len(s.model.View().Images) }
+
 // Has fails unless the screen shows every text.
 func (s *Screen) Has(texts ...string) {
 	s.t.Helper()

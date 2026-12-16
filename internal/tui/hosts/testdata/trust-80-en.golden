@@ -1,8 +1,8 @@
 qfiles                                                web1: folder  ● connecting
-  [Files]  Hosts                                                                
+  [▱ Files]  ⇄ Hosts                                                            
 ────────────────────────────────────────────────────────────────────────────────
         [ i info ] [ D dual ] [ g go to path ] [ ] forward ] [ b back ] [ u up ]
-   ▤ / ×╔═ New host ═══════════════════════════════════════════════════╗        
+   ▱ / ×╔═ New host ═══════════════════════════════════════════════════╗        
   web1 ~║ ⚠ Trust this new host key?                                   ║        
         ║                                                              ║        
   Openin║ ssh then remembers the key and connects. First compare the   ║        

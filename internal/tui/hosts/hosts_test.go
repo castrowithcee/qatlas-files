@@ -141,7 +141,7 @@ func TestTabExplainsAFailure(t *testing.T) {
 	f := &fake{fail: &ssh.Error{Host: "web1", Kind: ssh.ErrConnect, Detail: "Timeout\x1b]0;x\a, server not responding."}}
 	s := start(t, f, web1, 100, 24)
 	s.WaitFor("qfiles cannot connect to")
-	s.Has("not connected", "not responding", "R tries again", "▤ srv · web1")
+	s.Has("not connected", "not responding", "R tries again", "▱ srv · web1")
 	if strings.Contains(s.View(), "\x1b]0") {
 		t.Errorf("the words of the host are not escaped:\n%q", s.View())
 	}

@@ -1,8 +1,8 @@
 qfiles                                                      dieses Gerät: Ordner
-  [Dateien]  Aufträge   Ungesichert   Einstellungen                             
+  [▱ Dateien]  ⊡ Aufträge   ↺ Ungesichert   ✲ Einstellungen                     
 ────────╔═ Repository klonen ══════════════════════════════════════════╗────────
       [ ║             ╔══════════════════════════════════════════════╗ ║u Hoch ]
-  [▤ dat║ > URL       ║ git@example.com:group/tool.git_              ║ ║        
+  [▱ dat║ > URL       ║ git@example.com:group/tool.git_              ║ ║        
   dieses║             ╚══════════════════════════════════════════════╝ ║        
         ║             Ein Passwort darin gilt einmal und wird nie      ║R       
         ║             gespeichert.                                     ║─       

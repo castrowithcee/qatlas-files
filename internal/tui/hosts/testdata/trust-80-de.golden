@@ -1,8 +1,8 @@
 qfiles                                                 web1: Ordner  ● verbindet
-  [Dateien]  Hosts                                                              
+  [▱ Dateien]  ⇄ Hosts                                                          
 ────────────────────────────────────────────────────────────────────────────────
       [ D Zwei Ordner ] [ g Pfad öffnen ] [ ] Vorwärts ] [ b Zurück ] [ u Hoch ]
-   ▤ / ×╔═ Neuer Host ═════════════════════════════════════════════════╗        
+   ▱ / ×╔═ Neuer Host ═════════════════════════════════════════════════╗        
   web1 ~║ ⚠ Diesem neuen Host-Schlüssel vertrauen?                     ║        
         ║                                                              ║        
   Öffnet║ ssh merkt sich dann den Schlüssel und verbindet. Vergleiche  ║        

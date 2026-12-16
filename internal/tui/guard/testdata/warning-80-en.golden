@@ -1,8 +1,8 @@
 qfiles                                        this device: folder  ● jobs: 1, 0%
-  [Files]  Jobs                                                                 
+  [▱ Files]  ⊡ Jobs                                                             
 ────────────────────────────────────────────────────────────────────────────────
         [ i info ] [ D dual ] [ g go to path ] [ ] forward ] [ b back ] [ u up ]
-  [▤ etc ×]  ▾                                                                  
+  [▱ etc ×]  ▾                                                                  
   this device / etc                                                             
         ╔═ System folder ══════════════════════════════════════════════╗        
         ║ ⚠ This changes something in /etc, which belongs to the       ║        

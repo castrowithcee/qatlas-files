@@ -1,8 +1,8 @@
 qfiles                                                                                                                      dieses Gerät: Ordner  Schnellzugriff
-  [Dateien]                                     ╔═ Schnellzugriff ═════════════════════════════════════════════╗                                                
+  [▱ Dateien]                                   ╔═ Schnellzugriff ═════════════════════════════════════════════╗                                                
 ────────────────────────────────────────────────║ Zum Suchen tippen                                            ║────────────────────────────────────────────────
                              [ : Befehle ] [ t N║       NAME        ORT                         TAGS           ║ öffnen ] [ ] Vorwärts ] [ b Zurück ] [ u Hoch ]
-  [▤ srv ×]  ▾                                  ║       ─────────────────────────────────────────────          ║                                                
+  [▱ srv ×]  ▾                                  ║       ─────────────────────────────────────────────          ║                                                
   dieses Gerät / srv                            ║   ▾ Favoriten                                                ║                                                
         NAME ▲  GRÖßE  GEÄNDERT          RECHTE ║ >     nginx.conf  web1:/etc/nginx/nginx.conf  proxy          ║                                                
         ────────────────────────────────────────║       My notes    ~/notes                                    ║ Ordner                                         

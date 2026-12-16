@@ -1,8 +1,8 @@
 qfiles                                         this device: folder  quick access
-  [Files╔═ quick access ═══════════════════════════════════════════════╗        
+  [▱ Fil╔═ quick access ═══════════════════════════════════════════════╗        
 ────────║ Type to search                                               ║────────
         ║       NAME        PLACE                       TAGS           ║[ u up ]
-  [▤ srv║       ─────────────────────────────────────────────          ║        
+  [▱ srv║       ─────────────────────────────────────────────          ║        
   this d║   ▾ Favorites                                                ║        
         ║ >     nginx.conf  web1:/etc/nginx/nginx.conf  proxy          ║        
         ║       My notes    ~/notes                                    ║        

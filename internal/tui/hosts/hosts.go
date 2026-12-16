@@ -11,6 +11,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/castrowithcee/qatlas-kit/tui/icons"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
@@ -43,7 +44,7 @@ func Area(conns Connections) func(*tui.Shell) tui.Area {
 		reload := tui.Standard(kit.ActionReload, Kind)
 		reload.Explain = textExplainReload
 		return tui.Area{
-			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Open: l.open, Page: &tui.Page{Key: "h", Command: "hosts", Aliases: []string{"ssh"}, Explain: textExplainOpen}}},
+			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: icons.Server, Open: l.open, Page: &tui.Page{Key: "h", Command: "hosts", Aliases: []string{"ssh"}, Explain: textExplainOpen}}},
 			Actions: []tui.Action{
 				{Action: other, Command: "other host", Does: kit.CommandDo, Button: 7, Run: func(tui.Tab) tea.Cmd { return l.askHost() }},
 				{Action: reload, Command: "reload hosts", Does: kit.CommandDo, Run: func(t tui.Tab) tea.Cmd { return s.For(t, t.(*page).load()) }},

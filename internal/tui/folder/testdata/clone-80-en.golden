@@ -1,8 +1,8 @@
 qfiles                                                       this device: folder
-  [Files]  Jobs   Unsaved   Settings                                            
+  [▱ Files]  ⊡ Jobs   ↺ Unsaved   ✲ Settings                                    
 ────────╔═ Clone a repository ═════════════════════════════════════════╗────────
         ║               ╔════════════════════════════════════════════╗ ║[ u up ]
-  [▤ dat║ > URL         ║ git@example.com:group/tool.git_            ║ ║        
+  [▱ dat║ > URL         ║ git@example.com:group/tool.git_            ║ ║        
   this d║               ╚════════════════════════════════════════════╝ ║        
         ║               A password in it is used once and never kept.  ║        
         ║               ╭────────────────────────────────────────────╮ ║        

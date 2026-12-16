@@ -1,8 +1,8 @@
 qfiles  ╔═ Commands ═══════════════════════════════════════════════════╗b1: note
-  [Files║ : tab_                                                       ║        
+  [▱ Fil║ : tab_                                                       ║        
 ────────║                                                              ║────────
         ║ > go all tabs        Lists all open tabs to…              F3 ║e edit ]
-   ◆ one║   do new tab         Opens the marked entry…               t ║        
+   ◊ one║   do new tab         Opens the marked entry…               t ║        
 note /et║   do close tab       Closes the tab and ask…          ctrl+] ║        
         ║   do previous tab    Switches to the tab on…       ctrl+pgup ║        
         ║   do next tab        Switches to the tab on…     ctrl+pgdown ║        
