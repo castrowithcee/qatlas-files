@@ -76,16 +76,16 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 				return newTab(s, o, shared, told, fsys.Location{Host: t.Host, Path: t.Path})
 			}}},
 			Actions: slices.Concat(actions(), listActions(), changeActions(), transferActions(), deleteActions(o.Journal), cloneActions(), attributeActions()),
-			Keys: append(append(transferKeys(), deleteKeys()...), secondWay(actParent2, actParent, textParent, "backspace"), secondWay(actBack2, actBack, textBack, "alt+left"),
-				secondWay(actForward2, actForward, textForward, "alt+right")),
+			Keys: append(append(transferKeys(), deleteKeys()...), secondWay(actParent2, actParent, textParent, textExplainParent, "backspace"), secondWay(actBack2, actBack, textBack, textExplainBack, "alt+left"),
+				secondWay(actForward2, actForward, textForward, textExplainForward, "alt+right")),
 			Texts: texts(),
 			Help:  tui.HelpPages(helpFiles),
 		}
 	}
 }
 
-func secondWay(id, first kit.ActionID, help kit.TextID, key string) kit.Action {
-	return kit.Action{ID: id, Level: kit.LevelLetter, DefaultKeys: []string{key}, Help: help, SecondWayOf: first, Pages: []string{string(Kind)}}
+func secondWay(id, first kit.ActionID, help, explain kit.TextID, key string) kit.Action {
+	return kit.Action{ID: id, Level: kit.LevelLetter, DefaultKeys: []string{key}, Help: help, Explain: explain, SecondWayOf: first, Pages: []string{string(Kind)}}
 }
 
 func needsFile(t tui.Tab) kit.TextID {

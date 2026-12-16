@@ -104,7 +104,7 @@ func (l *link) Explain(err error) string {
 // askHost opens a host by what ssh takes, also one the configuration does not name.
 func (l *link) askHost() tea.Cmd {
 	text := l.shell.Text()
-	return l.shell.AskText(tui.Prompt{Title: textOtherTitle, Question: text.Lookup(textOtherAsk), Input: true}, func(host string) tea.Cmd {
+	return l.shell.AskText(tui.Prompt{Screen: "hosts/other", Title: textOtherTitle, Question: text.Lookup(textOtherAsk), Input: true}, func(host string) tea.Cmd {
 		host = strings.TrimSpace(host)
 		if ssh.CheckHost(host) != nil {
 			l.shell.Notify(kit.MessageError, text.Lookup(textBadHost, host))

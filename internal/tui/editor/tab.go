@@ -281,7 +281,7 @@ func (t *Tab) askReload() tea.Cmd {
 	if !t.text.Modified() {
 		return t.reload()
 	}
-	return t.shell.Confirm(tui.Prompt{Title: kit.TextKeyReload, Question: t.say(textReloadAsk, path.Base(t.at.Path)),
+	return t.shell.Confirm(tui.Prompt{Screen: "editor/reload", Title: kit.TextKeyReload, Question: t.say(textReloadAsk, path.Base(t.at.Path)),
 		Consequence: t.say(textReloadThen), Yes: kit.TextKeyDiscard, Danger: true}, t.reload)
 }
 

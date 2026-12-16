@@ -93,6 +93,8 @@ type Shell struct {
 
 	over overlay
 	asks []*ask
+	// above is the help and the action overview over the window that has the input otherwise, the top one last.
+	above []overlay
 	// left says that the person has ended the program.
 	left     bool
 	quitting bool
@@ -102,11 +104,14 @@ type Shell struct {
 	newer      string // the newer release, once known
 	update     updating
 	message    *kit.Message
+	refused    refused
 
 	width, height int
 	mouse         *kit.MouseMap
-	sel           kit.TextSelection
-	view          string
+	// footer are the hints of the last drawing.
+	footer []kit.Hint
+	sel    kit.TextSelection
+	view   string
 
 	hosts Hosts
 	repos Repos
@@ -151,7 +156,7 @@ func newShell(opts Options, term Terminal) (*Shell, error) {
 
 // register takes what the areas bring, the frame first.
 func (s *Shell) register() error {
-	areas := []Area{s.frameArea(), s.updateArea()}
+	areas := []Area{s.frameArea(), s.updateArea(), {Texts: keyTexts()}}
 	for _, build := range s.opts.Areas {
 		areas = append(areas, build(s))
 	}
@@ -219,7 +224,7 @@ func (s *Shell) setTexts() error {
 	choice := ListKeys()
 	choice.Search = ""
 	docs, err := kit.NewDocTabs(kit.DocTabsKeys{Prev: ActTabPrev, Next: ActTabNext, MoveLeft: ActTabMoveLeft, MoveRight: ActTabMoveRight,
-		Close: ActTabClose, Choose: ActTabList, CloseOutside: true, Choice: choice}, s.Keys(noTab), text)
+		Close: ActTabClose, Choose: ActTabList, CloseOutside: true, Choice: choice}, s.Keys(tabLine), text)
 	if err != nil {
 		return err
 	}
@@ -321,6 +326,9 @@ func (s *Shell) HandOver(cmd tea.Cmd, then func(result tea.Msg) tea.Cmd) tea.Cmd
 	s.handed = then
 	return cmd
 }
+
+// Ended closes with the interface. Work that goes on beside the event loop ends with it.
+func (s *Shell) Ended() <-chan struct{} { return s.ended }
 
 // Post runs f on the event loop. Background work calls it, never the event loop itself.
 func (s *Shell) Post(f func() tea.Cmd) { s.send(thenMsg(f)) }

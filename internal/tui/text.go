@@ -18,7 +18,6 @@ const (
 	textExplainFiles kit.TextID = "files.explain.area"
 
 	textNotHere kit.TextID = "files.refuse.here"
-	textNoTab   kit.TextID = "files.refuse.notab"
 	textOneTab  kit.TextID = "files.refuse.onetab"
 	textNoKind  kit.TextID = "files.refuse.kind"
 
@@ -77,7 +76,6 @@ func frameEnglish() map[kit.TextID]string {
 		textThemeNow:   "Theme: %s",
 		textFiles:      "Files", textExplainFiles: "Shows the open tabs.",
 		textNotHere: "This does not work here.",
-		textNoTab:   "No tab is open. Open one with {tab.new}.",
 		textOneTab:  "Only one tab is open. Open another with {tab.new}.",
 		textNoKind:  "qfiles cannot open this here: %q",
 
@@ -133,7 +131,6 @@ func frameGerman() map[kit.TextID]string {
 		textThemeNow:   "Theme: %s",
 		textFiles:      "Dateien", textExplainFiles: "Zeigt die offenen Tabs.",
 		textNotHere: "Das geht hier nicht.",
-		textNoTab:   "Kein Tab ist offen. Öffne einen mit {tab.new}.",
 		textOneTab:  "Nur ein Tab ist offen. Öffne einen weiteren mit {tab.new}.",
 		textNoKind:  "qfiles kann das hier nicht öffnen: %q",
 

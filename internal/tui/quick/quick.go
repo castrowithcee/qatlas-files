@@ -67,8 +67,8 @@ func (q *Quick) Area(s *tui.Shell) tui.Area {
 	letter := func(id kit.ActionID, key string, help, explain kit.TextID) kit.Action {
 		return kit.Action{ID: id, Level: kit.LevelLetter, DefaultKeys: []string{key}, Help: help, Explain: explain}
 	}
-	button := func(id kit.ActionID, key string, help kit.TextID) kit.Action {
-		return kit.Action{ID: id, Level: kit.LevelGlobal, DefaultKeys: []string{key}, Help: help, Pages: []string{tui.PickPage}}
+	button := func(id kit.ActionID, key string, help, explain kit.TextID) kit.Action {
+		return kit.Action{ID: id, Level: kit.LevelGlobal, DefaultKeys: []string{key}, Help: help, Explain: explain, Pages: []string{tui.PickPage}}
 	}
 	return tui.Area{
 		Actions: []tui.Action{
@@ -77,7 +77,8 @@ func (q *Quick) Area(s *tui.Shell) tui.Area {
 			{Action: letter(actBookmark, "*", textBookmark, textExplainBookmark), Command: "favorite", Aliases: []string{"bookmark"},
 				Does: kit.CommandDo, Priority: 10, Ready: needsPlace, Run: func(t tui.Tab) tea.Cmd { return q.bookmark(places(t)) }},
 		},
-		Keys:  []kit.Action{button(actNewTab, "f6", textNewTab), button(actEdit, "f7", textEdit), button(actRemove, "ctrl+x", textRemove)},
+		Keys: []kit.Action{button(actNewTab, "f6", textNewTab, textExplainNewTab), button(actEdit, "f7", textEdit, textExplainEdit),
+			button(actRemove, "ctrl+x", textRemove, textExplainRemove)},
 		Texts: texts(),
 		Help:  tui.HelpPages(helpFiles),
 	}
@@ -162,7 +163,7 @@ func (q *Quick) open() tea.Cmd {
 		}
 		groups, items := q.rows(all)
 		return q.shell.Pick(tui.Pick{
-			Title: textQuick, Empty: textNothing,
+			Screen: "quick", Title: textQuick, Empty: textNothing,
 			Columns: []kit.Column{{Title: textColumnName}, {Title: textColumnPlace, Flex: true, Dimmed: true}, {Title: textColumnTags, Optional: true, Dimmed: true}},
 			Groups:  groups, Items: items,
 			Buttons: []kit.FormButton{{Action: actNewTab, Label: textNewTab}, {Action: actEdit, Label: textEdit}, {Action: actRemove, Label: textRemove}},
@@ -228,7 +229,7 @@ func (q *Quick) press(act kit.ActionID, e entry, p *tui.Picker, keep func([]entr
 			p.SetNote(q.text(textHostStays), true)
 			return nil
 		}
-		return q.shell.Confirm(tui.Prompt{Title: textRemoveTitle, Question: q.text(textRemoveAsk, e.name), Consequence: q.text(textRemoveThen),
+		return q.shell.Confirm(tui.Prompt{Screen: "quick/remove", Title: textRemoveTitle, Question: q.text(textRemoveAsk, e.name), Consequence: q.text(textRemoveThen),
 			Details: []string{fsys.Location(e.loc).String()}, Yes: textRemove}, func() tea.Cmd {
 			if err := q.remove(e); err != nil {
 				p.SetNote(err.Error(), true)
@@ -272,7 +273,7 @@ func (q *Quick) Missing(loc fsys.Location) tea.Cmd {
 		if len(gone) == 0 {
 			return nil
 		}
-		return q.shell.Confirm(tui.Prompt{Title: textGoneTitle, Question: q.text(textGone, loc.String()), Consequence: q.text(textRemoveThen),
+		return q.shell.Confirm(tui.Prompt{Screen: "quick/gone", Title: textGoneTitle, Question: q.text(textGone, loc.String()), Consequence: q.text(textRemoveThen),
 			Yes: textRemove, No: textKeep}, func() tea.Cmd {
 			var errs []error
 			for _, e := range gone {
@@ -294,7 +295,7 @@ func (q *Quick) bookmark(places []tui.Bookmark) tea.Cmd {
 	}
 	old, _ := q.favorites.At(places[0].Place)
 	fields := []kit.FormField{{ID: fieldWhat, Kind: kit.FieldChoice, Label: textColumnPlace, Choices: choices, Value: kit.FormValue{Choice: choices[0].ID}}}
-	return q.shell.AskForm(tui.FormPrompt{Title: textBookmarkTitle, Yes: textSave, Fields: append(fields, nameAndTags(old)...),
+	return q.shell.AskForm(tui.FormPrompt{Screen: "quick/favorite", Title: textBookmarkTitle, Yes: textSave, Fields: append(fields, nameAndTags(old)...),
 		Done: func(values map[kit.FieldID]kit.FormValue) tea.Cmd {
 			i, _ := strconv.Atoi(string(values[fieldWhat].Choice))
 			place := places[i]
@@ -317,7 +318,7 @@ func nameAndTags(f store.Favorite) []kit.FormField {
 
 // edit changes a favorite and comes back to the list.
 func (q *Quick) edit(e entry) tea.Cmd {
-	return q.shell.AskForm(tui.FormPrompt{Title: textEditTitle, Yes: textSave, Fields: nameAndTags(store.Favorite{Name: e.name, Tags: e.tags}),
+	return q.shell.AskForm(tui.FormPrompt{Screen: "quick/edit", Title: textEditTitle, Yes: textSave, Fields: nameAndTags(store.Favorite{Name: e.name, Tags: e.tags}),
 		Done: func(values map[kit.FieldID]kit.FormValue) tea.Cmd {
 			if err := q.favorites.Change(e.loc, values[fieldName].Text, favorites.Tags(values[fieldTags].Text)); err != nil {
 				q.shell.Notify(kit.MessageError, err.Error())

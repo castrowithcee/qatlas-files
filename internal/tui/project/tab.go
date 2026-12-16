@@ -376,7 +376,7 @@ func (t *Tab) complain(err error) {
 		t.area.shell.Notify(kit.MessageError, all[0])
 		return
 	}
-	_ = t.area.shell.Confirm(tui.Prompt{Title: textErrorsTitle, Question: t.text(textErrors, len(all)), Details: all, Notice: true}, nil)
+	_ = t.area.shell.Confirm(tui.Prompt{Screen: "project/errors", Title: textErrorsTitle, Question: t.text(textErrors, len(all)), Details: all, Notice: true}, nil)
 }
 
 // reason is err as a sentence, or in several lines.

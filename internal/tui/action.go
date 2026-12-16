@@ -155,9 +155,10 @@ func (a Action) worksIn(k Kind) bool {
 	return len(a.Pages) == 0 || slices.Contains(a.Pages, string(k))
 }
 
-// label is the short name of a, which works in t.
+// label is the short name of a in t.
 func (a Action) label(t Tab) kit.TextID {
-	if a.Label != nil && t != nil {
+	// A kind of tab a does not work in is none its Label knows.
+	if a.Label != nil && t != nil && a.worksIn(t.Info().Target.Kind) {
 		return a.Label(t)
 	}
 	return a.Help
@@ -176,6 +177,12 @@ func (s *Shell) refusal(a Action) string {
 	return ""
 }
 
+// refused is the last action that could not run, with the message that said so.
+type refused struct {
+	action  Action
+	message *kit.Message
+}
+
 // Do runs the action id as its key would, such as one of another area.
 func (s *Shell) Do(id kit.ActionID) tea.Cmd { return s.run(id) }
 
@@ -190,6 +197,7 @@ func (s *Shell) run(id kit.ActionID) tea.Cmd {
 	}
 	if reason := s.refusal(a); reason != "" {
 		s.Notify(kit.MessageWarning, reason)
+		s.refused = refused{a, s.message}
 		return nil
 	}
 	if t := s.Active(); t != nil && a.ID == kit.ActionReload {
@@ -199,10 +207,13 @@ func (s *Shell) run(id kit.ActionID) tea.Cmd {
 	return a.Run(s.Active())
 }
 
-// commands are the entries of the command search, one for every action.
+// commands are the entries of the command search, one for every action but its own.
 func (s *Shell) commands() []kit.Command {
 	out := make([]kit.Command, 0, len(s.actions.ids))
 	for _, a := range s.actions.in(s.activeKind()) {
+		if a.ID == kit.ActionCommand || a.ID == ActAnswer && s.heldAsk() == nil {
+			continue // it would do nothing from here
+		}
 		out = append(out, kit.Command{
 			Name: a.Command, Aliases: a.Aliases, Kind: a.Does, Description: a.Explain, Action: a.ID,
 			Available: func(kit.Context) (bool, string) {

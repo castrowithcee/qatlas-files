@@ -12,6 +12,8 @@ import (
 // FormPrompt asks for some values over the screen. It suits what a Prompt cannot ask, such as a path with
 // suggestions.
 type FormPrompt struct {
+	// Screen names the prompt for the help, such as "folder/rename".
+	Screen string
 	Title  kit.TextID
 	Fields []kit.FormField
 	// Sections are the ones the fields name, if any.
@@ -134,6 +136,20 @@ func (o *formOverlay) click(r kit.MouseResult) tea.Cmd {
 		return o.take(o.Act(r.Action))
 	}
 	return o.take(o.Click(r))
+}
+
+func (o *formOverlay) screen() string     { return o.prompt.Screen }
+func (o *formOverlay) table() *kit.Keymap { return o.s.Keys(formPage) }
+
+// Hints call the yes by its own word, as its button does.
+func (o *formOverlay) Hints() []kit.Hint {
+	out := o.Form.Hints()
+	for i := range out {
+		if out[i].Action == kit.ActionSave {
+			out[i].Label = o.prompt.Yes
+		}
+	}
+	return out
 }
 
 func (o *formOverlay) paste(text string) tea.Cmd {

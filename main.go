@@ -102,7 +102,8 @@ func openTUI(host, path string) error {
 		Newer: cli.NewerRelease(), Update: update(),
 		Start: tui.Target{Host: host, Path: path},
 		Leave: leave(),
-		Areas: areas(parts{files, secrets, unsaved, copies, hosts, rights, visits, background}),
+		Areas: areas(parts{files: files, secrets: secrets, unsaved: unsaved, copies: copies, device: local.New(), root: sudo.Device{}, hosts: connections{hosts},
+			rights: rights, visits: visits, background: background}),
 	})
 }
 
@@ -112,19 +113,44 @@ type parts struct {
 	secrets *vault.Vault
 	unsaved *recovery.Store
 	copies  *external.Copies
-	hosts   *ssh.Pool
-	rights  *sudo.Keeper
+	// device reaches the files of this device, and root starts sudo on it.
+	device fsys.FS
+	root   sudo.Starter
+	hosts  pool
+	rights *sudo.Keeper
 	// visits is nil where the history cannot be read.
 	visits     *history.History
 	background *jobs.Queue
+}
+
+// pool holds the connections to remote hosts.
+type pool interface {
+	remote.Connections
+	AttachKeys(ssh.Keys)
+	Connect(ctx context.Context, host string) error
+	// Reach returns the way to the files of a connected host, and what starts sudo there.
+	Reach(host string) (fsys.FS, sudo.Starter)
+	Shell(ctx context.Context, host, dir string) (tea.ExecCommand, error)
+}
+
+// connections are the hosts ssh reaches.
+type connections struct{ *ssh.Pool }
+
+func (c connections) Reach(host string) (fsys.FS, sudo.Starter) {
+	h := c.Host(host)
+	return sftp.New(h), h
+}
+
+func (c connections) Shell(ctx context.Context, host, dir string) (tea.ExecCommand, error) {
+	return c.Host(host).Shell(ctx, dir)
 }
 
 // areas are all areas of the interface, the first one with the kind of tab it starts with.
 func areas(p parts) []func(*tui.Shell) tui.Area {
 	places := quick.New(quick.Options{Files: p.files, History: p.visits, Hosts: p.hosts.Hosts})
 	system := guard.New()
-	reach := connect(p.hosts, p.rights, system)
-	door := vaulttab.New(p.secrets, p.files.Keys, local.New())
+	reach := connect(p, system)
+	door := vaulttab.New(p.secrets, p.files.Keys, p.device)
 	p.hosts.AttachKeys(door.Keys())
 	pins := projects.Pins{Files: p.files}
 	return []func(*tui.Shell) tui.Area{
@@ -181,30 +207,30 @@ func leave() func(string) {
 }
 
 // shell returns the shell of the user in a folder of a host.
-func shell(hosts *ssh.Pool) func(context.Context, string, string) (tea.ExecCommand, error) {
+func shell(hosts pool) func(context.Context, string, string) (tea.ExecCommand, error) {
 	return func(ctx context.Context, host, dir string) (tea.ExecCommand, error) {
 		if host == "" {
 			return local.Shell(dir), nil
 		}
-		return hosts.Host(host).Shell(ctx, dir)
+		return hosts.Shell(ctx, host, dir)
 	}
 }
 
 // connect returns the access to a host, the same one for every tab.
-func connect(hosts *ssh.Pool, rights *sudo.Keeper, system *guard.Keeper) func(context.Context, string) (fsys.FS, error) {
+func connect(p parts, system *guard.Keeper) func(context.Context, string) (fsys.FS, error) {
 	var mu sync.Mutex
-	known := map[string]fsys.FS{"": system.FS("", rights.FS("", local.New(), sudo.Device{}))}
+	known := map[string]fsys.FS{"": system.FS("", p.rights.FS("", p.device, p.root))}
 	return func(ctx context.Context, host string) (fsys.FS, error) {
 		if host != "" {
-			if err := hosts.Connect(ctx, host); err != nil {
+			if err := p.hosts.Connect(ctx, host); err != nil {
 				return nil, err
 			}
 		}
 		mu.Lock()
 		defer mu.Unlock()
 		if known[host] == nil {
-			h := hosts.Host(host)
-			known[host] = system.FS(host, rights.FS(host, sftp.New(h), h))
+			files, root := p.hosts.Reach(host)
+			known[host] = system.FS(host, p.rights.FS(host, files, root))
 		}
 		return known[host], nil
 	}

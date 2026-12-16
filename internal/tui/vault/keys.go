@@ -108,7 +108,7 @@ func (d *Door) check(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]strin
 }
 
 func (d *Door) newKey() tea.Cmd {
-	return d.shell.AskForm(tui.FormPrompt{Title: textNewKey, Yes: textCreateKey, Check: d.check,
+	return d.shell.AskForm(tui.FormPrompt{Screen: "vault/newkey", Title: textNewKey, Yes: textCreateKey, Check: d.check,
 		Fields: []kit.FormField{{ID: fieldName, Kind: kit.FieldText, Label: textColumnName}, d.hostsField(nil)},
 		Done: func(values map[kit.FieldID]kit.FormValue) tea.Cmd {
 			hosts, _ := sshkeys.ParseHosts(values[fieldHosts].Text)
@@ -145,7 +145,7 @@ func (d *Door) keyFailed(err error) tea.Cmd {
 }
 
 func (d *Door) importKey() tea.Cmd {
-	return d.shell.AskForm(tui.FormPrompt{Title: textImport, Yes: textImportKey, Check: d.check,
+	return d.shell.AskForm(tui.FormPrompt{Screen: "vault/import", Title: textImport, Yes: textImportKey, Check: d.check,
 		Fields: []kit.FormField{{ID: fieldFile, Kind: kit.FieldText, Label: textFileField, Hint: textFileHint, Value: kit.FormValue{Text: "~/.ssh/"}}, d.hostsField(nil)},
 		Done: func(values map[kit.FieldID]kit.FormValue) tea.Cmd {
 			hosts, _ := sshkeys.ParseHosts(values[fieldHosts].Text)
@@ -190,7 +190,7 @@ func (d *Door) takeKey(name string, hosts []string, text, passphrase []byte) tea
 		if len(passphrase) > 0 {
 			problem = textWrong
 		}
-		return d.shell.AskText(d.secret(problem, textAskKey), func(secret string) tea.Cmd {
+		return d.shell.AskText(d.secret("vault/keysecret", problem, textAskKey), func(secret string) tea.Cmd {
 			return d.takeKey(name, hosts, text, []byte(secret))
 		})
 	})
@@ -203,14 +203,14 @@ func (p *page) showPublic() tea.Cmd {
 
 // showPublic shows the public half and hands it to the clipboard.
 func (d *Door) showPublic(key store.Key) tea.Cmd {
-	d.shell.Confirm(tui.Prompt{Title: textPublic, Question: d.lookup(textPublicCopied), Notice: true, Details: []string{key.Public, d.lookup(textPublicUse)}}, nil)
+	d.shell.Confirm(tui.Prompt{Screen: "vault/public", Title: textPublic, Question: d.lookup(textPublicCopied), Notice: true, Details: []string{key.Public, d.lookup(textPublicUse)}}, nil)
 	return d.shell.Copy(key.Public)
 }
 
 func (p *page) askHosts() tea.Cmd {
 	key, _ := p.markedKey()
 	d := p.door
-	return d.shell.AskForm(tui.FormPrompt{Title: textHosts, Yes: textSetHosts, Check: d.check, Fields: []kit.FormField{d.hostsField(key.Hosts)},
+	return d.shell.AskForm(tui.FormPrompt{Screen: "vault/hosts", Title: textHosts, Yes: textSetHosts, Check: d.check, Fields: []kit.FormField{d.hostsField(key.Hosts)},
 		Done: func(values map[kit.FieldID]kit.FormValue) tea.Cmd {
 			hosts, _ := sshkeys.ParseHosts(values[fieldHosts].Text)
 			return d.work(func() error { return d.keys.Assign(key.ID, hosts) }, func(err error) tea.Cmd {

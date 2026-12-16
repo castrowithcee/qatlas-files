@@ -193,5 +193,5 @@ func (t *historyTab) message() tea.Cmd {
 	if e.Body != "" {
 		details = append(append(details, ""), strings.Split(e.Body, "\n")...)
 	}
-	return t.area.shell.Confirm(tui.Prompt{Title: textColumnCommit, Question: e.Subject, Details: details, Notice: true}, nil)
+	return t.area.shell.Confirm(tui.Prompt{Screen: "history/message", Title: textColumnCommit, Question: e.Subject, Details: details, Notice: true}, nil)
 }

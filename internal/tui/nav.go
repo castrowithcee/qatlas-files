@@ -30,6 +30,8 @@ const (
 	actFiles kit.ActionID = "files"
 	// noTab is the kind in force while no tab is open.
 	noTab Kind = "files"
+	// tabLine is the page of the key table for the line of the tabs and its list.
+	tabLine Kind = "tabs"
 )
 
 // openPage is the page that shows, or nothing while the tabs do.
@@ -38,9 +40,9 @@ type openPage struct {
 	tab  Tab
 }
 
-// tabKinds are the kinds that open as tabs.
+// tabKinds are the kinds that open as tabs, with the line of the tabs.
 func (s *Shell) tabKinds() []string {
-	out := []string{string(noTab)}
+	out := []string{string(tabLine)}
 	for kind, spec := range s.kinds {
 		if spec.Page == nil {
 			out = append(out, string(kind))
@@ -170,6 +172,8 @@ func (o menuOverlay) click(r kit.MouseResult) tea.Cmd {
 	choice, _ := o.Click(r)
 	return o.take(choice)
 }
+func (o menuOverlay) screen() string        { return "menu" }
+func (o menuOverlay) table() *kit.Keymap    { return o.s.keys }
 func (o menuOverlay) paste(string) tea.Cmd  { return nil }
 func (o menuOverlay) Input() kit.InputFocus { return kit.InputNavigation }
 func (o menuOverlay) take(choice kit.PathChoice) tea.Cmd {

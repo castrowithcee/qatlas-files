@@ -195,10 +195,11 @@ func keys() []kit.Action {
 	for i := range out {
 		out[i].Pages = []string{string(Kind)}
 	}
-	answer := func(id kit.ActionID, key string, help kit.TextID) kit.Action {
-		return kit.Action{ID: id, Level: kit.LevelConfirm, DefaultKeys: []string{key}, Help: help}
+	answer := func(id kit.ActionID, key string, help, explain kit.TextID) kit.Action {
+		return kit.Action{ID: id, Level: kit.LevelConfirm, DefaultKeys: []string{key}, Help: help, Explain: explain}
 	}
-	return append(out, answer(ansOver, "e", textOver), answer(ansLoad, "l", textLoad), answer(ansRename, "u", textSaveAs))
+	return append(out, answer(ansOver, "e", textOver, textExplainOver), answer(ansLoad, "l", textLoad, textExplainLoad),
+		answer(ansRename, "u", textSaveAs, textExplainSaveAs))
 }
 
 // editorKeys are the keys the editor of the kit reads.

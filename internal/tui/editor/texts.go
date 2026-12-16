@@ -49,6 +49,8 @@ const (
 	textOpenLine    kit.TextID = "editor.openline"
 	textMore        kit.TextID = "editor.more"
 	textOver        kit.TextID = "editor.over"
+	textExplainOver kit.TextID = "editor.over.explain"
+	textExplainLoad kit.TextID = "editor.load.explain"
 	textAgain       kit.TextID = "editor.again"
 	textLoad        kit.TextID = "editor.load"
 
@@ -118,6 +120,8 @@ func english() map[kit.TextID]string {
 		textOpenLine:    "(no line break)",
 		textMore:        "… and more",
 		textOver:        "overwrite",
+		textExplainOver: "Replaces the file with the text of this tab.",
+		textExplainLoad: "Takes the file as it is now. The changes of this tab are lost.",
 		textAgain:       "make it again",
 		textLoad:        "reload, lose mine",
 
@@ -177,6 +181,8 @@ func german() map[kit.TextID]string {
 		textOpenLine:    "(ohne Zeilenumbruch)",
 		textMore:        "… und mehr",
 		textOver:        "Überschreiben",
+		textExplainOver: "Ersetzt die Datei durch den Text dieses Tabs.",
+		textExplainLoad: "Nimmt die Datei, wie sie jetzt ist. Die Änderungen dieses Tabs gehen verloren.",
 		textAgain:       "Neu anlegen",
 		textLoad:        "Neu laden, meine verwerfen",
 

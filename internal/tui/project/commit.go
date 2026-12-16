@@ -145,7 +145,7 @@ func (t *Tab) edited(msg prepared) tea.Cmd {
 	if !msg.amend || !msg.last.Remote {
 		return open()
 	}
-	return t.area.shell.Confirm(tui.Prompt{Title: textAmendTitle, Question: t.text(textAmendRemote), Consequence: t.text(textAmendThen),
+	return t.area.shell.Confirm(tui.Prompt{Screen: "project/amend", Title: textAmendTitle, Question: t.text(textAmendRemote), Consequence: t.text(textAmendThen),
 		Yes: textAmend, Danger: true}, open)
 }
 
@@ -318,7 +318,7 @@ func (t *Tab) finish(msg committed) tea.Cmd {
 		first, _, _ := strings.Cut(msg.summary, "\n")
 		t.area.shell.Notify(kit.MessageResult, t.text(textCommitted, command.Clean(first)))
 		if len(f.lines) > 0 {
-			return tea.Batch(t.Reload(), t.area.shell.Confirm(tui.Prompt{Title: textHooksTitle, Question: t.text(textHooksSaid), Details: f.lines, Notice: true}, nil))
+			return tea.Batch(t.Reload(), t.area.shell.Confirm(tui.Prompt{Screen: "project/hooks", Title: textHooksTitle, Question: t.text(textHooksSaid), Details: f.lines, Notice: true}, nil))
 		}
 		return t.Reload()
 	}
@@ -333,7 +333,7 @@ func (t *Tab) finish(msg committed) tea.Cmd {
 		t.area.shell.Notify(kit.MessageError, t.text(textRefused, f.repo.name))
 		return t.Reload()
 	}
-	return tea.Batch(t.Reload(), t.area.shell.Confirm(tui.Prompt{Title: textRefusedTitle, Question: t.text(textRefused, f.repo.name),
+	return tea.Batch(t.Reload(), t.area.shell.Confirm(tui.Prompt{Screen: "project/notcommitted", Title: textRefusedTitle, Question: t.text(textRefused, f.repo.name),
 		Consequence: t.text(textRefusedThen), Details: f.lines, Yes: textOpenShell, No: textLeave}, func() tea.Cmd {
 		return t.area.shell.Do(t.area.Shell)
 	}))

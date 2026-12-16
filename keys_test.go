@@ -11,6 +11,7 @@ import (
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-files/internal/external"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/sudo"
 	"github.com/castrowithcee/qatlas-files/internal/jobs"
@@ -50,7 +51,8 @@ func startAll(t *testing.T, width, height int) (*tuitest.Screen, *tui.Shell) {
 		secrets.Lock()
 	})
 	var shell *tui.Shell
-	all := areas(parts{files, secrets, unsaved, copies, hosts, rights, nil, background})
+	all := areas(parts{files: files, secrets: secrets, unsaved: unsaved, copies: copies, device: local.New(), root: sudo.Device{},
+		hosts: connections{hosts}, rights: rights, background: background})
 	first := all[0]
 	all[0] = func(s *tui.Shell) tui.Area { shell = s; return first(s) }
 	return tuitest.New(t, tuitest.Plain, width, height, tui.Options{Store: files, Start: tui.Target{Path: t.TempDir()}, Areas: all}), shell

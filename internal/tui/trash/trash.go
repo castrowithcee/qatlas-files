@@ -112,7 +112,7 @@ func (t *Tab) restore() tea.Cmd {
 
 // askDelete deletes items for good after a yes.
 func (t *Tab) askDelete(items []trash.Item, question kit.TextID) tea.Cmd {
-	return t.shell.Confirm(tui.Prompt{Title: textForGood, Question: t.text(question, t.name(items), t.shell.HostName(t.host)),
+	return t.shell.Confirm(tui.Prompt{Screen: "trash/delete", Title: textForGood, Question: t.text(question, t.name(items), t.shell.HostName(t.host)),
 		Consequence: t.text(textForGoodThen), Yes: kit.TextKeyDelete, Danger: true}, func() tea.Cmd {
 		t.start(items, textDeleteTitle, fileops.NewErasure(t.host, items, t.opts.Connect).Run)
 		return nil

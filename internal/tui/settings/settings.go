@@ -150,7 +150,7 @@ func (p *page) save() tea.Cmd {
 func (p *page) askReload() tea.Cmd {
 	text := p.shell.Text()
 	return p.shell.Confirm(tui.Prompt{
-		Title: textConflictTitle, Question: text.Lookup(textConflict, p.files.Config.Path()),
+		Screen: "settings/changed", Title: textConflictTitle, Question: text.Lookup(textConflict, p.files.Config.Path()),
 		Consequence: text.Lookup(textConflictThen), Yes: textReload, Danger: true,
 	}, func() tea.Cmd { p.load(); return nil })
 }

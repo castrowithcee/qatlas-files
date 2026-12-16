@@ -21,10 +21,22 @@ type overlay interface {
 	Hints() []kit.Hint
 	Overlay(styles kit.Styles, screen string, width, height int, room kit.Rect) (string, []kit.Target, bool)
 	View(styles kit.Styles, width, height int) (string, []kit.Target)
+	// screen names the overlay for the help, and table are the keys it reads.
+	screen() string
+	table() *kit.Keymap
 }
 
-// top is the overlay that has the input, nil for the active tab. A prompt stands over everything else.
+// top is the overlay that has the input, nil for the active tab. The help and the action overview over a window come
+// first, then a prompt.
 func (s *Shell) top() overlay {
+	if n := len(s.above); n > 0 {
+		return s.above[n-1]
+	}
+	return s.window()
+}
+
+// window is top without what the person has opened over it.
+func (s *Shell) window() overlay {
 	if i := slices.IndexFunc(s.asks, func(a *ask) bool { return !s.held(a) }); i >= 0 {
 		return askOverlay{s.asks[i].dialog, s, s.asks[i]}
 	}
@@ -46,7 +58,10 @@ type helpOverlay struct {
 	s *Shell
 }
 
-func (s *Shell) openHelp() tea.Cmd {
+func (s *Shell) openHelp() tea.Cmd { return s.show(s.newHelp(string(s.activeKind()))) }
+
+// newHelp is the help on the page of the first of screens that has one.
+func (s *Shell) newHelp(screens ...string) (overlay, error) {
 	h, err := kit.NewHelp(kit.HelpSpec{
 		Pages: s.help, Lang: uiprefs.Language(s.prefs.Language), CloseOutside: true,
 		Keys: kit.HelpKeys{Left: ActLeft, Right: ActRight, Next: ActNext, Prev: ActPrevious, Up: ActUp, Down: ActDown,
@@ -54,25 +69,34 @@ func (s *Shell) openHelp() tea.Cmd {
 			Outline: ActOutline, Enter: ActEnter, Search: kit.ActionSearch},
 	}, s.keys, s.text)
 	if err == nil {
-		h.OpenScreen(string(s.activeKind()))
+		h.OpenScreen(screens...)
 	}
-	return s.show(helpOverlay{h, s}, err)
+	return helpOverlay{h, s}, err
 }
+
+func (o helpOverlay) screen() string     { return "help" }
+func (o helpOverlay) table() *kit.Keymap { return o.s.keys }
 
 func (o helpOverlay) key(msg tea.KeyPressMsg) tea.Cmd { return o.take(o.Update(msg)) }
 func (o helpOverlay) click(r kit.MouseResult) tea.Cmd { return o.take(o.Click(r)) }
 func (o helpOverlay) paste(text string) tea.Cmd       { o.Paste(text); return nil }
 func (o helpOverlay) take(id kit.ActionID, _ bool) tea.Cmd {
 	if id == kit.ActionBack || id == kit.ActionHelp {
-		o.s.over = nil
+		o.s.drop(o)
 	}
 	return nil
 }
 
 type actionsOverlay struct {
 	*kit.ActionOverview
-	s *Shell
+	s    *Shell
+	keys *kit.Keymap
+	// over is the window whose keys it lists, nil for the tab.
+	over overlay
 }
+
+func (o actionsOverlay) screen() string     { return "actions" }
+func (o actionsOverlay) table() *kit.Keymap { return o.keys }
 
 // openActions lists what can be done now. Where keys type text, that is also what the part of the kit in the tab reads.
 func (s *Shell) openActions() tea.Cmd {
@@ -85,11 +109,8 @@ func (s *Shell) openActions() tea.Cmd {
 		keys, close = table, kit.ActionActionsF4
 	}
 	here, everywhere := s.overviewRows(keys, typing)
-	o, err := kit.NewActionOverview(kit.ActionOverviewSpec{Screen: here, Everywhere: everywhere, CloseOutside: true, Keys: kit.ActionOverviewKeys{
-		Up: ActUp, Down: ActDown, PageUp: ActPageUp, PageDown: ActPageDown, First: ActFirst, Last: ActLast, Enter: ActEnter,
-		Search: kit.ActionSearch, Back: kit.ActionBack, Overview: close,
-	}}, keys, s.text)
-	return s.show(actionsOverlay{o, s}, err)
+	o, err := kit.NewActionOverview(kit.ActionOverviewSpec{Screen: here, Everywhere: everywhere, CloseOutside: true, Keys: overviewKeys(close)}, keys, s.text)
+	return s.show(actionsOverlay{ActionOverview: o, s: s, keys: keys}, err)
 }
 
 // overviewRows are the actions of the active tab by their keys in keys, and those of every tab. While keys type text, what
@@ -191,9 +212,15 @@ func (o actionsOverlay) take(id kit.ActionID, _ bool) tea.Cmd {
 	if id == "" {
 		return nil
 	}
-	o.s.over = nil
-	if id == kit.ActionBack || id == kit.ActionActions || id == kit.ActionActionsF4 {
+	o.s.drop(o)
+	switch {
+	case id == kit.ActionBack || id == kit.ActionActions || id == kit.ActionActionsF4:
 		return nil
+	case o.over != nil && o.s.top() != o.over:
+		return nil // the window has gone meanwhile
+	case o.over != nil:
+		// The window reads it as a click on the hint that names the key.
+		return o.over.click(kit.MouseResult{Action: id, Handled: true})
 	}
 	return o.s.run(id)
 }
@@ -213,6 +240,8 @@ func (s *Shell) openCommands() tea.Cmd {
 func (o commandsOverlay) key(msg tea.KeyPressMsg) tea.Cmd { return o.take(o.Update(msg)) }
 func (o commandsOverlay) click(r kit.MouseResult) tea.Cmd { return o.take(o.Click(r)) }
 func (o commandsOverlay) paste(text string) tea.Cmd       { o.Paste(text); return nil }
+func (o commandsOverlay) screen() string                  { return "commands" }
+func (o commandsOverlay) table() *kit.Keymap              { return o.s.pageKeys() }
 func (o commandsOverlay) Input() kit.InputFocus           { return kit.InputText }
 func (o commandsOverlay) take(c kit.Command, done bool) tea.Cmd {
 	if !done {
@@ -241,6 +270,8 @@ func (o tabsOverlay) key(msg tea.KeyPressMsg) tea.Cmd {
 }
 func (o tabsOverlay) click(r kit.MouseResult) tea.Cmd { return o.take(o.Click(r)) }
 func (o tabsOverlay) paste(text string) tea.Cmd       { o.Paste(text); return nil }
+func (o tabsOverlay) screen() string                  { return "tabs" }
+func (o tabsOverlay) table() *kit.Keymap              { return o.s.Keys(tabLine) }
 func (o tabsOverlay) Wheel(steps int)                 { o.DocTabs.Wheel(steps) }
 func (o tabsOverlay) Input() kit.InputFocus           { return kit.InputText }
 func (o tabsOverlay) View(styles kit.Styles, width, height int) (string, []kit.Target) {

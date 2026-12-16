@@ -24,7 +24,7 @@ func (s *Shell) hints() []kit.Hint {
 	var out []kit.Hint
 	t := s.Active()
 	if t != nil {
-		for _, h := range t.Hints() {
+		for _, h := range s.tabHints() {
 			if h.Kind == kit.HintNormal && slices.Contains(moves, h.Action) && s.input() == kit.InputNavigation {
 				h.Kind = kit.HintNavigation
 			}
@@ -47,6 +47,14 @@ func (s *Shell) hints() []kit.Hint {
 		return cmp.Or(cmp.Compare(b2i(a.Kind != kit.HintAnswer), b2i(b.Kind != kit.HintAnswer)), cmp.Compare(a.Priority, b.Priority))
 	})
 	return s.fitFixed(append(out, s.fixedHints()...))
+}
+
+// tabHints are the keys the tab reads itself.
+func (s *Shell) tabHints() []kit.Hint {
+	if t := s.Active(); t != nil {
+		return t.Hints()
+	}
+	return nil
 }
 
 func b2i(b bool) int {

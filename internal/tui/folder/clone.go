@@ -70,7 +70,7 @@ func (c *cloneForm) ask(values map[kit.FieldID]kit.FormValue) tea.Cmd {
 	t := c.pane.tab
 	known, from := map[string]fsys.FS{c.host: c.files}, fsys.Location{Host: c.host, Path: "/"}
 	return t.shell.AskForm(tui.FormPrompt{
-		Title: textCloneTitle, Yes: textClone,
+		Screen: "folder/clone", Title: textCloneTitle, Yes: textClone,
 		Fields: []kit.FormField{
 			{ID: fieldURL, Kind: kit.FieldText, Label: textCloneURL, Hint: textCloneHint, Value: values[fieldURL]},
 			{ID: fieldPath, Kind: kit.FieldPath, Label: textCloneDir, Value: values[fieldPath], Path: kit.PathSpec{Kind: kit.PathFiles}},

@@ -151,11 +151,11 @@ func (a *area) prompt(q sudo.Question) tui.Prompt {
 	}
 	details := []string{a.text(textDenied), q.Path}
 	if !q.Password {
-		return tui.Prompt{Title: textTitle, Question: a.text(textAskUse, host), Consequence: length, Details: details, Yes: textUse}
+		return tui.Prompt{Screen: "sudo", Title: textTitle, Question: a.text(textAskUse, host), Consequence: length, Details: details, Yes: textUse}
 	}
 	if q.Again {
 		details = append(details, a.text(textWrong))
 	}
-	return tui.Prompt{Title: textTitle, Question: a.text(textAskPassword, host), Secret: true,
+	return tui.Prompt{Screen: "sudo/password", Title: textTitle, Question: a.text(textAskPassword, host), Secret: true,
 		Details: append(details, length, a.text(textNotKept))}
 }

@@ -79,7 +79,7 @@ func (t *Tab) write(doc *document.Document) tea.Cmd {
 // file is the one the tab shows, not one it is saved as.
 func (t *Tab) settleConflict(ctx context.Context, doc *document.Document, c *document.Conflict, own bool) (kit.ActionID, error) {
 	name := path.Base(doc.Path)
-	p := tui.Prompt{Title: kit.TextKeySave, Single: true}
+	p := tui.Prompt{Screen: "editor/conflict", Title: kit.TextKeySave, Single: true}
 	over, other := tui.Choice{Action: ansOver, Label: textOver, Danger: true}, tui.Choice{Action: ansRename, Label: textSaveAs}
 	_, unreadable := doc.Found(c)
 	switch {
@@ -190,6 +190,7 @@ func (t *Tab) explain(msg saved) string {
 
 // fileQuestion asks for the path of a file on one host.
 type fileQuestion struct {
+	screen     string
 	title, yes kit.TextID
 	// dir is where a relative path counts from, and value is what the field starts with.
 	dir, value string
@@ -217,7 +218,7 @@ func (q fileQuestion) resolve(typed string) string {
 
 func (a *area) ask(q fileQuestion) tea.Cmd {
 	return a.shell.AskForm(tui.FormPrompt{
-		Title: q.title, Yes: q.yes,
+		Screen: q.screen, Title: q.title, Yes: q.yes,
 		Fields: []kit.FormField{{ID: fieldPath, Kind: kit.FieldPath, Label: textPath, Value: kit.FormValue{Text: q.value}, Path: kit.PathSpec{Kind: kit.PathFiles}}},
 		Check: func(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]string {
 			typed := strings.TrimSpace(values[fieldPath].Text)
@@ -255,7 +256,7 @@ func (q fileQuestion) suggest(ctx context.Context, typed string) []kit.Suggestio
 // askSaveAs asks for another file on the same host. What it holds is replaced only after another question.
 func (t *Tab) askSaveAs(value string) tea.Cmd {
 	doc := t.doc
-	return t.ask(fileQuestion{title: textSaveAs, yes: kit.TextKeySave, dir: path.Dir(t.at.Path), value: value, home: t.home,
+	return t.ask(fileQuestion{screen: "editor/saveas", title: textSaveAs, yes: kit.TextKeySave, dir: path.Dir(t.at.Path), value: value, home: t.home,
 		files: func(context.Context) (fsys.FS, error) { return doc.Files, nil },
 		// Two tabs with one file would overwrite each other.
 		wrong: func(name string) kit.TextID {
@@ -275,7 +276,7 @@ func (t *Tab) askSaveAs(value string) tea.Cmd {
 // askNew asks where a new file begins. A file that is there opens as it is.
 func (a *area) askNew(t tui.Tab) tea.Cmd {
 	dir, _ := folderOf(t)
-	return a.ask(fileQuestion{title: textNew, yes: textStart, dir: dir.Path, value: strings.TrimSuffix(dir.Path, "/") + "/",
+	return a.ask(fileQuestion{screen: "editor/newfile", title: textNew, yes: textStart, dir: dir.Path, value: strings.TrimSuffix(dir.Path, "/") + "/",
 		files: func(ctx context.Context) (fsys.FS, error) { return a.opts.Connect(ctx, dir.Host) },
 		done: func(name string) tea.Cmd {
 			return a.shell.Open(tui.Target{Kind: Kind, Host: dir.Host, Path: name}, tui.InNewTab)

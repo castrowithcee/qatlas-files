@@ -49,9 +49,9 @@ func deleteActions(journal *fileops.Journal) []tui.Action {
 }
 
 func deleteKeys() []kit.Action {
-	again := secondWay(actUndo2, actUndo, textUndo, "ctrl+z")
+	again := secondWay(actUndo2, actUndo, textUndo, textExplainUndo, "ctrl+z")
 	again.Level = kit.LevelCtrl
-	return []kit.Action{secondWay(actDelete2, kit.ActionDelete, kit.TextKeyDelete, "delete"), again}
+	return []kit.Action{secondWay(actDelete2, kit.ActionDelete, kit.TextKeyDelete, textExplainDelete, "delete"), again}
 }
 
 // delete puts the chosen entries into the trash. The mark goes on to an entry that stays.
@@ -117,7 +117,7 @@ func (t *Tab) askNoTrash() fileops.AskNoTrash {
 	shell := t.shell
 	return func(ctx context.Context, n fileops.NoTrash) (bool, error) {
 		text := shell.Text()
-		p := tui.Prompt{Title: textNoTrashTitle, Question: text.Lookup(textNoTrash, namer(shell, n.Paths)(), noTrashReason(shell, n.Why)),
+		p := tui.Prompt{Screen: "folder/notrash", Title: textNoTrashTitle, Question: text.Lookup(textNoTrash, namer(shell, n.Paths)(), noTrashReason(shell, n.Why)),
 			Consequence: text.Lookup(textForGoodThen), Yes: textForGood, No: textKeep, Danger: true}
 		for _, name := range n.Paths[:min(len(n.Paths), maxNamed)] {
 			p.Details = append(p.Details, fsys.Location{Host: n.Host, Path: name}.String())
@@ -196,7 +196,7 @@ func (t *Tab) describe(rec fileops.Record, top []fileops.Entry) (p tui.Prompt, w
 	}
 	what = namer(t.shell, names)
 	at := func(host, name string) string { return fsys.Location{Host: host, Path: path.Dir(name)}.String() }
-	p = tui.Prompt{Question: t.text(textUndoAsk, t.text(kindTexts[rec.Kind]), what())}
+	p = tui.Prompt{Screen: "folder/undo", Question: t.text(textUndoAsk, t.text(kindTexts[rec.Kind]), what())}
 	switch rec.Kind {
 	case fileops.Rename:
 		p.Consequence = t.text(textUndoRename, path.Base(rec.From))

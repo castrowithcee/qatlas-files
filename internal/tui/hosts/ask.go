@@ -28,19 +28,19 @@ func (l *link) prompt(q ssh.Question) tui.Prompt {
 	about := text.Lookup(textAbout, q.Host)
 	switch q.Kind {
 	case ssh.Trust:
-		return tui.Prompt{Title: textTrustTitle, Question: text.Lookup(textTrustAsk), Consequence: text.Lookup(textTrustThen),
+		return tui.Prompt{Screen: "hosts/trust", Title: textTrustTitle, Question: text.Lookup(textTrustAsk), Consequence: text.Lookup(textTrustThen),
 			// The last line is the question ssh would ask itself.
 			Details: append([]string{about}, lines[:len(lines)-1]...), Yes: textTrustYes}
 	case ssh.Confirm:
-		return tui.Prompt{Title: textAskTitle, Question: last, Consequence: about, Details: lines[:len(lines)-1]}
+		return tui.Prompt{Screen: "hosts/confirm", Title: textAskTitle, Question: last, Consequence: about, Details: lines[:len(lines)-1]}
 	case ssh.Notice:
-		return tui.Prompt{Title: textAskTitle, Question: text.Lookup(textNotice), Details: append(lines, about), Notice: true}
+		return tui.Prompt{Screen: "hosts/notice", Title: textAskTitle, Question: text.Lookup(textNotice), Details: append(lines, about), Notice: true}
 	}
 	details := lines[:len(lines)-1]
 	if q.Again {
 		details = append(details, text.Lookup(textWrong))
 	}
-	return tui.Prompt{Title: textAskTitle, Question: last, Secret: true, Details: append(details, about, text.Lookup(textKept))}
+	return tui.Prompt{Screen: "hosts/login", Title: textAskTitle, Question: last, Secret: true, Details: append(details, about, text.Lookup(textKept))}
 }
 
 // cut returns the lines of text, at least one, within the limits.

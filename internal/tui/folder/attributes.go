@@ -127,7 +127,7 @@ func (a *attributes) open(paths []string, infos []fsys.Info) tea.Cmd {
 	a.user.was, a.group.was = same(users), same(groups)
 	a.user.typed, a.group.typed = a.user.was, a.group.was
 	a.look()
-	form := tui.FormPrompt{Title: textAttributesTitle, Yes: textApply, Complete: a.complete, Follow: a.follow, Check: a.check, Note: a.notes, Done: a.done}
+	form := tui.FormPrompt{Screen: "folder/attributes", Title: textAttributesTitle, Yes: textApply, Complete: a.complete, Follow: a.follow, Check: a.check, Note: a.notes, Done: a.done}
 	account := func(o owner, label kit.TextID) kit.FormField {
 		return kit.FormField{ID: o.field, Section: sectionOwner, Kind: kit.FieldPath, Label: label, Hint: textOwnerHint, Value: kit.FormValue{Text: o.was}, Path: kit.PathSpec{Kind: kit.PathFiles}}
 	}
@@ -289,7 +289,7 @@ func (a *attributes) done(map[kit.FieldID]kit.FormValue) tea.Cmd {
 		if reach.Closed > 0 {
 			details = append(details, t.text(textUncounted, reach.Closed))
 		}
-		return t.shell.Confirm(tui.Prompt{Title: textAttributesTitle, Question: t.text(textAskBelow, reach.Folders+reach.Files),
+		return t.shell.Confirm(tui.Prompt{Screen: "folder/below", Title: textAttributesTitle, Question: t.text(textAskBelow, reach.Folders+reach.Files),
 			Consequence: t.text(textBelowThen, reach.Folders, reach.Files), Details: details, Yes: textApply}, func() tea.Cmd {
 			a.start(work)
 			return t.here().unselect()

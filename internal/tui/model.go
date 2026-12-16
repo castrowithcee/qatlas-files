@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"slices"
 	"strings"
 	"time"
 
@@ -54,10 +55,18 @@ func (m Model) Init() tea.Cmd {
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	cmd := tea.Batch(m.s.icons.Update(msg), m.s.handle(msg), m.s.dropAsks(), m.s.seekBranch())
-	m.s.draw()
+	cmd := m.Take(msg)
+	m.Draw()
 	return m, cmd
 }
+
+// Take is Update without the drawing. Only tests split the two, to draw once for many messages.
+func (m Model) Take(msg tea.Msg) tea.Cmd {
+	return tea.Batch(m.s.icons.Update(msg), m.s.handle(msg), m.s.dropAsks(), m.s.seekBranch())
+}
+
+// Draw draws the screen.
+func (m Model) Draw() { m.s.draw() }
 
 func (m Model) View() tea.View {
 	v := tea.NewView(m.s.view)
@@ -151,6 +160,9 @@ func (s *Shell) key(msg tea.KeyPressMsg) tea.Cmd {
 		if s.tooSmall() {
 			return nil
 		}
+		if id, ok := o.table().Match(msg, o.Input()); ok && s.lay(o, id) {
+			return nil
+		}
 		return o.key(msg)
 	}
 	if s.page.tab != nil && s.keys.Is(msg, kit.ActionBack, s.input()) {
@@ -214,9 +226,17 @@ func (s *Shell) mouseEvent(msg tea.MouseMsg) tea.Cmd {
 	}
 	s.message = nil
 	if o != nil {
-		return o.click(r)
+		return s.clickOver(o, r)
 	}
 	return s.click(r)
+}
+
+// clickOver hands a click to the window o, after the keys every window has.
+func (s *Shell) clickOver(o overlay, r kit.MouseResult) tea.Cmd {
+	if r.Item == "" && s.lay(o, r.Action) {
+		return nil
+	}
+	return o.click(r)
 }
 
 func (s *Shell) wheel(o overlay, r kit.MouseResult) tea.Cmd {
@@ -281,11 +301,21 @@ func (s *Shell) draw() {
 	frame := kit.NewFrame(s.pageKeys(), s.text)
 	room := frame.Workspace(spec)
 	var inner []kit.Target
+	own := s.tabHints()
 	spec.Workspace, inner = s.content(room.Width, room.Height)
+	// Only the drawing tells a tab what it has room for, and so which keys act.
+	if !slices.Equal(s.tabHints(), own) {
+		spec.Footer = s.hints()
+		room = frame.Workspace(spec)
+		spec.Workspace, inner = s.content(room.Width, room.Height)
+	}
+	s.footer = spec.Footer
 	view, targets := frame.Render(s.styles, spec)
 	targets = append(targets, kit.OffsetTargets(inner, room.X, room.Y)...)
-	if o := s.top(); o != nil {
-		view, targets = s.drawOver(o, spec, view)
+	for _, o := range append([]overlay{s.window()}, s.above...) {
+		if o != nil {
+			view, targets = s.drawOver(o, spec, view)
+		}
 	}
 	s.settleAsks()
 	s.view, s.images = s.icons.Place(s.styles, s.styles.Paint(view, s.width, s.height), s.width, s.height)
@@ -307,21 +337,22 @@ func (s *Shell) content(width, height int) (string, []kit.Target) {
 }
 
 // drawOver draws o over the screen, or in place of the tab where the terminal is too small for that.
-func (s *Shell) drawOver(o overlay, spec kit.FrameSpec, screen string) (string, []kit.Target) {
+func (s *Shell) drawOver(o overlay, spec kit.FrameSpec, behind string) (string, []kit.Target) {
 	whole := kit.Rect{Width: s.width, Height: s.height}
-	if view, targets, ok := o.Overlay(s.styles, screen, s.width, s.height, whole); ok {
+	if view, targets, ok := o.Overlay(s.styles, behind, s.width, s.height, whole); ok {
 		return view, targets
 	}
 	spec.Footer, spec.Input, spec.Message = o.Hints(), o.Input(), nil
-	frame := kit.NewFrame(s.pageKeys(), s.text)
+	frame := kit.NewFrame(o.table(), s.text)
 	room := frame.Workspace(spec)
 	var inner []kit.Target
 	spec.Workspace, inner = o.View(s.styles, room.Width, room.Height)
+	spec.Footer = o.Hints() // only the drawing tells what scrolls
 	view, targets := frame.Render(s.styles, spec)
-	// The navigation stays visible but takes no click.
+	// The header and the navigation stay visible but take no click.
 	footer := targets[:0]
 	for _, t := range targets {
-		if t.Action != "" && t.Item == "" && t.Zone == "" && t.Area == "" {
+		if t.Action != "" && t.Item == "" && t.Rect.Y >= room.Y+room.Height {
 			footer = append(footer, t)
 		}
 	}

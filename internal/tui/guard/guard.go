@@ -20,7 +20,7 @@ func Area(k *guard.Keeper) func(*tui.Shell) tui.Area {
 	return func(s *tui.Shell) tui.Area {
 		k.Attach(func(ctx context.Context, q guard.Question) (guard.Answer, error) { return ask(ctx, s, q) })
 		return tui.Area{
-			Keys:  []kit.Action{{ID: ansAlways, Level: kit.LevelConfirm, DefaultKeys: []string{"w"}, Help: textAlways}},
+			Keys:  []kit.Action{{ID: ansAlways, Level: kit.LevelConfirm, DefaultKeys: []string{"w"}, Help: textAlways, Explain: textExplainAlways}},
 			Texts: texts(),
 		}
 	}
@@ -32,7 +32,7 @@ func ask(ctx context.Context, s *tui.Shell, q guard.Question) (guard.Answer, err
 	if q.Root == "/" {
 		question = text.Lookup(textAskTop)
 	}
-	choice, _, err := s.AskChoice(ctx, tui.Prompt{Title: textTitle, Question: question, Consequence: text.Lookup(textThen, s.HostName(q.Host)),
+	choice, _, err := s.AskChoice(ctx, tui.Prompt{Screen: "system", Title: textTitle, Question: question, Consequence: text.Lookup(textThen, s.HostName(q.Host)),
 		Details: []string{fsys.Location{Host: q.Host, Path: q.Path}.String()}, Single: true,
 		Choices: []tui.Choice{{Action: tui.ActConfirm, Label: textGoOn, Danger: true}, {Action: ansAlways, Label: textAlways}}})
 	switch {
@@ -47,31 +47,34 @@ func ask(ctx context.Context, s *tui.Shell, q guard.Question) (guard.Answer, err
 }
 
 const (
-	textTitle  kit.TextID = "system.title"
-	textAsk    kit.TextID = "system.ask"
-	textAskTop kit.TextID = "system.ask.top"
-	textThen   kit.TextID = "system.then"
-	textGoOn   kit.TextID = "system.goon"
-	textAlways kit.TextID = "system.always"
+	textTitle         kit.TextID = "system.title"
+	textAsk           kit.TextID = "system.ask"
+	textAskTop        kit.TextID = "system.ask.top"
+	textThen          kit.TextID = "system.then"
+	textGoOn          kit.TextID = "system.goon"
+	textAlways        kit.TextID = "system.always"
+	textExplainAlways kit.TextID = "system.always.explain"
 )
 
 func texts() i18n.Catalogs[kit.TextID] {
 	return i18n.Catalogs[kit.TextID]{
 		i18n.English: {
-			textTitle:  "System folder",
-			textAsk:    "This changes something in %s, which belongs to the operating system.",
-			textAskTop: "This changes something at the top of the file system.",
-			textThen:   "A mistake here can keep %s from starting or working.",
-			textGoOn:   "go on",
-			textAlways: "do not warn here again",
+			textTitle:         "System folder",
+			textAsk:           "This changes something in %s, which belongs to the operating system.",
+			textAskTop:        "This changes something at the top of the file system.",
+			textThen:          "A mistake here can keep %s from starting or working.",
+			textGoOn:          "go on",
+			textAlways:        "do not warn here again",
+			textExplainAlways: "Allows every change in this system folder until qfiles ends.",
 		},
 		i18n.German: {
-			textTitle:  "Systemordner",
-			textAsk:    "Das ändert etwas in %s, einem Ordner des Betriebssystems.",
-			textAskTop: "Das ändert etwas ganz oben im Dateisystem.",
-			textThen:   "Ein Fehler hier kann verhindern, dass %s startet oder funktioniert.",
-			textGoOn:   "Weiter",
-			textAlways: "Hier nicht mehr warnen",
+			textTitle:         "Systemordner",
+			textAsk:           "Das ändert etwas in %s, einem Ordner des Betriebssystems.",
+			textAskTop:        "Das ändert etwas ganz oben im Dateisystem.",
+			textThen:          "Ein Fehler hier kann verhindern, dass %s startet oder funktioniert.",
+			textGoOn:          "Weiter",
+			textAlways:        "Hier nicht mehr warnen",
+			textExplainAlways: "Erlaubt jede Änderung in diesem Systemordner, bis qfiles endet.",
 		},
 	}
 }

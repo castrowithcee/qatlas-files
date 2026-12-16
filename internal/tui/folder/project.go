@@ -187,7 +187,7 @@ func (p *pane) showPin(msg projectSeen) tea.Cmd {
 		fields = append(fields, kit.FormField{ID: kit.FieldID(fieldRepo + strconv.Itoa(i)), Kind: kit.FieldReadOnly, Label: textRepo,
 			Value: kit.FormValue{Text: kit.Escape(rel)}})
 	}
-	return p.tab.shell.AskForm(tui.FormPrompt{Title: title, Yes: yes, Fields: fields, Done: func(values map[kit.FieldID]kit.FormValue) tea.Cmd {
+	return p.tab.shell.AskForm(tui.FormPrompt{Screen: "folder/pin", Title: title, Yes: yes, Fields: fields, Done: func(values map[kit.FieldID]kit.FormValue) tea.Cmd {
 		if err := p.tab.opts.Projects.Pin(at, values[fieldProject].Text); err != nil {
 			p.tab.shell.Notify(kit.MessageError, err.Error())
 			return nil
@@ -219,7 +219,7 @@ func (p *pane) togglePin() tea.Cmd {
 	if !ok {
 		return p.askPin("")
 	}
-	return p.tab.shell.Confirm(tui.Prompt{Title: textUnpinTitle, Question: p.tab.text(textUnpin, projects.Name(pinned)),
+	return p.tab.shell.Confirm(tui.Prompt{Screen: "folder/unpin", Title: textUnpinTitle, Question: p.tab.text(textUnpin, projects.Name(pinned)),
 		Consequence: p.tab.text(textUnpinThen), Details: []string{at.Path}, Yes: textUnpinYes}, func() tea.Cmd {
 		if err := p.tab.opts.Projects.Unpin(at); err != nil {
 			p.tab.shell.Notify(kit.MessageError, err.Error())

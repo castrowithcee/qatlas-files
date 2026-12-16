@@ -70,7 +70,7 @@ func (t *Tab) pickBranch(r repo, all []git.Branch) tea.Cmd {
 		items = append(items, kit.ListItem{ID: id, Group: group, Cells: []string{name, when(b.When), b.Subject}})
 	}
 	return t.area.shell.Pick(tui.Pick{
-		Title: textBranches, Empty: textNoBranches,
+		Screen: "project/branches", Title: textBranches, Empty: textNoBranches,
 		Columns: []kit.Column{{Title: textBranch}, {Title: textColumnWhen, Optional: true, Dimmed: true}, {Title: textColumnSubject, Optional: true, Flex: true, Dimmed: true}},
 		Groups:  []kit.ListGroup{{Key: here, Title: t.text(textBranchesHere)}, {Key: there, Title: t.text(textBranchesThere)}},
 		Items:   items,
@@ -96,7 +96,7 @@ func (t *Tab) pickBranch(r repo, all []git.Branch) tea.Cmd {
 // newBranch asks for the name of a branch that begins at the last commit.
 func (t *Tab) newBranch() tea.Cmd {
 	r, _ := t.repo()
-	return t.area.shell.AskText(tui.Prompt{Title: textNewBranchTitle, Question: t.text(textNewBranchAsk, r.name, r.work.Branch), Input: true, Yes: textNewBranch},
+	return t.area.shell.AskText(tui.Prompt{Screen: "project/branch", Title: textNewBranchTitle, Question: t.text(textNewBranchAsk, r.name, r.work.Branch), Input: true, Yes: textNewBranch},
 		func(name string) tea.Cmd {
 			if name = strings.TrimSpace(name); name == "" {
 				return nil
@@ -133,7 +133,7 @@ func (t *Tab) settleSwitch(msg switched) tea.Cmd {
 		for line := range strings.SplitSeq(refused.Text, "\n") {
 			said = append(said, command.Clean(line))
 		}
-		_ = shell.Confirm(tui.Prompt{Title: textGitRefused, Question: t.text(textNoSwitch, msg.name), Details: said, Notice: true}, nil)
+		_ = shell.Confirm(tui.Prompt{Screen: "project/switch", Title: textGitRefused, Question: t.text(textNoSwitch, msg.name), Details: said, Notice: true}, nil)
 	default:
 		t.complain(msg.err)
 	}
