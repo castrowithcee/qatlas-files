@@ -51,6 +51,9 @@ jobs:
         run: go mod download
       - name: Unit tests
         if: matrix.part == 'unit'
+        env:
+          # A missing zsh or fish fails the tests instead of skipping them.
+          TEST_NEED_SHELLS: "1"
         run: just test
       # Only the Linux runners have Docker; on macOS the sections with hosts are skipped.
       - name: Host images
