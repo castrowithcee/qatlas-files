@@ -106,9 +106,9 @@ func sectionRecoveryHosts(t *testing.T, s *scenario) {
 			term.send("\r")
 			term.answer("Passphrase or recovery key", vaultPassphrase+"\r")
 			term.answer("Your password for sudo on "+h.name, s.hosts.password+"\r")
+			term.waitNext(atStart)
 			// The cursor stands on the first character.
 			term.waitNext(typed[1:])
-			term.waitNext(atStart)
 			term.send(keyF2)
 			term.waitNext("Saved: e2e-recovery")
 			if got := h.asRoot(t, "cat", file); got != typed+inFile+"\n" {
