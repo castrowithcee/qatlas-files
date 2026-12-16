@@ -91,7 +91,7 @@ func TestKeysCountWhileTheFolderIsReadAgain(t *testing.T) {
 		{"down", func(s screen) { s.Press("down", "d") }, "/srv/data/backup.sh"},
 		{"no move", func(s screen) { s.Press("d") }, "/srv/data/app.conf"},
 		{"click", func(s screen) { s.Click("locked.txt"); s.Press("d") }, "/srv/data/locked.txt"},
-		{"range", func(s screen) { s.Press("x", "down", "x", "d") }, "/srv/data/app.conf /srv/data/backup.sh"},
+		{"range", func(s screen) { s.Press("-", "down", "-", "d") }, "/srv/data/app.conf /srv/data/backup.sh"},
 		{"filter", func(s screen) { s.Press("/"); s.Type("lock"); s.Press("enter", "d") }, "/srv/data/locked.txt"},
 	} {
 		t.Run(act.name, func(t *testing.T) {
@@ -138,13 +138,13 @@ func TestReadingAgainKeepsWhatThePersonDoes(t *testing.T) {
 	s.Has("> [ ]   block.txt", "app.conf")
 
 	must(t, f.Create(t.Context(), "/srv/data/a first", 0o644, strings.NewReader("new")))
-	again("up", "x", "up")
+	again("up", "-", "up")
 	s.Lacks("a first")
-	s.Press("x")
+	s.Press("-")
 	s.Has("a first", "2 selected", "[x]   app.conf", "[x]   backup.sh")
-	again("X", "v")
+	again("X", ":", "c", "o", "l", "u", "m", "n", "s", "enter")
 	s.Has("Modified")
-	s.Press("v")
+	s.Command("columns")
 	s.Has("> [ ]   app.conf")
 }
 

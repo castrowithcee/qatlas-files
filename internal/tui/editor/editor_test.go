@@ -7,6 +7,7 @@ import (
 	"io"
 	"io/fs"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -173,7 +174,9 @@ func TestLanguageKeepsTheUndo(t *testing.T) {
 	s := tuitest.New(t, tuitest.Plain, 120, 24, options(t, f, tui.Target{Path: conf}))
 	s.Press("enter")
 	s.Type("x")
-	s.Press("ctrl+pgup", "L", "ctrl+pgdown")
+	s.Press("ctrl+pgup")
+	s.Command("language")
+	s.Press("ctrl+pgdown")
 	s.Has("Zeile 1, Spalte 2", "geändert")
 	s.Press("alt+z")
 	s.Lacks("geändert")
@@ -476,7 +479,7 @@ func TestWhatTheEditorCannotTake(t *testing.T) {
 	s.Press("ctrl+pgup", "down", "enter")
 	s.Has("b.txt is not UTF-8, so it shows as bytes.", "47 72 fc df")
 	// The viewer is open already, and its text gives way to bytes.
-	s.Press("x")
+	s.Press("H")
 	s.Has(`Gr\xfc\xdfe`)
 	s.Press("e")
 	s.Has("b.txt is not UTF-8", "47 72 fc df")
@@ -640,6 +643,23 @@ func TestHelp(t *testing.T) {
 		s.Press("f9")
 		s.Has(want)
 		s.Lacks("{", "}")
-		s.Press("esc", "ctrl+pgup", "L", "ctrl+pgdown")
+		s.Press("esc", "ctrl+pgup")
+		s.Command("language")
+		s.Press("ctrl+pgdown")
 	}
+}
+
+func TestActionsWhileTyping(t *testing.T) {
+	s := show(t, device(t, map[string]string{conf: config}), conf, 100, 60)
+	s.Press("f4")
+	s.Has("alt+s/ctrl+f", "alt+z/ctrl+z", "F2 ", "F9 ", "ctrl+c", "--               reload")
+	for line := range strings.Lines(s.Text()) {
+		if key := regexp.MustCompile(`║ [> ] (\S) `).FindStringSubmatch(line); key != nil {
+			t.Errorf("%q is text here:\n%s", key[1], line)
+		}
+	}
+	s.Click("alt+s/ctrl+f")
+	s.Lacks("Actions")
+	s.Type("port")
+	s.Has("port_")
 }

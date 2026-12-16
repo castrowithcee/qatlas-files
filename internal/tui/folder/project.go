@@ -21,8 +21,8 @@ import (
 )
 
 const (
-	actPin   kit.ActionID = "folder.pin"
-	actUnpin kit.ActionID = "folder.unpin"
+	actPin       kit.ActionID = "folder.pin"
+	actRenamePin kit.ActionID = "folder.pin.rename"
 
 	// scanTime bounds the search for the repositories of a project. After it the prompt comes without them.
 	scanTime = 20 * time.Second
@@ -156,17 +156,17 @@ type projectSeen struct {
 	repos []string
 }
 
-// askPin looks for the repositories in the project of the shown folder and asks for its name. Without a project the
-// folder itself is meant.
-func (p *pane) askPin() tea.Cmd {
-	if p.browser == nil {
-		return nil
+// askPin looks for the repositories in the project at root and asks for its name. An empty root is the project of the
+// shown folder, or without one the folder itself.
+func (p *pane) askPin(root string) tea.Cmd {
+	files, seen, find := p.files, projectSeen{pane: p, read: p.reads, root: root}, root == ""
+	if find {
+		seen.root = p.at.dir
 	}
-	files, seen := p.files, projectSeen{pane: p, read: p.reads, root: p.at.dir}
 	return p.run(func() tea.Msg {
 		ctx, stop := context.WithTimeout(fsys.OwnRights(context.Background()), scanTime)
 		defer stop()
-		if found, ok := projects.Find(ctx, files, seen.root); ok {
+		if found, ok := projects.Find(ctx, files, seen.root); ok && find {
 			seen.root = found.Root
 		}
 		seen.repos, _ = projects.Repos(ctx, files, seen.root)
@@ -204,15 +204,27 @@ func (p *pane) showPin(msg projectSeen) tea.Cmd {
 	}})
 }
 
-// askUnpin asks before it removes the pin of the project around the shown folder.
-func (p *pane) askUnpin() tea.Cmd {
+// renamePin asks for another name of the pinned project around the shown folder.
+func (p *pane) renamePin() tea.Cmd {
+	if p.browser == nil {
+		return nil
+	}
+	_, at, ok := p.tab.opts.Projects.Around(p.place(p.at.dir))
+	if !ok {
+		p.tab.shell.Notify(kit.MessageStatus, p.tab.text(textNotPinned))
+		return nil
+	}
+	return p.askPin(at.Path)
+}
+
+// togglePin pins the project of the shown folder, or asks before it removes the pin around it.
+func (p *pane) togglePin() tea.Cmd {
 	if p.browser == nil {
 		return nil
 	}
 	pinned, at, ok := p.tab.opts.Projects.Around(p.place(p.at.dir))
 	if !ok {
-		p.tab.shell.Notify(kit.MessageStatus, p.tab.text(textNotPinned))
-		return nil
+		return p.askPin("")
 	}
 	return p.tab.shell.Confirm(tui.Prompt{Title: textUnpinTitle, Question: p.tab.text(textUnpin, projects.Name(pinned)),
 		Consequence: p.tab.text(textUnpinThen), Details: []string{at.Path}, Yes: textUnpinYes}, func() tea.Cmd {

@@ -82,7 +82,7 @@ func TestNothingAsksWithoutAVault(t *testing.T) {
 	s.Press("ctrl+l")
 	s.Has("There is no vault.")
 	s.Press("V")
-	s.Has("qfiles works without one", "a creates the vault")
+	s.Has("qfiles works without one", "n creates the vault")
 	if _, err := os.Stat(dir); err == nil {
 		t.Error("the folder came into being")
 	}
@@ -92,14 +92,14 @@ func TestCreateShowsTheRecoveryKeyOnce(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "vault")
 	v := secrets(t, dir)
 	s, _ := start(t, v, 100)
-	s.Press("V", "a")
+	s.Press("V", "n")
 	// Leaving on the way creates nothing.
 	answer(s, pass)
 	s.Press("esc")
 	if v.State() != vault.Absent {
 		t.Fatalf("state %v", v.State())
 	}
-	s.Press("a")
+	s.Press("n")
 	answer(s, "")
 	s.Has("must not be empty")
 	answer(s, pass)
@@ -336,7 +336,7 @@ func goldenVault(t *testing.T) {
 		}
 		s, _ := start(t, v, c.width)
 		if c.german {
-			s.Press("L")
+			s.Command("language")
 		}
 		s.Press("V")
 		if c.keys != nil {

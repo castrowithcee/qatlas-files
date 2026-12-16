@@ -20,6 +20,8 @@ import (
 )
 
 const (
+	actClone kit.ActionID = "folder.clone"
+
 	fieldURL  kit.FieldID = "url"
 	fieldHost kit.FieldID = "host"
 
@@ -28,8 +30,7 @@ const (
 )
 
 func cloneActions() []tui.Action {
-	clone := tui.Standard(kit.ActionClone, Kind)
-	clone.Help, clone.Explain = textClone, textExplainClone
+	clone := kit.Action{ID: actClone, Level: kit.LevelLetter, DefaultKeys: []string{"@"}, Help: textCloneRepo, Explain: textExplainClone, Pages: []string{string(Kind)}}
 	return []tui.Action{{Action: clone, Command: "clone repository", Aliases: []string{"git clone"}, Does: kit.CommandDo, Priority: 6,
 		Ready: func(t tui.Tab) kit.TextID {
 			if t.(*Tab).here().browser == nil {

@@ -1,7 +1,7 @@
 qfiles                                        dieses Gerät: Jobs  ● Jobs: 1, 50%
   [⇄ Jobs ×]  ▾                                                                 
 ────────────────────────────────────────────────────────────────────────────────
-          [ : Befehle ] [ t Neuer Tab ] [ X Beendete entfernen ] [ x Abbrechen ]
+                      [ : Befehle ] [ t Neuer Tab ] [ E Leeren ] [ x Abbrechen ]
   JOB                       STAND           FERTIG  TEMPO                       
   ───────────────────────────────────────────────────────                       
 > move logs to /mnt/backup  läuft              50%                              

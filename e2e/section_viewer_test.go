@@ -68,7 +68,7 @@ func followLog(t *testing.T, c *client, s *scenario, at string, sh func(script s
 	term.waitFor("> [ ]   log")
 	term.send("W")
 	term.waitFor("OPENED")
-	term.send("F")
+	term.send("L")
 	term.waitFor("following")
 	sh("echo GROWN >>log")
 	term.waitFor("GROWN")

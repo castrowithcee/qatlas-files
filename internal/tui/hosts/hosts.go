@@ -48,7 +48,7 @@ func Area(conns Connections) func(*tui.Shell) tui.Area {
 		return tui.Area{
 			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: "⇄", Single: true, Open: l.open}},
 			Actions: []tui.Action{
-				{Action: kit.Action{ID: ActOpen, Level: kit.LevelLetter, DefaultKeys: []string{"H"}, Help: textName, Explain: textExplainOpen},
+				{Action: kit.Action{ID: ActOpen, Help: textName, Explain: textExplainOpen},
 					Command: "hosts", Aliases: []string{"ssh"}, Does: kit.CommandGo, Priority: 3,
 					Run: func(tui.Tab) tea.Cmd { return s.Open(tui.Target{Kind: Kind}, tui.InNewTab) }},
 				{Action: other, Command: "other host", Does: kit.CommandDo, Button: 7, Run: func(tui.Tab) tea.Cmd { return l.askHost() }},

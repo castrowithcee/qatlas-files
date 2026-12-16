@@ -75,7 +75,7 @@ func actions(s *tui.Shell) []tui.Action {
 	chosen := func(t *Tab) bool { return len(t.chosen()) > 0 }
 	reload := add(tui.Standard(kit.ActionReload), "reload trash", 6, textExplainReload, "", func(*Tab) bool { return true }, (*Tab).load)
 	reload.Priority = 6
-	open := letter(actOpen, "D", textName)
+	open := kit.Action{ID: actOpen, Help: textName}
 	open.Pages, open.Explain = []string{string(folder.Kind)}, textExplainOpen
 	return []tui.Action{
 		{Action: open, Command: "trash", Does: kit.CommandGo, Priority: 7, Run: func(t tui.Tab) tea.Cmd {

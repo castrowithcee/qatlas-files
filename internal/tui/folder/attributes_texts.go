@@ -40,7 +40,7 @@ const (
 
 func attributesEnglish() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textAttributes:        "permissions",
+		textAttributes:        "attributes",
 		textExplainAttributes: "Changes permissions, owner and group of the selected or marked entries.",
 		textAttributesTitle:   "Permissions and owner",
 		textAttributesJob:     "permissions of %s",

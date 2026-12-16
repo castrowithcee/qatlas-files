@@ -12,6 +12,7 @@ import (
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/tuitest"
 )
@@ -479,13 +480,18 @@ func TestLanguageAndThemeAreKept(t *testing.T) {
 	dir := t.TempDir()
 	s, w := start(t, tuitest.Plain, 100, 24, tui.Options{Store: tuitest.Store(t, dir)})
 	s.Press("T", "L")
+	if got := w.shell.Appearance(); got != (store.Appearance{Theme: "terminal", Language: "english"}) {
+		t.Errorf("keys changed it to %+v", got)
+	}
+	s.Command("theme")
+	s.Command("language")
 	s.Has("Beenden", "dieses Gerät: Notiz")
 	if w.tabs[0].got[len(w.tabs[0].got)-1] != (tui.LanguageChanged{}) {
 		t.Error("the tab does not learn about the language")
 	}
 	again, _ := start(t, tuitest.Plain, 100, 24, tui.Options{Store: tuitest.Store(t, dir)})
 	again.Has("Beenden")
-	again.Press("L")
+	again.Command("language")
 	again.Has("quit")
 }
 
@@ -519,7 +525,7 @@ func TestGoldenScreens(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			s, w := start(t, c.term, c.width, c.height, tui.Options{Root: c.root})
 			if c.german {
-				s.Press("L")
+				s.Command("language")
 			}
 			open(s, w, "web1", "/etc/nginx/nginx.conf", tui.InNewTab)
 			open(s, w, "", "/etc/fstab", tui.InNewTab)
@@ -534,7 +540,9 @@ func TestHelpOpensInBothLanguages(t *testing.T) {
 	s, _ := plain(t)
 	s.Press("?")
 	s.Has("Tabs and actions", "Every tab shows one place")
-	s.Press("esc", "L", "?")
+	s.Press("esc")
+	s.Command("language")
+	s.Press("?")
 	s.Has("Tabs und Aktionen", "Jeder Tab zeigt einen Ort")
 }
 

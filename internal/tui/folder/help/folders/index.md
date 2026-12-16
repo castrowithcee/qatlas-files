@@ -15,8 +15,8 @@ screens: [folder]
 # What the list shows
 
 - {search} filters the list by name.
-- {folder.sort}, {folder.reverse} and {folder.dirsfirst} change the order. A click on a column title sorts by it.
-- {folder.hidden} shows hidden entries and {folder.columns} chooses the columns. qfiles keeps all of this for the next start.
+- A click on a column title sorts by it. The line under the list shows the order and changes it with a click, as do `sort`, `reverse order` and `folders first` under {command}.
+- {folder.hidden} shows hidden entries and `columns` under {command} chooses the columns. qfiles keeps all of this for the next start.
 - An `r` before a name marks an entry that its permissions keep you from changing.
 - A `⧵` in a name stands for a backslash.
 
@@ -24,12 +24,12 @@ screens: [folder]
 
 - In a Git repository the header names the branch, and a sign before a name shows its state: `M` changed, `+` new, `!` in conflict, `i` ignored. A folder shows the strongest state of what lies in it.
 - {reload} asks Git again. qfiles uses the `git` of the host, writes nothing and runs no code from the repository, so files that a text filter such as Git LFS converts may show as changed.
-- {folder.pin} pins the project of the folder under a name, or renames it, and lists the repositories in it. {folder.unpin} removes the pin and leaves the files alone.
+- {folder.pin} pins the project of the folder under a name and lists the repositories in it. In a pinned project it removes the pin and leaves the files alone. `rename project` under {command} changes the name.
 - qfiles offers once to pin a project it finds. {settings} switches that off.
 
 # Cloning a repository
 
-- {clone} clones a Git repository onto the host of this folder. Paste its URL: `https://`, `ssh://` or `user@host:path`.
+- {folder.clone} clones a Git repository onto the host of this folder. Paste its URL: `https://`, `ssh://` or `user@host:path`.
 - The folder comes from {settings} and the name from the URL. Change both as you like; nothing that exists is replaced.
 - The clone runs as a job in the background. Then it is pinned and opens in a new tab. A clone that is stopped leaves nothing behind.
 - A password in the URL is used for this clone only. qfiles neither shows nor keeps it. Where Git has to ask for one, clone in a shell instead.
@@ -66,4 +66,4 @@ screens: [folder]
 
 - {folder.split} shows a second folder beside the first one. {next} or a click goes to the other.
 - Each can lie on a host of its own. The other folder is where copies and moves go.
-- {folder.preview} shows or hides the preview with the start of the marked entry. It needs a wide terminal.
+- {info} shows or hides the details of the marked entry with the start of its content. This needs a wide terminal.

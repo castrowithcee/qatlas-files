@@ -93,9 +93,9 @@ func english() map[kit.TextID]string {
 		textGoHint:      "50%, byte 4096 or address 0x1000",
 		textGoWrong:     "Type a share such as 50%, a byte or an address such as 0x1000.",
 
-		textGo:       "go to",
+		textGo:       "go to place",
 		textFollow:   "follow",
-		textHex:      "bytes",
+		textHex:      "hex",
 		textStop:     "stop",
 		textNothing:  "There is no content to show.",
 		textNoSearch: "Search for a text first.",
@@ -143,7 +143,7 @@ func german() map[kit.TextID]string {
 
 		textGo:       "Stelle",
 		textFollow:   "Mitlaufen",
-		textHex:      "Bytes",
+		textHex:      "Hex",
 		textStop:     "Abbrechen",
 		textNothing:  "Es gibt keinen Inhalt zu zeigen.",
 		textNoSearch: "Suche zuerst nach einem Text.",

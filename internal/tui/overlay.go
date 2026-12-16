@@ -2,6 +2,7 @@ package tui
 
 import (
 	"slices"
+	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -73,22 +74,114 @@ type actionsOverlay struct {
 	s *Shell
 }
 
+// openActions lists what can be done now. Where keys type text, that is also what the part of the kit in the tab reads.
 func (s *Shell) openActions() tea.Cmd {
-	var here []kit.ActionOverviewRow
-	var everywhere []kit.ActionID
-	for _, a := range s.actions.in(s.activeKind()) {
-		switch {
-		case len(a.Pages) == 0:
-			everywhere = append(everywhere, a.ID)
-		case a.worksIn(s.activeKind()):
-			here = append(here, kit.ActionOverviewRow{Action: a.ID, Explain: a.Explain})
+	keys, close, typing := s.page(), kit.ActionActions, s.input() == kit.InputText
+	if typing {
+		table, err := s.typingKeys()
+		if err != nil {
+			return s.show(nil, err)
 		}
+		keys, close = table, kit.ActionActionsF4
 	}
+	here, everywhere := s.overviewRows(keys, typing)
 	o, err := kit.NewActionOverview(kit.ActionOverviewSpec{Screen: here, Everywhere: everywhere, CloseOutside: true, Keys: kit.ActionOverviewKeys{
 		Up: ActUp, Down: ActDown, PageUp: ActPageUp, PageDown: ActPageDown, First: ActFirst, Last: ActLast, Enter: ActEnter,
-		Search: kit.ActionSearch, Back: kit.ActionBack, Overview: kit.ActionActions,
-	}}, s.page(), s.text)
+		Search: kit.ActionSearch, Back: kit.ActionBack, Overview: close,
+	}}, keys, s.text)
 	return s.show(actionsOverlay{o, s}, err)
+}
+
+// overviewRows are the actions of the active tab by their keys in keys, and those of every tab. While keys type text, what
+// has no key left comes last, and only where it can run.
+func (s *Shell) overviewRows(keys *kit.Keymap, typing bool) (here []kit.ActionOverviewRow, everywhere []kit.ActionID) {
+	var keyless []kit.ActionOverviewRow
+	for _, a := range s.actions.in(s.activeKind()) {
+		id, ok := keyed(keys, append([]kit.ActionID{a.ID}, s.keys.SecondWays(a.ID)...))
+		lost := ok && typing && keys.Keys(id)[0] == typed
+		row := kit.ActionOverviewRow{Action: id, Name: a.label(s.Active()), Explain: a.Explain}
+		switch {
+		case !ok || !a.worksIn(s.activeKind()) || lost && s.refusal(a) != "":
+		case len(a.Pages) == 0:
+			everywhere = append(everywhere, id)
+		case lost:
+			keyless = append(keyless, row)
+		default:
+			here = append(here, row)
+		}
+	}
+	if typing {
+		here = append(here, s.partRows(keys)...)
+	}
+	return append(here, keyless...), everywhere
+}
+
+// partRows are the keys the part of the kit in the active tab reads itself.
+func (s *Shell) partRows(keys *kit.Keymap) []kit.ActionOverviewRow {
+	var out []kit.ActionOverviewRow
+	for _, k := range keys.Actions() {
+		if _, registered := s.action(k.ID); !registered && k.Explain != "" && len(k.Pages) > 0 && k.SecondWayOf == "" {
+			out = append(out, kit.ActionOverviewRow{Action: k.ID})
+		}
+	}
+	return out
+}
+
+// keyed is the first of ids with a key in keys.
+func keyed(keys *kit.Keymap, ids []kit.ActionID) (kit.ActionID, bool) {
+	i := slices.IndexFunc(ids, func(id kit.ActionID) bool { return len(keys.Keys(id)) > 0 })
+	if i < 0 {
+		return "", false
+	}
+	return ids[i], true
+}
+
+// typed stands where an action has only keys that are text now. No terminal sends it.
+const typed = "--"
+
+// typingKeys are the keys of the active tab while keys type text. A second way stands for an action that has no other
+// key left. The overview itself still reads the key for its search.
+func (s *Shell) typingKeys() (*kit.Keymap, error) {
+	kind, isText := s.activeKind(), func(key string) bool { return key == "space" || utf8.RuneCountInString(key) == 1 }
+	var table []kit.Action
+	has := map[kit.ActionID]bool{}
+	for _, a := range s.keys.Actions() {
+		if a.ID != kit.ActionSearch {
+			a.DefaultKeys = slices.DeleteFunc(a.DefaultKeys, isText)
+		}
+		if len(a.DefaultKeys) > 0 && (Action{Action: a}).worksIn(kind) {
+			table = append(table, a)
+			has[a.ID] = true
+		}
+	}
+	table = slices.DeleteFunc(table, func(a kit.Action) bool {
+		if has[a.SecondWayOf] || a.SecondWayOf == "" {
+			return false
+		}
+		a.SecondWayOf = ""
+		// The kit leaves some keys to second ways alone.
+		_, err := kit.NewKeymap([]kit.Action{a}, s.term.Charset)
+		has[a.ID] = err == nil
+		return err != nil
+	})
+	for i, a := range table {
+		if !has[a.SecondWayOf] {
+			table[i].SecondWayOf = ""
+		}
+	}
+	for _, a := range s.actions.in(kind) {
+		ways := append([]kit.ActionID{a.ID}, s.keys.SecondWays(a.ID)...)
+		if len(a.DefaultKeys) > 0 && !slices.ContainsFunc(ways, func(id kit.ActionID) bool { return has[id] }) {
+			// A page of its own lets it share the key.
+			a.DefaultKeys, a.Pages, a.Rebind = []string{typed}, []string{string(a.ID)}, kit.RebindNone
+			table = append(table, a.Action)
+		}
+	}
+	keys, err := kit.NewKeymap(table, s.term.Charset)
+	if err != nil {
+		return nil, err
+	}
+	return keys.Page(string(kind)), nil
 }
 
 func (o actionsOverlay) key(msg tea.KeyPressMsg) tea.Cmd { return o.take(o.Update(msg)) }
@@ -99,7 +192,7 @@ func (o actionsOverlay) take(id kit.ActionID, _ bool) tea.Cmd {
 		return nil
 	}
 	o.s.over = nil
-	if id == kit.ActionBack || id == kit.ActionActions {
+	if id == kit.ActionBack || id == kit.ActionActions || id == kit.ActionActionsF4 {
 		return nil
 	}
 	return o.s.run(id)

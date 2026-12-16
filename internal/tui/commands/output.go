@@ -34,8 +34,8 @@ func outputKeys() []kit.Action {
 		id   kit.ActionID
 		key  string
 		help kit.TextID
-	}{{actFollow, "F", kit.TextLogFollow}, {actNext, "]", kit.TextLogNextMatch}, {actPrev, "[", kit.TextLogPrevMatch},
-		{actWrap, "w", kit.TextLogWrap}, {actTimes, "D", kit.TextLogTimestamps}} {
+	}{{actFollow, "L", kit.TextLogFollow}, {actNext, "]", kit.TextLogNextMatch}, {actPrev, "[", kit.TextLogPrevMatch},
+		{actWrap, "w", kit.TextLogWrap}, {actTimes, "T", kit.TextLogTimestamps}} {
 		out = append(out, kit.Action{ID: k.id, Level: kit.LevelLetter, DefaultKeys: []string{k.key}, Help: k.help, Pages: []string{string(Kind)}})
 	}
 	return out

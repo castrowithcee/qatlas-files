@@ -102,7 +102,7 @@ func TestGoldenUnsaved(t *testing.T) {
 	}
 	p := h.start("")
 	p.Golden("unsaved-100-en")
-	p.Press("L")
+	p.Command("language")
 	p.Golden("unsaved-100-de")
 }
 

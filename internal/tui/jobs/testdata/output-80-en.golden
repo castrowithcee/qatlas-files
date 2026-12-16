@@ -1,7 +1,7 @@
 qfiles                                                         this device: jobs
   [⇄ jobs ×]  ▾                                                                 
 ────────────────────────────────────────────────────────────────────────────────
-                      [ : commands ] [ t new tab ] [ X clear ended ] [ a retry ]
+                            [ : commands ] [ t new tab ] [ E empty ] [ s start ]
   JOB        STATE   DONE  SPEED                                                
   ──────────────────────────────                                                
 > push main  failed    0%                                                       

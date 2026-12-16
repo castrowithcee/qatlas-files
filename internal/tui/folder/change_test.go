@@ -115,7 +115,7 @@ func TestNameTakenMeanwhile(t *testing.T) {
 
 func TestChangeShowsInBothFolders(t *testing.T) {
 	s := start(t, hosts{"": host(t)}, 120, 30, data)
-	s.Press("down", "space", "w", "n")
+	s.Press("down", "space", "D", "n")
 	s.Type("both")
 	s.Press("enter")
 	if n := strings.Count(s.Text(), "both "); n != 2 {
@@ -130,7 +130,9 @@ func TestGoldenChange(t *testing.T) {
 	s := start(t, hosts{"": device}, 80, 30, data)
 	s.Press("end", "r")
 	s.Golden("rename-80-en")
-	s.Press("esc", "L", "l")
+	s.Press("esc")
+	s.Command("language")
+	s.Press("l")
 	s.Type("app.conf")
 	s.Golden("link-80-de")
 }

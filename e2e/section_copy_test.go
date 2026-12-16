@@ -55,7 +55,7 @@ func localPlace(t *testing.T, c *client, parent string) place {
 	return place{at: dir, dir: dir, sh: func(script, dir string) (string, error) { return c.run(t, "", "/bin/sh", "-c", script, "sh", dir) }}
 }
 
-// transfer brings the tree from one place to another at the terminal, key being "c" to copy or "M" to move.
+// transfer brings the tree from one place to another at the terminal, key being "c" to copy or "x" to move.
 func transfer(t *testing.T, c *client, s *scenario, from, to place, key string) {
 	t.Helper()
 	if _, err := from.sh(makeTree, from.dir); err != nil {
@@ -71,11 +71,11 @@ func transfer(t *testing.T, c *client, s *scenario, from, to place, key string) 
 	term.send(key + "g\x15" + to.at + "\r")
 	term.waitFor("arrived")
 	began := time.Now()
-	term.send("I")
+	term.send("v")
 	var got string
 	testwait.Until(t, 4*stepTimeout, "the tree at "+to.at, func() bool { got = to.tree(t); return got == want })
 	t.Logf("%s to %s took %v", from.at, to.at, time.Since(began).Round(time.Millisecond))
-	if key == "M" {
+	if key == "x" {
 		testwait.Until(t, 4*stepTimeout, "the end of the source", func() bool { return from.tree(t) == "" })
 	} else if from.tree(t) != want {
 		t.Error("the copy changed its source")
@@ -96,9 +96,9 @@ func sectionCopy(t *testing.T, s *scenario) {
 	transfer(t, c, s, localPlace(t, c, c.home), localPlace(t, c, c.home), "c")
 	if runtime.GOOS == "linux" {
 		// A file system of its own, so that the move has to copy.
-		transfer(t, c, s, localPlace(t, c, c.home), localPlace(t, c, "/dev/shm"), "M")
+		transfer(t, c, s, localPlace(t, c, c.home), localPlace(t, c, "/dev/shm"), "x")
 	}
-	transfer(t, c, s, localPlace(t, c, c.home), localPlace(t, c, c.home), "M")
+	transfer(t, c, s, localPlace(t, c, c.home), localPlace(t, c, c.home), "x")
 }
 
 // hostPlace is a new folder of the test on a host.
@@ -128,13 +128,13 @@ func sectionCopyHosts(t *testing.T, s *scenario) {
 		t.Run(h.name, func(t *testing.T) {
 			next := s.hosts.all[(i+1)%len(s.hosts.all)]
 			transfer(t, c, s, hostPlace(t, h, home), hostPlace(t, next, home), "c")
-			transfer(t, c, s, hostPlace(t, h, home), hostPlace(t, next, home), "M")
+			transfer(t, c, s, hostPlace(t, h, home), hostPlace(t, next, home), "x")
 			transfer(t, c, s, hostPlace(t, h, home), hostPlace(t, h, home), "c")
 			// A file system of its own, so that the move has to copy.
-			transfer(t, c, s, hostPlace(t, h, home), hostPlace(t, h, "/dev/shm"), "M")
+			transfer(t, c, s, hostPlace(t, h, home), hostPlace(t, h, "/dev/shm"), "x")
 		})
 	}
 	first := s.hosts.all[0]
 	transfer(t, c, s, localPlace(t, c, c.home), hostPlace(t, first, home), "c")
-	transfer(t, c, s, hostPlace(t, first, home), localPlace(t, c, c.home), "M")
+	transfer(t, c, s, hostPlace(t, first, home), localPlace(t, c, c.home), "x")
 }

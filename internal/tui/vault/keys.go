@@ -21,7 +21,6 @@ import (
 // The actions for SSH keys, beside kit.ActionNew.
 const (
 	ActImport kit.ActionID = "vault.import"
-	ActPublic kit.ActionID = "vault.public"
 	ActHosts  kit.ActionID = "vault.hosts"
 
 	fieldName  kit.FieldID = "name"
@@ -42,12 +41,30 @@ func (d *Door) keyActions() []tui.Action {
 		return kit.Action{ID: id, Level: kit.LevelLetter, DefaultKeys: []string{key}, Help: help, Explain: explain}
 	}
 	open := func(*page) kit.TextID { return d.needsOpen() }
-	create := tui.Standard(kit.ActionNew)
-	create.Help, create.Explain = textNewKey, textExplainNewKey
+	act, info := tui.Standard(kit.ActionNew), tui.Standard(kit.ActionInfo)
+	act.Help, act.Explain = textNewKey, textExplainNew
+	info.Help, info.Explain = textPublic, textExplainPublic
+	create := on(act, "new ssh key", 7, func(*page) kit.TextID {
+		if d.needsNone() == "" {
+			return ""
+		}
+		return d.needsOpen()
+	}, func(*page) tea.Cmd {
+		if d.needsNone() == "" {
+			return d.create()
+		}
+		return d.newKey()
+	})
+	create.Label = func(tui.Tab) kit.TextID {
+		if d.needsNone() == "" {
+			return textCreate
+		}
+		return textNewKey
+	}
 	return []tui.Action{
-		on(create, "new ssh key", 7, open, func(*page) tea.Cmd { return d.newKey() }),
+		create,
 		on(letter(ActImport, "I", textImport, textExplainImport), "import ssh key", 6, open, func(*page) tea.Cmd { return d.importKey() }),
-		on(letter(ActPublic, "s", textPublic, textExplainPublic), "public ssh key", 5, (*page).needsKey, (*page).showPublic),
+		on(info, "public ssh key", 5, (*page).needsKey, (*page).showPublic),
 		on(letter(ActHosts, "h", textHosts, textExplainHosts), "hosts of ssh key", 4, (*page).needsKey, (*page).askHosts),
 	}
 }

@@ -83,15 +83,15 @@ func (c *compare) click(item string, only bool) {
 	}
 }
 
-// canMove says why no line can be staged, or be taken back with staged.
-func (c *compare) canMove(staged bool) kit.TextID {
-	d := c.diff
+// canMove says why no line can be staged, or be taken back where the staged side shows.
+func (c *compare) canMove() kit.TextID {
+	d, staged := c.diff, c.shown.staged
 	switch {
 	case c.moving:
 		return textBusy
 	case c.shown.commit != "":
 		return textInHistory
-	case !c.known || c.err != nil || c.shown.staged != staged || len(d.Hunks) == 0 && !d.Binary:
+	case !c.known || c.err != nil || len(d.Hunks) == 0 && !d.Binary:
 		if staged {
 			return textNothingStaged
 		}
@@ -139,15 +139,13 @@ func (c *compare) settle(msg moved) tea.Cmd {
 
 // lineActions work on the lines of a comparison in a tab of its own.
 func (a *area) lineActions() []tui.Action {
-	on := func(id kit.ActionID, key string, help, explain kit.TextID, command string, button int, staged bool) tui.Action {
-		return tui.Action{Action: kit.Action{ID: id, Level: kit.LevelLetter, DefaultKeys: []string{key}, Help: help, Explain: explain, Pages: []string{string(KindDiff)}},
-			Command: command, Does: kit.CommandDo, Button: button, Priority: 1,
-			Ready: func(t tui.Tab) kit.TextID { return t.(*diffTab).canMove(staged) },
-			Run: func(t tui.Tab) tea.Cmd {
-				d := t.(*diffTab)
-				return a.shell.For(d, d.moveLines(d.files))
-			}}
-	}
-	return []tui.Action{on(actStage, "s", textStage, textExplainStageLines, "stage", 9, false),
-		on(actUnstage, "u", textUnstage, textExplainUnstageLines, "unstage", 8, true)}
+	act := letter(actStage, "s", textStage, textExplainStageLines)
+	act.Pages = []string{string(KindDiff)}
+	return []tui.Action{{Action: act, Command: "stage", Aliases: []string{"unstage"}, Does: kit.CommandDo, Button: 9, Priority: 1,
+		Label: func(t tui.Tab) kit.TextID { return stageLabel(t.(*diffTab).shown.staged) },
+		Ready: func(t tui.Tab) kit.TextID { return t.(*diffTab).canMove() },
+		Run: func(t tui.Tab) tea.Cmd {
+			d := t.(*diffTab)
+			return a.shell.For(d, d.moveLines(d.files))
+		}}}
 }

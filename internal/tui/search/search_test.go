@@ -58,13 +58,14 @@ func start(t *testing.T, f *memfs.FS, width int, kind tui.Kind, async bool) *tui
 
 func TestGoldenSearch(t *testing.T) {
 	s := start(t, host(t), 80, folder.Kind, false)
-	s.Press("f")
+	s.Press("S")
 	s.Golden("empty-80-en")
 	s.Type("conf")
 	s.Golden("found-80-en")
 	s.Press("L")
 	s.Has("confL")
-	s.Press("backspace", "tab", "L")
+	s.Press("backspace", "tab")
+	s.Command("language")
 	s.Golden("found-80-de")
 	s = start(t, host(t), 120, search.Kind, false)
 	s.Type("config go")
@@ -75,7 +76,7 @@ func TestGoldenSearch(t *testing.T) {
 
 func TestOpeningResults(t *testing.T) {
 	s := start(t, host(t), 100, folder.Kind, false)
-	s.Press("f")
+	s.Press("S")
 	s.Type("main go")
 	s.Press("enter")
 	s.Has("main.go · web1", "package main")
@@ -131,9 +132,9 @@ func TestLeftOut(t *testing.T) {
 	s.Lacks(".ci/config.yaml", "node_modules")
 	s.Press("tab", ".")
 	s.Has(".ci/config.yaml", "with hidden ones")
-	s.Press("a")
+	s.Press("I")
 	s.Has("node_modules/config.js", "with ignored ones")
-	s.Press(".", "a")
+	s.Press(".", "I")
 	s.Lacks(".ci/config.yaml", "node_modules")
 }
 

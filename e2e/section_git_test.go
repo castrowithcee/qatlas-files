@@ -33,7 +33,7 @@ func sectionGit(t *testing.T, s *scenario) {
 	for _, text := range []string{"git: topic", "ignored", "ops looks like a project"} {
 		term.waitFor(text)
 	}
-	term.send("P")
+	term.send("+")
 	term.waitFor("Pin project")
 	term.waitFor("Repository")
 	term.waitFor("code")

@@ -25,7 +25,6 @@ const (
 
 	textExplainOpen      kit.TextID = "project.explain.open"
 	textExplainStage     kit.TextID = "project.explain.stage"
-	textExplainUnstage   kit.TextID = "project.explain.unstage"
 	textExplainCommit    kit.TextID = "project.explain.commit"
 	textExplainAmend     kit.TextID = "project.explain.amend"
 	textExplainEdit      kit.TextID = "project.explain.edit"
@@ -78,13 +77,12 @@ const (
 	textCut         kit.TextID = "project.cut"
 	textNoBreak     kit.TextID = "project.nobreak"
 
-	textPick                kit.TextID = "project.pick"
-	textExplainStageLines   kit.TextID = "project.explain.stage.lines"
-	textExplainUnstageLines kit.TextID = "project.explain.unstage.lines"
-	textStale               kit.TextID = "project.stale"
-	textFiltered            kit.TextID = "project.refuse.filtered"
-	textWholeOnly           kit.TextID = "project.refuse.whole"
-	textNoLine              kit.TextID = "project.refuse.line"
+	textPick              kit.TextID = "project.pick"
+	textExplainStageLines kit.TextID = "project.explain.stage.lines"
+	textStale             kit.TextID = "project.stale"
+	textFiltered          kit.TextID = "project.refuse.filtered"
+	textWholeOnly         kit.TextID = "project.refuse.whole"
+	textNoLine            kit.TextID = "project.refuse.line"
 
 	textFormCommit    kit.TextID = "project.form.commit"
 	textFormAmend     kit.TextID = "project.form.amend"
@@ -142,8 +140,7 @@ func english() map[kit.TextID]string {
 		textCommitYes: "commit now",
 
 		textExplainOpen:      "Shows what is not committed in the project of this folder.",
-		textExplainStage:     "Puts the ticked or marked files into the next commit.",
-		textExplainUnstage:   "Takes the ticked or marked files out of the next commit.",
+		textExplainStage:     "Puts the ticked or marked files into the next commit, or takes them out where all are staged.",
 		textExplainCommit:    "Writes a message and commits what is staged.",
 		textExplainAmend:     "Replaces the last commit, with its message and what is staged.",
 		textExplainEdit:      "Opens the marked file.",
@@ -196,8 +193,7 @@ func german() map[kit.TextID]string {
 		textCommitYes: "Jetzt committen",
 
 		textExplainOpen:      "Zeigt, was im Projekt dieses Ordners noch nicht committet ist.",
-		textExplainStage:     "Merkt die angekreuzten oder die markierte Datei für den nächsten Commit vor.",
-		textExplainUnstage:   "Nimmt die angekreuzten oder die markierte Datei aus dem nächsten Commit.",
+		textExplainStage:     "Merkt die angekreuzten oder die markierte Datei für den nächsten Commit vor oder nimmt sie zurück, wenn alle vorgemerkt sind.",
 		textExplainCommit:    "Öffnet die Nachricht und committet, was vorgemerkt ist.",
 		textExplainAmend:     "Ersetzt den letzten Commit, mit seiner Nachricht und dem, was vorgemerkt ist.",
 		textExplainEdit:      "Öffnet die markierte Datei.",

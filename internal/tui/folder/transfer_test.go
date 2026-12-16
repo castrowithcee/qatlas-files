@@ -29,7 +29,7 @@ func read(t *testing.T, f *memfs.FS, name string) string {
 func sideBySide(t *testing.T, h hosts, width int) screen {
 	t.Helper()
 	s := start(t, h, width, 30, tui.Target{Host: "web1", Path: "/srv/logs"})
-	s.Press("w", "tab", "g", "end")
+	s.Press("D", "tab", "g", "end")
 	for range len("web1:/srv/logs/") {
 		s.Press("backspace")
 	}
@@ -68,24 +68,24 @@ func TestCopyAndMoveOver(t *testing.T) {
 func TestCopyAndPaste(t *testing.T) {
 	device := host(t)
 	s := start(t, hosts{"": device}, 100, 30, data)
-	s.Press("I")
+	s.Press("v")
 	s.Has("Nothing is remembered.")
 	s.Press("f6")
 	s.Has("There is no other folder.")
 	s.Press("down", "c")
-	s.Has("app.conf: I copies it into another folder.")
-	s.Press("I")
+	s.Has("app.conf: v copies it into another folder.")
+	s.Press("v")
 	s.WaitFor("Done: copy app.conf to /srv/data")
 	s.WaitFor("app (2).conf")
 
-	s.Press("M")
-	s.Has("I moves it into another folder.")
+	s.Press("x")
+	s.Has("v moves it into another folder.")
 	s.Press("home", "t")
 	s.Has("old.tar")
-	s.Press("I")
+	s.Press("v")
 	s.WaitFor("Done: move app.conf to /srv/data/archive")
 	s.shows("app.conf", 2) // in the message and in the folder
-	s.Press("I")
+	s.Press("v")
 	s.Has("Nothing is remembered.")
 	s.Press("ctrl+pgup")
 	s.Lacks("  app.conf")
@@ -120,7 +120,9 @@ func TestGoldenConflicts(t *testing.T) {
 		s.Receive()
 	}
 	// The files of one job go side by side and ask in any order, so the first one goes alone.
-	s.Press("X", "down", "space", "down", "down", "L", ">")
+	s.Press("X", "down", "space", "down", "down")
+	s.Command("language")
+	s.Press(">")
 	s.WaitFor("app.conf gibt es dort schon.")
 	s.Golden("conflict-file-80-de")
 	s.Wait(time.Second)
@@ -135,7 +137,8 @@ func TestGoldenConflicts(t *testing.T) {
 		t.Error("the answers did not count")
 	}
 
-	s.Press("L", "home", ">")
+	s.Command("language")
+	s.Press("home", ">")
 	s.WaitFor("The folder archive is there already.")
 	s.Wait(time.Second)
 	s.Press("esc")
@@ -173,7 +176,7 @@ func TestWorkWhileAJobRuns(t *testing.T) {
 	s.Press("x")
 	s.WaitFor("Stopped: copy app.conf")
 	close(hold)
-	s.Press("a")
+	s.Press("s")
 	s.WaitFor("Done: copy app.conf")
 	s.Press("q")
 	if !s.Quit {

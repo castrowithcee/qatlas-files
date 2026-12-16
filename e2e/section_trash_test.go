@@ -95,7 +95,7 @@ func (b bin) check(t *testing.T, c *client, s *scenario) {
 	term.exit(0)
 
 	term = b.delete(t, c, s)
-	term.send("D")
+	term.send(":trash\r")
 	term.waitNext("Lies in")
 	term.send("b")
 	b.waitTree(t, want)
@@ -105,7 +105,7 @@ func (b bin) check(t *testing.T, c *client, s *scenario) {
 	term.exit(0)
 
 	term = b.delete(t, c, s)
-	term.send("D")
+	term.send(":trash\r")
 	term.waitNext("Lies in")
 	term.send("Ey")
 	b.waitTrash(t, false)
@@ -162,7 +162,7 @@ func (b bin) share(t *testing.T, c *client, s *scenario) {
 	b.run(t, `trash-put "$1/wörk 1"`)
 	term = c.start(t, s.qfiles, b.at)
 	term.waitNext("This folder is empty.")
-	term.send("D")
+	term.send(":trash\r")
 	term.waitNext("Lies in")
 	term.send("b")
 	b.waitTree(t, want)

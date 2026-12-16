@@ -4,6 +4,7 @@ import kit "github.com/castrowithcee/qatlas-kit/tui"
 
 const (
 	textClone         kit.TextID = "folder.clone"
+	textCloneRepo     kit.TextID = "folder.clone.repo"
 	textCloneTitle    kit.TextID = "folder.clone.title"
 	textCloneURL      kit.TextID = "folder.clone.url"
 	textCloneHint     kit.TextID = "folder.clone.hint"
@@ -20,6 +21,7 @@ const (
 func cloneEnglish() map[kit.TextID]string {
 	return map[kit.TextID]string{
 		textClone:         "clone",
+		textCloneRepo:     "clone repository",
 		textCloneTitle:    "Clone a repository",
 		textCloneURL:      "URL",
 		textCloneHint:     "A password in it is used once and never kept.",
@@ -37,6 +39,7 @@ func cloneEnglish() map[kit.TextID]string {
 func cloneGerman() map[kit.TextID]string {
 	return map[kit.TextID]string{
 		textClone:         "Klonen",
+		textCloneRepo:     "Repository klonen",
 		textCloneTitle:    "Repository klonen",
 		textCloneURL:      "URL",
 		textCloneHint:     "Ein Passwort darin gilt einmal und wird nie gespeichert.",

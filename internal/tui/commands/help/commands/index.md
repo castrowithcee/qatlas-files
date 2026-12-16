@@ -14,7 +14,7 @@ screens: [output]
 
 - `{}` stands for the selected entries, or for the marked one where none is selected. Write it without quotes: every entry arrives as one argument, whatever its name holds. `\{}` stays as it is.
 - The line runs through `sh`, so pipes and `&&` work. It cannot ask you anything, use {shell} for that.
-- {back} stops the command, and {reload} runs it once more. The last line shows the exit code.
+- {back} stops the command, and {command.again} runs it once more. The last line shows the exit code.
 - Commands run with the rights of the user who is logged in, never with those of sudo.
 
 # Going to the last folder
