@@ -8,11 +8,11 @@ keywords: [Shell, Terminal, Befehl, Ausgabe, cd]
 
 # Ein Befehl auf die Auswahl
 
-{command.run} führt im angezeigten Ordner eine Befehlszeile aus und zeigt ihre Ausgabe in einem eigenen Tab.
+{command.run} fragt nach einer Befehlszeile. Die Frage nennt den Ordner und die ausgewählten Einträge, wenn es welche gibt. {enter} führt sie aus und zeigt ihre Ausgabe in einem eigenen Tab. {back} schließt die Frage. Eine leere Zeile tut nichts.
 
 - `{}` steht für die ausgewählten Einträge oder, ohne Auswahl, für den markierten. Schreibe es ohne Anführungszeichen: Jeder Eintrag kommt als ein Argument an, egal was sein Name enthält. `\{}` bleibt, wie es ist.
 - Die Zeile läuft über `sh`, also gehen auch Pipes und `&&`. Sie kann dich nichts fragen, dafür gibt es {shell}.
-- {back} bricht den Befehl ab und {command.again} führt ihn noch einmal aus. Die letzte Zeile zeigt den Exitcode.
+- Solange der Befehl läuft, bricht {back} ihn ab. Ist er beendet, zeigt die letzte Zeile den Exitcode, und {command.again} führt ihn noch einmal aus.
 - Befehle laufen mit den Rechten des angemeldeten Nutzers, nie mit denen von sudo.
 
 # In den letzten Ordner wechseln

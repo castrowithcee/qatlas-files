@@ -6,13 +6,14 @@ keywords: [sudo, root, Passwort, Rechte, Berechtigung]
 
 qfiles arbeitet mit deinen eigenen Rechten. Reichen sie nicht, bietet es an, mit sudo weiterzumachen, auf diesem Gerät wie auf jedem anderen Host. Was du nicht selbst angefordert hast, etwa eine Vorschau, löst die Frage nie aus.
 
-- Gib dein Passwort für diesen Host ein. Will sudo keines, fragt qfiles trotzdem, ob es sudo nutzen soll.
-- Ein Nein ändert nichts. Die Operation scheitert dann an den fehlenden Rechten.
+- Die Frage nennt den Host und den Pfad, der verweigert wurde, und sagt, wie lange sudo dort offen bliebe: für diese eine Operation, für einige Minuten oder bis qfiles endet.
+- Will sudo ein Passwort, tippst du es verdeckt und {enter} sendet es. Nach einem falschen kommt die Frage erneut. Will sudo keines, fragt qfiles trotzdem, ob es sudo nutzen soll, und {confirm} sagt ja.
+- {back} ist ein Nein. Nichts ändert sich, und die Operation scheitert an den fehlenden Rechten.
 
 # Wie lange es gilt
 
 - Die Einstellungen legen fest, wie lange sudo auf einem Host offen bleibt: für jede Operation, für einige Minuten oder bis qfiles endet. Eine Änderung zählt ab der nächsten Frage.
-- Die Kopfzeile zeigt die Zeit, die bleibt. {sudo.end} beendet sudo auf dem Host des Tabs, {sudo.end.all} auf allen Hosts.
+- Solange sudo offen ist, liest und ändert qfiles die Dateien dieses Hosts mit den Rechten von root, auch in einem Ordner, der dir verschlossen war. Die Kopfzeile zeigt `sudo` mit der Zeit, die bleibt. {sudo.end} beendet sudo auf dem Host des Tabs, {sudo.end.all} auf allen Hosts.
 - Löschen und Überschreiben fragen weiterhin vorher.
 
 # Was die Rechte bekommt

@@ -104,6 +104,9 @@ func (t *Tab) Info() tui.Info {
 			info.Branch = &tui.Branch{Name: r.work.Branch, Failed: r.err != nil}
 		}
 	}
+	if t.form != nil {
+		info.Screen = "project/commit"
+	}
 	if t.form != nil && t.form.broken == nil {
 		info.Note = tui.EditorNote(t.area.shell.Text(), t.form.editor)
 	}

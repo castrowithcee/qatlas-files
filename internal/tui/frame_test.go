@@ -540,11 +540,11 @@ func TestGoldenScreens(t *testing.T) {
 func TestHelpOpensInBothLanguages(t *testing.T) {
 	s, _ := plain(t)
 	s.Press("?")
-	s.Has("Tabs and actions", "The line at the top names the areas")
+	s.Has("Start", "What qfiles is for")
 	s.Press("esc")
 	s.Command("language")
 	s.Press("?")
-	s.Has("Tabs und Aktionen", "Die Zeile oben nennt die Bereiche")
+	s.Has("Start", "Wofür qfiles da ist")
 }
 
 func TestHiddenQuestionTakesNoAnswer(t *testing.T) {

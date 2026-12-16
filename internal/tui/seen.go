@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"io/fs"
 	"maps"
 	"slices"
 
@@ -49,4 +50,13 @@ func (m Model) Texts() i18n.Catalogs[kit.TextID] { return m.s.texts }
 // Kinds are the kinds of all tabs and pages, with the one in force while no tab is open.
 func (m Model) Kinds() []Kind {
 	return append(slices.Sorted(maps.Keys(m.s.kinds)), noTab)
+}
+
+// Help is the folder of help pages of the frame and of every area, and tells whether a placeholder names an action.
+func (m Model) Help() (pages fs.FS, action func(name string) bool) {
+	known := map[kit.ActionID]bool{}
+	for _, a := range m.s.keys.Actions() {
+		known[a.ID] = true
+	}
+	return m.s.help, func(name string) bool { return known[kit.ActionID(name)] }
 }

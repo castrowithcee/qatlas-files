@@ -58,10 +58,13 @@ type helpOverlay struct {
 	s *Shell
 }
 
-func (s *Shell) openHelp() tea.Cmd { return s.show(s.newHelp(string(s.activeKind()))) }
+func (s *Shell) openHelp() tea.Cmd { return s.show(s.newHelp()) }
 
-// newHelp is the help on the page of the first of screens that has one.
-func (s *Shell) newHelp(screens ...string) (overlay, error) {
+// newHelp is the help on the page of the first of windows that has one, else on that of the tab.
+func (s *Shell) newHelp(windows ...string) (overlay, error) {
+	if t := s.Active(); t != nil {
+		windows = append(windows, t.Info().Screen)
+	}
 	h, err := kit.NewHelp(kit.HelpSpec{
 		Pages: s.help, Lang: uiprefs.Language(s.prefs.Language), CloseOutside: true,
 		Keys: kit.HelpKeys{Left: ActLeft, Right: ActRight, Next: ActNext, Prev: ActPrevious, Up: ActUp, Down: ActDown,
@@ -69,7 +72,7 @@ func (s *Shell) newHelp(screens ...string) (overlay, error) {
 			Outline: ActOutline, Enter: ActEnter, Search: kit.ActionSearch},
 	}, s.keys, s.text)
 	if err == nil {
-		h.OpenScreen(screens...)
+		h.OpenScreen(append(windows, string(s.activeKind()))...)
 	}
 	return helpOverlay{h, s}, err
 }

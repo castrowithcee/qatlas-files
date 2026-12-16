@@ -2,7 +2,7 @@
 title: Finding files
 order: 3
 keywords: [find, search, fuzzy, name, ignored, hidden, text, content, grep, regular expression]
-screens: [search, grep]
+screens: [search, grep, grep/query]
 ---
 # Finding by name
 
@@ -24,8 +24,8 @@ screens: [search, grep]
 
 # Finding text in files
 
-- {search.content} in a folder asks for a text and finds it in the files below. Every line with a match shows under the name of its file.
-- The options take a regular expression, tell large letters from small ones and take only whole words. The search can stay with some files: `*.conf *.yaml` takes those, `!old*` leaves files out, and a pattern with a `/` is for the path below the folder.
+- {search.content} in a folder opens a form and finds the text in the files below. Every line with a match shows under the name of its file.
+- The form has the text, which must not be empty, the files to search in and three options: a regular expression, match case and whole words. The files take patterns: `*.conf *.yaml` takes those, `!old*` leaves files out, and a pattern with a `/` is for the path below the folder. A pattern that is invalid is refused under its field. {save} starts the search and {back} closes the form.
 - {enter} opens the file in a new tab at the match. {search} changes the search, and {back} stops it. What was found by then stays.
 - Files with other content than text are left out, as are lines of more than a megabyte. The search stops after 10,000 matches.
 

@@ -1,38 +1,31 @@
 ---
-title: Tabs und Aktionen
-keywords: [Bereiche, Navigation, Menü, Tabs, Befehle, Maus, Zwischenablage]
+title: Start
+keywords: [Start, Bereiche, Navigation, Menü, Befehle, Aktionen, Hilfe, Tabs]
 ---
-# Bereiche
+# Wofür qfiles da ist
 
-Die Zeile oben nennt die Bereiche: Dateien, Hosts, Aufträge, Papierkorb, ungesicherte Änderungen, Tresor und Einstellungen.
+qfiles ist ein Dateimanager für das Terminal. Er arbeitet mit den Dateien dieses Geräts und der Hosts, die du über SSH erreichst: Er zeigt, bearbeitet, kopiert, verschiebt und löscht sie, zeigt Git-Projekte und verwahrt deine SSH-Schlüssel in einem Tresor. Tastatur und Maus können dasselbe.
 
-- Ein Klick öffnet einen Bereich, ebenso {menu} mit einem Buchstaben je Bereich.
-- {back} führt dorthin zurück, woher du kamst.
-- Deine Tabs bleiben dabei offen, mit allem darin.
+# Die sieben Bereiche
 
-# Tabs
+- **Dateien:** Ordner, Dateien, Projekte, Suchen und Ausgaben von Befehlen, jeweils in einem eigenen Tab.
+- **Hosts:** die Hosts deiner SSH-Konfiguration.
+- **Aufträge:** Kopieren und Verschieben im Hintergrund.
+- **Papierkorb:** was du gelöscht hast, bereit zum Zurückholen.
+- **Ungesichert:** Änderungen, die ein früherer Start von qfiles nicht mehr speichern konnte.
+- **Tresor:** SSH-Schlüssel und ungespeicherte Änderungen geschützter Dateien, verschlüsselt aufbewahrt.
+- **Einstellungen:** wie qfiles aussieht und sich verhält.
 
-Der Bereich Dateien hat Tabs für Ordner, Dateien, Projekte, Suchen und Ausgaben. Jeder Tab zeigt einen Ort auf einem Host. Seine erste Zeile nennt Host und Pfad, rechts steht der Branch eines Git-Repositorys. Ein Klick darauf öffnet das Projekt. Eine Marke am Tab steht für ungespeicherte Änderungen.
+# Zwischen ihnen wechseln
 
-- {tab.new} öffnet den markierten Eintrag oder den aktuellen Ort noch einmal in einem neuen Tab.
-- {tab.prev} und {tab.next} wechseln den Tab, {tab.move.left} und {tab.move.right} verschieben ihn. {tab.list} zeigt alle.
-- {tab.close} schließt den Tab. Ungespeicherte Änderungen gehen nie ohne Rückfrage verloren.
+- {menu} listet die Bereiche mit je einem Buchstaben. Ein Klick auf den Namen eines Bereichs unter der obersten Zeile öffnet ihn ebenfalls.
+- {back} führt dorthin zurück, wo du herkamst. Deine Tabs bleiben dabei offen, mit allem, was darin steht.
+- Ist kein Tab offen, bleibt der Bereich Dateien leer. {tab.new} öffnet einen Tab und {quit} beendet qfiles.
 
-# Aktionen
+# Drei Tasten, die du kennen solltest
 
-Jede Aktion hat eine Taste, eine Stelle zum Klicken und einen Namen.
+- {command} sucht alle Aktionen nach Namen und führt eine aus. So erreichst du auch alles, was keine Taste hat.
+- {keys} listet die Aktionen des Bildschirms, auf dem du bist, mit ihren Tasten. Jede lässt sich aus der Liste ausführen.
+- {help} öffnet die Seite zum Bildschirm, auf dem du bist, auch in einem Dialog oder Formular. Beim Schließen bist du zurück, und was du getippt hast, steht noch da.
 
-- {command} sucht alle Aktionen nach Namen und führt eine aus.
-- {keys} zeigt die Aktionen dieser Ansicht mit ihren Tasten. Während du Text eingibst, geht das mit {keys.f4}.
-- Die Fußzeile nennt die wichtigsten Aktionen für das Markierte und dann die Tasten, die überall gelten. Ein Klick darauf führt sie aus. Alles Weitere steht unter {keys}.
-
-# Zustände
-
-Oben steht neben dem Namen nur, worauf du reagieren solltest: offene sudo-Rechte, eine Anmeldung als root, laufende oder fehlgeschlagene Aufträge, eine getrennte Verbindung, eine wartende Frage oder ein neueres Release. Ein Klick führt zur passenden Seite oder Aktion.
-
-# Ansicht
-
-- Suche unter {command} nach `theme` oder `language`, um Theme oder Sprache zu wechseln. Beides bleibt für dieses Gerät gespeichert.
-- Ziehe mit der Maus über Text, um ihn zu kopieren. In tmux braucht das `set-clipboard on` oder `allow-passthrough on`.
-- {update} sucht nach einer neueren Version von qfiles und installiert sie nach einer Rückfrage. Du arbeitest dabei weiter, die neue Version gilt ab dem nächsten Start.
-- {quit} beendet qfiles.
+Tabs, Aktionen und die Aktualisierung haben je eine eigene Seite. Die Seiten der Bereiche stehen in der Liste der Themen.

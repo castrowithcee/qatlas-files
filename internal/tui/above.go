@@ -33,7 +33,7 @@ func (s *Shell) lay(o overlay, id kit.ActionID) bool {
 	var laid overlay
 	var err error
 	if help {
-		laid, err = s.newHelp(o.screen(), string(s.activeKind()))
+		laid, err = s.newHelp(o.screen())
 	} else {
 		laid, err = s.newWindowActions(o)
 	}

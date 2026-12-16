@@ -3,6 +3,7 @@ package guard
 
 import (
 	"context"
+	"embed"
 	"errors"
 
 	"github.com/castrowithcee/qatlas-kit/i18n"
@@ -13,6 +14,9 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
 
+//go:embed help
+var helpFiles embed.FS
+
 const ansAlways kit.ActionID = "system.always"
 
 // Area returns the area that answers for k.
@@ -22,6 +26,7 @@ func Area(k *guard.Keeper) func(*tui.Shell) tui.Area {
 		return tui.Area{
 			Keys:  []kit.Action{{ID: ansAlways, Level: kit.LevelConfirm, DefaultKeys: []string{"w"}, Help: textAlways, Explain: textExplainAlways}},
 			Texts: texts(),
+			Help:  tui.HelpPages(helpFiles),
 		}
 	}
 }
