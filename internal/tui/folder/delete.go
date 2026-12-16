@@ -29,14 +29,14 @@ func deleteActions(journal *fileops.Journal) []tui.Action {
 	del.Explain = textExplainDelete
 	undo := kit.Action{ID: actUndo, Level: kit.LevelCtrl, DefaultKeys: []string{"alt+z"}, Help: textUndo, Explain: textExplainUndo, Pages: []string{string(Kind)}}
 	return []tui.Action{
-		{Action: del, Command: "delete", Does: kit.CommandDo, Priority: 3, Run: func(t tui.Tab) tea.Cmd { return t.(*Tab).delete() },
+		{Action: del, Command: "delete", Does: kit.CommandDo, Priority: 1, Run: func(t tui.Tab) tea.Cmd { return t.(*Tab).delete() },
 			Ready: func(t tui.Tab) kit.TextID {
 				if p := t.(*Tab).here(); len(p.chosen()) == 0 {
 					return p.unmarkedText(textNoEntry)
 				}
 				return ""
 			}},
-		{Action: undo, Command: "undo", Does: kit.CommandDo, Priority: 3, Run: func(t tui.Tab) tea.Cmd { return t.(*Tab).askUndo() },
+		{Action: undo, Command: "undo", Does: kit.CommandDo, Priority: 7, Run: func(t tui.Tab) tea.Cmd { return t.(*Tab).askUndo() },
 			Ready: func(tui.Tab) kit.TextID {
 				if journal != nil {
 					if _, ok := journal.Last(); ok {

@@ -1,7 +1,6 @@
-qfiles                                                                                              
+Qatlas Files                                                                                        
    ▱ Dateien  [↺ Ungesichert]                                                                       
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-                              [ : Befehle ] [ d Verwerfen ] [ v Vergleichen ] [ b Wiederherstellen ]
                                                                                                     
  Diese Änderungen waren nicht gespeichert, als qfiles endete. Sie bleiben, bis du sie               
  wiederherstellst oder verwirfst.                                                                   
@@ -27,4 +26,5 @@ qfiles
                                                                                                     
                                                                                                     
                                                                                                     
-enter Auswählen  / Suchen  esc Zurück  k Aktionen  ? Hilfe  q Beenden  m Menü       ↑ Hoch  ↓ Runter
+                                                                                                    
+b Wiederherstellen  v Vergleichen  enter Auswählen  m Menü  k Aktionen  ? Hilfe  q Beenden          

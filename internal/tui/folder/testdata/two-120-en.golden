@@ -1,7 +1,6 @@
-qfiles                                                                                                      web1: folder
+Qatlas Files                                                                                                            
   [▱ Files]  ⊡ Jobs   ↺ Unsaved   ✲ Settings                                                                            
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-      [ : commands ] [ t new tab ] [ R reload ] [ i info ] [ D dual ] [ g go to path ] [ ] forward ] [ b back ] [ u up ]
   [▱ srv · web1 ×]  ▾                                                                                                   
   web1 / srv                                               │  this device / srv / data                                  
         NAME ▲  SIZE  MODIFIED          RIGHTS     OWNER   │        NAME ▲              SIZE  MODIFIED                  
@@ -17,8 +16,9 @@ qfiles                                                                          
                                                            │                                                            
                                                            │                                                            
                                                            │                                                            
+                                                           │                                                            
   0 selected · range · clear selection · sort: name        │  0 selected · range · clear selection · sort: name         
   ▲ ascending · [x] folders first · [ ] hidden entries     │  ▲ ascending · [x] folders first · [ ] hidden entries      
   columns                                                  │  columns                                                   
   rwxr-xr-x user:user                                      │  Copies and moves go here                                  
-enter choose  space toggle  / search  esc back  tab other folder  k actions  ? help  q quit  > copy over  m menu        
+n new  r rename  c copy  d delete  > copy over  / search  N new folder  F6 move over  m menu  k actions  ? help  q quit 

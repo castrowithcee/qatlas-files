@@ -52,7 +52,7 @@ func (p place) run(t *testing.T, script string) {
 func saveWith(term *terminal, text string) {
 	term.t.Helper()
 	term.send(text)
-	term.waitNext("modified")
+	term.waitNext("●")
 	term.send(keyF2)
 }
 

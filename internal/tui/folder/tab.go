@@ -60,7 +60,7 @@ func (t *Tab) Info() tui.Info {
 	if loc.Path == "" {
 		title = "~"
 	}
-	return tui.Info{Target: tui.Target{Kind: Kind, Host: loc.Host, Path: loc.Path}, Title: title, Marks: p.branch()}
+	return tui.Info{Target: tui.Target{Kind: Kind, Host: loc.Host, Path: loc.Path}, Title: title}
 }
 
 // Selected is the marked entry. A file opens its folder with the mark on it.
@@ -255,6 +255,10 @@ func (t *Tab) mouse(r kit.MouseResult) tea.Cmd {
 		return nil
 	}
 	p, id := t.panes[i], r.Action
+	if id == tui.ActBranch {
+		t.active = i
+		return t.shell.Do(t.opts.Project)
+	}
 	if r.WheelSteps != 0 {
 		return p.do(tui.ActDown, func(b *kit.FileBrowser) (kit.FileResult, bool) {
 			b.Wheel(r.WheelSteps)
@@ -284,6 +288,9 @@ func (t *Tab) Hints() []kit.Hint {
 	if p.browser != nil {
 		for _, h := range p.browser.Hints() {
 			if !registered[h.Action] && !(p.busy() && h.Action == kit.ActionBack) {
+				if h.Kind == kit.HintNormal && h.Action != kit.ActionSearch && p.browser.Input() == kit.InputNavigation {
+					h.Kind = kit.HintNavigation
+				}
 				out = append(out, h)
 			}
 		}

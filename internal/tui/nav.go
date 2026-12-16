@@ -54,7 +54,7 @@ func (s *Shell) tabKinds() []string {
 func (s *Shell) navActions() []Action {
 	menu := Standard(kit.ActionMenu)
 	out := []Action{
-		{Action: menu, Command: "menu", Does: kit.CommandGo, Priority: 1, Run: func(Tab) tea.Cmd { return s.openMenu() }},
+		{Action: menu, Command: "menu", Does: kit.CommandGo, Run: func(Tab) tea.Cmd { return s.openMenu() }},
 		{Action: kit.Action{ID: actFiles, Help: textFiles, Explain: textExplainFiles}, Command: "files", Does: kit.CommandGo,
 			Run: func(Tab) tea.Cmd { return s.visit("") }},
 	}

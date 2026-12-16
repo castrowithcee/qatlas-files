@@ -1,9 +1,9 @@
-qf╔═ Aktionen ═══════════════════════════════════════════════════════════════╗iz
+Qa╔═ Aktionen ═══════════════════════════════════════════════════════════════╗  
   ║ / suchen…                                                                ║  
 ──║                                                                          ║──
-  ║ Dieser Bildschirm                                                        ║ ]
-  ║ > e                Bearbeiten       Ändert die Notiz.                    ║  
-no║   n                Neu              Geht nie.                            ║  
+  ║ Dieser Bildschirm                                                        ║  
+no║ > e                Bearbeiten       Ändert die Notiz.                    ║  
+  ║   n                Neu              Geht nie.                            ║  
   ║   t                Neuer Tab        Öffnet den markierten Eintrag oder   ║  
   ║                                     den aktuellen Ort in einem neuen     ║  
   ║                                     Tab.                                 ║  
@@ -21,4 +21,4 @@ no║   n                Neu              Geht nie.                            �
   ║ 1-9 von 17                                                               ║  
   ║                                                                          ║  
   ║ enter ausführen  / Suchen  esc/k Schließen              ↑ Hoch  ↓ Runter ║  
-k ╚══════════════════════════════════════════════════════════════════════════╝  
+e ╚══════════════════════════════════════════════════════════════════════════╝  

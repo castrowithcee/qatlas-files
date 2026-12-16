@@ -1,8 +1,8 @@
-qfiles                                                                          dieses Gerät: Editor
+Qatlas Files                                                                                        
   [▱ Dateien]  ↺ Ungesichert                                                                        
 ────────────────────────────────────────────────────────────────────────────────────────────────────
   [✎ app.yaml ● ×]  ▾                                                                               
- dieses Gerät /srv/app.yaml  speichert…                                                             
+ dieses Gerät /srv/app.yaml                                            speichert…  Zeile 1, Spalte 8
 1 # mine |# Where the service listens.                                                              
 2 listen:         ╔═ Speichern ══════════════════════════════════════════════════╗                  
 3   host: 127.0.0.║ ⚠ app.yaml wurde seit dem Laden geändert.                    ║                  
@@ -26,5 +26,5 @@ qfiles                                                                          
                                                                                                     
                                                                                                     
                                                                                                     
-[ F2 Speichern ]  [ alt+z Rückgängig ]  [ alt+s Suchen ]  [ +6 › ]     ● geändert  Zeile 1, Spalte 8
-alt+s Suchen  alt+z Rückgängig  ctrl+y Wiederholen  alt+c Kopieren  ctrl+x Ausschneiden  F4 Aktionen
+                                                                                                    
+alt+s Suchen  alt+z Rückgängig  alt+c Kopieren  F4 Aktionen  F9 Hilfe  ctrl+c Beenden               

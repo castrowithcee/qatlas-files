@@ -1,8 +1,8 @@
-qfiles                                                                           this device: editor
+Qatlas Files                                                                                        
   [▱ Files]  ↺ Unsaved                                                                              
 ────────────────────────────────────────────────────────────────────────────────────────────────────
   [✎ app.yaml ● ×]  ▾                                                                               
- this device /srv/app.yaml  saving…                                                                 
+ this device /srv/app.yaml                                                 saving…  line 1, column 8
 1 # mine |# Where the service listens.                                                              
 2 listen:         ╔═ save ═══════════════════════════════════════════════════════╗                  
 3   host: 127.0.0.║ ⚠ app.yaml has changed since it was read.                    ║                  
@@ -26,5 +26,5 @@ qfiles                                                                          
                                                                                                     
                                                                                                     
                                                                                                     
-[ F2 save ]  [ alt+z undo ]  [ alt+s search ]  [ +6 › ]                 ● modified  line 1, column 8
-alt+s search  alt+z undo  ctrl+y redo  alt+c copy  ctrl+x cut  alt+w wrap lines  F4 actions         
+                                                                                                    
+alt+s search  alt+z undo  alt+c copy  ctrl+x cut  ctrl+y redo  F4 actions  F9 help  ctrl+c quit     

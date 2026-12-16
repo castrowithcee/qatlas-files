@@ -1,19 +1,19 @@
-qfiles                                                                           this device: folder
+Qatlas Files                                                                                        
   [▱ Files]  ↺ Unsaved                                                                              
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [ t new tab ] [ R reload ] [ i info ] [ D dual ] [ g go to path ] [ ] forward ] [ b back ] [ u up ]
   [▱ srv ×]  ▾                                                                                      
   this device / srv                                        │ a.png                                  
         NAME ▲  SIZE  MODIFIED          RIGHTS     OWNER   │                                        
-        ──────────╔═ open with ══════════════════════════════════════════════════╗                  
-> [ ]   a.png    5║ Type to search                                               ║                  
-                  ║       PROGRAM           COMMAND                              ║7 09:30:00        
+        ────────────────────────────────────────────────   │ Kind        file                       
+> [ ]   a.png    5╔═ open with ══════════════════════════════════════════════════╗                  
+                  ║ Type to search                                               ║7 09:30:00        
+                  ║       PROGRAM           COMMAND                              ║                  
                   ║       ─────────────────────────────────                      ║                  
                   ║   ▾ a.png                                                    ║                  
                   ║ >     editor of qfiles                                       ║                  
-                  ║       external editor   nano -w                              ║                  
-                  ║       Painter           change                               ║  .PNG            
-                  ║       Window            look                                 ║  .               
+                  ║       external editor   nano -w                              ║  .PNG            
+                  ║       Painter           change                               ║  .               
+                  ║       Window            look                                 ║                  
                   ║       Slow              wait                                 ║                  
                   ║       Pager             fail                                 ║                  
                   ║       Viewer            look                                 ║                  
@@ -27,4 +27,4 @@ qfiles                                                                          
   ▲ ascending · [x] folders first · [ ] hidden entries     │                                        
   columns                                                  │                                        
   rw-r--r-- user:user  5 B                                 │                                        
-enter choose  space toggle  / search  esc back  : commands  k actions  ? help  q quit  m menu       
+n new  e edit  r rename  c copy  d delete  / search  N new folder  m menu  k actions  ? help  q quit

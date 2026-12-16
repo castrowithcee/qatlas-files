@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -115,13 +116,18 @@ func TestCommandOnTheSelection(t *testing.T) {
 	if want := []string{"sh", "-c", `wc -l "$@"`, "sh", "/srv/-rf", "/srv/a b.txt"}; !slices.Equal(ran.Args, want) || ran.Dir != "/srv" {
 		t.Errorf("ran %q in %s", ran.Args, ran.Dir)
 	}
-	s.Has("[ T off ]")
-	s.Press("T")
-	s.Has("[ T on ]")
-	s.Click("T on")
-	s.Has("[ T off ]", "[ L following ]")
+	stamp := regexp.MustCompile(`\d\d:\d\d:\d\d first`)
+	for i, way := range []func(){func() {}, func() { s.Press("T") }, func() { s.Click("T timestamps") }} {
+		if way(); stamp.MatchString(s.Text()) != (i == 1) {
+			t.Errorf("step %d: the times are wrong:\n%s", i, s.Text())
+		}
+	}
+	s.Has("following  lines 1-2 of 2")
 	s.Press("L")
-	s.Lacks("[ L following ]")
+	s.Has("paused  lines 1-2 of 2")
+	s.Press("/", "s")
+	s.Has("/ s", "2 matches")
+	s.Press("esc")
 	ran = fsys.Command{}
 	s.Press("ctrl+r")
 	if len(ran.Args) != 6 {

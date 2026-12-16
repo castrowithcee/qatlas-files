@@ -8,6 +8,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
@@ -48,6 +49,8 @@ type output struct {
 	view *kit.LogView
 	// broken is why the view cannot be built, which is a mistake in this package.
 	broken error
+	// note says which lines show.
+	note string
 	// runs counts the starts; only what belongs to the last one is of use.
 	runs int
 	stop context.CancelFunc
@@ -130,7 +133,7 @@ func take(ctx context.Context, run int, out *command.Output) tea.Cmd {
 
 func (o *output) Info() tui.Info {
 	title, _, _ := strings.Cut(strings.TrimSpace(o.job.line), " ")
-	return tui.Info{Target: tui.Target{Kind: Kind, Host: o.job.host, Path: o.job.dir}, Title: path.Base(title)}
+	return tui.Info{Target: tui.Target{Kind: Kind, Host: o.job.host, Path: o.job.dir}, Title: path.Base(title), Place: o.job.dir, Note: o.note}
 }
 
 // Selected is the folder the command ran in, for a new tab.
@@ -208,7 +211,7 @@ func (o *output) Draw(r tui.Room) (string, []kit.Target) {
 	if o.broken != nil {
 		return kit.Escape(o.broken.Error()), nil
 	}
-	view, targets := o.view.View(r.Styles, r.Width, max(r.Height-2, 1))
+	view, targets := o.drawView(r.Styles, r.Width, max(r.Height-2, 1))
 	line := "  " + r.Styles.Render(kit.StyleTitle, r.Styles.Truncate(kit.Escape("$ "+o.job.line), max(r.Width-2, 0)))
 	text, style := o.state()
 	state := "  " + r.Styles.Render(style, r.Styles.Truncate(kit.Escape(text), max(r.Width-2, 0)))
@@ -217,6 +220,32 @@ func (o *output) Draw(r tui.Room) (string, []kit.Target) {
 		rows = append(rows, "")
 	}
 	return strings.Join(append(append([]string{line}, rows...), state), "\n"), kit.OffsetTargets(targets, 0, 1)
+}
+
+// drawView draws the output without the buttons the kit puts below it: the footer names the same actions. What else
+// stands in that row goes into note. While a search is on, the row holds its text, so it stays.
+func (o *output) drawView(styles kit.Styles, width, height int) (string, []kit.Target) {
+	o.note = ""
+	if o.view.Searching() || o.view.Query() != "" {
+		return o.view.View(styles, width, height)
+	}
+	view, targets := o.view.View(styles, width, height+1)
+	body, row, _ := strings.Cut(view, "\n")
+	if at := strings.LastIndexByte(view, '\n'); at >= 0 {
+		body, row = view[:at], view[at+1:]
+	}
+	end := 0
+	for _, t := range targets {
+		if t.Rect.Y == height && t.Rect.Height == 1 {
+			end = max(end, t.Rect.X+t.Rect.Width)
+		}
+	}
+	follows := kit.TextLogPaused
+	if o.view.Following() {
+		follows = kit.TextLogFollowing
+	}
+	o.note = o.area.text(follows) + "  " + strings.TrimSpace(ansi.Strip(ansi.Cut(row, end, width)))
+	return body, tui.CutTargets(targets, height)
 }
 
 // state says how the command stands.

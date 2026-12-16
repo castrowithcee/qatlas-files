@@ -1,8 +1,8 @@
-qfiles                                                                                              this device: project
+Qatlas Files                                                                                                            
   [▱ Files]  ↺ Unsaved                                                                                                  
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-                            [ : commands ] [ t new tab ] [ h history ] [ B branches ] [ p pull ] [ P push ] [ R reload ]
   [◆ shop ×]  ▾                                                                                                         
+(place)
   Everything is committed.                      │                                                                       
 >   shop  main  nothing to commit               │                                                                       
     tool  main  no commit yet  nothing to commit│                                                                       
@@ -27,4 +27,4 @@ qfiles                                                                          
                                                 │                                                                       
                                                 │                                                                       
                                                 │                                                                       
-enter choose  space toggle  / search  esc back  tab list or comparison  k actions  ? help  q quit  m menu               
+P push  p pull  enter choose  F fetch  space toggle  / search  B branches  h history  m menu  k actions  ? help  q quit 

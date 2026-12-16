@@ -34,7 +34,7 @@ func Area(files *store.Store) func(*tui.Shell) tui.Area {
 				return p, nil
 			}}},
 			Actions: []tui.Action{
-				{Action: save, Command: "save settings", Does: kit.CommandDo, Button: 9,
+				{Action: save, Command: "save settings", Does: kit.CommandDo, Priority: 1,
 					Ready: func(t tui.Tab) kit.TextID {
 						if !t.Info().Changed {
 							return textNothing

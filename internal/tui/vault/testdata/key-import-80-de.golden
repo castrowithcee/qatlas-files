@@ -1,8 +1,8 @@
-qfiles                                                            ● Tresor offen
+Qatlas Files                                                                    
    ▱ Dateien  [■ Tresor]                                                        
 ────────────────────────────────────────────────────────────────────────────────
-                 [ g Neuer Wiederherstellungsschlüssel ] [ p Passphrase ändern ]
   Der Tresor ist leer.                                                          
+                                                                                
         ╔═ SSH-Schlüssel übernehmen ═══════════════════════════════════╗        
         ║                      ╔═════════════════════════════════════╗ ║        
         ║ > Privater Schlüssel ║ ~/.ssh/_                            ║ ║        
@@ -21,4 +21,4 @@ qfiles                                                            ● Tresor off
                                                                                 
                                                                                 
                                                                                 
-enter Auswählen  / Suchen  esc Zurück  : Befehle  ? Hilfe  q Beenden  m Menü    
+ctrl+l Tresor sperren oder öffnen  n Neuer SSH-Schlüssel  m  k Aktionen  ?  q   

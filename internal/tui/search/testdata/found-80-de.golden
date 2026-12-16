@@ -1,8 +1,8 @@
-qfiles                                                               web1: Suche
+Qatlas Files                                                                    
   [▱ Dateien]  ↺ Ungesichert                                                    
 ────────────────────────────────────────────────────────────────────────────────
-           [ i Info ] [ I Ignorierte ] [ . Versteckte Einträge ] [ O Im Ordner ]
    ▱ app · web1 ×  [⌕ Suche in app · web1 ×]  ▾                                 
+ web1 /srv/app                                                                  
  Suche: conf                                                                    
  4 von 11                                                                       
                                                                                 
@@ -21,4 +21,4 @@ qfiles                                                               web1: Suche
                                                                                 
                                                                                 
                                                                                 
-enter Öffnen  / Eingeben  : Befehle  k Aktionen  ? Hilfe  q Beenden  m Menü     
+enter Öffnen  O Im Ordner  i Info  m Menü  k Aktionen  ? Hilfe  q Beenden       

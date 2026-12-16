@@ -213,8 +213,8 @@ func TestLookOfThisDevice(t *testing.T) {
 		}
 	}
 	clicks := func() bool {
-		s.Click("Files")
-		works := strings.Contains(s.Text(), "this device: folder")
+		s.ClickArea("Files")
+		works := strings.Contains(s.Text(), "this device /srv")
 		if works {
 			s.Command("settings")
 		}

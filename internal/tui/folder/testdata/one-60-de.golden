@@ -1,7 +1,6 @@
-qfiles                                          web1: Ordner
+Qatlas Files                                                
   [▱ Dateien]  ⊡ Aufträge   ↺ Ungesichert   ✲ Einstellungen 
 ────────────────────────────────────────────────────────────
-    [ g Pfad öffnen ] [ ] Vorwärts ] [ b Zurück ] [ u Hoch ]
   [▱ srv · web1 ×]  ▾                                       
   web1 / srv                                                
         NAME ▲  GRÖßE  GEÄNDERT          RECHTE     BESITZER
@@ -17,8 +16,9 @@ qfiles                                          web1: Ordner
                                                             
                                                             
                                                             
+                                                            
   0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name
   ▲ Aufsteigend · [x] Ordner zuerst                         
   [ ] Versteckte Einträge · Spalten                         
   rwxr-xr-x user:user                                       
-enter Auswählen  : Befehle  ? Hilfe  q Beenden  m Menü      
+n Neu  r Umbenennen  c Kopieren  m  k Aktionen  ?  q        

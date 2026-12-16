@@ -1,9 +1,9 @@
-qfiles                                                                web1: note
+Qatlas Files                                                                    
   ╔═ Help ═══════════════════════════════════════════════════════════════════╗  
 ──║ Tabs and actions                                                         ║──
-  ║                                                                          ║ ]
-  ║ Areas                                                                    ║  
-no║ The line at the top names the areas: files, hosts, jobs, the trash,      ║  
+  ║                                                                          ║  
+no║ Areas                                                                    ║  
+  ║ The line at the top names the areas: files, hosts, jobs, the trash,      ║  
   ║ unsaved changes, the vault and the settings.                             ║  
   ║                                                                          ║  
   ║ • A click opens an area, and so does m with a letter for each.           ║  
@@ -12,13 +12,13 @@ no║ The line at the top names the areas: files, hosts, jobs, the trash,      �
   ║                                                                          ║  
   ║ Tabs                                                                     ║  
   ║ The area Files has tabs for folders, files, projects, searches and       ║  
-  ║ output. Every tab shows one place on one host. The header names the kind ║  
-  ║ and the host of the active tab, and a mark on the tab stands for unsaved ║  
+  ║ output. Every tab shows one place on one host. Its first line names the  ║  
+  ║ host and the path, and at the right the branch of a Git repository,      ║  
+  ║ where a click opens the project. A mark on the tab stands for unsaved    ║  
   ║ changes.                                                                 ║  
   ║                                                                          ║  
-  ║ • t opens the marked entry, or the current place once more, in a new     ║  
-  ║ lines 1-17 of 42                                                         ║  
+  ║ lines 1-17 of 52                                                         ║  
   ║                                                                          ║  
   ║ o overview  / search  ←/→/tab/shift+tab topic  ↑/↓ scroll  esc/? close   ║  
   ╚══════════════════════════════════════════════════════════════════════════╝  
-k actions  ? help  q quit  m menu  ctrl+] close tab  F3 all tabs                
+e edit  t new tab  m menu  k actions  : commands  ? help  q quit                

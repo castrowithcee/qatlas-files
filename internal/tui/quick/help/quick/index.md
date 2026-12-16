@@ -5,7 +5,7 @@ keywords: [favorite, bookmark, project, host, recent, tag]
 ---
 # Opening a place
 
-{quick} or a click on it in the header lists your favorites, pinned projects, visited folders and the hosts of your SSH configuration. Type a part of a name, path, host or tag, then {enter} opens the entry in this tab and {quick.newtab} in a new one.
+{quick} lists your favorites, pinned projects, visited folders and the hosts of your SSH configuration. Type a part of a name, path, host or tag, then {enter} opens the entry in this tab and {quick.newtab} in a new one.
 
 The list comes from this device alone. qfiles connects to a host only when you open something there.
 

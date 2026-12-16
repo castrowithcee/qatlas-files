@@ -1,18 +1,18 @@
-qfiles                                                                           this device: folder
+Qatlas Files                                                                                        
   [▱ Files]  ⊡ Jobs   ↺ Unsaved   ✲ Settings                                                        
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [ t new tab ] [ R╔═ Permissions and owner ══════════════════════════════════════╗ b back ] [ u up ]
-  [▱ data ×]  ▾   ║ Owner                                                        ║                  
-  this device / sr║         ╔══════════════════════════════════════════════════╗ ║                  
-        NAME ▲    ║ > Owner ║ user_                                            ║ ║                  
-        ──────────║         ╚══════════════════════════════════════════════════╝ ║                  
-  [ ]   archive/  ║         A name or a number. Empty leaves it as it is.        ║                  
-  [x]   app.conf  ║         ╭──────────────────────────────────────────────────╮ ║7 09:30:00        
-> [x]   backup.sh ║   Group │ user                                             │ ║                  
-  [ ] r locked.txt║         ╰──────────────────────────────────────────────────╯ ║                  
-  [ ]   report 202║ Permissions of files ⚠                                       ║                  
-                  ║           ╭────────────────────────────────────────────────╮ ║                  
-                  ║   Octal   │ 0???                                           │ ║xxxxxxxxxxxxxxxxx 
+  [▱ data ×]  ▾   ╔═ Permissions and owner ══════════════════════════════════════╗                  
+  this device / sr║ Owner                                                        ║                  
+        NAME ▲    ║         ╔══════════════════════════════════════════════════╗ ║                  
+        ──────────║ > Owner ║ user_                                            ║ ║                  
+  [ ]   archive/  ║         ╚══════════════════════════════════════════════════╝ ║                  
+  [x]   app.conf  ║         A name or a number. Empty leaves it as it is.        ║7 09:30:00        
+> [x]   backup.sh ║         ╭──────────────────────────────────────────────────╮ ║                  
+  [ ] r locked.txt║   Group │ user                                             │ ║                  
+  [ ]   report 202║         ╰──────────────────────────────────────────────────╯ ║                  
+                  ║ Permissions of files ⚠                                       ║                  
+                  ║           ╭────────────────────────────────────────────────╮ ║xxxxxxxxxxxxxxxxx 
+                  ║   Octal   │ 0???                                           │ ║                  
                   ║           ╰────────────────────────────────────────────────╯ ║                  
                   ║           ╭────────────────────────────────────────────────╮ ║                  
                   ║   Owner   │  [x] read  [x] write  [ ] execute              │ ║                  
@@ -37,4 +37,4 @@ qfiles                                                                          
   ▲ ascending · [x] folders first · [ ] hidden entries     │                                        
   columns                                                  │                                        
   2 selected, 1.5 KiB                                      │                                        
-enter choose  space toggle  / search  esc back  : commands  k actions  ? help  q quit  m menu       
+n new  e edit  r rename  c copy  d delete  / search  N new folder  m menu  k actions  ? help  q quit

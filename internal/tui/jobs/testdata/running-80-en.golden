@@ -1,7 +1,6 @@
-qfiles                                                            ● jobs: 1, 50%
+Qatlas Files                                                      ● jobs: 1, 50%
    ▱ Files  [⊡ Jobs]                                                            
 ────────────────────────────────────────────────────────────────────────────────
-                                         [ : commands ] [ E empty ] [ x cancel ]
   JOB                       STATE    DONE  SPEED                                
   ──────────────────────────────────────────────                                
 > move logs to /mnt/backup  running   50%                                       
@@ -21,4 +20,5 @@ qfiles                                                            ● jobs: 1, 5
                                                                                 
                                                                                 
                                                                                 
-enter choose  / search  esc back  k actions  ? help  q quit  m menu         ↑ up
+                                                                                
+x cancel  E empty  enter choose  / search  m menu  k actions  ? help  q quit    

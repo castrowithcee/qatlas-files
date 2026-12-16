@@ -1,15 +1,15 @@
-qfiles                                                                                                                         this device: folder  quick access
+Qatlas Files                                                                                                                                                    
   [▱ Files]                                     ╔═ quick access ═══════════════════════════════════════════════╗                                                
 ────────────────────────────────────────────────║ w_                                                           ║────────────────────────────────────────────────
-                                              [ ║       NAME        PLACE                       TAGS           ║g go to path ] [ ] forward ] [ b back ] [ u up ]
-  [▱ srv ×]  ▾                                  ║       ─────────────────────────────────────────────          ║                                                
-  this device / srv                             ║   ▾ Favorites                                                ║                                                
-        NAME ▲  SIZE  MODIFIED          RIGHTS  ║ >     nginx.conf  web1:/etc/nginx/nginx.conf  proxy          ║                                                
-        ────────────────────────────────────────║       gone        web1:~/gone                                ║ folder                                         
-> [ ]   www/          2026-05-17 09:30  rwxr-xr-║   ▾ Projects                                                 ║ 2026-05-17 09:30:00                            
-                                                ║       Shop        web1:/srv/www                              ║ rwxr-xr-x                                      
+  [▱ srv ×]  ▾                                  ║       NAME        PLACE                       TAGS           ║                                                
+  this device / srv                             ║       ─────────────────────────────────────────────          ║                                                
+        NAME ▲  SIZE  MODIFIED          RIGHTS  ║   ▾ Favorites                                                ║                                                
+        ────────────────────────────────────────║ >     nginx.conf  web1:/etc/nginx/nginx.conf  proxy          ║ folder                                         
+> [ ]   www/          2026-05-17 09:30  rwxr-xr-║       gone        web1:~/gone                                ║ 2026-05-17 09:30:00                            
+                                                ║   ▾ Projects                                                 ║ rwxr-xr-x                                      
+                                                ║       Shop        web1:/srv/www                              ║ user                                           
                                                 ║   ▾ Visited                                                  ║ user                                           
-                                                ║       etc         web1:/etc                                  ║ user                                           
+                                                ║       etc         web1:/etc                                  ║                                                
                                                 ║   ▾ Hosts                                                    ║                                                
                                                 ║       web1                                                   ║                                                
                                                 ║                                                              ║                                                
@@ -21,4 +21,4 @@ qfiles                                                                          
   0 selected · range · clear selection · sort: n║ enter choose  esc back                          ↑ up  ↓ down ║                                                
   [ ] hidden entries · columns                  ╚══════════════════════════════════════════════════════════════╝                                                
   rwxr-xr-x user:user                                                                              │                                                            
-enter choose  space toggle  / search  esc back  k actions  ? help  q quit  n new file  N new folder  d delete  o quick access  m menu  ctrl+] close tab         
+n new  r rename  c copy  d delete  / search  N new folder  x cut  a attributes  g go to path  i info  u up  m menu  k actions  : commands  ? help  q quit       

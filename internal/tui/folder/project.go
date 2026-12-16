@@ -136,16 +136,9 @@ func (p *pane) entry(info fsys.Info) kit.FileEntry {
 	return e
 }
 
-// branch is the mark in the header for the working tree of the folder.
-func (p *pane) branch() []kit.StatusMark {
-	switch {
-	case p.around.status.Branch != "":
-		name := kit.Escape(p.around.status.Branch)
-		return []kit.StatusMark{{Text: "git: " + name, Short: []string{name}, Action: p.tab.opts.Project}}
-	case p.around.err != nil && !errors.Is(p.around.err, git.ErrOutside):
-		return []kit.StatusMark{{Kind: kit.StatusWarn, Text: p.tab.text(textNoGit)}}
-	}
-	return nil
+// branch is the working tree of the folder.
+func (p *pane) branch() tui.Branch {
+	return tui.Branch{Name: p.around.status.Branch, Failed: p.around.err != nil && !errors.Is(p.around.err, git.ErrOutside)}
 }
 
 // projectSeen brings what the prompt for a pin shows.

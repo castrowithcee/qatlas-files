@@ -75,14 +75,16 @@ func checkPassword(t *testing.T, c *client, s *scenario, h *host) {
 	term.waitNext("pw")
 	mustRun(t, "", "docker", "exec", h.container, "sh", "-c",
 		`for p in /proc/[0-9]*; do if tr '\0' ' ' <$p/cmdline 2>/dev/null | grep -q '^sshd.*: `+userPassword+`'; then kill "${p#/proc/}" || true; fi; done`)
-	// Only what changes reaches the terminal: "connected" becomes "not connected".
-	term.waitNext("not")
+	term.waitNext("not connected")
 	if n := strings.Count(term.term.Output(), "SSH login"); n != 2 {
 		t.Errorf("%d questions for one login with a wrong answer and a second tab, want 2", n)
 	}
 	term.send("R")
 	term.answer("password:", s.hosts.password+"\r")
-	term.waitNext("connected")
+	term.send("!")
+	term.waitNext("Run a command")
+	term.send("echo back\r")
+	term.waitNext("Ended with code 0.")
 	term.send("q")
 	term.exit(0)
 	if strings.Contains(term.term.Output(), s.hosts.password) {

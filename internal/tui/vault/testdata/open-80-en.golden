@@ -1,7 +1,6 @@
-qfiles                                                              ● vault open
+Qatlas Files                                                                    
    ▱ Files  [■ Vault]                                                           
 ────────────────────────────────────────────────────────────────────────────────
-   [ n new SSH key ] [ d delete ] [ g new recovery key ] [ p change passphrase ]
       NAME                 FOR  CHANGED                                         
       ─────────────────────────────────────────────                             
   ▾ ■ SSH keys (1)                                                              
@@ -20,5 +19,6 @@ qfiles                                                              ● vault op
                                                                                 
                                                                                 
                                                                                 
+                                                                                
 The vault is open.                                                              
-enter choose  / search  esc back  : commands  k actions  ? help  q quit  m menu 
+ctrl+l lock or unlock vault  n new SSH key  d delete  m  k actions  ?  q        

@@ -1,7 +1,6 @@
-qfiles                                                                                                                               web1: Notiz  ● Du bist root
+Qatlas Files                                                                                                                                      ● Du bist root
   [▱ Dateien]                                                                                                                                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-                                                                                                                  [ : Befehle ] [ t Neuer Tab ] [ e Bearbeiten ]
    ◊ one ×  [◊ nginx.conf · web1 ● ×]  ◊ fstab ×   ▾                                                                                                            
 note /etc/nginx/nginx.conf                                                                                                                                      
                                                                                                                                                                 
@@ -21,4 +20,5 @@ note /etc/nginx/nginx.conf
                                                                                                                                                                 
                                                                                                                                                                 
                                                                                                                                                                 
-k Aktionen  ? Hilfe  q Beenden  m Menü  ctrl+] Tab schließen  F3 alle Tabs  ctrl+pgup voriger Tab  ctrl+pgdown nächster Tab  alt+shift+left Tab nach links      
+                                                                                                                                                                
+e Bearbeiten  t Neuer Tab  ctrl+] Tab schließen  m Menü  k Aktionen  : Befehle  ? Hilfe  q Beenden                                                   ↑/↓ Bewegen

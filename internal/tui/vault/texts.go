@@ -10,9 +10,7 @@ import (
 )
 
 const (
-	textName       kit.TextID = "vault.name"
-	textMarkOpen   kit.TextID = "vault.mark.open"
-	textMarkLocked kit.TextID = "vault.mark.locked"
+	textName kit.TextID = "vault.name"
 
 	textLock              kit.TextID = "vault.lock"
 	textCreate            kit.TextID = "vault.create"
@@ -81,7 +79,7 @@ func texts() i18n.Catalogs[kit.TextID] {
 
 func english() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textName: "Vault", textMarkOpen: "vault open", textMarkLocked: "vault locked",
+		textName: "Vault",
 
 		textLock: "lock or unlock vault", textCreate: "create vault", textPassphrase: "change passphrase", textRecovery: "new recovery key",
 		textExplainOpen: "Opens the page of the vault.", textExplainLock: "Locks the vault, or opens it with the passphrase.",
@@ -120,7 +118,7 @@ func english() map[kit.TextID]string {
 
 func german() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textName: "Tresor", textMarkOpen: "Tresor offen", textMarkLocked: "Tresor gesperrt",
+		textName: "Tresor",
 
 		textLock: "Tresor sperren oder öffnen", textCreate: "Tresor anlegen", textPassphrase: "Passphrase ändern", textRecovery: "Neuer Wiederherstellungsschlüssel",
 		textExplainOpen: "Öffnet die Seite des Tresors.", textExplainLock: "Sperrt den Tresor oder öffnet ihn mit der Passphrase.",

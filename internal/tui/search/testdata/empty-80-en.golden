@@ -1,7 +1,8 @@
-qfiles                                                              web1: search
+Qatlas Files                                                                    
   [▱ Files]  ↺ Unsaved                                                          
 ────────────────────────────────────────────────────────────────────────────────
    ▱ app · web1 ×  [⌕ find in app · web1 ×]  ▾                                  
+ web1 /srv/app                                                                  
  Find: [7m [27m                                                                        
  11 of 11                                                                       
                                                                                 
@@ -20,5 +21,4 @@ qfiles                                                              web1: search
                                                                                 
                                                                                 
                                                                                 
-                                                                                
-enter open  tab to the list  ctrl+] close tab  F3 all tabs  F4 actions          
+enter open  tab to the list  ctrl+] close tab  F4 actions  F9 help  ctrl+c quit 

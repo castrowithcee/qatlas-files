@@ -1,7 +1,6 @@
-qfiles                                                                                                 this device: file
+Qatlas Files                                                                                                            
   [▱ Files]                                                                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-          [ : commands ] [ t new tab ] [ R reload ] [ i info ] [ w wrap lines ] [ H hex ] [ L follow ] [ g go to place ]
   [≡ app.yaml ×]  ▾                                                                                                     
  this device /app.yaml                                                                                                  
                                                                                                                         
@@ -16,5 +15,6 @@ qfiles                                                                          
                                                                                                                         
                                                                                                                         
                                                                                                                         
+                                                                                                                        
  yaml   186 B   100 %                                                                                                   
-/ search  k actions  ? help  q quit  # line numbers  m menu  ctrl+] close tab  F3 all tabs                              
+/ search  L follow  g go to place  w wrap lines  i info  H hex  # line numbers  m menu  k actions  ? help  q quit       

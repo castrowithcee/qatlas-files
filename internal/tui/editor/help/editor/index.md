@@ -6,7 +6,7 @@ screens: [editor, unsaved]
 ---
 # Writing
 
-- Every letter is text here. Function keys and the buttons under the text reach everything else, {keys.f4} lists the actions and {help.f9} opens this page.
+- Every letter is text here. Function keys and the footer reach the rest, {keys.f4} lists the actions and {help.f9} opens this page.
 - {next} indents and {previous} takes an indent away, also for several selected lines. The indent follows the file.
 - {editor.undo} takes a change back and {editor.redo} brings it again.
 - Shift with the arrow keys or dragging with the mouse selects. {editor.copy} copies, {editor.cut} cuts, and your terminal pastes.

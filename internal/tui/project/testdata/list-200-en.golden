@@ -1,8 +1,8 @@
-qfiles                                                                                                                                                                              this device: project
+Qatlas Files                                                                                                                                                                                            
   [▱ Files]  ↺ Unsaved                                                                                                                                                                                  
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-                                                                                   [ : commands ] [ t new tab ] [ h history ] [ B branches ] [ P push ] [ R reload ] [ e open ] [ K commit ] [ s stage ]
   [◆ shop ×]  ▾                                                                                                                                                                                         
+(place)
           FILE                                    FOLDER                        │  @@ -1,7 +1,7 @@                                                                                                      
           ──────────────────────────────────────────────────────                │   1   package main                                           1   package main                                         
     shop  main  no remote branch                                                │   2                                                          2                                                        
@@ -21,4 +21,4 @@ qfiles                                                                          
                                                                                 │                                                                                                                       
                                                                                 │                                                                                                                       
                                                                                 │                                                                                                                       
-enter choose  space toggle  / search  esc back  tab list or comparison  k actions  ? help  q quit  n new branch  d discard  F fetch  G project  A amend  $ shell  m menu  ctrl+] close tab  F3 all tabs 
+s stage  K commit  P push  enter choose  F fetch  space toggle  / search  e open  d discard  B branches  h history  esc back  A amend  R reload  m menu  k actions  : commands  ? help  q quit          

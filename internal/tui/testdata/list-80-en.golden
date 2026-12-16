@@ -1,9 +1,9 @@
-qfiles                                                                web1: note
+Qatlas Files                                                                    
   [▱ Files]                                                                     
 ────────────────────────────────────────────────────────────────────────────────
-                                         [ : commands ] [ t new tab ] [ e edit ]
    ◊ one ×  [◊ nginx.conf · web1 ● ×]  ◊ fstab ×   ▾                            
-note /et╔═ Open tabs ══════════════════════════════════════════════════╗        
+note /etc/nginx/nginx.conf                                                      
+        ╔═ Open tabs ══════════════════════════════════════════════════╗        
         ║ Type to search                                               ║        
         ║   NAME        STATE    PLACE                                 ║        
         ║   ────────────────────────────────────                       ║        
@@ -21,4 +21,4 @@ note /et╔═ Open tabs ══════════════════�
                                                                                 
                                                                                 
                                                                                 
-k actions  ? help  q quit  m menu  ctrl+] close tab  F3 all tabs                
+e edit  t new tab  m menu  k actions  : commands  ? help  q quit                

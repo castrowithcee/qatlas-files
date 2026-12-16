@@ -1,19 +1,19 @@
-qfiles                                                                          dieses Gerät: Ordner
+Qatlas Files                                                                                        
   [▱ Dateien]  ↺ Ungesichert                                                                        
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-               [ i Info ] [ D Zwei Ordner ] [ g Pfad öffnen ] [ ] Vorwärts ] [ b Zurück ] [ u Hoch ]
   [▱ srv ×]  ▾                                                                                      
   dieses Gerät / srv                                       │ a.png                                  
         NAME ▲  GRÖßE  GEÄNDERT          RECHTE            │                                        
-        ──────────╔═ Öffnen mit ═════════════════════════════════════════════════╗                  
-> [ ]   a.png     ║ Zum Suchen tippen                                            ║                  
-                  ║       PROGRAMM           BEFEHL                              ║7 09:30:00        
+        ──────────────────────────────────────────         │ Art         Datei                      
+> [ ]   a.png     ╔═ Öffnen mit ═════════════════════════════════════════════════╗                  
+                  ║ Zum Suchen tippen                                            ║7 09:30:00        
+                  ║       PROGRAMM           BEFEHL                              ║                  
                   ║       ──────────────────────────────────                     ║                  
                   ║   ▾ a.png                                                    ║                  
                   ║ >     Editor von qfiles                                      ║                  
-                  ║       Externer Editor    nano -w                             ║                  
-                  ║       Painter            change                              ║  .PNG            
-                  ║       Window             look                                ║  .               
+                  ║       Externer Editor    nano -w                             ║  .PNG            
+                  ║       Painter            change                              ║  .               
+                  ║       Window             look                                ║                  
                   ║       Slow               wait                                ║                  
                   ║       Pager              fail                                ║                  
                   ║       Viewer             look                                ║                  
@@ -27,4 +27,4 @@ qfiles                                                                          
   Sortiert: Name · ▲ Aufsteigend · [x] Ordner zuerst       │                                        
   [ ] Versteckte Einträge · Spalten                        │                                        
   rw-r--r-- user:user  5 B                                 │                                        
-enter Auswählen  space Umschalten  / Suchen  esc Zurück  : Befehle  ? Hilfe  q Beenden  m Menü      
+n Neu  e Bearbeiten  r Umbenennen  c Kopieren  d Löschen  m Menü  k Aktionen  ? Hilfe  q Beenden    

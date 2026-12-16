@@ -1,7 +1,6 @@
-qfiles                                                       dieses Gerät: Datei
+Qatlas Files                                                                    
   [▱ Dateien]                                                                   
 ────────────────────────────────────────────────────────────────────────────────
-        [ i Info ] [ w Zeilen umbrechen ] [ H Hex ] [ L Mitlaufen ] [ g Stelle ]
   [≡ app.yaml ×]  ▾                                                             
  dieses Gerät /app.yaml                                                         
  Art         Datei                                                              
@@ -16,5 +15,6 @@ qfiles                                                       dieses Gerät: Date
   3    host: "127.0.0.1"                                                        
   4    port: 8080                                                               
   5  paths: [/srv/data, /srv/logs] # a comment at the end of a line that goes on
+      beyond the right edge of most terminals                                   
  yaml   186 B   100 %                                                           
-/ Suchen  : Befehle  k Aktionen  ? Hilfe  q Beenden  m Menü  t Neuer Tab        
+/ Suchen  L Mitlaufen  g Stelle  m Menü  k Aktionen  ? Hilfe  q Beenden         

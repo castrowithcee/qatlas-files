@@ -1,7 +1,6 @@
-qfiles                                                              gone: folder
+Qatlas Files                                                                    
   [▱ Files]  ⊡ Jobs   ↺ Unsaved   ✲ Settings                                    
 ────────────────────────────────────────────────────────────────────────────────
-        [ i info ] [ D dual ] [ g go to path ] [ ] forward ] [ b back ] [ u up ]
   [▱ srv · gone ×]  ▾                                                           
   gone /srv                                                                     
                                                                                 
@@ -21,4 +20,5 @@ qfiles                                                              gone: folder
                                                                                 
                                                                                 
                                                                                 
-: commands  k actions  ? help  q quit  m menu  t new tab  ctrl+] close tab      
+                                                                                
+g go to path  i info  u up  m menu  k actions  : commands  ? help  q quit       

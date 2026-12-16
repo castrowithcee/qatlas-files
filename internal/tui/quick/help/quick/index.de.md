@@ -4,7 +4,7 @@ keywords: [Favorit, Lesezeichen, Projekt, Host, besucht, Tag]
 ---
 # Einen Ort öffnen
 
-{quick} oder ein Klick darauf in der Kopfzeile zeigt deine Favoriten, angehefteten Projekte, besuchten Ordner und die Hosts deiner SSH-Konfiguration. Tippe einen Teil von Name, Pfad, Host oder Tag. {enter} öffnet den Eintrag in diesem Tab, {quick.newtab} in einem neuen.
+{quick} zeigt deine Favoriten, angehefteten Projekte, besuchten Ordner und die Hosts deiner SSH-Konfiguration. Tippe einen Teil von Name, Pfad, Host oder Tag. {enter} öffnet den Eintrag in diesem Tab, {quick.newtab} in einem neuen.
 
 Die Liste kommt allein von diesem Gerät. qfiles verbindet sich erst mit einem Host, wenn du dort etwas öffnest.
 

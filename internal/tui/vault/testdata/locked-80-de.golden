@@ -1,7 +1,6 @@
-qfiles                                                           Tresor gesperrt
+Qatlas Files                                                                    
    ▱ Dateien  [■ Tresor]                                                        
 ────────────────────────────────────────────────────────────────────────────────
-                                           [ : Befehle ] [ p Passphrase ändern ]
                                                                                 
 Der Tresor ist gesperrt. ctrl+l öffnet ihn.                                     
                                                                                 
@@ -21,4 +20,5 @@ Passphrase vergessen? p setzt mit dem Wiederherstellungsschlüssel eine neue.
                                                                                 
                                                                                 
                                                                                 
-esc Zurück  k Aktionen  ? Hilfe  q Beenden  m Menü                              
+                                                                                
+ctrl+l Tresor sperren oder öffnen  m Menü  k Aktionen  ? Hilfe  q Beenden       

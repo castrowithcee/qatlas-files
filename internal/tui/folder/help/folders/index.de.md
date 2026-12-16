@@ -20,7 +20,7 @@ keywords: [Git, Projekt, Branch, Anheften, Dateien, Spalten, Sortieren, Auswahl,
 
 # Projekte und Git
 
-- In einem Git-Repository nennt die Kopfzeile den Branch, und ein Zeichen vor dem Namen zeigt den Status: `M` geändert, `+` neu, `!` im Konflikt, `i` ignoriert. Ein Ordner zeigt den stärksten Status seines Inhalts.
+- In einem Git-Repository steht der Branch neben dem Pfad. Ein Klick darauf öffnet das Projekt, und ein Zeichen vor dem Namen zeigt den Status: `M` geändert, `+` neu, `!` im Konflikt, `i` ignoriert. Ein Ordner zeigt den stärksten Status seines Inhalts.
 - {reload} fragt Git erneut. qfiles nutzt das `git` des Hosts, schreibt nichts und führt keinen Code aus dem Repository aus. Dateien, die ein Textfilter wie Git LFS umwandelt, können deshalb als geändert erscheinen.
 - {folder.pin} heftet das Projekt des Ordners unter einem Namen an und zeigt die Repositorys darin. In einem angehefteten Projekt löst es die Anheftung und lässt die Dateien unberührt. `rename project` unter {command} ändert den Namen.
 - qfiles bietet einmal an, ein gefundenes Projekt anzuheften. Die Einstellungen schalten das ab.

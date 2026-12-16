@@ -58,9 +58,9 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 }
 
 func actions() []tui.Action {
-	add := func(a kit.Action, command string, button int, explain, none kit.TextID, ready func(*Tab) bool, run func(*Tab) tea.Cmd) tui.Action {
+	add := func(a kit.Action, command string, priority int, explain, none kit.TextID, ready func(*Tab) bool, run func(*Tab) tea.Cmd) tui.Action {
 		a.Pages, a.Explain = []string{string(Kind)}, explain
-		return tui.Action{Action: a, Command: command, Does: kit.CommandDo, Button: button, Priority: 3,
+		return tui.Action{Action: a, Command: command, Does: kit.CommandDo, Priority: priority,
 			Run: func(t tui.Tab) tea.Cmd { return run(t.(*Tab)) },
 			Ready: func(t tui.Tab) kit.TextID {
 				if !ready(t.(*Tab)) {
@@ -74,11 +74,10 @@ func actions() []tui.Action {
 	}
 	chosen := func(t *Tab) bool { return len(t.chosen()) > 0 }
 	reload := add(tui.Standard(kit.ActionReload), "reload trash", 6, textExplainReload, "", func(*Tab) bool { return true }, (*Tab).load)
-	reload.Priority = 6
 	return []tui.Action{
-		add(letter(actRestore, "b", textRestore), "restore from trash", 9, textExplainRestore, textNoItem, chosen, (*Tab).restore),
-		add(tui.Standard(kit.ActionDelete), "delete for good", 8, textExplainDelete, textNoItem, chosen, func(t *Tab) tea.Cmd { return t.askDelete(t.chosen(), textAskDelete) }),
-		add(letter(actEmpty, "E", textEmpty), "empty trash", 7, textExplainEmpty, textNothing, func(t *Tab) bool { return len(t.items) > 0 },
+		add(letter(actRestore, "b", textRestore), "restore from trash", 1, textExplainRestore, textNoItem, chosen, (*Tab).restore),
+		add(tui.Standard(kit.ActionDelete), "delete for good", 2, textExplainDelete, textNoItem, chosen, func(t *Tab) tea.Cmd { return t.askDelete(t.chosen(), textAskDelete) }),
+		add(letter(actEmpty, "E", textEmpty), "empty trash", 3, textExplainEmpty, textNothing, func(t *Tab) bool { return len(t.items) > 0 },
 			func(t *Tab) tea.Cmd { return t.askDelete(t.items, textAskEmpty) }),
 		reload,
 	}

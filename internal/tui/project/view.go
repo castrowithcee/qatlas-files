@@ -18,7 +18,7 @@ func (t *Tab) Draw(r tui.Room) (string, []kit.Target) {
 		return t.form.draw(r)
 	}
 	if say := t.say(); say != "" {
-		lines := []string{" " + r.Styles.Render(kit.StyleTitle, r.Styles.Truncate(kit.Escape(t.area.shell.HostName(t.at.Host)+" "+t.at.Path), max(r.Width-2, 0))), ""}
+		lines := []string{""}
 		for _, line := range fileinfo.Wrap(say, r.Width-2) {
 			lines = append(lines, " "+line)
 		}
@@ -83,6 +83,6 @@ func (f *form) draw(r tui.Room) (string, []kit.Target) {
 	if f.stop != nil {
 		foot = append(foot, line(kit.StyleActive, text(textRunning)))
 	}
-	view, targets := f.editor.View(r.Styles, r.Width, max(r.Height-len(head)-len(foot), 3))
+	view, targets := tui.EditorView(f.editor, r.Styles, r.Width, max(r.Height-len(head)-len(foot), 2))
 	return strings.Join(append(append(head, strings.Split(view, "\n")...), foot...), "\n"), kit.OffsetTargets(targets, 0, len(head))
 }

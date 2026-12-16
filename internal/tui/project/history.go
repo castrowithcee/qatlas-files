@@ -65,9 +65,9 @@ func (a *area) historyActions() []tui.Action {
 	info := tui.Standard(kit.ActionInfo, KindHistory)
 	info.Help, info.Explain = textMessage, textExplainMessage
 	return []tui.Action{
-		onProject(letter(actHistory, "h", textHistory, textExplainHistory), "history", 3, 3, canHistory, (*Tab).history),
-		{Action: reload, Command: "reload changes", Does: kit.CommandDo, Button: 4, Priority: 7, Run: func(t tui.Tab) tea.Cmd { return t.(*historyTab).Reload() }},
-		{Action: info, Command: "commit message", Does: kit.CommandDo, Button: 5, Priority: 3,
+		onProject(letter(actHistory, "h", textHistory, textExplainHistory), "history", 5, canHistory, (*Tab).history),
+		{Action: reload, Command: "reload changes", Does: kit.CommandDo, Priority: 7, Run: func(t tui.Tab) tea.Cmd { return t.(*historyTab).Reload() }},
+		{Action: info, Command: "commit message", Does: kit.CommandDo, Priority: 1,
 			Ready: func(t tui.Tab) kit.TextID { return hasMessage(t.(*historyTab)) }, Run: func(t tui.Tab) tea.Cmd { return t.(*historyTab).message() }},
 	}
 }
@@ -181,7 +181,9 @@ func (t *historyTab) ahead() tea.Cmd {
 }
 
 // Info implements tui.Tab.
-func (t *historyTab) Info() tui.Info { return tui.Info{Target: t.at, Title: path.Base(t.at.Path)} }
+func (t *historyTab) Info() tui.Info {
+	return tui.Info{Target: t.at, Title: path.Base(t.at.Path), Place: t.at.Path}
+}
 
 // Close implements tui.Tab.
 func (t *historyTab) Close() { t.stop() }

@@ -1,9 +1,9 @@
-qfiles                                                               web1: Notiz
+Qatlas Files                                                                    
   ╔═ Hilfe ══════════════════════════════════════════════════════════════════╗  
 ──║ Tabs und Aktionen                                                        ║──
-  ║                                                                          ║ ]
-  ║ Bereiche                                                                 ║  
-no║ Die Zeile oben nennt die Bereiche: Dateien, Hosts, Aufträge, Papierkorb, ║  
+  ║                                                                          ║  
+no║ Bereiche                                                                 ║  
+  ║ Die Zeile oben nennt die Bereiche: Dateien, Hosts, Aufträge, Papierkorb, ║  
   ║ ungesicherte Änderungen, Tresor und Einstellungen.                       ║  
   ║                                                                          ║  
   ║ • Ein Klick öffnet einen Bereich, ebenso m mit einem Buchstaben je       ║  
@@ -13,12 +13,12 @@ no║ Die Zeile oben nennt die Bereiche: Dateien, Hosts, Aufträge, Papierkorb, 
   ║                                                                          ║  
   ║ Tabs                                                                     ║  
   ║ Der Bereich Dateien hat Tabs für Ordner, Dateien, Projekte, Suchen und   ║  
-  ║ Ausgaben. Jeder Tab zeigt einen Ort auf einem Host. Die Kopfzeile nennt  ║  
-  ║ Art und Host des aktiven Tabs, eine Marke am Tab steht für               ║  
+  ║ Ausgaben. Jeder Tab zeigt einen Ort auf einem Host. Seine erste Zeile    ║  
+  ║ nennt Host und Pfad, rechts steht der Branch eines Git-Repositorys. Ein  ║  
+  ║ Klick darauf öffnet das Projekt. Eine Marke am Tab steht für             ║  
   ║ ungespeicherte Änderungen.                                               ║  
-  ║                                                                          ║  
-  ║ Zeilen 1-17 von 44                                                       ║  
+  ║ Zeilen 1-17 von 52                                                       ║  
   ║                                                                          ║  
   ║ o Übersicht  / Suchen  ←/→/tab/shift+tab Thema  esc/? Schließen          ║  
   ╚══════════════════════════════════════════════════════════════════════════╝  
-k Aktionen  ? Hilfe  q Beenden  m Menü  ctrl+] Tab schließen  F3 alle Tabs      
+e Bearbeiten  t Neuer Tab  m Menü  k Aktionen  : Befehle  ? Hilfe  q Beenden    

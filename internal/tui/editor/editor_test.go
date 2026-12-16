@@ -143,15 +143,15 @@ func TestSaving(t *testing.T) {
 	s.Has("this device /srv/app.yaml", "1 |# Where", "line 1, column 1")
 	s.Press("down", "end", "enter")
 	s.Type("a: q?:1") // letters of actions are text here
-	s.Has("3 a: q?:1", "modified")
+	s.Has("3 a: q?:1", "app.yaml ●")
 	s.Press("f2")
 	s.Has("Saved: app.yaml")
-	s.Lacks("modified")
+	s.Lacks("●")
 	if got, want := content(t, f, conf), strings.Replace(config, "listen:\n", "listen:\na: q?:1\n", 1); got != want {
 		t.Errorf("the file holds %q", got)
 	}
 	s.Press("alt+z")
-	s.Has("modified")
+	s.Has("app.yaml ●")
 	s.Press("ctrl+]")
 	s.Has("app.yaml has unsaved changes. Discard them?")
 	s.Press("esc", "ctrl+c")
@@ -177,9 +177,9 @@ func TestLanguageKeepsTheUndo(t *testing.T) {
 	s.Press("ctrl+pgup")
 	s.Command("language")
 	s.Press("ctrl+pgdown")
-	s.Has("Zeile 1, Spalte 2", "geändert")
+	s.Has("Zeile 1, Spalte 2", "app.yaml ●")
 	s.Press("alt+z")
-	s.Lacks("geändert")
+	s.Lacks("●")
 }
 
 func TestConflictChoices(t *testing.T) {
@@ -197,7 +197,7 @@ func TestConflictChoices(t *testing.T) {
 	f, s := begin(t)
 	s.Press("esc")
 	s.WaitFor("Not saved.")
-	s.Has("modified", "#|# Where")
+	s.Has("app.yaml ●", "#|# Where")
 	if content(t, f, conf) != theirs {
 		t.Error("the file was overwritten")
 	}
@@ -216,7 +216,7 @@ func TestConflictChoices(t *testing.T) {
 	f, s = begin(t)
 	s.Press("l")
 	s.WaitFor("port: 9090")
-	s.Lacks("modified", "#|# Where", "has changed")
+	s.Lacks("●", "#|# Where", "has changed")
 	s.Type("#")
 	s.Press("f2")
 	s.WaitFor("Saved: app.yaml")
@@ -294,7 +294,7 @@ func TestTypingWhileSaving(t *testing.T) {
 	slow.Store(false)
 	close(hold)
 	s.WaitFor("Saved: app.yaml")
-	s.Has("modified", "ab|# Where")
+	s.Has("app.yaml ●", "ab|# Where")
 	if got := content(t, f, conf); got != "a"+config {
 		t.Errorf("the file holds %q", got)
 	}
@@ -315,7 +315,7 @@ func TestTypingWhileSaving(t *testing.T) {
 	}
 	s.Press("f8", "e")
 	s.WaitFor("Saved: app.yaml")
-	s.Has("modified")
+	s.Has("app.yaml ●")
 	if got := content(t, f, conf); got != "ab"+config {
 		t.Errorf("the file holds %q", got)
 	}
@@ -327,7 +327,7 @@ func TestFailedSaves(t *testing.T) {
 	s.Type("a")
 	must(t, f.Chmod(t.Context(), conf, 0o444))
 	s.Press("f2")
-	s.Has("Not saved: You have no permission for this.", "modified")
+	s.Has("Not saved: You have no permission for this.", "app.yaml ●")
 	must(t, f.Chmod(t.Context(), conf, 0o644))
 	writes := 0
 	f.Before = func(_ context.Context, op fsys.Op, _ string) error {
@@ -369,7 +369,7 @@ func TestNewFile(t *testing.T) {
 	s.Type("fresh")
 	s.Press("enter")
 	s.Has("this device /srv/fresh", "new file: F2 creates it")
-	s.Lacks("modified")
+	s.Lacks("●")
 	s.Press("f2")
 	s.Has("Saved: fresh")
 	s.Lacks("new file:")
@@ -432,7 +432,7 @@ func TestSaveAs(t *testing.T) {
 	s.Lacks("reload, lose mine")
 	s.Press("esc")
 	s.WaitFor("Not saved.")
-	s.Has("this device /srv/app.yaml", "modified")
+	s.Has("this device /srv/app.yaml", "app.yaml ●")
 	inode, _ := f.Inode("/srv/other")
 	s.Press("f6")
 	clear(s, len("app.yaml"))
@@ -442,7 +442,7 @@ func TestSaveAs(t *testing.T) {
 	s.Press("e")
 	s.WaitFor("Saved: other")
 	s.Has("this device /srv/other")
-	s.Lacks("modified")
+	s.Lacks("●")
 	if now, _ := f.Inode("/srv/other"); now != inode || content(t, f, "/srv/other") != "#"+config || content(t, f, conf) != config {
 		t.Error("the files hold something else")
 	}
@@ -463,7 +463,7 @@ func TestReload(t *testing.T) {
 	s.Has("app.yaml has unsaved changes. Reload the file?")
 	s.Press("y")
 	s.Has("1 |theirs")
-	s.Lacks("modified")
+	s.Lacks("●")
 	must(t, f.Remove(t.Context(), conf))
 	reload()
 	s.Has("Not reloaded: It does not exist.", "1 |theirs")
@@ -505,10 +505,10 @@ func TestHandingOverInTheBackground(t *testing.T) {
 	s := tuitest.NewAsync(t, tuitest.Plain, 80, 24, opts)
 	s.WaitFor("> [ ]   a.bin")
 	s.Press("enter", "ctrl+pgup")
-	s.Has("this device: folder", "✎ a.bin")
+	s.Has("[▱ srv ×]", "✎ a.bin")
 	close(hold)
 	s.WaitFor("≡ a.bin")
-	s.Has("this device: folder", "a.bin is no text")
+	s.Has("[▱ srv ×]", "a.bin is no text")
 	s.Lacks("✎ a.bin")
 	s.Press("ctrl+pgdown")
 	s.WaitFor("61 00 62")
@@ -518,14 +518,14 @@ func TestViewerAndEditor(t *testing.T) {
 	f := device(t, map[string]string{conf: config})
 	s := tuitest.New(t, tuitest.Plain, 120, 24, options(t, f, tui.Target{Path: conf}))
 	s.Press("W")
-	s.Has("this device: file", "1  # Where")
+	s.Has("[≡ app.yaml", "1  # Where")
 	s.Press("e")
-	s.Has("this device: editor", "1 |# Where")
+	s.Has("[✎ app.yaml", "1 |# Where")
 	s.Type("mine")
 	s.Press("ctrl+pgup", "e")
-	s.Has("this device: editor", "mine|# Where")
+	s.Has("[✎ app.yaml", "mine|# Where")
 	s.Press("ctrl+pgup", "ctrl+pgup", "enter")
-	s.Has("this device: editor", "mine|# Where")
+	s.Has("[✎ app.yaml", "mine|# Where")
 }
 
 // deviceFS holds a pipe and counts what could open it.
@@ -578,7 +578,7 @@ func TestSystemFolder(t *testing.T) {
 	s.WaitFor("This changes something in /etc")
 	s.Press("esc")
 	s.WaitFor("Not saved.")
-	s.Has("modified")
+	s.Has("hosts ●")
 	if got := content(t, f, hosts); got != "old\n" {
 		t.Errorf("the file holds %q after a no", got)
 	}

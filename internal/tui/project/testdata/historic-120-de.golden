@@ -1,8 +1,8 @@
-qfiles                                                                                             dieses Gerät: Verlauf
+Qatlas Files                                                                                                            
   [▱ Dateien]  ↺ Ungesichert                                                                                            
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-                                                     [ : Befehle ] [ t Neuer Tab ] [ R Neu laden ] [ i Ganze Nachricht ]
    ◆ shop ×  [↺ shop ×]  ▾                                                                                              
+(place)
  raise the answer                                                                                                       
  bab5a4db von Test, 2026-01-02 03:04                                                                                    
  HEAD -> main                                                                                                           
@@ -21,4 +21,4 @@ qfiles                                                                          
                                                 │      4  +const answer = 42                                            
                                                 │   5  5                                                                
                                                 │   6  6   func main() {                                                
-enter Auswählen  / Suchen  esc Zurück  tab Liste oder Vergleich  k Aktionen  ? Hilfe  q Beenden  m Menü                 
+i Ganze Nachricht  enter Auswählen  / Suchen  esc Zurück  R Neu laden  m Menü  k Aktionen  : Befehle  ? Hilfe  q Beenden

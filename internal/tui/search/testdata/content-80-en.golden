@@ -1,8 +1,8 @@
-qfiles                                                  this device: text search
+Qatlas Files                                                                    
   [▱ Files]                                                                     
 ────────────────────────────────────────────────────────────────────────────────
- [ R reload ] [ i info ] [ I ignored ] [ . hidden entries ] [ O open in folder ]
    ▱ app ×  [◉ “port” ×]  ▾                                                     
+ this device /srv/app                                                           
  Find: port · notes*                                                            
  matches: 2 in files: 1 · searched files: 1                                     
                                                                                 
@@ -21,4 +21,4 @@ qfiles                                                  this device: text search
                                                                                 
                                                                                 
                                                                                 
-/ search  enter open  : commands  k actions  ? help  q quit  m menu  t new tab  
+enter open  O open in folder  i info  m menu  k actions  ? help  q quit         

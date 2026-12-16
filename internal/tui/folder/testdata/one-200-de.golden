@@ -1,7 +1,6 @@
-qfiles                                                                                                                                                                                      web1: Ordner
+Qatlas Files                                                                                                                                                                                            
   [▱ Dateien]  ⊡ Aufträge   ↺ Ungesichert   ✲ Einstellungen                                                                                                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-                                                                     [ : Befehle ] [ t Neuer Tab ] [ R Neu laden ] [ i Info ] [ D Zwei Ordner ] [ g Pfad öffnen ] [ ] Vorwärts ] [ b Zurück ] [ u Hoch ]
   [▱ srv · web1 ×]  ▾                                                                                                                                                                                   
   web1 / srv                                                                                                                               │ data                                                       
         NAME ▲  GRÖßE  GEÄNDERT          RECHTE     BESITZER                                                                               │                                                            
@@ -19,6 +18,7 @@ qfiles                                                                          
                                                                                                                                            │ backup.sh                                                  
                                                                                                                                            │ locked.txt                                                 
                                                                                                                                            │ logs                                                       
-  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name · ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten       │ report 2026.csv                                            
+                                                                                                                                           │ report 2026.csv                                            
+  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name · ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten       │                                                            
   rwxr-xr-x user:user                                                                                                                      │                                                            
-enter Auswählen  space Umschalten  / Suchen  esc Zurück  k Aktionen  ? Hilfe  q Beenden  n Neue Datei  N Neuer Ordner  l Neuer Link  r Umbenennen  c Kopieren  d Löschen  m Menü  ctrl+] Tab schließen  
+n Neu  r Umbenennen  c Kopieren  d Löschen  / Suchen  N Neuer Ordner  x Ausschneiden  a Rechte  g Pfad öffnen  i Info  u Hoch  D Zwei Ordner  m Menü  k Aktionen  : Befehle  ? Hilfe  q Beenden         

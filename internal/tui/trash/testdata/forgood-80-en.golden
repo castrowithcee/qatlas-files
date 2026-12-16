@@ -1,14 +1,14 @@
-qfiles                                        this device: folder  ● jobs: 1, 0%
+Qatlas Files                                                       ● jobs: 1, 0%
   [▱ Files]  ♲ Trash   ⊡ Jobs                                                   
 ────────────────────────────────────────────────────────────────────────────────
-        [ i info ] [ D dual ] [ g go to path ] [ ] forward ] [ b back ] [ u up ]
   [▱ srv ×]  ▾                                                                  
   this device / srv                                                             
         NAME ▲     SIZE  MODIFIED          RIGHTS     OWNER                     
-        ╔═ No trash ═══════════════════════════════════════════════════╗        
-> [ ]   ║ ⚠ 2 entries cannot go to the trash. The disk is full.        ║        
+        ───────────────────────────────────────────────────                     
+> [ ]   ╔═ No trash ═══════════════════════════════════════════════════╗        
+  [ ]   ║ ⚠ 2 entries cannot go to the trash. The disk is full.        ║        
   [ ]   ║                                                              ║        
-  [ ]   ║ Deleting for good cannot be undone.                          ║        
+        ║ Deleting for good cannot be undone.                          ║        
         ║ /srv/app.conf                                                ║        
         ║ /srv/backup.sh                                               ║        
         ║                                                              ║        
@@ -21,4 +21,4 @@ qfiles                                        this device: folder  ● jobs: 1, 
   0 selected · range · clear selection · sort: name · ▲ ascending               
   [x] folders first · [ ] hidden entries · columns                              
   rwx------ user:user                                                           
-enter choose  space toggle  / search  : commands  ? help  q quit  m menu        
+n new  r rename  c copy  d delete  / search  m menu  k actions  ? help  q quit  

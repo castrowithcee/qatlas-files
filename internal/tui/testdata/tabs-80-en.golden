@@ -1,7 +1,6 @@
-qfiles                                                                web1: note
+Qatlas Files                                                                    
   [▱ Files]                                                                     
 ────────────────────────────────────────────────────────────────────────────────
-                                         [ : commands ] [ t new tab ] [ e edit ]
    ◊ one ×  [◊ nginx.conf · web1 ● ×]  ◊ fstab ×   ▾                            
 note /etc/nginx/nginx.conf                                                      
                                                                                 
@@ -21,4 +20,5 @@ note /etc/nginx/nginx.conf
                                                                                 
                                                                                 
                                                                                 
-k actions  ? help  q quit  m menu  ctrl+] close tab  F3 all tabs                
+                                                                                
+e edit  t new tab  m menu  k actions  : commands  ? help  q quit                

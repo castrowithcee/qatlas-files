@@ -83,7 +83,7 @@ func (w *world) area(s *tui.Shell) tui.Area {
 			{Kind: "single", Name: "note.single", Icon: icons.Window, Single: true, Open: open},
 		},
 		Actions: []tui.Action{
-			{Action: explained(kit.ActionEdit, "note.edit.explain", "note"), Command: "edit note", Does: kit.CommandDo, Button: 5,
+			{Action: explained(kit.ActionEdit, "note.edit.explain", "note"), Command: "edit note", Does: kit.CommandDo, Priority: 1,
 				Run: func(t tui.Tab) tea.Cmd { w.ran++; t.(*note).changed = true; return nil }},
 			{Action: explained(kit.ActionEdit, "single.edit.explain", "single"), Command: "edit single", Does: kit.CommandDo,
 				Run: func(tui.Tab) tea.Cmd { w.ranSingle++; return nil }},
@@ -250,7 +250,7 @@ func TestTabsOpenSwitchMoveAndClose(t *testing.T) {
 	s.Press("alt+shift+right")
 	order("two", "one", "three")
 	s.Click("two")
-	s.Has("note /srv/two", "web1: note")
+	s.Has("note /srv/two", "two · web1 ×]")
 	s.Press("ctrl+]")
 	s.Has("note /srv/one")
 	open(s, w, "", "/srv/four", tui.Here)
@@ -264,7 +264,7 @@ func TestNewTabOpensTheMarkedEntry(t *testing.T) {
 	s, w := plain(t)
 	open(s, w, "web1", "/list", tui.Here)
 	s.Press("t")
-	s.Has("note /marked", "web1: note")
+	s.Has("note /marked", "· web1 ×]")
 	s.Press("t")
 	if len(w.tabs) != 4 || w.tabs[3].target.Path != "/marked" {
 		t.Errorf("a tab without a marked entry opens its own place again, got %+v", w.tabs)
@@ -486,7 +486,7 @@ func TestLanguageAndThemeAreKept(t *testing.T) {
 	}
 	s.Command("theme")
 	s.Command("language")
-	s.Has("Beenden", "dieses Gerät: Notiz")
+	s.Has("Beenden", "k Aktionen")
 	if w.tabs[0].got[len(w.tabs[0].got)-1] != (tui.LanguageChanged{}) {
 		t.Error("the tab does not learn about the language")
 	}

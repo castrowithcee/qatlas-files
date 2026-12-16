@@ -1,9 +1,10 @@
-qfiles                                                     dieses Gerät: Ausgabe
+Qatlas Files                                                                    
   [▱ Dateien]                                                                   
 ────────────────────────────────────────────────────────────────────────────────
-                            [ : Befehle ] [ t Neuer Tab ] [ ctrl+r Noch einmal ]
    ▱ srv ×  [› seq ×]  ▾                                                        
+ dieses Gerät /srv                               mitlaufend  Zeilen 15-30 von 30
   $ seq 30                                                                      
+  line 14                                                                       
   line 15                                                                       
   line 16                                                                       
   line 17                                                                       
@@ -19,6 +20,5 @@ qfiles                                                     dieses Gerät: Ausgab
   line 27                                                                       
   line 28                                                                       
   line 29                                                                       
-[ L mitlaufend ]  [ / Suchen ]  [ w an ]  [ T aus ]          Zeilen 16-30 von 30
   Beendet mit Code 0.                                                           
-/ Suchen  L mitlaufen  k Aktionen  ? Hilfe  q Beenden  m Menü                   
+L mitlaufen  ctrl+r Noch einmal  w Zeilen umbrechen  m  k Aktionen  ?  q        

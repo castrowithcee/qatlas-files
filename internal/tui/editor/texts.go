@@ -10,7 +10,6 @@ import (
 )
 
 const (
-	textName    kit.TextID = "editor.name"
 	textOpening kit.TextID = "editor.opening"
 	textFailed  kit.TextID = "editor.failed"
 	textNewFile kit.TextID = "editor.newfile"
@@ -80,7 +79,6 @@ func texts() i18n.Catalogs[kit.TextID] {
 
 func english() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textName:    "editor",
 		textOpening: "Opening %s…",
 		textFailed:  "Could not open this file: %s {reload} tries again.",
 		textNewFile: "new file: {save} creates it",
@@ -140,7 +138,6 @@ func english() map[kit.TextID]string {
 
 func german() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textName:    "Editor",
 		textOpening: "Öffnet %s…",
 		textFailed:  "Die Datei ließ sich nicht öffnen: %s {reload} versucht es noch einmal.",
 		textNewFile: "neue Datei: {save} legt sie an",

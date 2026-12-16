@@ -73,22 +73,17 @@ func (q *Quick) Area(s *tui.Shell) tui.Area {
 	return tui.Area{
 		Actions: []tui.Action{
 			{Action: letter(actOpen, "o", textQuick, textExplainQuick), Command: "quick access", Aliases: []string{"favorites", "projects", "recent"},
-				Does: kit.CommandGo, Priority: 1, Run: func(tui.Tab) tea.Cmd { return q.open() }},
+				Does: kit.CommandGo, Priority: 13, Run: func(tui.Tab) tea.Cmd { return q.open() }},
 			{Action: letter(actBookmark, "*", textBookmark, textExplainBookmark), Command: "favorite", Aliases: []string{"bookmark"},
-				Does: kit.CommandDo, Priority: 7, Ready: needsPlace, Run: func(t tui.Tab) tea.Cmd { return q.bookmark(places(t)) }},
+				Does: kit.CommandDo, Priority: 10, Ready: needsPlace, Run: func(t tui.Tab) tea.Cmd { return q.bookmark(places(t)) }},
 		},
 		Keys:  []kit.Action{button(actNewTab, "f6", textNewTab), button(actEdit, "f7", textEdit), button(actRemove, "ctrl+x", textRemove)},
-		Mark:  func() (kit.StatusMark, bool) { return q.mark(), true },
 		Texts: texts(),
 		Help:  tui.HelpPages(helpFiles),
 	}
 }
 
 func (q *Quick) text(id kit.TextID, args ...any) string { return q.shell.Text().Lookup(id, args...) }
-
-func (q *Quick) mark() kit.StatusMark {
-	return kit.StatusMark{Text: q.text(textQuick), Short: []string{q.text(textQuickShort)}, Rank: kit.MarkAlways, Action: actOpen}
-}
 
 func places(t tui.Tab) []tui.Bookmark {
 	if b, ok := t.(tui.Bookmarker); ok {

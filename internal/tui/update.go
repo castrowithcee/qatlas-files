@@ -36,7 +36,7 @@ type updating struct {
 
 func (s *Shell) updateArea() Area {
 	return Area{
-		Actions: []Action{{Action: Standard(kit.ActionUpdate), Command: "update", Does: kit.CommandDo, Priority: 9,
+		Actions: []Action{{Action: Standard(kit.ActionUpdate), Command: "update", Does: kit.CommandDo,
 			Ready: s.needsUpdater, Run: func(Tab) tea.Cmd { return s.findUpdate() }}},
 		Texts: updateTexts(),
 		Work:  s.updateWork,

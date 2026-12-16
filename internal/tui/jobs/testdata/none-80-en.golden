@@ -1,7 +1,6 @@
-qfiles                                                                          
+Qatlas Files                                                                    
    ▱ Files  [⊡ Jobs]                                                            
 ────────────────────────────────────────────────────────────────────────────────
-                                                                  [ : commands ]
   No job ran yet. Copying, moving and deleting files makes one.                 
                                                                                 
                                                                                 
@@ -21,4 +20,5 @@ qfiles
                                                                                 
                                                                                 
                                                                                 
-enter choose  / search  esc back  k actions  ? help  q quit  m menu         ↑ up
+                                                                                
+enter choose  / search  esc back  m menu  k actions  : commands  ? help  q quit 

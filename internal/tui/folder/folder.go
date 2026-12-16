@@ -72,7 +72,7 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 	return func(s *tui.Shell) tui.Area {
 		shared := &shelf{}
 		return tui.Area{
-			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: icons.Folder, Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
+			Kinds: []tui.KindSpec{{Kind: Kind, Icon: icons.Folder, Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
 				return newTab(s, o, shared, told, fsys.Location{Host: t.Host, Path: t.Path})
 			}}},
 			Actions: slices.Concat(actions(), listActions(), changeActions(), transferActions(), deleteActions(o.Journal), cloneActions(), attributeActions()),
@@ -88,38 +88,40 @@ func secondWay(id, first kit.ActionID, help kit.TextID, key string) kit.Action {
 	return kit.Action{ID: id, Level: kit.LevelLetter, DefaultKeys: []string{key}, Help: help, SecondWayOf: first, Pages: []string{string(Kind)}}
 }
 
+func needsFile(t tui.Tab) kit.TextID {
+	if _, ok := t.(*Tab).File(); !ok {
+		return t.(*Tab).here().unmarkedText(textNoFile)
+	}
+	return ""
+}
+
 func actions() []tui.Action {
 	add := func(id kit.ActionID, key, command string, help, explain kit.TextID, run func(*Tab) tea.Cmd) tui.Action {
 		return tui.Action{
 			Action:  kit.Action{ID: id, Level: kit.LevelLetter, DefaultKeys: []string{key}, Help: help, Explain: explain, Pages: []string{string(Kind)}},
-			Command: command, Does: kit.CommandDo, Priority: 6,
+			Command: command, Does: kit.CommandDo,
 			Run: func(t tui.Tab) tea.Cmd { return run(t.(*Tab)) },
 		}
 	}
-	button := func(a tui.Action, rank int) tui.Action { a.Button = rank; return a }
+	weight := func(a tui.Action, priority int) tui.Action { a.Priority = priority; return a }
 	also := func(a tui.Action, names ...string) tui.Action { a.Aliases = names; return a }
 	info := add(kit.ActionInfo, "", "info", "", "", (*Tab).toggleInfo)
 	info.Action = tui.Standard(kit.ActionInfo, Kind)
 	info.Explain = textExplainInfo
 	view := add(actView, "W", "view file", textView, textExplainView, (*Tab).viewFile)
-	view.Ready = func(t tui.Tab) kit.TextID {
-		if _, ok := t.(*Tab).File(); !ok {
-			return t.(*Tab).here().unmarkedText(textNoFile)
-		}
-		return ""
-	}
+	view.Ready = needsFile
 	rename := add(actRenamePin, "", "rename project", textRenamePin, textExplainRenamePin, func(t *Tab) tea.Cmd { return t.here().renamePin() })
 	rename.DefaultKeys = nil
 	goTo := also(add(actGo, "g", "path", textGo, textExplainGo, (*Tab).askPath), "open path")
 	goTo.Does = kit.CommandGo
 	return []tui.Action{
 		view,
-		button(also(add(actParent, "u", "up", textParent, textExplainParent, func(t *Tab) tea.Cmd { return t.here().parent() }), "parent folder"), 9),
-		button(add(actBack, "b", "back", textBack, textExplainBack, func(t *Tab) tea.Cmd { return t.here().turn(stepBack) }), 8),
-		button(add(actForward, "]", "forward", textForward, textExplainForward, func(t *Tab) tea.Cmd { return t.here().turn(stepForward) }), 7),
-		button(goTo, 6),
-		button(also(add(actSplit, "D", "dual", textSplit, textExplainSplit, (*Tab).toggleSplit), "two folders"), 5),
-		button(also(info, "preview"), 4),
+		weight(also(add(actParent, "u", "up", textParent, textExplainParent, func(t *Tab) tea.Cmd { return t.here().parent() }), "parent folder"), 9),
+		add(actBack, "b", "back", textBack, textExplainBack, func(t *Tab) tea.Cmd { return t.here().turn(stepBack) }),
+		add(actForward, "]", "forward", textForward, textExplainForward, func(t *Tab) tea.Cmd { return t.here().turn(stepForward) }),
+		weight(goTo, 8),
+		weight(also(add(actSplit, "D", "dual", textSplit, textExplainSplit, (*Tab).toggleSplit), "two folders"), 10),
+		weight(also(info, "preview"), 8),
 		also(add(actPin, "+", "pin or unpin project", textPin, textExplainPin, func(t *Tab) tea.Cmd { return t.here().togglePin() }), "pin project", "unpin project"),
 		rename,
 	}
@@ -130,7 +132,7 @@ func listActions() []tui.Action {
 	browser := func(id kit.ActionID, key, command string, help, explain kit.TextID) tui.Action {
 		a := tui.Action{
 			Action:  kit.Action{ID: id, Level: kit.LevelLetter, Help: help, Explain: explain, Pages: []string{string(Kind)}},
-			Command: command, Does: kit.CommandDo, Priority: 8,
+			Command: command, Does: kit.CommandDo,
 			Run: func(t tui.Tab) tea.Cmd { return t.(*Tab).here().act(id) },
 		}
 		if key != "" {
@@ -139,7 +141,7 @@ func listActions() []tui.Action {
 		return a
 	}
 	reload := browser(kit.ActionReload, "", "reload folder", "", "")
-	reload.Action, reload.Button = tui.Standard(kit.ActionReload, Kind), 3
+	reload.Action = tui.Standard(kit.ActionReload, Kind)
 	return []tui.Action{
 		reload,
 		browser(actRange, "-", "select range", kit.TextFileRange, textExplainRange),

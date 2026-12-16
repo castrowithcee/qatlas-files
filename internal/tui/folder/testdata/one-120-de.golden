@@ -1,7 +1,6 @@
-qfiles                                                                                                      web1: Ordner
+Qatlas Files                                                                                                            
   [▱ Dateien]  ⊡ Aufträge   ↺ Ungesichert   ✲ Einstellungen                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   [ t Neuer Tab ] [ R Neu laden ] [ i Info ] [ D Zwei Ordner ] [ g Pfad öffnen ] [ ] Vorwärts ] [ b Zurück ] [ u Hoch ]
   [▱ srv · web1 ×]  ▾                                                                                                   
   web1 / srv                                                           │ data                                           
         NAME ▲  GRÖßE  GEÄNDERT          RECHTE     BESITZER           │                                                
@@ -18,7 +17,8 @@ qfiles                                                                          
                                                                        │                                                
                                                                        │                                                
                                                                        │                                                
+                                                                       │                                                
   0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name           │                                                
   ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten│                                                
   rwxr-xr-x user:user                                                  │                                                
-enter Auswählen  space Umschalten  / Suchen  esc Zurück  : Befehle  k Aktionen  ? Hilfe  q Beenden  m Menü              
+n Neu  r Umbenennen  c Kopieren  d Löschen  / Suchen  N Neuer Ordner  m Menü  k Aktionen  ? Hilfe  q Beenden            

@@ -1,8 +1,8 @@
-qfiles                                                                                                                                                                             dieses Gerät: Projekt
+Qatlas Files                                                                                                                                                                                            
   [▱ Dateien]  ↺ Ungesichert                                                                                                                                                                            
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-                                                                         [ : Befehle ] [ t Neuer Tab ] [ h Verlauf ] [ B Branches ] [ P Push ] [ R Neu laden ] [ e Öffnen ] [ K Commit ] [ s Vormerken ]
   [◆ shop ×]  ▾                                                                                                                                                                                         
+(place)
           DATEI                                        ORDNER                   │  @@ -1,7 +1,7 @@                                                                                                      
           ───────────────────────────────────────────────────────────           │   1   package main                                           1   package main                                         
     shop  main  kein Remote-Branch                                              │   2                                                          2                                                        
@@ -21,4 +21,4 @@ qfiles                                                                          
                                                                                 │                                                                                                                       
                                                                                 │                                                                                                                       
                                                                                 │                                                                                                                       
-enter Auswählen  space Umschalten  / Suchen  esc Zurück  tab Liste oder Vergleich  k Aktionen  ? Hilfe  q Beenden  n Neuer Branch  d Verwerfen  F Fetch  G Projekt  m Menü  ctrl+] Tab schließen        
+s Vormerken  K Commit  P Push  enter Auswählen  F Fetch  space Umschalten  / Suchen  e Öffnen  d Verwerfen  B Branches  h Verlauf  esc Zurück  A Ändern  m Menü  k Aktionen  ? Hilfe  q Beenden         

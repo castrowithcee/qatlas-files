@@ -1,12 +1,12 @@
-qfiles                       dieses Gerät: Ordner  git: main
+Qatlas Files                                                
   [▱ Dateien]  ✲ Einstellungen                              
 ────────────────────────────────────────────────────────────
-  ╔═ Projekt anheften ═══════════════════════════════════╗ ]
-  ║              ╔═════════════════════════════════════╗ ║  
+  ╔═ Projekt anheften ═══════════════════════════════════╗  
+  ║              ╔═════════════════════════════════════╗ ║n 
   ║ > Name       ║ data_                               ║ ║  
   ║              ╚═════════════════════════════════════╝ ║  
-  ║              ╭─────────────────────────────────────╮ ║  
-> ║   Ordner     │ /srv/data                           │ ║  
+> ║              ╭─────────────────────────────────────╮ ║  
+  ║   Ordner     │ /srv/data                           │ ║  
   ║              ╰─────────────────────────────────────╯ ║  
   ║              ╭─────────────────────────────────────╮ ║  
   ║   Repository │ .                                   │ ║  
@@ -21,4 +21,4 @@ qfiles                       dieses Gerät: Ordner  git: main
   ╚══════════════════════════════════════════════════════╝  
   [ ] Versteckte Einträge · Spalten                         
   rwxr-xr-x user:user  Git: ignoriert                       
-enter Auswählen  : Befehle  ? Hilfe  q Beenden  m Menü      
+n Neu  r Umbenennen  c Kopieren  m  k Aktionen  ?  q        

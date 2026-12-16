@@ -63,7 +63,7 @@ func (t *diffTab) load() tea.Cmd {
 }
 
 func (t *diffTab) Info() tui.Info {
-	return tui.Info{Target: tui.Target{Kind: KindDiff, Host: t.subject.host, Path: t.subject.path()}, Title: path.Base(t.subject.change.Path)}
+	return tui.Info{Target: tui.Target{Kind: KindDiff, Host: t.subject.host, Path: t.subject.path()}, Title: path.Base(t.subject.change.Path), Place: t.subject.path()}
 }
 
 // Selected is the file itself, for a new tab.

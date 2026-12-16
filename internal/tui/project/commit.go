@@ -205,7 +205,7 @@ func (f *form) hints() []kit.Hint {
 	}
 	out := []kit.Hint{{Action: kit.ActionBack, Label: label, Kind: kit.HintAnswer}}
 	if f.stop == nil && f.broken == nil {
-		out = append(out, f.editor.Hints()...)
+		out = append(out, tui.EditorHints(f.editor)...)
 	}
 	return out
 }

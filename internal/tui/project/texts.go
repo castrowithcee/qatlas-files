@@ -10,8 +10,6 @@ import (
 )
 
 const (
-	textName      kit.TextID = "project.name"
-	textDiff      kit.TextID = "project.diff"
 	textOpen      kit.TextID = "project.open"
 	textStage     kit.TextID = "project.stage"
 	textUnstage   kit.TextID = "project.unstage"
@@ -126,8 +124,6 @@ func texts() i18n.Catalogs[kit.TextID] {
 
 func english() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textName:      "project",
-		textDiff:      "comparison",
 		textOpen:      "project",
 		textStage:     "stage",
 		textUnstage:   "unstage",
@@ -179,8 +175,6 @@ func english() map[kit.TextID]string {
 
 func german() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textName:      "Projekt",
-		textDiff:      "Vergleich",
 		textOpen:      "Projekt",
 		textStage:     "Vormerken",
 		textUnstage:   "Zurücknehmen",

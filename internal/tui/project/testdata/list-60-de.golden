@@ -1,8 +1,8 @@
-qfiles                                 dieses Gerät: Projekt
+Qatlas Files                                                
   [▱ Dateien]  ↺ Ungesichert                                
 ────────────────────────────────────────────────────────────
-   [ R Neu laden ] [ e Öffnen ] [ K Commit ] [ s Vormerken ]
   [◆ shop ×]  ▾                                             
+(place)
           DATEI                                             
           ───────────────────────────────────────────       
     shop  main  kein Remote-Branch                          
@@ -21,4 +21,4 @@ qfiles                                 dieses Gerät: Projekt
                                                             
                                                             
                                                             
-enter Auswählen  : Befehle  ? Hilfe  q Beenden  m Menü      
+s Vormerken  K Commit  P Push  m Menü  k Aktionen  ?  q     

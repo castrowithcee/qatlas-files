@@ -131,7 +131,7 @@ func TestHeaderAndEnd(t *testing.T) {
 
 	f.set("web1", sudo.State{Open: true, Left: 4*time.Minute + time.Second})
 	s.WaitFor("sudo: 5 min")
-	s.Press("z")
+	s.Click("sudo: 5 min")
 	s.WaitFor("sudo has ended.")
 	s.Lacks("sudo: ")
 
@@ -140,7 +140,7 @@ func TestHeaderAndEnd(t *testing.T) {
 	f.set("web1", sudo.State{Ending: true})
 	s.WaitFor("sudo ends soon")
 	f.set("db1", sudo.State{Open: true})
-	s.WaitFor("web1: folder")
+	s.Receive()
 	s.Press("z")
 	s.WaitFor("sudo is not open on this host.")
 	s.Press("Z")

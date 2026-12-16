@@ -32,9 +32,9 @@ const (
 const maxKeyFile = 64 << 10
 
 func (d *Door) keyActions() []tui.Action {
-	on := func(a kit.Action, command string, button int, ready func(*page) kit.TextID, run func(*page) tea.Cmd) tui.Action {
+	on := func(a kit.Action, command string, priority int, ready func(*page) kit.TextID, run func(*page) tea.Cmd) tui.Action {
 		a.Pages = []string{string(Kind)}
-		return tui.Action{Action: a, Command: command, Does: kit.CommandDo, Priority: 3, Button: button,
+		return tui.Action{Action: a, Command: command, Does: kit.CommandDo, Priority: priority,
 			Ready: func(t tui.Tab) kit.TextID { return ready(t.(*page)) }, Run: func(t tui.Tab) tea.Cmd { return run(t.(*page)) }}
 	}
 	letter := func(id kit.ActionID, key string, help, explain kit.TextID) kit.Action {
@@ -44,7 +44,7 @@ func (d *Door) keyActions() []tui.Action {
 	act, info := tui.Standard(kit.ActionNew), tui.Standard(kit.ActionInfo)
 	act.Help, act.Explain = textNewKey, textExplainNew
 	info.Help, info.Explain = textPublic, textExplainPublic
-	create := on(act, "new ssh key", 7, func(*page) kit.TextID {
+	create := on(act, "new ssh key", 1, func(*page) kit.TextID {
 		if d.needsNone() == "" {
 			return ""
 		}
@@ -63,9 +63,9 @@ func (d *Door) keyActions() []tui.Action {
 	}
 	return []tui.Action{
 		create,
-		on(letter(ActImport, "I", textImport, textExplainImport), "import ssh key", 6, open, func(*page) tea.Cmd { return d.importKey() }),
-		on(info, "public ssh key", 5, (*page).needsKey, (*page).showPublic),
-		on(letter(ActHosts, "h", textHosts, textExplainHosts), "hosts of ssh key", 4, (*page).needsKey, (*page).askHosts),
+		on(letter(ActImport, "I", textImport, textExplainImport), "import ssh key", 2, open, func(*page) tea.Cmd { return d.importKey() }),
+		on(info, "public ssh key", 2, (*page).needsKey, (*page).showPublic),
+		on(letter(ActHosts, "h", textHosts, textExplainHosts), "hosts of ssh key", 3, (*page).needsKey, (*page).askHosts),
 	}
 }
 

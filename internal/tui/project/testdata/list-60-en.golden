@@ -1,8 +1,8 @@
-qfiles                                  this device: project
+Qatlas Files                                                
   [▱ Files]  ↺ Unsaved                                      
 ────────────────────────────────────────────────────────────
- [ P push ] [ R reload ] [ e open ] [ K commit ] [ s stage ]
   [◆ shop ×]  ▾                                             
+(place)
           FILE                                              
           ──────────────────────────────────────            
     shop  main  no remote branch                            
@@ -21,4 +21,4 @@ qfiles                                  this device: project
                                                             
                                                             
                                                             
-enter choose  : commands  ? help  q quit  m menu            
+s stage  K commit  P push  m menu  k actions  ? help  q quit

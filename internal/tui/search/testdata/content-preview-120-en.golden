@@ -1,8 +1,8 @@
-qfiles                                                                                          this device: text search
+Qatlas Files                                                                                                            
   [▱ Files]                                                                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-            [ : commands ] [ t new tab ] [ R reload ] [ i info ] [ I ignored ] [ . hidden entries ] [ O open in folder ]
   [◉ “far down” ×]  ▾                                                                                                   
+ this device /srv/app                                                                                                   
  Find: far down                                                                                                         
  matches: 1 in files: 1 · searched files: 8                                                                             
                                                                                                                         
@@ -21,4 +21,4 @@ qfiles                                                                          
                                                                        │ nothing                                        
                                                                        │ nothing                                        
                                                                        │ a port far down                                
-/ search  enter open  k actions  ? help  q quit  m menu  ctrl+] close tab  F3 all tabs                                  
+enter open  O open in folder  i info  / search  . hidden entries  I ignored  R reload  m menu  k actions  ? help  q quit

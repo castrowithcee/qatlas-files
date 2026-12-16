@@ -1,9 +1,8 @@
-qfiles                       dieses Gerät: Ordner  git: main
+Qatlas Files                                                
   [▱ Dateien]  ✲ Einstellungen                              
 ────────────────────────────────────────────────────────────
-    [ g Pfad öffnen ] [ ] Vorwärts ] [ b Zurück ] [ u Hoch ]
   [▱ data ×]  ▾                                             
-  dieses Gerät / srv / data                                 
+  dieses Gerät / srv / data                       git: main 
         NAME ▲             GRÖßE  GEÄNDERT                  
         ──────────────────────────────────────────          
 > [ ] i archive/                  2026-05-17 09:30          
@@ -17,8 +16,9 @@ qfiles                       dieses Gerät: Ordner  git: main
                                                             
                                                             
                                                             
+                                                            
   0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name
   ▲ Aufsteigend · [x] Ordner zuerst                         
   [ ] Versteckte Einträge · Spalten                         
   rwxr-xr-x user:user  Git: ignoriert                       
-enter Auswählen  : Befehle  ? Hilfe  q Beenden  m Menü      
+n Neu  r Umbenennen  c Kopieren  m  k Aktionen  ?  q        

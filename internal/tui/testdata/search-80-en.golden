@@ -1,9 +1,9 @@
-qfiles  ╔═ Commands ═══════════════════════════════════════════════════╗b1: note
+Qatlas F╔═ Commands ═══════════════════════════════════════════════════╗        
   [▱ Fil║ : tab_                                                       ║        
 ────────║                                                              ║────────
-        ║ > go all tabs        Lists all open tabs to…              F3 ║e edit ]
-   ◊ one║   do new tab         Opens the marked entry…               t ║        
-note /et║   do close tab       Closes the tab and ask…          ctrl+] ║        
+   ◊ one║ > go all tabs        Lists all open tabs to…              F3 ║        
+note /et║   do new tab         Opens the marked entry…               t ║        
+        ║   do close tab       Closes the tab and ask…          ctrl+] ║        
         ║   do previous tab    Switches to the tab on…       ctrl+pgup ║        
         ║   do next tab        Switches to the tab on…     ctrl+pgdown ║        
         ║   do move tab left   Moves the tab one plac…  alt+shift+left ║        
@@ -21,4 +21,4 @@ note /et║   do close tab       Closes the tab and ask…          ctrl+] ║
                                                                                 
                                                                                 
                                                                                 
-k actions  ? help  q quit  m menu  ctrl+] close tab  F3 all tabs                
+e edit  t new tab  m menu  k actions  : commands  ? help  q quit                

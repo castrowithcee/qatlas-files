@@ -1,15 +1,15 @@
-qfiles                                                         this device: file
+Qatlas Files                                                                    
   [▱ Files]                                                                     
 ────────────────────────────────────────────────────────────────────────────────
-            [ i info ] [ w wrap lines ] [ H hex ] [ L follow ] [ g go to place ]
-  [≡ app╔═ Go to a place in the file ══════════════════════════════════╗        
- this de║         ╔══════════════════════════════════════════════════╗ ║        
-        ║ > Place ║ 12x_                                             ║ ║        
-  1  # W║         ╚══════════════════════════════════════════════════╝ ║        
-  2  lis║         50%, byte 4096 or address 0x1000                     ║        
-  3    h║         ⚠ Type a share such as 50%, a byte or an address     ║        
-  4    p║         such as 0x1000.                                      ║        
-  5  pat║                                                              ║ goes on
+  [≡ app.yaml ×]  ▾                                                             
+ this de╔═ Go to a place in the file ══════════════════════════════════╗        
+        ║         ╔══════════════════════════════════════════════════╗ ║        
+  1  # W║ > Place ║ 12x_                                             ║ ║        
+  2  lis║         ╚══════════════════════════════════════════════════╝ ║        
+  3    h║         50%, byte 4096 or address 0x1000                     ║        
+  4    p║         ⚠ Type a share such as 50%, a byte or an address     ║        
+  5  pat║         such as 0x1000.                                      ║ goes on
+        ║                                                              ║        
         ║ [ F2 go ]  [ esc cancel ]                                    ║        
         ║                                                              ║        
         ║ F2 save             tab next field  shift+tab previous field ║        
@@ -17,4 +17,4 @@ qfiles                                                         this device: file
                                                                                 
                                                                                 
  yaml   186 B   100 %                                                           
-/ search  : commands  k actions  ? help  q quit  m menu  t new tab              
+/ search  L follow  g go to place  m menu  k actions  ? help  q quit            

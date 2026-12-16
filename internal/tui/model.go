@@ -54,7 +54,7 @@ func (m Model) Init() tea.Cmd {
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	cmd := tea.Batch(m.s.icons.Update(msg), m.s.handle(msg), m.s.dropAsks())
+	cmd := tea.Batch(m.s.icons.Update(msg), m.s.handle(msg), m.s.dropAsks(), m.s.seekBranch())
 	m.s.draw()
 	return m, cmd
 }
@@ -246,6 +246,9 @@ func (s *Shell) click(r kit.MouseResult) tea.Cmd {
 	if r.Area != "" {
 		return s.visitArea(r.Area)
 	}
+	if r.Action == ActBranch && r.Item == "" {
+		return s.openBranch()
+	}
 	if r.Action != "" && r.Item == "" {
 		return s.run(r.Action)
 	}
@@ -271,7 +274,7 @@ func (s *Shell) draw() {
 	}
 	spec := s.navigation()
 	spec.Width, spec.Height, spec.FooterRows, spec.Product = s.width, s.height, s.prefs.FooterRows, s.text.Lookup(textProduct)
-	spec.Status, spec.Input, spec.Message, spec.Footer, spec.Bar = s.marks(), s.input(), s.message, s.hints(), s.buttons()
+	spec.Status, spec.Input, spec.Message, spec.Footer = s.marks(), s.input(), s.message, s.hints()
 	frame := kit.NewFrame(s.pageKeys(), s.text)
 	room := frame.Workspace(spec)
 	var inner []kit.Target
@@ -292,11 +295,11 @@ func (s *Shell) content(width, height int) (string, []kit.Target) {
 		return s.page.tab.Draw(Room{Styles: s.styles, Width: width, Height: height})
 	}
 	line, targets := s.docs.View(s.styles, width, false)
-	t := s.Active()
-	if t == nil {
+	i := s.index(s.active)
+	if i < 0 {
 		return strings.Join([]string{line, "", s.text.Lookup(textEmpty)}, "\n"), targets
 	}
-	view, inner := t.Draw(Room{Styles: s.styles, Width: width, Height: max(height-1, 1)})
+	view, inner := s.drawTab(s.tabs[i], width, max(height-1, 1))
 	return line + "\n" + view, append(targets, kit.OffsetTargets(inner, 0, 1)...)
 }
 
@@ -306,7 +309,7 @@ func (s *Shell) drawOver(o overlay, spec kit.FrameSpec, screen string) (string, 
 	if view, targets, ok := o.Overlay(s.styles, screen, s.width, s.height, whole); ok {
 		return view, targets
 	}
-	spec.Footer, spec.Input, spec.Message, spec.Bar = o.Hints(), o.Input(), nil, nil
+	spec.Footer, spec.Input, spec.Message = o.Hints(), o.Input(), nil
 	frame := kit.NewFrame(s.pageKeys(), s.text)
 	room := frame.Workspace(spec)
 	var inner []kit.Target
@@ -322,18 +325,13 @@ func (s *Shell) drawOver(o overlay, spec kit.FrameSpec, screen string) (string, 
 	return view, append(footer, kit.OffsetTargets(inner, room.X, room.Y)...)
 }
 
-// marks name the kind and host of the active tab, where one shows, and say so while the person is root.
+// marks are what the person has to react to: the header shows nothing else beside the name.
 func (s *Shell) marks() []kit.StatusMark {
 	var out []kit.StatusMark
-	if t := s.Active(); t != nil && s.page.tab == nil {
-		info := t.Info()
-		target := info.Target
-		kind, host := s.text.Lookup(s.kinds[target.Kind].Name), s.HostName(target.Host)
-		out = append(out, kit.StatusMark{Text: kit.Escape(host + ": " + kind), Short: []string{kit.Escape(host)}})
-		if target.Host != "" && s.hosts != nil {
-			out = append(out, s.hosts.Mark(target.Host))
+	if t := s.Active(); t != nil && s.hosts != nil {
+		if m, ok := s.hosts.Mark(t.Info().Target.Host); ok {
+			out = append(out, m)
 		}
-		out = append(out, info.Marks...)
 	}
 	if s.heldAsk() != nil {
 		out = append(out, kit.StatusMark{Kind: kit.StatusWarn, Text: s.text.Lookup(textQuestionWaits), Rank: kit.MarkAlways, Action: ActAnswer})

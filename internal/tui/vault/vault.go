@@ -66,7 +66,6 @@ func (d *Door) Area(s *tui.Shell) tui.Area {
 			return d.page, d.page.load()
 		}}},
 		Actions: append(d.actions(), d.keyActions()...),
-		Mark:    d.mark,
 		Texts:   texts(),
 		Help:    tui.HelpPages(helpFiles),
 	}
@@ -76,23 +75,23 @@ func (d *Door) actions() []tui.Action {
 	here := func(id kit.ActionID, key, command string, help, explain kit.TextID, ready func() kit.TextID, run func() tea.Cmd) tui.Action {
 		return tui.Action{
 			Action:  kit.Action{ID: id, Level: kit.LevelLetter, DefaultKeys: []string{key}, Help: help, Explain: explain, Pages: []string{string(Kind)}},
-			Command: command, Does: kit.CommandDo, Priority: 4, Button: 9,
+			Command: command, Does: kit.CommandDo, Priority: 5,
 			Ready: func(tui.Tab) kit.TextID { return ready() }, Run: func(tui.Tab) tea.Cmd { return run() },
 		}
 	}
 	create := here(ActCreate, "", "create vault", textCreate, textExplainCreate, d.needsNone, d.create)
-	create.DefaultKeys, create.Button = nil, 0
+	create.DefaultKeys = nil
 	lock := tui.Standard(kit.ActionLock)
 	lock.Help, lock.Explain = textLock, textExplainLock
 	remove := tui.Standard(kit.ActionDelete, Kind)
 	remove.Explain = textExplainDelete
 	return []tui.Action{
-		{Action: lock, Command: "lock or unlock vault", Does: kit.CommandDo, Priority: 2,
+		{Action: lock, Command: "lock or unlock vault", Does: kit.CommandDo, Priority: 10,
 			Ready: func(tui.Tab) kit.TextID { return d.needsVault() }, Run: func(tui.Tab) tea.Cmd { return d.toggle() }},
 		create,
 		here(ActPassphrase, "p", "change vault passphrase", textPassphrase, textExplainPassphrase, d.needsVault, d.changePassphrase),
 		here(ActRecovery, "g", "new vault recovery key", textRecovery, textExplainRecovery, d.needsOpen, d.newRecoveryKey),
-		{Action: remove, Command: "delete vault entry", Does: kit.CommandDo, Priority: 3, Button: 8,
+		{Action: remove, Command: "delete vault entry", Does: kit.CommandDo, Priority: 1,
 			Ready: func(t tui.Tab) kit.TextID { return t.(*page).needsEntry() }, Run: func(t tui.Tab) tea.Cmd { return t.(*page).remove() }},
 	}
 }
@@ -119,20 +118,6 @@ func (d *Door) needsOpen() kit.TextID {
 }
 
 func (d *Door) open() bool { return d.vault.State() == vault.Open }
-
-// mark shows the state of the vault to whoever has one.
-func (d *Door) mark() (kit.StatusMark, bool) {
-	m := kit.StatusMark{Action: kit.ActionLock}
-	switch d.vault.State() {
-	case vault.Open:
-		m.Kind, m.Text = kit.StatusWarn, d.lookup(textMarkOpen)
-	case vault.Locked:
-		m.Text = d.lookup(textMarkLocked)
-	default:
-		return m, false
-	}
-	return m, true
-}
 
 func (d *Door) lookup(id kit.TextID, args ...any) string { return d.shell.Text().Lookup(id, args...) }
 

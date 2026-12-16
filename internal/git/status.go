@@ -130,3 +130,13 @@ func (s *Status) add(prefix, path string, state State) {
 	}
 	s.entries[name] = max(s.entries[name], state)
 }
+
+// Head is the branch of the working tree root, or the short commit where none is checked out.
+func Head(ctx context.Context, files fsys.FS, root string) (string, error) {
+	out, err := run(ctx, files, root, nil, "symbolic-ref", "--short", "HEAD")
+	var refused *Error
+	if errors.As(err, &refused) {
+		out, err = run(ctx, files, root, nil, "rev-parse", "--short=8", "HEAD")
+	}
+	return strings.TrimSpace(out), err
+}

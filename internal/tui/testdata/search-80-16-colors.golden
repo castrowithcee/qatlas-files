@@ -1,9 +1,9 @@
-[90mqfiles  [m[34m╭─[m[1m Commands [m[34m───────────────────────────────────────────────────╮[m[90mb1: note[m
+[90mQatlas F[m[34m╭─[m[1m Commands [m[34m───────────────────────────────────────────────────╮[m[90m        [m
 [90m   ▱ Fil[m[34m│[m : tab[1;7m [m                                                       [34m│[m[90m        [m
 [90m────────[m[34m│[m                                                              [34m│[m[90m────────[m
-[90m        [m[34m│[m [1;7m>[m[1;7m [90mgo [m[1;7mall tabs        Lists all open tabs to… [90m             F3[m[1;7m[m [34m│[m[90me  edit [m
-[90m   ◊ one[m[34m│[m   [90mdo [mnew tab         Opens the marked entry… [90m              t[m [34m│[m[90m        [m
-[90mnote /et[m[34m│[m   [90mdo [mclose tab       Closes the tab and ask… [90m         ctrl+][m [34m│[m[90m        [m
+[90m   ◊ one[m[34m│[m [1;7m>[m[1;7m [90mgo [m[1;7mall tabs        Lists all open tabs to… [90m             F3[m[1;7m[m [34m│[m[90m        [m
+[90mnote /et[m[34m│[m   [90mdo [mnew tab         Opens the marked entry… [90m              t[m [34m│[m[90m        [m
+[90m        [m[34m│[m   [90mdo [mclose tab       Closes the tab and ask… [90m         ctrl+][m [34m│[m[90m        [m
 [90m        [m[34m│[m   [90mdo [mprevious tab    Switches to the tab on… [90m      ctrl+pgup[m [34m│[m[90m        [m
 [90m        [m[34m│[m   [90mdo [mnext tab        Switches to the tab on… [90m    ctrl+pgdown[m [34m│[m[90m        [m
 [90m        [m[34m│[m   [90mdo [mmove tab left   Moves the tab one plac… [90m alt+shift+left[m [34m│[m[90m        [m
@@ -21,4 +21,4 @@
 [90m                                                                                [m
 [90m                                                                                [m
 [90m                                                                                [m
-[90mk actions  ? help  q quit  m menu  ctrl+] close tab  F3 all tabs                [m
+[90me edit  t new tab  m menu  k actions  : commands  ? help  q quit                [m

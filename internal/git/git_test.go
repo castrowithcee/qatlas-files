@@ -148,16 +148,24 @@ func TestAgreesWithGitStatus(t *testing.T) {
 
 func TestBranches(t *testing.T) {
 	root := repo(t)
-	if s := read(t, root, root); s.Branch != "main" {
-		t.Errorf("without a commit the branch is %q", s.Branch)
+	head := func() string {
+		t.Helper()
+		name, err := git.Head(t.Context(), local.New(), root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return name
+	}
+	if s := read(t, root, root); s.Branch != "main" || head() != "main" {
+		t.Errorf("without a commit the branch is %q and %q", s.Branch, head())
 	}
 	write(t, root, map[string]string{"a": "1"})
 	run(t, root, "add", ".")
 	run(t, root, "commit", "-qm", "first")
 	run(t, root, "checkout", "-q", "--detach")
 	commit := strings.TrimSpace(run(t, root, "rev-parse", "HEAD"))
-	if s := read(t, root, root); !s.Detached || s.Branch != commit[:8] {
-		t.Errorf("got %+v", s)
+	if s := read(t, root, root); !s.Detached || s.Branch != commit[:8] || head() != commit[:8] {
+		t.Errorf("got %+v and %q", s, head())
 	}
 }
 

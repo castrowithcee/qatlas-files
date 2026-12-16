@@ -1,9 +1,8 @@
-qfiles                        this device: folder  git: main
+Qatlas Files                                                
   [▱ Files]  ✲ Settings                                     
 ────────────────────────────────────────────────────────────
-          [ g go to path ] [ ] forward ] [ b back ] [ u up ]
   [▱ data ×]  ▾                                             
-  this device / srv / data                                  
+  this device / srv / data                        git: main 
         NAME ▲              SIZE  MODIFIED                  
         ──────────────────────────────────────────          
 > [ ] i archive/                  2026-05-17 09:30          
@@ -16,9 +15,10 @@ qfiles                        this device: folder  git: main
                                                             
                                                             
                                                             
+                                                            
   0 selected · range · clear selection · sort: name         
   ▲ ascending · [x] folders first · [ ] hidden entries      
   columns                                                   
   rwxr-xr-x user:user  Git: ignored                         
 data looks like a project. + pins it.                       
-enter choose  : commands  ? help  q quit  m menu            
+n new  r rename  c copy  d delete  m menu  k actions  ?  q  
