@@ -6,7 +6,6 @@ import (
 )
 
 const (
-	textOutput       kit.TextID = "commands.output"
 	textShell        kit.TextID = "commands.shell"
 	textExplainShell kit.TextID = "commands.explain.shell"
 	textNoShell      kit.TextID = "commands.noshell"
@@ -31,7 +30,7 @@ const (
 func texts() i18n.Catalogs[kit.TextID] {
 	return i18n.Catalogs[kit.TextID]{
 		i18n.English: {
-			textOutput: "output", textShell: "shell", textExplainShell: "Opens a shell in this folder on its host. Its end brings you back.",
+			textShell: "shell", textExplainShell: "Opens a shell in this folder on its host. Its end brings you back.",
 			textNoShell: "The shell did not start: %s",
 			textRun:     "run", textExplainRun: "Runs a command in this folder, also on the selected entries.",
 			textAgain: "run again", textExplainAgain: "Runs the same command on the same entries once more.",
@@ -44,7 +43,7 @@ func texts() i18n.Catalogs[kit.TextID] {
 			textNotFound: "The host does not know this command, or the folder is gone.",
 		},
 		i18n.German: {
-			textOutput: "Ausgabe", textShell: "Shell", textExplainShell: "Öffnet eine Shell in diesem Ordner auf seinem Host. Ihr Ende führt zurück.",
+			textShell: "Shell", textExplainShell: "Öffnet eine Shell in diesem Ordner auf seinem Host. Ihr Ende führt zurück.",
 			textNoShell: "Die Shell ist nicht gestartet: %s",
 			textRun:     "Befehl", textExplainRun: "Führt in diesem Ordner einen Befehl aus, auch auf die ausgewählten Einträge.",
 			textAgain: "Noch einmal", textExplainAgain: "Führt denselben Befehl noch einmal auf dieselben Einträge aus.",

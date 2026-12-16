@@ -1,7 +1,6 @@
 package tui
 
 import (
-	"cmp"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -13,8 +12,8 @@ import (
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 )
 
-// Action is one thing a person can do. The key table, the command search, the action overview, the footer and
-// the buttons all come from it.
+// Action is one thing a person can do. The key table, the command search, the action overview and the footer
+// all come from it.
 type Action struct {
 	// Action holds the ID, the key, the short name in Help and the sentence in Explain. Pages names the kinds of
 	// tab it works in; none means everywhere. Without a key the action is in the command search and nowhere else.
@@ -26,10 +25,11 @@ type Action struct {
 	Aliases []string
 	// Does is the prefix of the command, kit.CommandGo or kit.CommandDo.
 	Does kit.CommandKind
-	// Button, where not 0, shows the action as a button above the tab. The highest stands first.
-	Button int
-	// Priority orders the footer: a lower one stays longer.
+	// Priority puts the action into the footer, where the lowest, 1, stands first and stays longest. The main actions
+	// of a tab have 1 or 2. With 0 the action is only in the overview and in the command search.
 	Priority int
+	// Short, where not empty, is the name in the footer in place of Help.
+	Short kit.TextID
 	// Ready returns the text that says why the action cannot run now, or "". Nil is always ready. The tab is nil
 	// while none is open.
 	Ready func(Tab) kit.TextID
@@ -43,9 +43,11 @@ type Area struct {
 	// Keys are keys the parts of the area read themselves, and second ways of its actions. They are in no list. Several
 	// areas may bring the same one, each for its own kinds of tab.
 	Keys []kit.Action
-	// Hosts knows the connections to remote hosts. One area brings it, the others leave it nil.
+	// Hosts knows the connections to remote hosts, and Repos the repositories of git. One area brings each, the others
+	// leave it nil.
 	Hosts Hosts
-	// Mark, where not nil, stands in the header of every tab while it returns true.
+	Repos Repos
+	// Mark, where not nil, stands in the header while it returns true. It is only for what the person has to react to.
 	Mark func() (kit.StatusMark, bool)
 	// Texts are English and German.
 	Texts i18n.Catalogs[kit.TextID]
@@ -204,45 +206,6 @@ func (s *Shell) commands() []kit.Command {
 				return reason == "", reason
 			},
 		})
-	}
-	return out
-}
-
-// hints name the actions that can run now, after the keys of the tab.
-func (s *Shell) hints() []kit.Hint {
-	var out []kit.Hint
-	if t := s.Active(); t != nil {
-		out = append(out, t.Hints()...)
-	}
-	if s.page.tab != nil && !slices.ContainsFunc(out, func(h kit.Hint) bool { return h.Action == kit.ActionBack }) {
-		out = append(out, kit.Hint{Action: kit.ActionBack, Label: kit.TextKeyBack})
-	}
-	for _, a := range s.actions.in(s.activeKind()) {
-		if len(a.DefaultKeys) == 0 || s.refusal(a) != "" {
-			continue
-		}
-		h := kit.Hint{Action: a.ID, Label: a.label(s.Active()), Priority: a.Priority}
-		// The commands hold every action, so a click reaches each of them at every width.
-		if a.ID == kit.ActionHelp || a.ID == kit.ActionQuit || a.ID == kit.ActionMenu || a.ID == kit.ActionCommand {
-			h.Kind = kit.HintAlways
-		}
-		out = append(out, h)
-	}
-	return out
-}
-
-// buttons are the actions of the bar that can run now.
-func (s *Shell) buttons() []kit.BarAction {
-	var picked []Action
-	for _, a := range s.actions.in(s.activeKind()) {
-		if a.Button > 0 && s.refusal(a) == "" {
-			picked = append(picked, a)
-		}
-	}
-	slices.SortStableFunc(picked, func(a, b Action) int { return cmp.Compare(b.Button, a.Button) })
-	out := make([]kit.BarAction, len(picked))
-	for i, a := range picked {
-		out[i] = kit.BarAction{Action: a.ID, Label: a.label(s.Active())}
 	}
 	return out
 }

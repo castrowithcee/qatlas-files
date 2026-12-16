@@ -1,16 +1,16 @@
-qfiles                                                      dieses Gerät: Ordner
+Qatlas Files                                                                    
   [Dateien]  Aufträge   Ungesichert   Einstellungen                             
 ────────────────────────────────────────────────────────────────────────────────
-      [ D Zwei Ordner ] [ g Pfad öffnen ] [ ] Vorwärts ] [ b Zurück ] [ u Hoch ]
   [▤ data ×]  ▾                                                                 
   dieses Gerät / srv / data                                                     
         NAME ▲             GRÖßE  GEÄNDERT          RECHTE     BESITZER         
         ───────────────────────────────────────────────────────────────         
+  [ ]   archive/                  2026-05-17 09:30  rwxr-xr-x  user             
   [ ]   ╔═ Neuer Link ═════════════════════════════════════════════════╗        
   [ ]   ║            ╔═══════════════════════════════════════════════╗ ║        
-  [ ]   ║ > Name     ║ app.conf_                                     ║ ║        
-  [ ] r ║            ╚═══════════════════════════════════════════════╝ ║        
-> [ ]   ║            a/b legt auch den Ordner a an                     ║        
+  [ ] r ║ > Name     ║ app.conf_                                     ║ ║        
+> [ ]   ║            ╚═══════════════════════════════════════════════╝ ║        
+        ║            a/b legt auch den Ordner a an                     ║        
         ║            ⚠ Dieser Name ist vergeben.                       ║        
         ║            ╭───────────────────────────────────────────────╮ ║        
         ║   Führt zu │ report 2026.csv                               │ ║        
@@ -27,4 +27,4 @@ qfiles                                                      dieses Gerät: Ordne
   0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name · ▲ Aufsteigend    
   [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten                         
   rw-r----- user:user  2.0 MiB                                                  
-enter Auswählen  space Umschalten  : Befehle  ? Hilfe  q Beenden  m Menü        
+n Neu  e Bearbeiten  r Umbenennen  c Kopieren  d Löschen  m  k Aktionen  ?  q   

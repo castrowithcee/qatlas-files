@@ -45,8 +45,8 @@ func Area(conns Connections) func(*tui.Shell) tui.Area {
 		return tui.Area{
 			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Open: l.open, Page: &tui.Page{Key: "h", Command: "hosts", Aliases: []string{"ssh"}, Explain: textExplainOpen}}},
 			Actions: []tui.Action{
-				{Action: other, Command: "other host", Does: kit.CommandDo, Button: 7, Run: func(tui.Tab) tea.Cmd { return l.askHost() }},
-				{Action: reload, Command: "reload hosts", Does: kit.CommandDo, Run: func(t tui.Tab) tea.Cmd { return s.For(t, t.(*page).load()) }},
+				{Action: other, Command: "other host", Does: kit.CommandDo, Priority: 4, Run: func(tui.Tab) tea.Cmd { return l.askHost() }},
+				{Action: reload, Command: "reload hosts", Does: kit.CommandDo, Priority: 5, Run: func(t tui.Tab) tea.Cmd { return s.For(t, t.(*page).load()) }},
 			},
 			Hosts: l,
 			Texts: texts(),
@@ -61,15 +61,17 @@ type link struct {
 	conns Connections
 }
 
-func (l *link) Mark(host string) kit.StatusMark {
-	text := l.shell.Text().Lookup
-	switch state, _ := l.conns.State(host); state {
-	case ssh.Connected:
-		return kit.StatusMark{Kind: kit.StatusOK, Text: text(textConnected)}
-	case ssh.Connecting:
-		return kit.StatusMark{Kind: kit.StatusBusy, Text: text(textConnecting)}
+// Mark leads to the page that says why there is no connection.
+func (l *link) Mark(host string) (kit.StatusMark, bool) {
+	if state, _ := l.conns.State(host); host == "" || state != ssh.Disconnected {
+		return kit.StatusMark{}, false
 	}
-	return kit.StatusMark{Kind: kit.StatusWarn, Text: text(textDisconnected)}
+	return kit.StatusMark{Kind: kit.StatusWarn, Text: l.shell.Text().Lookup(textDisconnected), Action: kit.ActionID(Kind)}, true
+}
+
+func (l *link) Connected(host string) bool {
+	state, _ := l.conns.State(host)
+	return host == "" || state == ssh.Connected
 }
 
 // Explain says why there is no connection and what helps, then what ssh said.

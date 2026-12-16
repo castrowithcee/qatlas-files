@@ -63,8 +63,8 @@ func changeActions() []tui.Action {
 		}
 		return ""
 	}
-	add := func(a kit.Action, command string, ready func(tui.Tab) kit.TextID, run func(*pane) tea.Cmd) tui.Action {
-		return tui.Action{Action: a, Command: command, Does: kit.CommandDo, Priority: 4, Ready: ready,
+	add := func(a kit.Action, command string, priority int, ready func(tui.Tab) kit.TextID, run func(*pane) tea.Cmd) tui.Action {
+		return tui.Action{Action: a, Command: command, Does: kit.CommandDo, Priority: priority, Ready: ready,
 			Run: func(t tui.Tab) tea.Cmd { return run(t.(*Tab).here()) }}
 	}
 	letter := func(id kit.ActionID, key string, help, explain kit.TextID) kit.Action {
@@ -73,12 +73,17 @@ func changeActions() []tui.Action {
 	file, rename := tui.Standard(kit.ActionNew, Kind), tui.Standard(kit.ActionRename, Kind)
 	file.Help, file.Explain = textNewFile, textExplainNewFile
 	rename.Explain = textExplainRename
+	edit := tui.Standard(kit.ActionEdit, Kind)
+	edit.Explain = textExplainEdit
+	create := add(file, "new file", 1, ready, func(p *pane) tea.Cmd { return p.askNew(textNewFile, fileops.Host.CreateFile) })
+	create.Short = kit.TextKeyNew
 	return []tui.Action{
-		add(file, "new file", ready, func(p *pane) tea.Cmd { return p.askNew(textNewFile, fileops.Host.CreateFile) }),
-		add(letter(actNewFolder, "N", textNewFolder, textExplainNewFolder), "new folder", ready,
+		create,
+		add(edit, "edit", 1, needsFile, func(p *pane) tea.Cmd { return p.act(tui.ActEnter) }),
+		add(letter(actNewFolder, "N", textNewFolder, textExplainNewFolder), "new folder", 4, ready,
 			func(p *pane) tea.Cmd { return p.askNew(textNewFolder, fileops.Host.CreateFolder) }),
-		add(letter(actNewLink, "l", textNewLink, textExplainNewLink), "new link", link, (*pane).askLink),
-		add(rename, "rename", marked, (*pane).askRename),
+		add(letter(actNewLink, "l", textNewLink, textExplainNewLink), "new link", 0, link, (*pane).askLink),
+		add(rename, "rename", 1, marked, (*pane).askRename),
 	}
 }
 

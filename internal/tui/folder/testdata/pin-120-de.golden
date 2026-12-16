@@ -1,16 +1,16 @@
-qfiles                                                                                   dieses Gerät: Ordner  git: main
+Qatlas Files                                                                                                            
   [Dateien]  Einstellungen                                                                                              
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   [ t Neuer Tab ] [ R Neu l╔═ Projekt anheften ═══════════════════════════════════════════╗ts ] [ b Zurück ] [ u Hoch ]
-  [▤ data ×]  ▾             ║              ╔═════════════════════════════════════════════╗ ║                            
-  dieses Gerät / srv / data ║ > Name       ║ data_                                       ║ ║                            
-        NAME ▲             G║              ╚═════════════════════════════════════════════╝ ║                            
-        ────────────────────║              ╭─────────────────────────────────────────────╮ ║                            
-> [ ] i archive/            ║   Ordner     │ /srv/data                                   │ ║rt                          
-  [ ] M app.conf         1.3║              ╰─────────────────────────────────────────────╯ ║-17 09:30:00                
-  [ ] ! backup.sh          2║              ╭─────────────────────────────────────────────╮ ║-x                          
-  [ ] r locked.txt          ║   Repository │ .                                           │ ║                            
-  [ ] + report 2026.csv  2.0║              ╰─────────────────────────────────────────────╯ ║                            
+  [▤ data ×]  ▾             ╔═ Projekt anheften ═══════════════════════════════════════════╗                            
+  dieses Gerät / srv / data ║              ╔═════════════════════════════════════════════╗ ║                            
+        NAME ▲             G║ > Name       ║ data_                                       ║ ║                            
+        ────────────────────║              ╚═════════════════════════════════════════════╝ ║                            
+> [ ] i archive/            ║              ╭─────────────────────────────────────────────╮ ║rt                          
+  [ ] M app.conf         1.3║   Ordner     │ /srv/data                                   │ ║-17 09:30:00                
+  [ ] ! backup.sh          2║              ╰─────────────────────────────────────────────╯ ║-x                          
+  [ ] r locked.txt          ║              ╭─────────────────────────────────────────────╮ ║                            
+  [ ] + report 2026.csv  2.0║   Repository │ .                                           │ ║                            
+                            ║              ╰─────────────────────────────────────────────╯ ║                            
                             ║              ╭─────────────────────────────────────────────╮ ║                            
                             ║   Repository │ archive                                     │ ║                            
                             ║              ╰─────────────────────────────────────────────╯ ║                            
@@ -21,4 +21,4 @@ qfiles                                                                          
   0 ausgewählt · Bereich · A╚══════════════════════════════════════════════════════════════╝                            
   ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten│                                                
   rwxr-xr-x user:user  Git: ignoriert                                  │                                                
-enter Auswählen  space Umschalten  / Suchen  esc Zurück  : Befehle  k Aktionen  ? Hilfe  q Beenden  m Menü              
+n Neu  r Umbenennen  c Kopieren  d Löschen  / Suchen  N Neuer Ordner  m Menü  k Aktionen  ? Hilfe  q Beenden            

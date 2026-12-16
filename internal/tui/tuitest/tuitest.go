@@ -35,6 +35,8 @@ type Screen struct {
 	Quit bool
 	// Raw is what was written to the terminal past the screen, such as the clipboard.
 	Raw string
+	// HidePlace keeps the line with the place out of golden files, for a folder that each run names anew.
+	HidePlace bool
 	// now is the clock of the interface. It moves only with Wait and WaitFor.
 	now time.Time
 	end sync.Once
@@ -229,6 +231,17 @@ func (s *Screen) Click(text string) {
 	s.t.Fatalf("the screen does not show %q:\n%s", text, s.Text())
 }
 
+// ClickArea clicks on an area in the navigation, whose name may be a part of that of the product above.
+func (s *Screen) ClickArea(name string) {
+	s.t.Helper()
+	line := strings.Split(s.Text(), "\n")[1]
+	before, _, ok := strings.Cut(line, name)
+	if !ok {
+		s.t.Fatalf("the navigation does not show %q: %q", name, line)
+	}
+	s.ClickAt(ansi.StringWidth(before), 1)
+}
+
 // ClickAt clicks on a cell.
 func (s *Screen) ClickAt(x, y int) {
 	mouse := tea.Mouse{X: x, Y: y, Button: tea.MouseLeft}
@@ -268,7 +281,12 @@ func (s *Screen) Lacks(texts ...string) {
 // Golden compares the screen with testdata/<name>.golden, escape sequences included.
 func (s *Screen) Golden(name string) {
 	s.t.Helper()
-	got, file := s.View()+"\n", filepath.Join("testdata", name+".golden")
+	view := s.View()
+	if lines := strings.Split(view, "\n"); s.HidePlace && len(lines) > 4 {
+		lines[4] = "(place)"
+		view = strings.Join(lines, "\n")
+	}
+	got, file := view+"\n", filepath.Join("testdata", name+".golden")
 	if os.Getenv(updateEnv) != "" {
 		if err := os.MkdirAll("testdata", 0o755); err != nil {
 			s.t.Fatal(err)

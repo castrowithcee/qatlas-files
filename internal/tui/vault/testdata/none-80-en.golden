@@ -1,7 +1,6 @@
-qfiles                                                                          
+Qatlas Files                                                                    
    Files  [Vault]                                                               
 ────────────────────────────────────────────────────────────────────────────────
-                                               [ : commands ] [ n create vault ]
                                                                                 
 There is no vault, and qfiles works without one. It keeps SSH keys and unsaved  
 changes to protected files encrypted on this device.                            
@@ -21,4 +20,5 @@ n creates the vault.
                                                                                 
                                                                                 
                                                                                 
-esc back  k actions  ? help  q quit  m menu                                     
+                                                                                
+n create vault  esc back  m menu  k actions  : commands  ? help  q quit         

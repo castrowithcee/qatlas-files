@@ -1,6 +1,7 @@
 package search
 
 import (
+	"cmp"
 	"context"
 	"io/fs"
 	"path"
@@ -170,7 +171,7 @@ func (t *Tab) Info() tui.Info {
 	if t.at.Path == "" {
 		name = "~"
 	}
-	return tui.Info{Target: tui.Target{Kind: Kind, Host: t.at.Host, Path: t.at.Path}, Title: t.text(textTitle, name)}
+	return tui.Info{Target: tui.Target{Kind: Kind, Host: t.at.Host, Path: t.at.Path}, Title: t.text(textTitle, name), Place: cmp.Or(t.at.Path, "~")}
 }
 
 // Selected implements tui.Selector.
@@ -198,7 +199,7 @@ func (t *Tab) Input() kit.InputFocus {
 
 // Hints implements tui.Tab.
 func (t *Tab) Hints() []kit.Hint {
-	out := []kit.Hint{{Action: tui.ActEnter, Label: textOpen}}
+	out := []kit.Hint{{Action: tui.ActEnter, Label: textOpen, Priority: 1}}
 	if t.reading() {
 		out = append(out, kit.Hint{Action: kit.ActionBack, Label: textStop, Kind: kit.HintAnswer})
 	}

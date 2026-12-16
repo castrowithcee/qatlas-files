@@ -1,8 +1,8 @@
-qfiles                                                  this device: text search
+Qatlas Files                                                                    
   [Files]                                                                       
 ────────────────────────────────────────────────────────────────────────────────
-        [ t new tab ] [ R reload ] [ i info ] [ I ignored ] [ . hidden entries ]
-   ▤ app╔═ Find text in files ═════════════════════════════════════════╗        
+   ▤ app ×  [◉ text search ×]  ▾                                                
+ this de╔═ Find text in files ═════════════════════════════════════════╗        
  Find:  ║                 ╔══════════════════════════════════════════╗ ║        
  nothing║ > Text          ║ _                                        ║ ║        
         ║                 ╚══════════════════════════════════════════╝ ║        
@@ -21,4 +21,4 @@ qfiles                                                  this device: text search
                                                                                 
                                                                                 
                                                                                 
-/ search  : commands  k actions  ? help  q quit  m menu  ctrl+] close tab       
+i info  / search  . hidden entries  I ignored  m menu  k actions  ? help  q quit

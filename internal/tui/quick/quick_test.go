@@ -141,20 +141,23 @@ func TestHostOpensItsHome(t *testing.T) {
 
 func TestMouse(t *testing.T) {
 	s := start(t, 100, fill(t))
+	s.Click("k actions")
+	s.Press("/")
+	s.Type("favorite, project")
 	s.Click("quick access")
 	s.Has("Favorites")
 	s.Click("My notes")
 	s.Has("user / notes")
-	s.Click("quick access")
+	s.Press("o")
 	s.Click("Shop")
 	s.Has("web1 / srv / www")
-	s.Click("quick access")
+	s.Press("o")
 	s.Type("shop")
 	s.Click("F6 new tab")
 	if n := strings.Count(s.Text(), "▤ www"); n != 2 {
 		t.Errorf("%d tabs show the project:\n%s", n, s.Text())
 	}
-	s.Click("quick access")
+	s.Press("o")
 	s.ClickAt(1, 22)
 	s.Lacks("Favorites")
 }

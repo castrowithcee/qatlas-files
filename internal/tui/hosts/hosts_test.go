@@ -114,13 +114,14 @@ func TestListOpensHosts(t *testing.T) {
 	s.Press("down")
 	s.WaitFor("deploy@db1-internal:22")
 	s.Press("enter")
-	s.WaitFor("db1: folder  ● connected")
+	s.WaitFor("db1 / ")
+	s.Lacks("● not connected")
 	s.Command("hosts")
 	s.WaitFor("deploy@web1-internal:22")
 	s.Press("n")
 	s.Type("me@new:2222")
 	s.Press("enter")
-	s.WaitFor("me@new:2222: folder")
+	s.WaitFor("me@new:2222 / ")
 	s.Command("hosts")
 	s.Press("n")
 	s.Type("-oProxyCommand=x")
@@ -147,12 +148,15 @@ func TestTabExplainsAFailure(t *testing.T) {
 	}
 	f.fail = nil
 	s.Press("R")
-	s.WaitFor("● connected")
+	s.WaitFor("It does not exist.")
+	s.Lacks("not connected")
 	if f.connected() != 2 {
 		t.Errorf("%d logins, want 2", f.connected())
 	}
 	f.set("web1", ssh.Disconnected, nil)
 	s.WaitFor("● not connected")
+	s.Click("● not connected")
+	s.WaitFor("[Hosts]")
 }
 
 func TestPassword(t *testing.T) {

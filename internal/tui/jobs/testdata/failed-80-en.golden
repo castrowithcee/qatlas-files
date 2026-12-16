@@ -1,7 +1,6 @@
-qfiles                                                                          
+Qatlas Files                                                                    
    Files  [Jobs]                                                                
 ────────────────────────────────────────────────────────────────────────────────
-                                          [ : commands ] [ E empty ] [ s start ]
   JOB                     STATE   DONE  SPEED                                   
   ───────────────────────────────────────────                                   
 > copy site to web1:/srv  failed    0%                                          
@@ -20,5 +19,6 @@ qfiles
   /home/me/site/part 6: You have no permission for this.                        
   /home/me/site/part 7: You have no permission for this.                        
   /home/me/site/part 8: You have no permission for this.                        
+                                                                                
 Not complete: copy site to web1:/srv. The area Jobs shows why.                  
-enter choose  / search  esc back  k actions  ? help  q quit  m menu         ↑ up
+s start  E empty  enter choose  / search  m menu  k actions  ? help  q quit     

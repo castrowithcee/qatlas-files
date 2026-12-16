@@ -13,7 +13,7 @@ The line at the top names the areas: files, hosts, jobs, the trash, unsaved chan
 
 # Tabs
 
-The area Files has tabs for folders, files, projects, searches and output. Every tab shows one place on one host. The header names the kind and the host of the active tab, and a mark on the tab stands for unsaved changes.
+The area Files has tabs for folders, files, projects, searches and output. Every tab shows one place on one host. Its first line names the host and the path, and at the right the branch of a Git repository, where a click opens the project. A mark on the tab stands for unsaved changes.
 
 - {tab.new} opens the marked entry, or the current place once more, in a new tab.
 - {tab.prev} and {tab.next} switch tabs, {tab.move.left} and {tab.move.right} move the tab. {tab.list} lists all of them.
@@ -21,11 +21,15 @@ The area Files has tabs for folders, files, projects, searches and output. Every
 
 # Actions
 
-Every action has a key, a place to click and a name.
+Every action has a name, most have a key, and all of them can be clicked.
 
 - {command} searches all actions by name and runs one.
 - {keys} lists the actions of this screen with their keys. While you type text, {keys.f4} does the same.
-- The footer names the keys that work right now. Click one to run it.
+- The footer names the main actions for what is marked, and then the keys that work everywhere. Click one to run it. Everything else is under {keys}.
+
+# States
+
+The top line stays empty beside the name until something needs you: open sudo rights, a login as root, jobs that run or failed, a lost connection, a waiting question or a newer release. A click leads to the page or the action for it.
 
 # Screen
 

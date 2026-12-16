@@ -1,7 +1,6 @@
-qfiles                                                                          
+Qatlas Files                                                                    
    Files  [Settings]                                                            
 ────────────────────────────────────────────────────────────────────────────────
-                                                                  [ : commands ]
 General                                                                         
                     ╔══════════════════════════════════════════════════════════╗
 > Keep sudo open    ║ for some minutes                                       ▾ ║
@@ -21,4 +20,5 @@ General
                     ╰──────────────────────────────────────────────────────────╯
   …                                                                             
                                                                                 
-esc back  k actions  ? help  q quit  m menu         enter choose  tab next field
+                                                                                
+esc back  m menu  k actions  : commands  ? help  q quit           tab next field

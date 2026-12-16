@@ -1,12 +1,12 @@
-qfiles                                      dieses Gerät: Ordner  Schnellzugriff
+Qatlas Files                                                                    
   [Datei╔═ Schnellzugriff ═════════════════════════════════════════════╗        
 ────────║ Zum Suchen tippen                                            ║────────
-      [ ║       NAME        ORT                         TAGS           ║u Hoch ]
-  [▤ srv║       ─────────────────────────────────────────────          ║        
-  dieses║   ▾ Favoriten                                                ║        
+  [▤ srv║       NAME        ORT                         TAGS           ║        
+  dieses║       ─────────────────────────────────────────────          ║        
+        ║   ▾ Favoriten                                                ║        
         ║ >     nginx.conf  web1:/etc/nginx/nginx.conf  proxy          ║        
-        ║       My notes    ~/notes                                    ║        
-> [ ]   ║       gone        web1:~/gone                                ║        
+> [ ]   ║       My notes    ~/notes                                    ║        
+        ║       gone        web1:~/gone                                ║        
         ║   ▾ Projekte                                                 ║        
         ║       Shop        web1:/srv/www                              ║        
         ║   ▾ Besucht                                                  ║        
@@ -21,4 +21,4 @@ qfiles                                      dieses Gerät: Ordner  Schnellzugrif
   0 ausg║ enter Auswählen  esc Zurück                 ↑ Hoch  ↓ Runter ║gend    
   [x] Or╚══════════════════════════════════════════════════════════════╝        
   rwxr-xr-x user:user                                                           
-enter Auswählen  space Umschalten  : Befehle  ? Hilfe  q Beenden  m Menü        
+n Neu  r Umbenennen  c Kopieren  d Löschen  m Menü  k Aktionen  ?  q Beenden    

@@ -1,9 +1,9 @@
-[90mqfiles                                                                web1: note[m
+[90mQatlas Files                                                                    [m
 [90m   Files                                                                        [m
 [90m────────────────────────────────────────────────────────────────────────────────[m
-[90m                                             :  commands   t  new tab   e  edit [m
 [90m   ◆ one ×   ◆ nginx.conf · web1 ● ×   ◆ fstab ×   ▾                            [m
 [90mnote /etc/nginx/nginx.conf                                                      [m
+[90m                                                                                [m
 [90m                                                                                [m
 [90m        [m[34m╭─[m[1m Unsaved changes [m[34m────────────────────────────────────────────╮[m[90m        [m
 [90m        [m[34m│[m [1;33m⚠[m [1mSome tabs have unsaved changes. Discard them and quit?[m     [34m│[m[90m        [m
@@ -21,4 +21,4 @@
 [90m                                                                                [m
 [90m                                                                                [m
 [90m                                                                                [m
-[90mk actions  ? help  q quit  m menu  ctrl+] close tab  F3 all tabs                [m
+[90me edit  t new tab  m menu  k actions  : commands  ? help  q quit                [m

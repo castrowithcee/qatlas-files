@@ -7,7 +7,6 @@ import (
 
 const (
 	textQuick           kit.TextID = "quick.title"
-	textQuickShort      kit.TextID = "quick.short"
 	textExplainQuick    kit.TextID = "quick.explain"
 	textBookmark        kit.TextID = "quick.bookmark"
 	textExplainBookmark kit.TextID = "quick.explain.bookmark"
@@ -43,7 +42,7 @@ const (
 func texts() i18n.Catalogs[kit.TextID] {
 	return i18n.Catalogs[kit.TextID]{
 		i18n.English: {
-			textQuick: "quick access", textQuickShort: "quick", textExplainQuick: "Opens a favorite, project, host or visited place.",
+			textQuick: "quick access", textExplainQuick: "Opens a favorite, project, host or visited place.",
 			textBookmark: "favorite", textExplainBookmark: "Makes the marked entry or this folder a favorite, or changes it.",
 			textNoPlace: "There is no place for a favorite here.",
 			textNewTab:  "new tab", textEdit: "edit", textRemove: "remove", textKeep: "keep",
@@ -57,7 +56,7 @@ func texts() i18n.Catalogs[kit.TextID] {
 			textNameHint: "Empty takes the name of the file or folder.", textTagsHint: "Words to find it by, parted by spaces.",
 		},
 		i18n.German: {
-			textQuick: "Schnellzugriff", textQuickShort: "Schnell", textExplainQuick: "Öffnet einen Favoriten, ein Projekt, einen Host oder einen besuchten Ort.",
+			textQuick: "Schnellzugriff", textExplainQuick: "Öffnet einen Favoriten, ein Projekt, einen Host oder einen besuchten Ort.",
 			textBookmark: "Favorit", textExplainBookmark: "Macht den markierten Eintrag oder diesen Ordner zum Favoriten oder ändert ihn.",
 			textNoPlace: "Hier gibt es keinen Ort für einen Favoriten.",
 			textNewTab:  "Neuer Tab", textEdit: "Ändern", textRemove: "Entfernen", textKeep: "Behalten",

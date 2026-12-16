@@ -97,7 +97,17 @@ func (t *Tab) Info() tui.Info {
 	for _, draft := range t.drafts {
 		changed = changed || draft != ""
 	}
-	return tui.Info{Target: t.at, Title: path.Base(t.at.Path), Changed: changed}
+	info := tui.Info{Target: t.at, Title: path.Base(t.at.Path), Changed: changed, Place: t.at.Path, Branch: &tui.Branch{}}
+	// The branches of repositories below the project stand in the list.
+	for _, r := range t.repos {
+		if r.root == t.at.Path {
+			info.Branch = &tui.Branch{Name: r.work.Branch, Failed: r.err != nil}
+		}
+	}
+	if t.form != nil && t.form.broken == nil {
+		info.Note = tui.EditorNote(t.area.shell.Text(), t.form.editor)
+	}
+	return info
 }
 
 // Close implements tui.Tab. A commit goes on to its end.

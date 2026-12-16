@@ -9,6 +9,7 @@ const (
 	textProduct      kit.TextID = "files.product"
 	textTooSmall     kit.TextID = "files.toosmall"
 	textEmpty        kit.TextID = "files.empty"
+	textNoGit        kit.TextID = "files.git.none"
 	textRoot         kit.TextID = "files.root"
 	textThisDevice   kit.TextID = "files.thisdevice"
 	textNewer        kit.TextID = "files.newer"
@@ -66,7 +67,8 @@ func frameTexts() i18n.Catalogs[kit.TextID] {
 
 func frameEnglish() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textProduct:    "qfiles",
+		textProduct:    "Qatlas Files",
+		textNoGit:      "no Git state",
 		textTooSmall:   "The terminal is too small.",
 		textEmpty:      "No tab is open. {tab.new} opens one, {quit} quits.",
 		textRoot:       "You are root",
@@ -121,7 +123,8 @@ func frameEnglish() map[kit.TextID]string {
 
 func frameGerman() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textProduct:    "qfiles",
+		textProduct:    "Qatlas Files",
+		textNoGit:      "kein Git-Status",
 		textTooSmall:   "Das Terminal ist zu klein.",
 		textEmpty:      "Kein Tab offen. {tab.new} öffnet einen, {quit} beendet.",
 		textRoot:       "Du bist root",

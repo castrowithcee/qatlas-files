@@ -1,7 +1,6 @@
-[1;34mqfiles[m                                                         [90mthis device: file[m
+[1;34mQatlas Files[m                                                                    
   [1;44m Files [m                                                                       
 [90m────────────────────────────────────────────────────────────────────────────────[m
-     [1;34m R [m[7m reload [m [1;34m i [m[7m info [m [1;34m w [m[7m wrap lines [m [1;34m H [m[7m hex [m [1;34m L [m[7m follow [m [1;34m g [m[7m go to place [m
   [44m [m[44m≡ [m[1;44mapp.yaml[m[44m × [m [90m ▾ [m                                                            
  [1mthis device /app.yaml[m                                                          
                                                                                 
@@ -16,5 +15,6 @@
                                                                                 
                                                                                 
                                                                                 
+                                                                                
  [90myaml   186 B   100 %[m                                                           
-[1;34m/[m [90msearch[m  [1;34m:[m [90mcommands[m  [1;34mk[m [90mactions[m  [1;34m?[m [90mhelp[m  [1;34mq[m [90mquit[m  [1;34mm[m [90mmenu[m  [1;34mt[m [90mnew tab[m              
+[1;34m/[m [90msearch[m  [1;34mL[m [90mfollow[m  [1;34m][m [90mnext match[m  [1;34m[[m [90mprevious match[m  [1;34mm[m [90mmenu[m  [1;34mk[m [90mactions[m  [1;34m?[m  [1;34mq[m [90mquit[m

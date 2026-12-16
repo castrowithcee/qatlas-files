@@ -1,7 +1,6 @@
-qfiles                                                       this device: folder
+Qatlas Files                                                                    
   [Files]  Jobs   Unsaved   Settings                                            
 ────────────────────────────────────────────────────────────────────────────────
-        [ i info ] [ D dual ] [ g go to path ] [ ] forward ] [ b back ] [ u up ]
   [▤ data ×]  ▾                                                                 
   this device / srv / data                                                      
       COLUMNS                                                                   
@@ -19,6 +18,7 @@ qfiles                                                       this device: folder
                                                                                 
                                                                                 
                                                                                 
+                                                                                
   done                                                                          
   rwxr-xr-x user:user                                                           
-enter choose  space toggle  esc back  : commands  ? help  q quit  m menu        
+n new  r rename  c copy  d delete  m menu  k actions  ? help  q quit            

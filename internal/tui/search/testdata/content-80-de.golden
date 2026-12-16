@@ -1,8 +1,8 @@
-qfiles                                                   dieses Gerät: Textsuche
+Qatlas Files                                                                    
   [Dateien]                                                                     
 ────────────────────────────────────────────────────────────────────────────────
-           [ i Info ] [ I Ignorierte ] [ . Versteckte Einträge ] [ O Im Ordner ]
    ▤ app ×  [◉ „port“ ×]  ▾                                                     
+ dieses Gerät /srv/app                                                          
  Suche: port · notes*                                                           
  Treffer: 2 in Dateien: 1 · durchsuchte Dateien: 1                              
                                                                                 
@@ -21,4 +21,4 @@ qfiles                                                   dieses Gerät: Textsuch
                                                                                 
                                                                                 
                                                                                 
-/ Suchen  enter Öffnen  : Befehle  k Aktionen  ? Hilfe  q Beenden  m Menü       
+enter Öffnen  O Im Ordner  i Info  m Menü  k Aktionen  ? Hilfe  q Beenden       

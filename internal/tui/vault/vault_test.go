@@ -123,7 +123,6 @@ func TestCreateShowsTheRecoveryKeyOnce(t *testing.T) {
 	s.Press("esc")
 	s.Lacks("AGE-SECR")
 	s.WaitFor("The vault is empty.")
-	s.Has("vault open")
 	if err := secrets(t, dir).Unlock(key); err != nil {
 		t.Errorf("%q: %v", key, err)
 	}
@@ -137,7 +136,7 @@ func TestUnlockShowsWaitingEntriesAndLockDropsThem(t *testing.T) {
 		}
 	}
 	s, _ := start(t, v, 100)
-	s.Has("vault locked")
+	s.Lacks("vault locked")
 	s.Command("vault")
 	s.Has("The vault is locked.", "wait until the vault opens: 2")
 	s.Press("d")
@@ -149,12 +148,13 @@ func TestUnlockShowsWaitingEntriesAndLockDropsThem(t *testing.T) {
 	s.Has("That does not fit.")
 	answer(s, pass)
 	s.WaitFor("id_web")
-	s.Has("SSH keys", "Unsaved changes", "web1:/etc/hosts", "vault open")
+	s.Has("SSH keys", "Unsaved changes", "web1:/etc/hosts")
+	s.Lacks("vault open")
 
 	// Locking from a tab takes the entries off the page behind it as well.
-	s.Click("Files")
-	s.Click("vault open")
-	s.WaitFor("vault locked")
+	s.ClickArea("Files")
+	s.Press("ctrl+l")
+	s.WaitFor("The vault is locked.")
 	s.Command("vault")
 	s.Has("The vault is locked.")
 	s.Lacks("id_web", "/etc/hosts")
@@ -278,8 +278,6 @@ func TestNeedAsksOnceForSeveralCallers(t *testing.T) {
 			t.Error(err)
 		}
 	}
-	s.WaitFor("vault open")
-
 	v.Lock()
 	go func() { got <- d.Need(context.Background()) }()
 	s.WaitFor("Passphrase or recovery key:")
@@ -303,7 +301,7 @@ func TestDamagedVault(t *testing.T) {
 	s.Command("vault")
 	s.Press("ctrl+l")
 	answer(s, pass)
-	s.Has("The vault reports:", "entries.age", "vault locked")
+	s.Has("The vault reports:", "entries.age")
 }
 
 // TestGoldenVault runs in a bubble, whose clock always starts at the same time.

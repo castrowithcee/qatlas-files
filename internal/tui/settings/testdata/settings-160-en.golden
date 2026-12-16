@@ -1,7 +1,6 @@
-qfiles                                                                                                                                                          
+Qatlas Files                                                                                                                                                    
    Files  [Settings]                                                                                                                                            
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-                                                                                                                                                  [ : commands ]
 ╭──────────────────────╮ ╔═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
 │ > 1 General          │ ║ General                                                                                                                             ║
 │   2 Only this device │ ║                                                                                                                                     ║
@@ -21,4 +20,5 @@ qfiles
                          ║   …                                                                                                                                 ║
                          ╚═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╝
                                                                                                                                                                 
-esc back  k actions  ? help  q quit  m menu                                                               enter choose  tab next field  shift+tab previous field
+                                                                                                                                                                
+esc back  m menu  k actions  : commands  ? help  q quit                                                   tab next field  shift+tab previous field  enter choose

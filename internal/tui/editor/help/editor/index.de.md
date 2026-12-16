@@ -4,7 +4,7 @@ keywords: [Bearbeiten, Text, Speichern, sudo, Konflikt, Kodierung, neue Datei, R
 ---
 # Schreiben
 
-- Jeder Buchstabe ist hier Text. Alles andere erreichst du über Funktionstasten und die Schaltflächen unter dem Text. {keys.f4} zeigt die Aktionen und {help.f9} diese Seite.
+- Jeder Buchstabe ist hier Text. Alles andere erreichst du über Funktionstasten und die Fußzeile. {keys.f4} zeigt die Aktionen und {help.f9} diese Seite.
 - {next} rückt ein und {previous} nimmt eine Einrückung weg, auch für mehrere ausgewählte Zeilen. Die Einrückung folgt der Datei.
 - {editor.undo} nimmt eine Änderung zurück und {editor.redo} holt sie wieder.
 - Umschalt mit den Pfeiltasten oder Ziehen mit der Maus wählt aus. {editor.copy} kopiert, {editor.cut} schneidet aus, und dein Terminal fügt ein.

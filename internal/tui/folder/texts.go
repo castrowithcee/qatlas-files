@@ -10,7 +10,6 @@ import (
 )
 
 const (
-	textName          kit.TextID = "folder.name"
 	textOpening       kit.TextID = "folder.opening"
 	textFailed        kit.TextID = "folder.failed"
 	textStopped       kit.TextID = "folder.stopped"
@@ -46,6 +45,7 @@ const (
 	textExplainSplit     kit.TextID = "folder.explain.split"
 	textExplainInfo      kit.TextID = "folder.explain.info"
 	textExplainView      kit.TextID = "folder.explain.view"
+	textExplainEdit      kit.TextID = "folder.explain.edit"
 	textExplainRange     kit.TextID = "folder.explain.range"
 	textExplainUnselect  kit.TextID = "folder.explain.unselect"
 	textExplainSort      kit.TextID = "folder.explain.sort"
@@ -77,7 +77,6 @@ func texts() i18n.Catalogs[kit.TextID] {
 
 func english() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textName:          "folder",
 		textOpening:       "Opening %s…",
 		textFailed:        "Could not open this place: %s {reload} tries again.",
 		textStopped:       "Stopped.",
@@ -112,6 +111,7 @@ func english() map[kit.TextID]string {
 		textExplainGo:        "Asks for a path, also on another host, and opens it.",
 		textExplainSplit:     "Shows two folders side by side, or one again.",
 		textExplainInfo:      "Shows or hides the details and the preview of the marked entry.",
+		textExplainEdit:      "Opens the marked file in the editor.",
 		textExplainView:      "Shows the marked file without changing it, also one that grows or is very large.",
 		textExplainRange:     "Starts a range at the marked entry and ends it at the next one.",
 		textExplainUnselect:  "Clears the selection in every folder.",
@@ -125,7 +125,6 @@ func english() map[kit.TextID]string {
 
 func german() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textName:          "Ordner",
 		textOpening:       "Öffnet %s…",
 		textFailed:        "Der Ort ließ sich nicht öffnen: %s {reload} versucht es noch einmal.",
 		textStopped:       "Abgebrochen.",
@@ -160,6 +159,7 @@ func german() map[kit.TextID]string {
 		textExplainGo:        "Fragt nach einem Pfad, auch auf einem anderen Host, und öffnet ihn.",
 		textExplainSplit:     "Zeigt zwei Ordner nebeneinander oder wieder einen.",
 		textExplainInfo:      "Blendet Einzelheiten und Vorschau des markierten Eintrags ein oder aus.",
+		textExplainEdit:      "Öffnet die markierte Datei im Editor.",
 		textExplainView:      "Zeigt die markierte Datei, ohne sie zu ändern, auch eine, die wächst oder sehr groß ist.",
 		textExplainRange:     "Beginnt einen Bereich beim markierten Eintrag und beendet ihn beim nächsten.",
 		textExplainUnselect:  "Hebt die Auswahl in allen Ordnern auf.",

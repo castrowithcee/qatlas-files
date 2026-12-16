@@ -68,13 +68,13 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 		}
 		again := kit.Action{ID: actAgain, Level: kit.LevelCtrl, DefaultKeys: []string{"ctrl+r"}, Help: textAgain, Explain: textExplainAgain, Pages: []string{string(Kind)}}
 		return tui.Area{
-			Kinds: []tui.KindSpec{{Kind: Kind, Name: textOutput, Icon: "›", Open: a.open}},
+			Kinds: []tui.KindSpec{{Kind: Kind, Icon: "›", Open: a.open}},
 			Actions: []tui.Action{
 				{Action: letter(ActShell, "$", textShell, textExplainShell), Command: "shell", Aliases: []string{"terminal"}, Does: kit.CommandGo,
-					Priority: 7, Ready: needsFolder, Run: a.startShell},
+					Priority: 9, Ready: needsFolder, Run: a.startShell},
 				{Action: letter(actRun, "!", textRun, textExplainRun), Command: "run command", Does: kit.CommandDo,
-					Priority: 7, Ready: needsFolder, Run: a.ask},
-				{Action: again, Command: "run again", Does: kit.CommandDo, Button: 5, Ready: needsEnd,
+					Priority: 9, Ready: needsFolder, Run: a.ask},
+				{Action: again, Command: "run again", Does: kit.CommandDo, Priority: 1, Ready: needsEnd,
 					Run: func(t tui.Tab) tea.Cmd { return t.(*output).start() }},
 			},
 			Keys:  outputKeys(),

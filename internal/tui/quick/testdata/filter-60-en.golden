@@ -1,12 +1,12 @@
-qfiles                     this device: folder  quick access
+Qatlas Files                                                
   ╔═ quick access ═══════════════════════════════════════╗  
 ──║ w_                                                   ║──
-  ║       NAME        PLACE                       TAGS   ║ ]
+  ║       NAME        PLACE                       TAGS   ║  
   ║       ─────────────────────────────────────────────  ║  
   ║   ▾ Favorites                                        ║  
   ║ >     nginx.conf  web1:/etc/nginx/nginx.conf  proxy  ║  
-  ║       gone        web1:~/gone                        ║  
-> ║   ▾ Projects                                         ║  
+> ║       gone        web1:~/gone                        ║  
+  ║   ▾ Projects                                         ║  
   ║       Shop        web1:/srv/www                      ║  
   ║   ▾ Visited                                          ║  
   ║       etc         web1:/etc                          ║  
@@ -21,4 +21,4 @@ qfiles                     this device: folder  quick access
   ║ enter choose  esc back                  ↑ up  ↓ down ║  
   ╚══════════════════════════════════════════════════════╝  
   rwxr-xr-x user:user                                       
-enter choose  : commands  ? help  q quit  m menu            
+n new  r rename  c copy  d delete  m menu  k actions  ?  q  

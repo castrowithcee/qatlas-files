@@ -1,7 +1,6 @@
-qfiles                                                        ● Aufträge: 1, 50%
+Qatlas Files                                                  ● Aufträge: 1, 50%
    Dateien  [Aufträge]                                                          
 ────────────────────────────────────────────────────────────────────────────────
-                                      [ : Befehle ] [ E Leeren ] [ x Abbrechen ]
   AUFTRAG                   STAND           FERTIG  TEMPO                       
   ───────────────────────────────────────────────────────                       
 > move logs to /mnt/backup  läuft              50%                              
@@ -21,4 +20,5 @@ qfiles                                                        ● Aufträge: 1, 
                                                                                 
                                                                                 
                                                                                 
-enter Auswählen  / Suchen  esc Zurück  k Aktionen  ? Hilfe  q Beenden  m Menü   
+                                                                                
+x Abbrechen  E Leeren  enter Auswählen  m Menü  k Aktionen  ? Hilfe  q Beenden  

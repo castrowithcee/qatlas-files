@@ -8,12 +8,18 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
+
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
 
 // openTab is a tab with its ID in the tab line.
 type openTab struct {
 	id  kit.DocTabID
 	tab Tab
+	// branch is what git says about asked. stale says that it may have changed since.
+	branch Branch
+	asked  fsys.Location
+	stale  bool
 }
 
 // Active is what the person looks at: the page of an area or the active tab, nil while none is open.

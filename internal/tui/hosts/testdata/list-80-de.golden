@@ -1,7 +1,6 @@
-qfiles                                                                          
+Qatlas Files                                                                    
    Dateien  [Hosts]                                                             
 ────────────────────────────────────────────────────────────────────────────────
-                                                [ : Befehle ] [ n Anderer Host ]
   HOST     VERBINDUNG                                                           
   ───────────────────                                                           
 > web1     getrennt                                                             
@@ -20,5 +19,6 @@ qfiles
                                                                                 
                                                                                 
                                                                                 
+                                                                                
 deploy@web1-internal:22 über bastion                                            
-enter Auswählen  / Suchen  esc Zurück  k Aktionen  ? Hilfe  q Beenden  m Menü   
+enter Auswählen  / Suchen  m Menü  k Aktionen  ? Hilfe  q Beenden               

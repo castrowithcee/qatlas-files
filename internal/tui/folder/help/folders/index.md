@@ -22,7 +22,7 @@ screens: [folder]
 
 # Projects and Git
 
-- In a Git repository the header names the branch, and a sign before a name shows its state: `M` changed, `+` new, `!` in conflict, `i` ignored. A folder shows the strongest state of what lies in it.
+- In a Git repository the branch stands beside the path, where a click opens the project, and a sign before a name shows its state: `M` changed, `+` new, `!` in conflict, `i` ignored. A folder shows the strongest state of what lies in it.
 - {reload} asks Git again. qfiles uses the `git` of the host, writes nothing and runs no code from the repository, so files that a text filter such as Git LFS converts may show as changed.
 - {folder.pin} pins the project of the folder under a name and lists the repositories in it. In a pinned project it removes the pin and leaves the files alone. `rename project` under {command} changes the name.
 - qfiles offers once to pin a project it finds. The settings switch that off.

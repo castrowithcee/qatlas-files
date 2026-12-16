@@ -218,10 +218,14 @@ func (p *page) Input() kit.InputFocus {
 }
 
 func (p *page) Hints() []kit.Hint {
-	if !p.listed() {
-		return nil
+	var out []kit.Hint
+	if p.door.needsVault() == "" {
+		out = append(out, kit.Hint{Action: kit.ActionLock, Label: textLock, Priority: 1})
 	}
-	return p.list.Hints()
+	if p.listed() {
+		out = append(out, p.list.Hints()...)
+	}
+	return out
 }
 
 func (p *page) Close() { p.door.page = nil }

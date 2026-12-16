@@ -1,7 +1,6 @@
-qfiles                                                      
+Qatlas Files                                                
    Files  [Trash]  Jobs                                     
 ────────────────────────────────────────────────────────────
-         [ R reload ] [ E empty ] [ d delete ] [ b restore ]
   Trash: this device                                        
       NAME       FROM     DELETED              SIZE         
       ─────────────────────────────────────────────         
@@ -17,8 +16,9 @@ qfiles
                                                             
                                                             
                                                             
+                                                            
   From        /srv/logs                                     
   Lies in     /home/user/.local/share/Trash                 
   Rights      rwx------  user:user                          
   Deleted     2026-06-02 11:30:00                           
-space toggle  / search  : commands  ? help  q quit  m menu  
+b restore  d delete  m menu  k actions  ? help  q quit      

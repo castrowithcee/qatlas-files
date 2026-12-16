@@ -50,7 +50,7 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 	}
 	return func(s *tui.Shell) tui.Area {
 		return tui.Area{
-			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: "≡", Single: true, Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
+			Kinds: []tui.KindSpec{{Kind: Kind, Icon: "≡", Single: true, Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
 				tab := newTab(s, o, t)
 				return tab, tab.open()
 			}}},
@@ -74,9 +74,9 @@ func actions() []tui.Action {
 		}
 		return shown(t)
 	}
-	add := func(a kit.Action, command string, button, priority int, ready func(tui.Tab) kit.TextID, run func(*Tab) tea.Cmd) tui.Action {
+	add := func(a kit.Action, command string, priority int, ready func(tui.Tab) kit.TextID, run func(*Tab) tea.Cmd) tui.Action {
 		a.Pages = []string{string(Kind)}
-		return tui.Action{Action: a, Command: command, Does: kit.CommandDo, Button: button, Priority: priority, Ready: ready,
+		return tui.Action{Action: a, Command: command, Does: kit.CommandDo, Priority: priority, Ready: ready,
 			Run: func(t tui.Tab) tea.Cmd { return run(t.(*Tab)) }}
 	}
 	letter := func(id kit.ActionID, key string, help, explain kit.TextID) kit.Action {
@@ -88,14 +88,14 @@ func actions() []tui.Action {
 	info := tui.Standard(kit.ActionInfo)
 	info.Explain = textExplainInfo
 	return []tui.Action{
-		add(letter(actGo, "g", textGo, textExplainGo), "place in file", 8, 4, shown, (*Tab).askPlace),
-		add(letter(actFollow, "L", textFollow, textExplainFollow), "follow", 7, 4, shown, (*Tab).toggleFollow),
-		add(letter(actHex, "H", textHex, textExplainHex), "hex", 6, 5, shown, change(func(p *pager) *bool { return &p.hex })),
-		add(letter(actWrap, "w", kit.TextLogWrap, textExplainWrap), "wrap lines", 5, 6, shown, change(func(p *pager) *bool { return &p.wrap })),
-		add(info, "info", 4, 6, nil, (*Tab).toggleInfo),
-		add(tui.Standard(kit.ActionReload), "reload file", 3, 7, nil, (*Tab).reload),
-		add(letter(actNumbers, "#", kit.TextViewNumbers, textExplainNumbers), "line numbers", 0, 7, shown, change(func(p *pager) *bool { return &p.numbers })),
-		add(letter(actNext, "]", kit.TextLogNextMatch, textExplainNext), "next match", 0, 3, searched, func(t *Tab) tea.Cmd { return t.search(false) }),
-		add(letter(actPrev, "[", kit.TextLogPrevMatch, textExplainPrev), "previous match", 0, 3, searched, func(t *Tab) tea.Cmd { return t.search(true) }),
+		add(letter(actGo, "g", textGo, textExplainGo), "place in file", 3, shown, (*Tab).askPlace),
+		add(letter(actFollow, "L", textFollow, textExplainFollow), "follow", 2, shown, (*Tab).toggleFollow),
+		add(letter(actHex, "H", textHex, textExplainHex), "hex", 5, shown, change(func(p *pager) *bool { return &p.hex })),
+		add(letter(actWrap, "w", kit.TextLogWrap, textExplainWrap), "wrap lines", 4, shown, change(func(p *pager) *bool { return &p.wrap })),
+		add(info, "info", 4, nil, (*Tab).toggleInfo),
+		add(tui.Standard(kit.ActionReload), "reload file", 7, nil, (*Tab).reload),
+		add(letter(actNumbers, "#", kit.TextViewNumbers, textExplainNumbers), "line numbers", 6, shown, change(func(p *pager) *bool { return &p.numbers })),
+		add(letter(actNext, "]", kit.TextLogNextMatch, textExplainNext), "next match", 2, searched, func(t *Tab) tea.Cmd { return t.search(false) }),
+		add(letter(actPrev, "[", kit.TextLogPrevMatch, textExplainPrev), "previous match", 2, searched, func(t *Tab) tea.Cmd { return t.search(true) }),
 	}
 }

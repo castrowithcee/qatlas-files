@@ -9,7 +9,6 @@ import (
 	"sync/atomic"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/charmbracelet/x/ansi"
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
@@ -84,7 +83,20 @@ func newTab(a *area, at tui.Target) *Tab {
 
 // Info implements tui.Tab.
 func (t *Tab) Info() tui.Info {
-	return tui.Info{Target: t.at, Title: path.Base(t.at.Path), Changed: t.text != nil && t.text.Modified()}
+	info := tui.Info{Target: t.at, Title: path.Base(t.at.Path), Place: t.at.Path}
+	if t.text != nil {
+		info.Changed, info.Note = t.text.Modified(), tui.EditorNote(t.shell.Text(), t.text)
+	}
+	switch {
+	case t.text == nil:
+	case t.work == textOpening:
+		info.Note = t.say(textOpening, t.shell.HostName(t.at.Host))
+	case t.work != "":
+		info.Note = t.say(t.work) + "  " + info.Note
+	case !t.doc.Exists:
+		info.Note = t.say(textNewFile) + "  " + info.Note
+	}
+	return info
 }
 
 // Close implements tui.Tab.
@@ -106,7 +118,7 @@ func (t *Tab) Hints() []kit.Hint {
 	if t.text == nil {
 		return nil
 	}
-	return slices.DeleteFunc(t.text.Hints(), func(h kit.Hint) bool { return h.Action == kit.ActionSave })
+	return slices.DeleteFunc(tui.EditorHints(t.text), func(h kit.Hint) bool { return h.Action == kit.ActionSave })
 }
 
 // Awaits implements tui.Awaiter.
@@ -380,21 +392,7 @@ func oneLine(text string) string { return strings.Join(strings.Fields(text), " "
 // Draw implements tui.Tab.
 func (t *Tab) Draw(r tui.Room) (string, []kit.Target) {
 	room := max(r.Width-2, 1)
-	state := ""
-	switch {
-	case t.text == nil:
-	case t.work == textOpening:
-		state = t.say(textOpening, t.shell.HostName(t.at.Host))
-	case t.work != "":
-		state = t.say(t.work)
-	case !t.doc.Exists:
-		state = t.say(textNewFile)
-	}
-	if state != "" {
-		state = "  " + r.Styles.Render(kit.StyleWarn, r.Styles.Truncate(kit.Escape(state), room*2/3))
-	}
-	title := r.Styles.Truncate(kit.Escape(t.shell.HostName(t.at.Host)+" "+t.at.Path), room-ansi.StringWidth(state))
-	lines := []string{" " + r.Styles.Render(kit.StyleTitle, title) + state}
+	var lines []string
 	if t.text == nil {
 		say := t.say(textOpening, t.shell.HostName(t.at.Host))
 		if t.err != nil {
@@ -414,6 +412,6 @@ func (t *Tab) Draw(r tui.Room) (string, []kit.Target) {
 			lines = append(lines, " "+r.Styles.Render(kit.StyleFail, line))
 		}
 	}
-	view, targets := t.text.View(r.Styles, r.Width, r.Height-len(lines))
+	view, targets := tui.EditorView(t.text, r.Styles, r.Width, r.Height-len(lines))
 	return strings.Join(append(lines, view), "\n"), kit.OffsetTargets(targets, 0, len(lines))
 }

@@ -12,7 +12,7 @@ Die Zeile oben nennt die Bereiche: Dateien, Hosts, Aufträge, Papierkorb, ungesi
 
 # Tabs
 
-Der Bereich Dateien hat Tabs für Ordner, Dateien, Projekte, Suchen und Ausgaben. Jeder Tab zeigt einen Ort auf einem Host. Die Kopfzeile nennt Art und Host des aktiven Tabs, eine Marke am Tab steht für ungespeicherte Änderungen.
+Der Bereich Dateien hat Tabs für Ordner, Dateien, Projekte, Suchen und Ausgaben. Jeder Tab zeigt einen Ort auf einem Host. Seine erste Zeile nennt Host und Pfad, rechts steht der Branch eines Git-Repositorys. Ein Klick darauf öffnet das Projekt. Eine Marke am Tab steht für ungespeicherte Änderungen.
 
 - {tab.new} öffnet den markierten Eintrag oder den aktuellen Ort noch einmal in einem neuen Tab.
 - {tab.prev} und {tab.next} wechseln den Tab, {tab.move.left} und {tab.move.right} verschieben ihn. {tab.list} zeigt alle.
@@ -24,7 +24,11 @@ Jede Aktion hat eine Taste, eine Stelle zum Klicken und einen Namen.
 
 - {command} sucht alle Aktionen nach Namen und führt eine aus.
 - {keys} zeigt die Aktionen dieser Ansicht mit ihren Tasten. Während du Text eingibst, geht das mit {keys.f4}.
-- Die Fußzeile nennt die Tasten, die gerade wirken. Ein Klick darauf führt sie aus.
+- Die Fußzeile nennt die wichtigsten Aktionen für das Markierte und dann die Tasten, die überall gelten. Ein Klick darauf führt sie aus. Alles Weitere steht unter {keys}.
+
+# Zustände
+
+Oben steht neben dem Namen nur, worauf du reagieren solltest: offene sudo-Rechte, eine Anmeldung als root, laufende oder fehlgeschlagene Aufträge, eine getrennte Verbindung, eine wartende Frage oder ein neueres Release. Ein Klick führt zur passenden Seite oder Aktion.
 
 # Ansicht
 

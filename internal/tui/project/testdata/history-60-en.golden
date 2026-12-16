@@ -1,8 +1,8 @@
-qfiles                                  this device: history
+Qatlas Files                                                
   [Files]  Unsaved                                          
 ────────────────────────────────────────────────────────────
-                   [ : commands ] [ t new tab ] [ R reload ]
    ◆ shop ×  [↺ shop ×]  ▾                                  
+(place)
   COMMIT    MESSAGE                 AUTHOR  TIME            
   ──────────────────────────────────────────────────────────
 > bab5a4db  (HEAD -> main) raise …  Test    2026-01-02 03:04
@@ -21,4 +21,4 @@ qfiles                                  this device: history
                                                             
                                                             
                                                             
-enter choose  / search  esc back  ? help  q quit  m menu    
+enter choose  / search  m menu  k actions  ? help  q quit   

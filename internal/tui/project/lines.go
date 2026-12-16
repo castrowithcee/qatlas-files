@@ -141,7 +141,7 @@ func (c *compare) settle(msg moved) tea.Cmd {
 func (a *area) lineActions() []tui.Action {
 	act := letter(actStage, "s", textStage, textExplainStageLines)
 	act.Pages = []string{string(KindDiff)}
-	return []tui.Action{{Action: act, Command: "stage", Aliases: []string{"unstage"}, Does: kit.CommandDo, Button: 9, Priority: 1,
+	return []tui.Action{{Action: act, Command: "stage", Aliases: []string{"unstage"}, Does: kit.CommandDo, Priority: 1,
 		Label: func(t tui.Tab) kit.TextID { return stageLabel(t.(*diffTab).shown.staged) },
 		Ready: func(t tui.Tab) kit.TextID { return t.(*diffTab).canMove() },
 		Run: func(t tui.Tab) tea.Cmd {

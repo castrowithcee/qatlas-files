@@ -41,8 +41,13 @@ type Info struct {
 	Title  string
 	// Changed marks unsaved changes. Such a tab never closes without a question.
 	Changed bool
-	// Marks stand in the header beside the host while the tab is active.
-	Marks []kit.StatusMark
+	// Place, where not empty, is the path the frame names in a line over the tab, with the host before it and the branch
+	// of its repository at the right. A tab that names its place itself leaves it empty.
+	Place string
+	// Note stands in that line before the branch, such as the line of a cursor. It is plain text.
+	Note string
+	// Branch, where not nil, is known to the tab, so the frame does not ask for it.
+	Branch *Branch
 }
 
 // Room is the part of the screen a tab draws in.
@@ -71,8 +76,9 @@ type Tab interface {
 
 // Hosts knows the connections to remote hosts.
 type Hosts interface {
-	// Mark stands in the header and says how the connection to host stands.
-	Mark(host string) kit.StatusMark
+	// Mark stands in the header while there is no connection to host. It is never there for this device.
+	Mark(host string) (kit.StatusMark, bool)
+	Connected(host string) bool
 	// Explain says in plain text, in several lines, why a connection failed or ended and what helps. It is "" for any
 	// other error.
 	Explain(err error) string
@@ -151,6 +157,9 @@ func (c FoldersChanged) Has(at fsys.Location) bool {
 
 // On reports whether one of the folders is on host.
 func (c FoldersChanged) On(host string) bool {
+	if c.Below != nil && c.Below.Host == host {
+		return true
+	}
 	for at := range c.Places {
 		if at.Host == host {
 			return true
@@ -165,7 +174,7 @@ type Resized struct{}
 // KindSpec is a kind of tab an area brings.
 type KindSpec struct {
 	Kind Kind
-	// Name stands in the header while such a tab is active.
+	// Name is the title of a kind with a page in the navigation.
 	Name kit.TextID
 	// Icon is one glyph that passes kit.CheckIcon, for the tab line.
 	Icon string

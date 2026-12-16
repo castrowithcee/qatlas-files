@@ -74,15 +74,15 @@ func transferActions() []tui.Action {
 			Run: func(t tui.Tab) tea.Cmd { return run(t.(*Tab)) },
 		}
 	}
-	take := add(kit.ActionCopy, kit.LevelLetter, "c", "copy", kit.TextKeyCopy, textExplainCopy, 5, chosen, func(t *Tab) tea.Cmd { return t.hold(false) })
+	take := add(kit.ActionCopy, kit.LevelLetter, "c", "copy", kit.TextKeyCopy, textExplainCopy, 1, chosen, func(t *Tab) tea.Cmd { return t.hold(false) })
 	take.Action = tui.Standard(kit.ActionCopy, Kind)
 	take.Explain = textExplainCopy
 	return []tui.Action{
-		add(actCopyOver, kit.LevelLetter, ">", "copy over", textCopyOver, textExplainCopyOver, 2, over, func(t *Tab) tea.Cmd { return t.over(false) }),
-		add(actMoveOver, kit.LevelGlobal, "f6", "move over", textMoveOver, textExplainMoveOver, 2, over, func(t *Tab) tea.Cmd { return t.over(true) }),
+		add(actCopyOver, kit.LevelLetter, ">", "copy over", textCopyOver, textExplainCopyOver, 3, over, func(t *Tab) tea.Cmd { return t.over(false) }),
+		add(actMoveOver, kit.LevelGlobal, "f6", "move over", textMoveOver, textExplainMoveOver, 4, over, func(t *Tab) tea.Cmd { return t.over(true) }),
 		take,
-		add(actCut, kit.LevelLetter, "x", "cut", textCut, textExplainCut, 5, chosen, func(t *Tab) tea.Cmd { return t.hold(true) }),
-		add(actPaste, kit.LevelLetter, "v", "paste", textPaste, textExplainPaste, 1, waiting, (*Tab).pasteHeld),
+		add(actCut, kit.LevelLetter, "x", "cut", textCut, textExplainCut, 4, chosen, func(t *Tab) tea.Cmd { return t.hold(true) }),
+		add(actPaste, kit.LevelLetter, "v", "paste", textPaste, textExplainPaste, 3, waiting, (*Tab).pasteHeld),
 	}
 }
 

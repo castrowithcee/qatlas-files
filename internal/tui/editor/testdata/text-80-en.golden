@@ -1,9 +1,8 @@
-qfiles                                                       this device: editor
+Qatlas Files                                                                    
   [Files]  Unsaved                                                              
 ────────────────────────────────────────────────────────────────────────────────
-                                                                  [ F6 save as ]
   [✎ app.yaml ×]  ▾                                                             
- this device /srv/app.yaml                                                      
+ this device /srv/app.yaml                                      line 1, column 1
 1 |# Where the service listens.                                                 
 2 listen:                                                                       
 3   host: 127.0.0.1                                                             
@@ -16,5 +15,6 @@ qfiles                                                       this device: editor
                                                                                 
                                                                                 
                                                                                 
-[ F2 save ]  [ alt+z undo ]  [ alt+s search ]  [ +6 › ]         line 1, column 1
-alt+s search  alt+z undo  alt+c copy  ctrl+x cut  F2 save  F4 actions           
+                                                                                
+                                                                                
+F2 save  F6 save as  alt+s search  alt+z undo  F4 actions  F9 help  ctrl+c quit 

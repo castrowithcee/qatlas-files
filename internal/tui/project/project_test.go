@@ -84,7 +84,9 @@ func shop(t *testing.T) string {
 
 func start(t *testing.T, root string, width, height int, kind tui.Kind) *tuitest.Screen {
 	t.Helper()
-	return tuitest.New(t, tuitest.Plain, width, height, options(t, root, kind))
+	s := tuitest.New(t, tuitest.Plain, width, height, options(t, root, kind))
+	s.HidePlace = true
+	return s
 }
 
 func options(t *testing.T, root string, kind tui.Kind) tui.Options {
@@ -160,6 +162,18 @@ func TestOpensFromAFolder(t *testing.T) {
 	s.Has("tool  main  no commit yet")
 	s.Lacks("todo.txt")
 	s = start(t, root, 120, 24, folder.Kind)
+	s.Click("git: main")
+	s.Has("shop  main", "todo.txt", "tool  main")
+
+	// A file leads there as well, and so does the second of two folders.
+	s = start(t, filepath.Join(root, "main.go"), 120, 24, viewer.Kind)
+	s.Click("git: main")
+	s.Has("shop  main", "todo.txt", "tool  main")
+	s = start(t, root, 160, 24, folder.Kind)
+	s.Press("D")
+	if n := strings.Count(s.Text(), "git: main"); n != 2 {
+		t.Errorf("%d branches show beside two folders:\n%s", n, s.Text())
+	}
 	s.Click("git: main")
 	s.Has("shop  main", "todo.txt", "tool  main")
 }

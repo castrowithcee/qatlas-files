@@ -63,11 +63,11 @@ func Area(q *jobs.Queue) func(*tui.Shell) tui.Area {
 }
 
 func (b *board) actions() []tui.Action {
-	on := func(id kit.ActionID, key, command string, help, explain kit.TextID, button int, ready func(jobs.Status) bool, refuse kit.TextID,
+	on := func(id kit.ActionID, key, command string, help, explain kit.TextID, priority int, ready func(jobs.Status) bool, refuse kit.TextID,
 		run func(jobs.ID)) tui.Action {
 		return tui.Action{
 			Action:  kit.Action{ID: id, Level: kit.LevelLetter, DefaultKeys: []string{key}, Help: help, Explain: explain, Pages: []string{string(Kind)}},
-			Command: command, Does: kit.CommandDo, Button: button, Priority: 3,
+			Command: command, Does: kit.CommandDo, Priority: priority,
 			Ready: func(t tui.Tab) kit.TextID {
 				if j, ok := t.(*page).marked(); !ok || !ready(j) {
 					return refuse
@@ -81,7 +81,7 @@ func (b *board) actions() []tui.Action {
 			},
 		}
 	}
-	clearing := on(actClear, "E", "empty jobs", textClear, textExplainClear, 7, nil, "", func(jobs.ID) { b.queue.Clear() })
+	clearing := on(actClear, "E", "empty jobs", textClear, textExplainClear, 2, nil, "", func(jobs.ID) { b.queue.Clear() })
 	clearing.Ready = func(tui.Tab) kit.TextID {
 		for _, j := range b.queue.List() {
 			if !j.Active() {
@@ -91,8 +91,8 @@ func (b *board) actions() []tui.Action {
 		return textNoEnded
 	}
 	return []tui.Action{
-		on(actStop, "x", "cancel job", textStop, textExplainStop, 9, jobs.Status.Active, textNoActive, b.queue.Stop),
-		on(actRetry, "s", "start job", textRetry, textExplainRetry, 8, jobs.Status.CanRetry, textNoFailed, b.queue.Retry),
+		on(actStop, "x", "cancel job", textStop, textExplainStop, 1, jobs.Status.Active, textNoActive, b.queue.Stop),
+		on(actRetry, "s", "start job", textRetry, textExplainRetry, 1, jobs.Status.CanRetry, textNoFailed, b.queue.Retry),
 		clearing,
 	}
 }

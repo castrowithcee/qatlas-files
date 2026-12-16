@@ -74,15 +74,16 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 		a := &area{Options: o, shell: s, commits: map[*Tab]string{}, exchanges: map[fsys.Location]running{}}
 		return tui.Area{
 			Kinds: []tui.KindSpec{
-				{Kind: Kind, Name: textName, Icon: "◆", Single: true, Open: a.open},
-				{Kind: KindDiff, Name: textDiff, Icon: "±", Open: a.openDiff},
-				{Kind: KindHistory, Name: textHistory, Icon: "↺", Single: true, Open: a.openHistory},
+				{Kind: Kind, Icon: "◆", Single: true, Open: a.open},
+				{Kind: KindDiff, Icon: "±", Open: a.openDiff},
+				{Kind: KindHistory, Icon: "↺", Single: true, Open: a.openHistory},
 			},
 			Actions: a.actions(),
 			Keys:    editorKeys(),
 			Texts:   texts(),
 			Help:    tui.HelpPages(helpFiles),
 			Work:    a.work,
+			Repos:   a,
 		}
 	}
 }
@@ -98,9 +99,9 @@ func (a *area) work() []string {
 }
 
 // onProject is an action for the changes of a project.
-func onProject(act kit.Action, command string, button, priority int, ready func(*Tab) kit.TextID, run func(*Tab) tea.Cmd) tui.Action {
+func onProject(act kit.Action, command string, priority int, ready func(*Tab) kit.TextID, run func(*Tab) tea.Cmd) tui.Action {
 	act.Pages = []string{string(Kind)}
-	return tui.Action{Action: act, Command: command, Does: kit.CommandDo, Button: button, Priority: priority,
+	return tui.Action{Action: act, Command: command, Does: kit.CommandDo, Priority: priority,
 		Ready: func(t tui.Tab) kit.TextID { return ready(t.(*Tab)) }, Run: func(t tui.Tab) tea.Cmd { return run(t.(*Tab)) }}
 }
 
@@ -119,22 +120,22 @@ func standard(id kit.ActionID, help, explain kit.TextID) kit.Action {
 
 func (a *area) actions() []tui.Action {
 	on := onProject
-	stage := on(letter(actStage, "s", textStage, textExplainStage), "stage", 9, 1, canStage, (*Tab).stage)
+	stage := on(letter(actStage, "s", textStage, textExplainStage), "stage", 1, canStage, (*Tab).stage)
 	stage.Aliases = []string{"unstage"}
 	stage.Label = func(t tui.Tab) kit.TextID { return stageLabel(t.(*Tab).takesBack()) }
-	reload := on(standard(kit.ActionReload, "", textExplainReload), "reload changes", 4, 7, func(*Tab) kit.TextID { return "" }, (*Tab).Reload)
+	reload := on(standard(kit.ActionReload, "", textExplainReload), "reload changes", 7, func(*Tab) kit.TextID { return "" }, (*Tab).Reload)
 	again := reload
 	again.Pages, again.Ready = []string{string(KindDiff)}, nil
 	again.Run = func(t tui.Tab) tea.Cmd { return t.(*diffTab).load() }
 	return slices.Concat(a.lineActions(), a.exchangeActions(), a.historyActions(), []tui.Action{
 		{Action: letter(ActOpen, "G", textOpen, textExplainOpen), Command: "project changes", Aliases: []string{"git status", "git"}, Does: kit.CommandGo,
-			Priority: 3, Ready: needsFolder, Run: a.openAround},
+			Priority: 8, Ready: needsFolder, Run: a.openAround},
 		stage,
-		on(letter(actCommit, "K", textCommit, textExplainCommit), "commit", 7, 1, canCommit, func(t *Tab) tea.Cmd { return t.begin(false) }),
-		on(letter(actAmend, "A", textAmend, textExplainAmend), "amend last commit", 0, 4, canAmend, func(t *Tab) tea.Cmd { return t.begin(true) }),
-		on(standard(kit.ActionDelete, textDiscard, textExplainDiscard), "discard changes", 0, 4, canDiscard, (*Tab).discard),
-		on(standard(kit.ActionSave, textCommitYes, textExplainCommitYes), "commit now", 9, 1, canSave, (*Tab).commit),
-		on(standard(kit.ActionEdit, textEdit, textExplainEdit), "open changed file", 6, 2, canEdit, (*Tab).edit),
+		on(letter(actCommit, "K", textCommit, textExplainCommit), "commit", 1, canCommit, func(t *Tab) tea.Cmd { return t.begin(false) }),
+		on(letter(actAmend, "A", textAmend, textExplainAmend), "amend last commit", 6, canAmend, func(t *Tab) tea.Cmd { return t.begin(true) }),
+		on(standard(kit.ActionDelete, textDiscard, textExplainDiscard), "discard changes", 4, canDiscard, (*Tab).discard),
+		on(standard(kit.ActionSave, textCommitYes, textExplainCommitYes), "commit now", 1, canSave, (*Tab).commit),
+		on(standard(kit.ActionEdit, textEdit, textExplainEdit), "open changed file", 4, canEdit, (*Tab).edit),
 		reload, again,
 	})
 }
@@ -148,7 +149,26 @@ func needsFolder(t tui.Tab) kit.TextID {
 	return textNoFolder
 }
 
-// openAround opens the pinned project around the folder of t, or else the one that is found there.
+// Branch implements tui.Repos.
+func (a *area) Branch(ctx context.Context, at fsys.Location) tui.Branch {
+	ctx, stop := context.WithTimeout(ctx, readTime)
+	defer stop()
+	files, err := a.Connect(ctx, at.Host)
+	if err != nil {
+		return tui.Branch{}
+	}
+	found, ok := projects.Find(ctx, files, at.Path)
+	if !ok || !found.Git {
+		return tui.Branch{}
+	}
+	name, err := git.Head(ctx, files, found.Root)
+	return tui.Branch{Name: name, Failed: err != nil}
+}
+
+// Open implements tui.Repos.
+func (a *area) Open(at fsys.Location) tea.Cmd { return a.openAt(at, "") }
+
+// openAround opens the project around the folder of t.
 func (a *area) openAround(t tui.Tab) tea.Cmd {
 	at, _ := t.(tui.Worker).Workplace()
 	home := ""
@@ -157,7 +177,12 @@ func (a *area) openAround(t tui.Tab) tea.Cmd {
 			home = mark.Home
 		}
 	}
-	if _, pinned, ok := a.Projects.Around(store.Place{Host: at.Host, Home: home, Path: at.Dir}); ok {
+	return a.openAt(fsys.Location{Host: at.Host, Path: at.Dir}, home)
+}
+
+// openAt opens the pinned project around at, or else the one that is found there. home may be empty.
+func (a *area) openAt(at fsys.Location, home string) tea.Cmd {
+	if _, pinned, ok := a.Projects.Around(store.Place{Host: at.Host, Home: home, Path: at.Path}); ok {
 		return a.shell.Open(tui.Target{Kind: Kind, Host: at.Host, Path: pinned.Path}, tui.InNewTab)
 	}
 	var found projects.Found
@@ -168,7 +193,7 @@ func (a *area) openAround(t tui.Tab) tea.Cmd {
 		defer stop()
 		var files fsys.FS
 		if files, err = a.Connect(ctx, at.Host); err == nil {
-			found, ok = projects.Find(ctx, files, at.Dir)
+			found, ok = projects.Find(ctx, files, at.Path)
 		}
 	}, func() tea.Cmd {
 		if err != nil || !ok {

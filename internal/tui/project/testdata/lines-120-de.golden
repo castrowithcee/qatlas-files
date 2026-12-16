@@ -1,8 +1,8 @@
-qfiles                                                                                           dieses Gerät: Vergleich
+Qatlas Files                                                                                                            
   [Dateien]  Ungesichert                                                                                                
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-                                                           [ : Befehle ] [ t Neuer Tab ] [ R Neu laden ] [ s Vormerken ]
    ◆ shop ×  [± notes.md ×]  ▾                                                                                          
+(place)
  Nicht vorgemerkt: notes.md                                                                                             
                                                                                                                         
  @@ -1,5 +1,6 @@                                                                                                        
@@ -27,4 +27,4 @@ qfiles                                                                          
                                                                                                                         
                                                                                                                         
                                                                                                                         
-space Zeile auswählen  k Aktionen  ? Hilfe  q Beenden  m Menü  ctrl+] Tab schließen  F3 alle Tabs  ctrl+pgup voriger Tab
+space Zeile auswählen  s Vormerken  R Neu laden  t Neuer Tab  m Menü  k Aktionen  : Befehle  ? Hilfe  q Beenden         

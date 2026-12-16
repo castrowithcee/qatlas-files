@@ -1,7 +1,6 @@
-qfiles                                                                                              
+Qatlas Files                                                                                        
    Files  [Unsaved]                                                                                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-                                            [ : commands ] [ d discard ] [ v compare ] [ b restore ]
                                                                                                     
  These changes were not saved when qfiles ended. They stay until you restore or discard them.       
                                                                                                     
@@ -27,4 +26,5 @@ qfiles
                                                                                                     
                                                                                                     
                                                                                                     
-enter choose  / search  esc back  k actions  ? help  q quit  m menu                     ↑ up  ↓ down
+                                                                                                    
+b restore  v compare  enter choose  d discard  / search  esc back  m menu  k actions  ? help  q quit

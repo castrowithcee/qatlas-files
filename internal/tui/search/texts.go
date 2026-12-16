@@ -10,7 +10,6 @@ import (
 )
 
 const (
-	textName  kit.TextID = "search.name"
 	textTitle kit.TextID = "search.title"
 	textQuery kit.TextID = "search.query"
 
@@ -57,7 +56,6 @@ func texts() i18n.Catalogs[kit.TextID] {
 
 func english() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textName:  "search",
 		textTitle: "find in %s",
 		textQuery: "Find:",
 
@@ -94,7 +92,6 @@ func english() map[kit.TextID]string {
 
 func german() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textName:  "Suche",
 		textTitle: "Suche in %s",
 		textQuery: "Suche:",
 

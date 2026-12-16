@@ -1,9 +1,10 @@
-qfiles                                                       this device: output
+Qatlas Files                                                                    
   [Files]                                                                       
 ────────────────────────────────────────────────────────────────────────────────
-                               [ : commands ] [ t new tab ] [ ctrl+r run again ]
    ▤ srv ×  [› seq ×]  ▾                                                        
+ this device /srv                                   following  lines 15-30 of 30
   $ seq 30                                                                      
+  line 14                                                                       
   line 15                                                                       
   line 16                                                                       
   line 17                                                                       
@@ -19,6 +20,5 @@ qfiles                                                       this device: output
   line 27                                                                       
   line 28                                                                       
   line 29                                                                       
-[ L following ]  [ / search ]  [ w wrap lines on ]  [ T off ]  lines 16-30 of 30
   Ended with code 0.                                                            
-/ search  L follow  w wrap lines  k actions  ? help  q quit  m menu             
+L follow  ctrl+r run again  w wrap lines  T timestamps  m menu  k actions  ?  q 

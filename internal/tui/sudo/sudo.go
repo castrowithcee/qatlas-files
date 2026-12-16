@@ -44,7 +44,7 @@ func Area(k Keeper) func(*tui.Shell) tui.Area {
 		action := func(id kit.ActionID, key, command string, help, explain kit.TextID, ready func(tui.Tab) kit.TextID, run func(tui.Tab) func()) tui.Action {
 			return tui.Action{
 				Action:  kit.Action{ID: id, Level: kit.LevelLetter, DefaultKeys: []string{key}, Help: help, Explain: explain},
-				Command: command, Does: kit.CommandDo, Priority: 2, Ready: ready,
+				Command: command, Does: kit.CommandDo, Priority: 8, Ready: ready,
 				Run: func(t tui.Tab) tea.Cmd { return s.Background(run(t), func() tea.Cmd { return a.say() }) },
 			}
 		}

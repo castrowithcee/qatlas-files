@@ -1,6 +1,7 @@
 package search
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"io/fs"
@@ -192,7 +193,7 @@ func (t *contentTab) Info() tui.Info {
 	if t.query.Text != "" {
 		title = t.text(textContentTab, t.query.Text)
 	}
-	return tui.Info{Target: tui.Target{Kind: ContentKind, Host: t.at.Host, Path: t.at.Path}, Title: title}
+	return tui.Info{Target: tui.Target{Kind: ContentKind, Host: t.at.Host, Path: t.at.Path}, Title: title, Place: cmp.Or(t.at.Path, "~")}
 }
 
 // target is where the marked row opens, with the part of the file to show.
@@ -236,7 +237,7 @@ func (t *contentTab) Input() kit.InputFocus { return kit.InputNavigation }
 func (t *contentTab) Hints() []kit.Hint {
 	out := []kit.Hint{{Action: kit.ActionSearch, Label: kit.TextKeySearch}}
 	if len(t.list.rows) > 0 {
-		out = append(out, kit.Hint{Action: tui.ActEnter, Label: textOpen})
+		out = append(out, kit.Hint{Action: tui.ActEnter, Label: textOpen, Priority: 1})
 	}
 	if t.searching() {
 		out = append(out, kit.Hint{Action: kit.ActionBack, Label: textStop, Kind: kit.HintAnswer})

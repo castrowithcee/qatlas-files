@@ -1,7 +1,6 @@
-qfiles                                                                          
+Qatlas Files                                                                    
    Dateien  [Einstellungen]                                                     
 ────────────────────────────────────────────────────────────────────────────────
-                                                                   [ : Befehle ]
 Allgemein                                                                       
                      ╔═════════════════════════════════════════════════════════╗
 > sudo offen halten  ║ für einige Minuten                                    ▾ ║
@@ -21,4 +20,5 @@ Allgemein
   Ordner für Klone   │ ~/repos                                                 │
                      ╰─────────────────────────────────────────────────────────╯
   …                                                                             
-esc Zurück  k Aktionen  ? Hilfe  q Beenden  m Menü               enter Auswählen
+                                                                                
+esc Zurück  m Menü  k Aktionen  : Befehle  ? Hilfe  q Beenden  tab Nächstes Feld

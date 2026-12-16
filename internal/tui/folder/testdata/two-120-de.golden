@@ -1,7 +1,6 @@
-qfiles                                                                                                      web1: Ordner
+Qatlas Files                                                                                                            
   [Dateien]  Aufträge   Ungesichert   Einstellungen                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   [ t Neuer Tab ] [ R Neu laden ] [ i Info ] [ D Zwei Ordner ] [ g Pfad öffnen ] [ ] Vorwärts ] [ b Zurück ] [ u Hoch ]
   [▤ srv · web1 ×]  ▾                                                                                                   
   web1 / srv                                               │  dieses Gerät / srv / data                                 
         NAME ▲  GRÖßE  GEÄNDERT          RECHTE            │        NAME ▲             GRÖßE  GEÄNDERT                  
@@ -17,8 +16,9 @@ qfiles                                                                          
                                                            │                                                            
                                                            │                                                            
                                                            │                                                            
+                                                           │                                                            
   0 ausgewählt · Bereich · Auswahl aufheben                │  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name
   Sortiert: Name · ▲ Aufsteigend · [x] Ordner zuerst       │  ▲ Aufsteigend · [x] Ordner zuerst                         
   [ ] Versteckte Einträge · Spalten                        │  [ ] Versteckte Einträge · Spalten                         
   rwxr-xr-x user:user                                      │  Ziel für Kopieren und Verschieben                         
-enter Auswählen  space Umschalten  / Suchen  esc Zurück  : Befehle  k Aktionen  ? Hilfe  q Beenden  m Menü              
+n Neu  r Umbenennen  c Kopieren  d Löschen  > Hinüber kopieren  / Suchen  m Menü  k Aktionen  ? Hilfe  q Beenden        

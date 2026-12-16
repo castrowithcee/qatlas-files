@@ -1,8 +1,8 @@
-qfiles                                                      this device: project
+Qatlas Files                                                                    
   [Files]  Unsaved                                                              
 ────────────────────────────────────────────────────────────────────────────────
-                                                               [ F2 commit now ]
   [◆ shop ● ×]  ▾                                                               
+(place)
  Commit in shop on main                                                         
  staged: 1                                                                      
                                                                                 
@@ -20,5 +20,5 @@ A better name|
                                                                                 
                                                                                 
                                                                                 
-[ alt+z undo ]  [ ctrl+y redo ]  [ +5 › ]          ● modified  line 1, column 14
-esc back  alt+z undo  ctrl+y redo  alt+c copy  ctrl+x cut  F4 actions           
+                                                                                
+esc back  F2 commit now  alt+z undo  F4 actions  F9 help  ctrl+c quit           

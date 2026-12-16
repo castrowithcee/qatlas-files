@@ -1,12 +1,12 @@
-qfiles                                                                           this device: folder
+Qatlas Files                                                                                        
   [Files]  Trash   Jobs                                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [ t new tab ] [ R reload ] [ i info ] [ D dual ] [ g go to path ] [ ] forward ] [ b back ] [ u up ]
   [▤ srv ×]  ▾                                                                                      
   this device / srv                                                                                 
         NAME ▲  SIZE  MODIFIED          RIGHTS     OWNER                                            
         ────────────────────────────────────────────────                                            
-> [ ]   logs/     ╔═ Undo ═══════════════════════════════════════════════════════╗                  
+> [ ]   logs/         2026-05-17 09:30  rwx------  user                                             
+                  ╔═ Undo ═══════════════════════════════════════════════════════╗                  
                   ║ ⚠ Undo the last operation: delete backup.sh?                 ║                  
                   ║                                                              ║                  
                   ║ It goes back to /srv.                                        ║                  
@@ -21,4 +21,4 @@ qfiles                                                                          
   0 selected · range · clear selection · sort: name · ▲ ascending · [x] folders first               
   [ ] hidden entries · columns                                                                      
   rwx------ user:user                                                                               
-enter choose  space toggle  / search  esc back  : commands  k actions  ? help  q quit  m menu       
+n new  r rename  c copy  d delete  / search  N new folder  x cut  m menu  k actions  ? help  q quit 

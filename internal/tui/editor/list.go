@@ -112,16 +112,16 @@ func (a *area) listActions() []tui.Action {
 		}
 		return ""
 	}
-	add := func(act kit.Action, command string, button int, run func(*list, recovery.Change) tea.Cmd) tui.Action {
-		return tui.Action{Action: act, Command: command, Does: kit.CommandDo, Button: button, Priority: 1, Ready: marked,
+	add := func(act kit.Action, command string, priority int, run func(*list, recovery.Change) tea.Cmd) tui.Action {
+		return tui.Action{Action: act, Command: command, Does: kit.CommandDo, Priority: priority, Ready: marked,
 			Run: func(t tui.Tab) tea.Cmd { l := t.(*list); c, _ := l.marked(); return run(l, c) }}
 	}
 	drop := tui.Standard(kit.ActionDelete, UnsavedKind)
 	drop.Help, drop.Explain = kit.TextKeyDiscard, textExplainDrop
 	return []tui.Action{
-		add(kit.Action{ID: actRestore, Level: kit.LevelLetter, DefaultKeys: []string{"b"}, Help: textRestore, Explain: textExplainRestore, Pages: page}, "restore change", 9, (*list).restore),
-		add(kit.Action{ID: actCompare, Level: kit.LevelLetter, DefaultKeys: []string{"v"}, Help: textCompare, Explain: textExplainCompare, Pages: page}, "compare change", 8, (*list).compare),
-		add(drop, "discard change", 7, (*list).drop),
+		add(kit.Action{ID: actRestore, Level: kit.LevelLetter, DefaultKeys: []string{"b"}, Help: textRestore, Explain: textExplainRestore, Pages: page}, "restore change", 1, (*list).restore),
+		add(kit.Action{ID: actCompare, Level: kit.LevelLetter, DefaultKeys: []string{"v"}, Help: textCompare, Explain: textExplainCompare, Pages: page}, "compare change", 2, (*list).compare),
+		add(drop, "discard change", 3, (*list).drop),
 	}
 }
 

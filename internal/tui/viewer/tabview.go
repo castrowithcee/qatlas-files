@@ -12,7 +12,7 @@ import (
 // Draw implements tui.Tab.
 func (t *Tab) Draw(r tui.Room) (string, []kit.Target) {
 	room := max(r.Width-2, 1)
-	lines := []string{" " + r.Styles.Render(kit.StyleTitle, r.Styles.Truncate(kit.Escape(t.shell.HostName(t.at.Host)+" "+t.at.Path), room))}
+	var lines []string
 	if t.found && (t.details || t.page.ex == nil) {
 		for _, line := range fileinfo.Draw(r.Styles, t.shell.Text(), t.info, false, room) {
 			lines = append(lines, " "+line)

@@ -1,7 +1,6 @@
-qfiles                                                  web1: Ordner  ● getrennt
+Qatlas Files                                                          ● getrennt
   [Dateien]  Hosts                                                              
 ────────────────────────────────────────────────────────────────────────────────
-      [ D Zwei Ordner ] [ g Pfad öffnen ] [ ] Vorwärts ] [ b Zurück ] [ u Hoch ]
    ▤ / ×  [▤ ~ · web1 ×]  ▾                                                     
   web1 ~                                                                        
                                                                                 
@@ -21,4 +20,5 @@ qfiles                                                  web1: Ordner  ● getren
                                                                                 
                                                                                 
                                                                                 
-: Befehle  k Aktionen  ? Hilfe  q Beenden  m Menü  t Neuer Tab                  
+                                                                                
+g Pfad öffnen  i Info  u Hoch  m Menü  k Aktionen  : Befehle  ? Hilfe  q Beenden

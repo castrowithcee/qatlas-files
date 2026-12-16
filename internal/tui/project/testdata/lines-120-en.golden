@@ -1,8 +1,8 @@
-qfiles                                                                                           this device: comparison
+Qatlas Files                                                                                                            
   [Files]  Unsaved                                                                                                      
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-                                                                   [ : commands ] [ t new tab ] [ R reload ] [ s stage ]
    ◆ shop ×  [± notes.md ×]  ▾                                                                                          
+(place)
  Not staged: notes.md                                                                                                   
                                                                                                                         
  @@ -1,5 +1,6 @@                                                                                                        
@@ -27,4 +27,4 @@ qfiles                                                                          
                                                                                                                         
                                                                                                                         
                                                                                                                         
-space pick line  k actions  ? help  q quit  m menu  ctrl+] close tab  F3 all tabs  ctrl+pgup previous tab               
+space pick line  s stage  R reload  t new tab  ctrl+] close tab  m menu  k actions  : commands  ? help  q quit      ↑ up

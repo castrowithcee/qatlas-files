@@ -1,7 +1,6 @@
-qfiles                                                                          
+Qatlas Files                                                                    
    Files  [Hosts]                                                               
 ────────────────────────────────────────────────────────────────────────────────
-                                                 [ : commands ] [ n other host ]
   HOST     CONNECTION                                                           
   ──────────────────────                                                        
 > web1     not connected                                                        
@@ -20,5 +19,6 @@ qfiles
                                                                                 
                                                                                 
                                                                                 
+                                                                                
 deploy@web1-internal:22 via bastion                                             
-enter choose  / search  esc back  k actions  ? help  q quit  R reload  m menu   
+enter choose  / search  n other host  m menu  k actions  ? help  q quit         

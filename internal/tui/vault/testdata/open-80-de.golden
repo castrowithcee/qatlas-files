@@ -1,7 +1,6 @@
-qfiles                                                            ● Tresor offen
+Qatlas Files                                                                    
    Dateien  [Tresor]                                                            
 ────────────────────────────────────────────────────────────────────────────────
-   [ d Löschen ] [ g Neuer Wiederherstellungsschlüssel ] [ p Passphrase ändern ]
       NAME                           FÜR  GEÄNDERT                              
       ───────────────────────────────────────────────────────                   
   ▾ ■ SSH-Schlüssel (1)                                                         
@@ -20,5 +19,6 @@ qfiles                                                            ● Tresor off
                                                                                 
                                                                                 
                                                                                 
+                                                                                
 Der Tresor ist offen.                                                           
-enter Auswählen  / Suchen  esc Zurück  : Befehle  ? Hilfe  q Beenden  m Menü    
+ctrl+l Tresor sperren oder öffnen  n Neuer SSH-Schlüssel  m  k Aktionen  ?  q   

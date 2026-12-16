@@ -16,4 +16,4 @@ qfiles verbindet sich mit dem `ssh` dieses Geräts. Konfiguration, Zwischenhosts
 
 # Abgebrochene Verbindungen
 
-Die Kopfzeile zeigt, wie die Verbindung steht. Bricht sie ab, bleiben die Tabs offen, und {reload} verbindet erneut, ebenso die nächste Aktion dort.
+Die Kopfzeile meldet, wenn die Verbindung zum Host eines Tabs getrennt ist, und ein Klick darauf öffnet diesen Bereich. Die Tabs bleiben offen, und {reload} verbindet erneut, ebenso die nächste Aktion dort.

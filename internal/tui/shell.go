@@ -103,6 +103,7 @@ type Shell struct {
 	view          string
 
 	hosts Hosts
+	repos Repos
 	now   func() time.Time
 	// handed waits for the external editor that has the terminal.
 	handed func(tea.Msg) tea.Cmd
@@ -156,7 +157,7 @@ func (s *Shell) register() error {
 			errs = append(errs, s.addKind(k))
 		}
 		table = addKeys(table, area.Keys)
-		s.hosts = cmp.Or(s.hosts, area.Hosts)
+		s.hosts, s.repos = cmp.Or(s.hosts, area.Hosts), cmp.Or(s.repos, area.Repos)
 		if area.Help != nil {
 			s.help = append(s.help, area.Help)
 		}
@@ -328,6 +329,9 @@ func (s *Shell) toTab(msg tea.Msg) tea.Cmd {
 
 // Tell hands msg to every tab and to the page.
 func (s *Shell) Tell(msg tea.Msg) tea.Cmd {
+	if c, ok := msg.(FoldersChanged); ok {
+		s.staleBranches(c.On)
+	}
 	var cmds []tea.Cmd
 	for _, t := range s.open() {
 		cmds = append(cmds, t.Update(msg))

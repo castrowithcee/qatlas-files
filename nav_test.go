@@ -29,7 +29,7 @@ func TestEveryAreaByClickMenuAndCommand(t *testing.T) {
 		for _, a := range append(areasOfNavigation[1:], areasOfNavigation[0]) {
 			switch way {
 			case "click":
-				s.Click(a.name)
+				s.ClickArea(a.name)
 			case "menu":
 				s.Press("m")
 				s.Has("All areas")
@@ -117,7 +117,7 @@ func TestTabsOutliveTheChangeOfTheArea(t *testing.T) {
 		s.Click(a.name)
 		s.Lacks("unsaved words")
 	}
-	s.Click("Files")
+	s.ClickArea("Files")
 	s.Has("unsaved words", "draft ●")
 	s.Click("Jobs")
 	s.Press("q")
@@ -129,10 +129,10 @@ func TestLeavingChangedSettingsAsks(t *testing.T) {
 		"esc":   func(s *tuitest.Screen) { s.Press("esc") },
 		"click": func(s *tuitest.Screen) { s.Click("Jobs") },
 		"open": func(s *tuitest.Screen) {
-			s.Click("quick access")
+			s.Press("o")
 			s.Type("nowhere")
 			s.Press("esc", "esc")
-			s.Click("Files")
+			s.ClickArea("Files")
 		},
 	}
 	for name, way := range ways {

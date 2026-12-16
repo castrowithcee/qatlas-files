@@ -1,16 +1,16 @@
-qfiles                                                                          
+Qatlas Files                                                                    
    Files  [Jobs]                                                                
 ────────────────────────────────────────────────────────────────────────────────
-        ╔═ Left out ═══════════════════════════════════════════════════╗ start ]
-  JOB   ║ copy site to web1:/srv                                       ║        
-  ──────║                                                              ║        
-> copy s║ /home/me/site/part 0: You have no permission for this.       ║        
+  JOB   ╔═ Left out ═══════════════════════════════════════════════════╗        
+  ──────║ copy site to web1:/srv                                       ║        
+> copy s║                                                              ║        
+        ║ /home/me/site/part 0: You have no permission for this.       ║        
         ║ /home/me/site/part 1: Something else changed it meanwhile.   ║        
-        ║ /home/me/site/part 2: Devices, pipes and sockets cannot be   ║        
-  copy s║ copied.                                                      ║        
-  ▖▖▖▖▖▖║ /home/me/site/part 3: It does not exist.                     ║        
-  12 of ║ /home/me/site/part 4: You have no permission for this.       ║        
-        ║ /home/me/site/part 5: You have no permission for this.       ║        
+  copy s║ /home/me/site/part 2: Devices, pipes and sockets cannot be   ║        
+  ▖▖▖▖▖▖║ copied.                                                      ║        
+  12 of ║ /home/me/site/part 3: It does not exist.                     ║        
+        ║ /home/me/site/part 4: You have no permission for this.       ║        
+  /home/║ /home/me/site/part 5: You have no permission for this.       ║        
   /home/║ /home/me/site/part 6: You have no permission for this.       ║        
   /home/║ /home/me/site/part 7: You have no permission for this.       ║        
   /home/║ /home/me/site/part 8: You have no permission for this.       ║        
@@ -18,7 +18,7 @@ qfiles
   /home/║ [ close ]                                                    ║        
   /home/║ esc close                                                    ║        
   /home/╚══════════════════════════════════════════════════════════════╝        
-  /home/me/site/part 7: You have no permission for this.                        
   /home/me/site/part 8: You have no permission for this.                        
                                                                                 
-enter choose  / search  esc back  k actions  ? help  q quit  m menu         ↑ up
+                                                                                
+s start  E empty  enter choose  / search  m menu  k actions  ? help  q quit     

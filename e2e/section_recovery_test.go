@@ -39,7 +39,7 @@ func sectionRecovery(t *testing.T, s *scenario) {
 			term.send("\r")
 			term.waitNext(atStart)
 			term.send("my ")
-			term.waitNext("modified")
+			term.waitNext("●")
 			if signal == syscall.SIGKILL {
 				time.Sleep(testwait.Scaled(keepTime))
 			}
@@ -87,7 +87,7 @@ func sectionRecoveryHosts(t *testing.T, s *scenario) {
 				term.send("\r")
 				term.waitNext(atStart)
 				term.send(typed)
-				term.waitNext("modified")
+				term.waitNext("●")
 				time.Sleep(testwait.Scaled(keepTime))
 				term.endWith(syscall.SIGKILL)
 				for _, mark := range []string{inFile, typed} {

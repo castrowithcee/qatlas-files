@@ -82,15 +82,15 @@ func (s *Shell) programActions() []Action {
 	// A function key also works where letters are typed text.
 	answer := kit.Action{ID: ActAnswer, Level: kit.LevelGlobal, DefaultKeys: []string{"f8"}, Help: textKeyAnswer, Explain: textExplainAnswer}
 	return []Action{
-		{Action: Standard(kit.ActionCommand), Command: "commands", Does: kit.CommandGo, Button: 1, Run: do(s.openCommands)},
+		{Action: Standard(kit.ActionCommand), Command: "commands", Does: kit.CommandGo, Run: do(s.openCommands)},
 		{Action: Standard(kit.ActionActions), Command: "actions", Aliases: []string{"keys"}, Does: kit.CommandGo, Run: do(s.openActions)},
 		{Action: Standard(kit.ActionHelp), Command: "help", Does: kit.CommandGo, Run: do(s.openHelp)},
-		{Action: kit.Action{ID: ActTheme, Help: textKeyTheme, Explain: textExplainTheme}, Command: "theme", Does: kit.CommandDo, Priority: 9, Run: do(s.stepTheme)},
-		{Action: kit.Action{ID: ActLanguage, Help: textKeyLanguage, Explain: textExplainLanguage}, Command: "language", Does: kit.CommandDo, Priority: 9, Run: do(s.switchLanguage)},
+		{Action: kit.Action{ID: ActTheme, Help: textKeyTheme, Explain: textExplainTheme}, Command: "theme", Does: kit.CommandDo, Run: do(s.stepTheme)},
+		{Action: kit.Action{ID: ActLanguage, Help: textKeyLanguage, Explain: textExplainLanguage}, Command: "language", Does: kit.CommandDo, Run: do(s.switchLanguage)},
 		{Action: quit, Command: "quit", Aliases: []string{"exit"}, Does: kit.CommandDo, Run: do(s.requestQuit)},
 		{Action: letter(ActQuitStay, "Q", textKeyQuitStay, textExplainQuitStay), Command: "stay and quit", Does: kit.CommandDo,
-			Priority: 9, Run: do(s.quitStaying), Ready: s.needsCaller},
-		{Action: answer, Command: "answer", Does: kit.CommandDo, Button: 9, Run: do(s.answerHeld), Ready: s.needsQuestion},
+			Run: do(s.quitStaying), Ready: s.needsCaller},
+		{Action: answer, Command: "answer", Does: kit.CommandDo, Priority: 1, Run: do(s.answerHeld), Ready: s.needsQuestion},
 	}
 }
 
@@ -100,7 +100,7 @@ func (s *Shell) tabActions() []Action {
 	tab := func(id kit.ActionID, key, command string, help, explain kit.TextID, run func(Tab) tea.Cmd) Action {
 		return Action{
 			Action:  kit.Action{ID: id, Level: kit.LevelGlobal, DefaultKeys: []string{key}, Help: help, Explain: explain, Pages: kinds},
-			Command: command, Does: kit.CommandDo, Priority: 5, Run: run, Ready: needsTab,
+			Command: command, Does: kit.CommandDo, Run: run, Ready: needsTab,
 		}
 	}
 	line := func(id kit.ActionID) func(Tab) tea.Cmd {
@@ -111,11 +111,11 @@ func (s *Shell) tabActions() []Action {
 	}
 	several := func(a Action) Action { a.Ready = s.needsSeveral; return a }
 	open := tab(ActTabNew, "t", "new tab", textKeyTabNew, textExplainTabNew, func(Tab) tea.Cmd { return s.newTab() })
-	open.Level, open.Ready, open.Button, open.Priority = kit.LevelLetter, nil, 2, 1
+	open.Level, open.Ready, open.Priority = kit.LevelLetter, nil, 11
 	list := tab(ActTabList, "f3", "all tabs", kit.TextDocTabsAll, textExplainTabList, func(Tab) tea.Cmd { return s.openTabList() })
 	list.Does, list.Aliases = kit.CommandGo, []string{"tabs"}
 	closing := tab(ActTabClose, "ctrl+]", "close tab", textKeyTabClose, textExplainTabClose, line(ActTabClose))
-	closing.Priority = 2
+	closing.Priority = 12
 	return []Action{
 		open, closing, list,
 		several(tab(ActTabPrev, "ctrl+pgup", "previous tab", kit.TextDocTabsPrev, textExplainTabPrev, line(ActTabPrev))),

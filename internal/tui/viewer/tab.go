@@ -114,7 +114,9 @@ func (t *Tab) text(id kit.TextID, args ...any) string { return t.shell.Text().Lo
 func (t *Tab) source() excerpt.Source { return excerpt.Source{Files: t.files, Path: t.at.Path} }
 
 // Info implements tui.Tab.
-func (t *Tab) Info() tui.Info { return tui.Info{Target: t.at, Title: path.Base(t.at.Path)} }
+func (t *Tab) Info() tui.Info {
+	return tui.Info{Target: t.at, Title: path.Base(t.at.Path), Place: t.at.Path}
+}
 
 // Close implements tui.Tab.
 func (t *Tab) Close() { t.stop() }
@@ -129,7 +131,7 @@ func (t *Tab) Hints() []kit.Hint {
 		out = append(out, kit.Hint{Action: kit.ActionBack, Label: textStop, Kind: kit.HintAnswer})
 	}
 	if t.page.ex != nil {
-		out = append(out, kit.Hint{Action: kit.ActionSearch, Label: kit.TextKeySearch, Priority: 1})
+		out = append(out, kit.Hint{Action: kit.ActionSearch, Label: kit.TextKeySearch, Priority: 2})
 	}
 	return out
 }

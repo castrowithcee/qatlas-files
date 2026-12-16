@@ -1,7 +1,6 @@
-qfiles                                                                                                                                                                                      web1: folder
+Qatlas Files                                                                                                                                                                                            
   [Files]  Jobs   Unsaved   Settings                                                                                                                                                                    
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-                                                                                      [ : commands ] [ t new tab ] [ R reload ] [ i info ] [ D dual ] [ g go to path ] [ ] forward ] [ b back ] [ u up ]
   [▤ srv · web1 ×]  ▾                                                                                                                                                                                   
   web1 / srv                                                              │  this device / srv / data                                                │ data                                             
         NAME ▲  SIZE  MODIFIED          RIGHTS     OWNER                  │        NAME ▲              SIZE  MODIFIED          RIGHTS     OWNER      │                                                  
@@ -18,7 +17,8 @@ qfiles                                                                          
                                                                           │                                                                          │ app.conf                                         
                                                                           │                                                                          │ backup.sh                                        
                                                                           │                                                                          │ locked.txt                                       
-  0 selected · range · clear selection · sort: name · ▲ ascending         │  0 selected · range · clear selection · sort: name · ▲ ascending         │ logs                                             
-  [x] folders first · [ ] hidden entries · columns                        │  [x] folders first · [ ] hidden entries · columns                        │ report 2026.csv                                  
+                                                                          │                                                                          │ logs                                             
+  0 selected · range · clear selection · sort: name · ▲ ascending         │  0 selected · range · clear selection · sort: name · ▲ ascending         │ report 2026.csv                                  
+  [x] folders first · [ ] hidden entries · columns                        │  [x] folders first · [ ] hidden entries · columns                        │                                                  
   rwxr-xr-x user:user                                                     │  Copies and moves go here                                                │                                                  
-enter choose  space toggle  / search  esc back  tab other folder  k actions  ? help  q quit  n new file  N new folder  l new link  > copy over  F6 move over  d delete  m menu  ctrl+] close tab        
+n new  r rename  c copy  d delete  > copy over  / search  N new folder  F6 move over  x cut  a attributes  g go to path  i info  u up  D dual  t new tab  m menu  k actions  : commands  ? help  q quit 

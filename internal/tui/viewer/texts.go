@@ -10,7 +10,6 @@ import (
 )
 
 const (
-	textName        kit.TextID = "viewer.name"
 	textOpening     kit.TextID = "viewer.opening"
 	textFailed      kit.TextID = "viewer.failed"
 	textSpecial     kit.TextID = "viewer.special"
@@ -65,7 +64,6 @@ func Texts() i18n.Catalogs[kit.TextID] {
 
 func english() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textName:        "file",
 		textOpening:     "Opening %s…",
 		textFailed:      "Could not read this file: %s {reload} tries again.",
 		textSpecial:     "qfiles shows only the content of files. It never opens devices, pipes and sockets.",
@@ -113,7 +111,6 @@ func english() map[kit.TextID]string {
 
 func german() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textName:        "Datei",
 		textOpening:     "Öffnet %s…",
 		textFailed:      "Die Datei ließ sich nicht lesen: %s {reload} versucht es noch einmal.",
 		textSpecial:     "qfiles zeigt nur den Inhalt von Dateien. Geräte, Pipes und Sockets öffnet es nie.",

@@ -1,8 +1,8 @@
-qfiles                                 dieses Gerät: Verlauf
+Qatlas Files                                                
   [Dateien]  Ungesichert                                    
 ────────────────────────────────────────────────────────────
-               [ : Befehle ] [ t Neuer Tab ] [ R Neu laden ]
    ◆ shop ×  [↺ shop ×]  ▾                                  
+(place)
   COMMIT    NACHRICHT                AUTOR  ZEIT            
   ──────────────────────────────────────────────────────────
 > bab5a4db  (HEAD -> main) raise t…  Test   2026-01-02 03:04
@@ -21,4 +21,4 @@ qfiles                                 dieses Gerät: Verlauf
                                                             
                                                             
                                                             
-enter Auswählen  / Suchen  ? Hilfe  q Beenden  m Menü       
+enter Auswählen  m Menü  k Aktionen  ? Hilfe  q Beenden     

@@ -1,6 +1,7 @@
 package folder
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -98,7 +99,8 @@ func (p *pane) draw(styles kit.Styles, width, height int, active bool) ([]string
 		if p.err != nil {
 			say = p.tab.text(textFailed, p.tab.reason(p.err))
 		}
-		lines := []string{"  " + styles.Render(kit.StyleTitle, styles.Truncate(kit.Escape(p.tab.shell.HostName(p.wanted.Host)+" "+where), max(width-2, 0))), ""}
+		head, _ := p.tab.shell.PlaceLine(styles, "  "+styles.Render(kit.StyleTitle, kit.Escape(p.tab.shell.HostName(p.wanted.Host)+" "+where)), nil, "", tui.Branch{}, width)
+		lines := []string{head, ""}
 		for text := range strings.SplitSeq(say, "\n") {
 			for line := range strings.SplitSeq(ansi.Wrap(kit.Escape(strings.TrimSpace(text)), max(width-4, 1), ""), "\n") {
 				lines = append(lines, "  "+line)
@@ -109,7 +111,16 @@ func (p *pane) draw(styles kit.Styles, width, height int, active bool) ([]string
 	p.height = height - 1
 	p.browser.SetFocused(active)
 	view, targets := p.browser.View(styles, width, height-1)
-	return append(strings.Split(view, "\n"), p.status(styles, width, active)), targets
+	lines := append(strings.Split(view, "\n"), p.status(styles, width, active))
+	first := func(t kit.Target) bool { return t.Rect.Y == 0 && t.Rect.Height == 1 }
+	var path []kit.Target
+	for _, t := range targets {
+		if first(t) {
+			path = append(path, t)
+		}
+	}
+	lines[0], path = p.tab.shell.PlaceLine(styles, lines[0], path, "", p.branch(), width-1)
+	return lines, append(slices.DeleteFunc(targets, first), path...)
 }
 
 // status is the line under a folder: the selection, else what the columns may have no room for. The folder that is

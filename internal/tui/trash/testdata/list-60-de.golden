@@ -1,7 +1,6 @@
-qfiles                                                      
+Qatlas Files                                                
    Dateien  [Papierkorb]  Aufträge                          
 ────────────────────────────────────────────────────────────
-           [ E Leeren ] [ d Löschen ] [ b Wiederherstellen ]
   Papierkorb: dieses Gerät                                  
       NAME       HERKUNFT   GELÖSCHT            GRÖßE       
       ───────────────────────────────────────────────       
@@ -17,8 +16,9 @@ qfiles
                                                             
                                                             
                                                             
+                                                            
   Herkunft    /srv/logs                                     
   Liegt in    /home/user/.local/share/Trash                 
   Rechte      rwx------  user:user                          
   Gelöscht    2026-06-02 11:30:00                           
-space Umschalten  : Befehle  ? Hilfe  q Beenden  m Menü     
+b Wiederherstellen  d Löschen  m Menü  k Aktionen  ?  q     

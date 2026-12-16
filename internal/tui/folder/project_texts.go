@@ -12,7 +12,6 @@ const (
 	textGitIgnored  kit.TextID = "folder.git.ignored"
 	textGitFailed   kit.TextID = "folder.git.failed"
 	textGitMissing  kit.TextID = "folder.git.missing"
-	textNoGit       kit.TextID = "folder.git.none"
 
 	textSuggest     kit.TextID = "folder.project.suggest"
 	textPin         kit.TextID = "folder.project.pin"
@@ -43,7 +42,6 @@ func projectEnglish() map[kit.TextID]string {
 		textGitIgnored:  "ignored",
 		textGitFailed:   "Git shows no state here: %s",
 		textGitMissing:  "Git is not installed on %s, so no state shows. Everything else works.",
-		textNoGit:       "no Git state",
 
 		textSuggest:     "%s looks like a project. {folder.pin} pins it.",
 		textPin:         "pin or unpin",
@@ -75,7 +73,6 @@ func projectGerman() map[kit.TextID]string {
 		textGitIgnored:  "ignoriert",
 		textGitFailed:   "Git zeigt hier keinen Status: %s",
 		textGitMissing:  "Git fehlt auf %s, deshalb gibt es keinen Status. Alles andere geht.",
-		textNoGit:       "kein Git-Status",
 
 		textSuggest:     "%s sieht nach einem Projekt aus. {folder.pin} heftet es an.",
 		textPin:         "Anheften oder lösen",

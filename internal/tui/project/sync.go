@@ -35,11 +35,11 @@ var (
 
 func (a *area) exchangeActions() []tui.Action {
 	return []tui.Action{
-		onProject(letter(actPush, "P", textPush, textExplainPush), "push", 3, 3, canPush, pushing.begin()),
-		onProject(letter(actPull, "p", textPull, textExplainPull), "pull", 3, 3, canPull, pulling.begin()),
-		onProject(letter(actFetch, "F", textFetch, textExplainFetch), "fetch", 0, 4, canReach, fetching.begin()),
-		onProject(letter(actBranches, "B", textBranches, textExplainBranches), "branches", 3, 3, canBranch, (*Tab).branches),
-		onProject(standard(kit.ActionNew, textNewBranch, textExplainNewBranch), "new branch", 0, 4, canBranch, (*Tab).newBranch),
+		onProject(letter(actPush, "P", textPush, textExplainPush), "push", 2, canPush, pushing.begin()),
+		onProject(letter(actPull, "p", textPull, textExplainPull), "pull", 2, canPull, pulling.begin()),
+		onProject(letter(actFetch, "F", textFetch, textExplainFetch), "fetch", 3, canReach, fetching.begin()),
+		onProject(letter(actBranches, "B", textBranches, textExplainBranches), "branches", 5, canBranch, (*Tab).branches),
+		onProject(standard(kit.ActionNew, textNewBranch, textExplainNewBranch), "new branch", 7, canBranch, (*Tab).newBranch),
 	}
 }
 

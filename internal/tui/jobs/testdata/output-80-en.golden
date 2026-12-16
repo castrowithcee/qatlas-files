@@ -1,7 +1,6 @@
-qfiles                                                                          
+Qatlas Files                                                                    
    Files  [Jobs]                                                                
 ────────────────────────────────────────────────────────────────────────────────
-                                          [ : commands ] [ E empty ] [ s start ]
   JOB        STATE   DONE  SPEED                                                
   ──────────────────────────────                                                
 > push main  failed    0%                                                       
@@ -10,6 +9,7 @@ qfiles
   push main                                                                     
   ▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖                  
                                                                                 
+  line 19                                                                       
   line 20                                                                       
   line 21                                                                       
   line 22                                                                       
@@ -21,4 +21,4 @@ qfiles
   line 28                                                                       
   line 29                                                                       
   a hook said no                                                                
-enter choose  / search  esc back  k actions  ? help  q quit  m menu         ↑ up
+s start  E empty  enter choose  / search  m menu  k actions  ? help  q quit     
