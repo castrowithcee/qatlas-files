@@ -8,7 +8,7 @@ Der Tresor bewahrt SSH-Schlüssel und ungespeicherte Änderungen an geschützten
 
 # Öffnen und sperren
 
-- {vault} öffnet die Seite des Tresors, {new} legt ihn dort an.
+- {new} im Bereich Tresor legt ihn an.
 - qfiles fragt erst nach der Passphrase, wenn etwas den Tresor braucht. {lock} öffnet oder sperrt ihn jederzeit.
 - Der Tresor sperrt von selbst nach einigen Minuten ohne Nutzung, einstellbar in den Einstellungen, und wenn qfiles endet.
 - Solange er gesperrt ist, warten neue Einträge verschlüsselt und kommen beim Öffnen dazu.

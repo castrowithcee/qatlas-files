@@ -1,7 +1,8 @@
 qfiles                                  this device: project
-  [◆ shop ×]  ▾                                             
+  [Files]  Unsaved                                          
 ────────────────────────────────────────────────────────────
  [ P push ] [ R reload ] [ e open ] [ K commit ] [ s stage ]
+  [◆ shop ×]  ▾                                             
           FILE                                              
           ──────────────────────────────────────            
     shop  main  no remote branch                            
@@ -20,5 +21,4 @@ qfiles                                  this device: project
                                                             
                                                             
                                                             
-                                                            
-enter choose  space toggle  : commands  ? help  q quit      
+enter choose  : commands  ? help  q quit  m menu            

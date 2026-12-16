@@ -118,7 +118,7 @@ func TestCommandOnTheSelection(t *testing.T) {
 	s.Has("[ T off ]")
 	s.Press("T")
 	s.Has("[ T on ]")
-	s.Click("timestamps")
+	s.Click("T on")
 	s.Has("[ T off ]", "[ L following ]")
 	s.Press("L")
 	s.Lacks("[ L following ]")
@@ -180,7 +180,7 @@ func TestLastFolder(t *testing.T) {
 	f := host(t)
 	must(t, f.Mkdir(t.Context(), "/srv/sub", 0o755))
 	s := start(t, f, "/srv", nil, false)
-	s.Press("enter", ",", "q")
+	s.Press("enter", "q")
 	if got := s.LastFolder(); !s.Quit || got != "/srv/sub" {
 		t.Errorf("the shell goes to %q", got)
 	}

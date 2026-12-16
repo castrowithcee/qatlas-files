@@ -1,7 +1,8 @@
 qfiles                                                                                                                                                                                      web1: Ordner
-  [▤ srv · web1 ×]  ▾                                                                                                                                                                                   
+  [Dateien]  Aufträge   Ungesichert   Einstellungen                                                                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                                                                      [ : Befehle ] [ t Neuer Tab ] [ R Neu laden ] [ i Info ] [ D Zwei Ordner ] [ g Pfad öffnen ] [ ] Vorwärts ] [ b Zurück ] [ u Hoch ]
+  [▤ srv · web1 ×]  ▾                                                                                                                                                                                   
   web1 / srv                                                                                                                               │ data                                                       
         NAME ▲  GRÖßE  GEÄNDERT          RECHTE     BESITZER                                                                               │                                                            
         ────────────────────────────────────────────────────                                                                               │ Art         Ordner                                         
@@ -18,7 +19,6 @@ qfiles                                                                          
                                                                                                                                            │ backup.sh                                                  
                                                                                                                                            │ locked.txt                                                 
                                                                                                                                            │ logs                                                       
-                                                                                                                                           │ report 2026.csv                                            
-  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name · ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten       │                                                            
+  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name · ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten       │ report 2026.csv                                            
   rwxr-xr-x user:user                                                                                                                      │                                                            
-enter Auswählen  space Umschalten  / Suchen  esc Zurück  k Aktionen  ? Hilfe  q Beenden  ctrl+] Tab schließen  n Neue Datei  N Neuer Ordner  l Neuer Link  r Umbenennen  d Löschen  , Einstellungen     
+enter Auswählen  space Umschalten  / Suchen  esc Zurück  k Aktionen  ? Hilfe  q Beenden  n Neue Datei  N Neuer Ordner  l Neuer Link  r Umbenennen  c Kopieren  d Löschen  m Menü  ctrl+] Tab schließen  

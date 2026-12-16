@@ -18,11 +18,10 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/vault"
 )
 
-// UnsavedKind is the kind of the tab that lists unsaved changes of earlier starts.
+// UnsavedKind is the page that lists unsaved changes of earlier starts.
 const UnsavedKind tui.Kind = "unsaved"
 
 const (
-	actUnsaved kit.ActionID = "unsaved"
 	actRestore kit.ActionID = "unsaved.restore"
 	actCompare kit.ActionID = "unsaved.compare"
 )
@@ -120,9 +119,6 @@ func (a *area) listActions() []tui.Action {
 	drop := tui.Standard(kit.ActionDelete, UnsavedKind)
 	drop.Help, drop.Explain = kit.TextKeyDiscard, textExplainDrop
 	return []tui.Action{
-		{Action: kit.Action{ID: actUnsaved, Level: kit.LevelLetter, DefaultKeys: []string{"Y"}, Help: textUnsaved, Explain: textExplainUnsaved},
-			Command: "unsaved changes", Does: kit.CommandGo, Priority: 7,
-			Run: func(tui.Tab) tea.Cmd { return a.shell.Open(tui.Target{Kind: UnsavedKind}, tui.InNewTab) }},
 		add(kit.Action{ID: actRestore, Level: kit.LevelLetter, DefaultKeys: []string{"b"}, Help: textRestore, Explain: textExplainRestore, Pages: page}, "restore change", 9, (*list).restore),
 		add(kit.Action{ID: actCompare, Level: kit.LevelLetter, DefaultKeys: []string{"v"}, Help: textCompare, Explain: textExplainCompare, Pages: page}, "compare change", 8, (*list).compare),
 		add(drop, "discard change", 7, (*list).drop),
@@ -310,4 +306,13 @@ func (l *list) Draw(r tui.Room) (string, []kit.Target) {
 	lines = append(lines, "")
 	view, targets := l.rows.View(r.Styles, r.Width, max(r.Height-len(lines), 1))
 	return strings.Join(append(lines, view), "\n"), kit.OffsetTargets(targets, 0, len(lines))
+}
+
+// Back implements tui.Backer.
+func (l *list) Back() bool {
+	if l.broken != nil {
+		return false
+	}
+	_, done := l.rows.Act(kit.ActionBack)
+	return done
 }

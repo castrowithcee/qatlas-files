@@ -6,17 +6,20 @@ import (
 )
 
 const (
-	textProduct    kit.TextID = "files.product"
-	textTooSmall   kit.TextID = "files.toosmall"
-	textEmpty      kit.TextID = "files.empty"
-	textRoot       kit.TextID = "files.root"
-	textThisDevice kit.TextID = "files.thisdevice"
-	textNewer      kit.TextID = "files.newer"
-	textThemeNow   kit.TextID = "files.theme"
-	textNotHere    kit.TextID = "files.refuse.here"
-	textNoTab      kit.TextID = "files.refuse.notab"
-	textOneTab     kit.TextID = "files.refuse.onetab"
-	textNoKind     kit.TextID = "files.refuse.kind"
+	textProduct      kit.TextID = "files.product"
+	textTooSmall     kit.TextID = "files.toosmall"
+	textEmpty        kit.TextID = "files.empty"
+	textRoot         kit.TextID = "files.root"
+	textThisDevice   kit.TextID = "files.thisdevice"
+	textNewer        kit.TextID = "files.newer"
+	textThemeNow     kit.TextID = "files.theme"
+	textFiles        kit.TextID = "files.area"
+	textExplainFiles kit.TextID = "files.explain.area"
+
+	textNotHere kit.TextID = "files.refuse.here"
+	textNoTab   kit.TextID = "files.refuse.notab"
+	textOneTab  kit.TextID = "files.refuse.onetab"
+	textNoKind  kit.TextID = "files.refuse.kind"
 
 	textNoQuestion    kit.TextID = "files.refuse.noquestion"
 	textQuestionWaits kit.TextID = "files.question"
@@ -70,10 +73,11 @@ func frameEnglish() map[kit.TextID]string {
 		textThisDevice: "this device",
 		textNewer:      "%s is out: qfiles update",
 		textThemeNow:   "Theme: %s",
-		textNotHere:    "This does not work in this kind of tab.",
-		textNoTab:      "No tab is open. Open one with {tab.new}.",
-		textOneTab:     "Only one tab is open. Open another with {tab.new}.",
-		textNoKind:     "qfiles cannot open this here: %q",
+		textFiles:      "Files", textExplainFiles: "Shows the open tabs.",
+		textNotHere: "This does not work here.",
+		textNoTab:   "No tab is open. Open one with {tab.new}.",
+		textOneTab:  "Only one tab is open. Open another with {tab.new}.",
+		textNoKind:  "qfiles cannot open this here: %q",
 
 		textNoQuestion:    "No question waits for an answer.",
 		textQuestionWaits: "question: {answer}",
@@ -124,10 +128,11 @@ func frameGerman() map[kit.TextID]string {
 		textThisDevice: "dieses Gerät",
 		textNewer:      "%s ist da: qfiles update",
 		textThemeNow:   "Theme: %s",
-		textNotHere:    "Das geht in dieser Art von Tab nicht.",
-		textNoTab:      "Kein Tab ist offen. Öffne einen mit {tab.new}.",
-		textOneTab:     "Nur ein Tab ist offen. Öffne einen weiteren mit {tab.new}.",
-		textNoKind:     "qfiles kann das hier nicht öffnen: %q",
+		textFiles:      "Dateien", textExplainFiles: "Zeigt die offenen Tabs.",
+		textNotHere: "Das geht hier nicht.",
+		textNoTab:   "Kein Tab ist offen. Öffne einen mit {tab.new}.",
+		textOneTab:  "Nur ein Tab ist offen. Öffne einen weiteren mit {tab.new}.",
+		textNoKind:  "qfiles kann das hier nicht öffnen: %q",
 
 		textNoQuestion:    "Keine Frage wartet auf eine Antwort.",
 		textQuestionWaits: "Frage: {answer}",
@@ -141,7 +146,7 @@ func frameGerman() map[kit.TextID]string {
 		textLeaveTab:    "%s hat ungespeicherte Änderungen. Verwerfen?",
 		textLeaveAll:    "Einige Tabs haben ungespeicherte Änderungen. Verwerfen und beenden?",
 		textQuitDiscard: "Verwerfen und beenden",
-		textLeaveWork:   "Es laufen noch Jobs. Abbrechen und beenden?",
+		textLeaveWork:   "Es laufen noch Aufträge. Abbrechen und beenden?",
 		textWorkStops:   "Was bis dahin fertig ist, bleibt. Der Rest geschieht nicht.",
 		textQuitStop:    "Abbrechen und beenden",
 

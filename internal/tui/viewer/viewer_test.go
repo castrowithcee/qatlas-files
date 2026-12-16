@@ -107,7 +107,7 @@ func TestMoving(t *testing.T) {
 	for range 3000 {
 		s.Press("pgup")
 	}
-	s.Has("line 66989 of")
+	s.Has("line 69990 of")
 	s.Press("home")
 	s.Has("    1  line 1 of")
 	s.Press("g")

@@ -206,7 +206,7 @@ func checkKeysInQfiles(t *testing.T, s *scenario, h *host) {
 	c.configure(t, "IdentityAgent none\n")
 	term := c.start(t, s.qfiles, c.home)
 	term.waitFor("bin/")
-	term.send("V")
+	term.send("mv")
 	term.waitNext("creates the vault")
 	term.send("n")
 	term.waitNext("New passphrase")

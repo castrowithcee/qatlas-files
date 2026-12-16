@@ -1,7 +1,8 @@
 qfiles                                                                                             dieses Gerät: Verlauf
-   ◆ shop ×  [↺ shop ×]  ▾                                                                                              
+  [Dateien]  Ungesichert                                                                                                
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                                                                            [ : Befehle ] [ t Neuer Tab ] [ R Neu laden ]
+   ◆ shop ×  [↺ shop ×]  ▾                                                                                              
   COMMIT    NACHRICHT                        AUTOR  ZEIT                                                                
   ──────────────────────────────────────────────────────────────────                                                    
 > bab5a4db  (HEAD -> main) raise the answer  Test   2026-01-02 03:04                                                    
@@ -20,5 +21,4 @@ qfiles                                                                          
                                                                                                                         
                                                                                                                         
                                                                                                                         
-                                                                                                                        
-enter Auswählen  / Suchen  esc Zurück  k Aktionen  ? Hilfe  q Beenden  ctrl+] Tab schließen  F3 alle Tabs  G Projekt    
+enter Auswählen  / Suchen  esc Zurück  k Aktionen  ? Hilfe  q Beenden  G Projekt  m Menü  ctrl+] Tab schließen          

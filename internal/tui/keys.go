@@ -48,7 +48,7 @@ func ListKeys() kit.ListKeys {
 
 // frameArea holds what the frame itself brings.
 func (s *Shell) frameArea() Area {
-	return Area{Actions: append(s.programActions(), s.tabActions()...), Keys: frameKeys(), Texts: frameTexts(), Help: HelpPages(helpFiles)}
+	return Area{Actions: s.programActions(), Keys: frameKeys(), Texts: frameTexts(), Help: HelpPages(helpFiles)}
 }
 
 func frameKeys() []kit.Action {
@@ -94,10 +94,12 @@ func (s *Shell) programActions() []Action {
 	}
 }
 
+// tabActions work on the line of the tabs, so they have no place on a page.
 func (s *Shell) tabActions() []Action {
+	kinds := s.tabKinds()
 	tab := func(id kit.ActionID, key, command string, help, explain kit.TextID, run func(Tab) tea.Cmd) Action {
 		return Action{
-			Action:  kit.Action{ID: id, Level: kit.LevelGlobal, DefaultKeys: []string{key}, Help: help, Explain: explain},
+			Action:  kit.Action{ID: id, Level: kit.LevelGlobal, DefaultKeys: []string{key}, Help: help, Explain: explain, Pages: kinds},
 			Command: command, Does: kit.CommandDo, Priority: 5, Run: run, Ready: needsTab,
 		}
 	}

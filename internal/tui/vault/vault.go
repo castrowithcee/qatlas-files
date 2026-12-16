@@ -18,7 +18,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/vault"
 )
 
-// Kind is the kind of this tab.
+// Kind is the page of the vault.
 const Kind tui.Kind = "vault"
 
 //go:embed help
@@ -26,7 +26,6 @@ var helpFiles embed.FS
 
 // The actions of the vault, beside kit.ActionLock and kit.ActionDelete.
 const (
-	ActOpen       kit.ActionID = "vault"
 	ActCreate     kit.ActionID = "vault.create"
 	ActPassphrase kit.ActionID = "vault.passphrase"
 	ActRecovery   kit.ActionID = "vault.recovery"
@@ -39,7 +38,7 @@ type Door struct {
 	// files reach this device.
 	files fsys.FS
 	shell *tui.Shell
-	// page is the open tab, nil for none.
+	// page is the open page, nil for none.
 	page *page
 	// turn lets one caller of Need ask at a time.
 	turn chan struct{}
@@ -61,7 +60,7 @@ func (d *Door) Area(s *tui.Shell) tui.Area {
 	d.shell = s
 	d.vault.Watch(func() { s.Post(d.changed) })
 	return tui.Area{
-		Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: "■", Single: true, Open: func(tui.Target) (tui.Tab, tea.Cmd) {
+		Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Page: &tui.Page{Key: "v", Command: "vault", Explain: textExplainOpen}, Open: func(tui.Target) (tui.Tab, tea.Cmd) {
 			d.page = newPage(d)
 			return d.page, d.page.load()
 		}}},
@@ -73,7 +72,6 @@ func (d *Door) Area(s *tui.Shell) tui.Area {
 }
 
 func (d *Door) actions() []tui.Action {
-	s := d.shell
 	here := func(id kit.ActionID, key, command string, help, explain kit.TextID, ready func() kit.TextID, run func() tea.Cmd) tui.Action {
 		return tui.Action{
 			Action:  kit.Action{ID: id, Level: kit.LevelLetter, DefaultKeys: []string{key}, Help: help, Explain: explain, Pages: []string{string(Kind)}},
@@ -88,9 +86,6 @@ func (d *Door) actions() []tui.Action {
 	remove := tui.Standard(kit.ActionDelete, Kind)
 	remove.Explain = textExplainDelete
 	return []tui.Action{
-		{Action: kit.Action{ID: ActOpen, Level: kit.LevelLetter, DefaultKeys: []string{"V"}, Help: textName, Explain: textExplainOpen},
-			Command: "vault", Does: kit.CommandGo, Priority: 4,
-			Run: func(tui.Tab) tea.Cmd { return s.Open(tui.Target{Kind: Kind}, tui.InNewTab) }},
 		{Action: lock, Command: "lock or unlock vault", Does: kit.CommandDo, Priority: 2,
 			Ready: func(tui.Tab) kit.TextID { return d.needsVault() }, Run: func(tui.Tab) tea.Cmd { return d.toggle() }},
 		create,

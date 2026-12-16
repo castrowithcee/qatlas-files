@@ -32,6 +32,7 @@ const (
 	textAskDelete    kit.TextID = "trash.ask.delete"
 	textAskEmpty     kit.TextID = "trash.ask.empty"
 
+	textPlace          kit.TextID = "trash.place"
 	textExplainOpen    kit.TextID = "trash.explain.open"
 	textExplainRestore kit.TextID = "trash.explain.restore"
 	textExplainDelete  kit.TextID = "trash.explain.delete"
@@ -49,7 +50,8 @@ func texts() i18n.Catalogs[kit.TextID] {
 
 func english() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textName:    "trash",
+		textName:    "Trash",
+		textPlace:   "Trash: %s",
 		textNothing: "The trash is empty.",
 		textNoItem:  "No entry is marked.",
 		textLoading: "Reading the trash…",
@@ -71,7 +73,7 @@ func english() map[kit.TextID]string {
 		textAskDelete:    "Delete %s from the trash of %s?",
 		textAskEmpty:     "Empty the trash, with %s on %s?",
 
-		textExplainOpen:    "Shows the trash of this host.",
+		textExplainOpen:    "Shows the trash of the host you are on.",
 		textExplainRestore: "Puts the ticked or marked entries back to where they were.",
 		textExplainDelete:  "Deletes the ticked or marked entries for good.",
 		textExplainEmpty:   "Deletes everything in this list for good.",
@@ -82,6 +84,7 @@ func english() map[kit.TextID]string {
 func german() map[kit.TextID]string {
 	return map[kit.TextID]string{
 		textName:    "Papierkorb",
+		textPlace:   "Papierkorb: %s",
 		textNothing: "Der Papierkorb ist leer.",
 		textNoItem:  "Kein Eintrag ist markiert.",
 		textLoading: "Liest den Papierkorb…",
@@ -103,7 +106,7 @@ func german() map[kit.TextID]string {
 		textAskDelete:    "%s aus dem Papierkorb von %s löschen?",
 		textAskEmpty:     "Den Papierkorb leeren, mit %s auf %s?",
 
-		textExplainOpen:    "Zeigt den Papierkorb dieses Hosts.",
+		textExplainOpen:    "Zeigt den Papierkorb des Hosts, auf dem du bist.",
 		textExplainRestore: "Legt die angehakten oder den markierten Eintrag dorthin zurück, wo sie waren.",
 		textExplainDelete:  "Löscht die angehakten oder den markierten Eintrag endgültig.",
 		textExplainEmpty:   "Löscht alles in dieser Liste endgültig.",

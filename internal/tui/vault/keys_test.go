@@ -22,7 +22,7 @@ func unlocked(t *testing.T, width int) (*tuitest.Screen, *world) {
 		t.Fatal(err)
 	}
 	s, w := startWorld(t, v, width)
-	s.Press("V")
+	s.Command("vault")
 	s.WaitFor("The vault is empty.")
 	return s, w
 }

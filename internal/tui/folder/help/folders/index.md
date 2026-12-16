@@ -25,12 +25,12 @@ screens: [folder]
 - In a Git repository the header names the branch, and a sign before a name shows its state: `M` changed, `+` new, `!` in conflict, `i` ignored. A folder shows the strongest state of what lies in it.
 - {reload} asks Git again. qfiles uses the `git` of the host, writes nothing and runs no code from the repository, so files that a text filter such as Git LFS converts may show as changed.
 - {folder.pin} pins the project of the folder under a name and lists the repositories in it. In a pinned project it removes the pin and leaves the files alone. `rename project` under {command} changes the name.
-- qfiles offers once to pin a project it finds. {settings} switches that off.
+- qfiles offers once to pin a project it finds. The settings switch that off.
 
 # Cloning a repository
 
 - {folder.clone} clones a Git repository onto the host of this folder. Paste its URL: `https://`, `ssh://` or `user@host:path`.
-- The folder comes from {settings} and the name from the URL. Change both as you like; nothing that exists is replaced.
+- The folder comes from the settings and the name from the URL. Change both as you like; nothing that exists is replaced.
 - The clone runs as a job in the background. Then it is pinned and opens in a new tab. A clone that is stopped leaves nothing behind.
 - A password in the URL is used for this clone only. qfiles neither shows nor keeps it. Where Git has to ask for one, clone in a shell instead.
 - Submodules are not fetched.
@@ -53,7 +53,7 @@ screens: [folder]
 - {copy} remembers entries to copy and {folder.cut} to move. {folder.paste} then brings them into the folder you are in, also in another tab or on another host.
 - Where a name is taken, qfiles asks whether to skip the entry, to rename it, to replace what is there or to merge two folders.
 - Links stay links. Rights and times stay as they are, the owner only where you may set it.
-- Everything runs in the background. The tab with the jobs shows how far it is.
+- Everything runs in the background. The area Jobs shows how far it is.
 
 # Permissions and owner
 

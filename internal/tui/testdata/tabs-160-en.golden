@@ -1,7 +1,8 @@
 qfiles                                                                                                                                web1: note  ● You are root
-   ◆ one ×  [◆ nginx.conf · web1 ● ×]  ◆ fstab ×   ▾                                                                                                            
+  [Files]                                                                                                                                                       
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                                                                                                                          [ : commands ] [ t new tab ] [ e edit ]
+   ◆ one ×  [◆ nginx.conf · web1 ● ×]  ◆ fstab ×   ▾                                                                                                            
 note /etc/nginx/nginx.conf                                                                                                                                      
                                                                                                                                                                 
                                                                                                                                                                 
@@ -20,5 +21,4 @@ note /etc/nginx/nginx.conf
                                                                                                                                                                 
                                                                                                                                                                 
                                                                                                                                                                 
-                                                                                                                                                                
-k actions  ? help  q quit  ctrl+] close tab  F3 all tabs  ctrl+pgup previous tab  ctrl+pgdown next tab  alt+shift+left move tab left                            
+k actions  ? help  q quit  m menu  ctrl+] close tab  F3 all tabs  ctrl+pgup previous tab  ctrl+pgdown next tab  alt+shift+left move tab left                    

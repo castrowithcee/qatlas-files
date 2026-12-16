@@ -1,9 +1,9 @@
 qfiles                                                                web1: note
-   ◆ one ×  [◆ nginx.conf · web1 ● ×]  ◆ fstab ×   ▾                            
+  [Files]                                                                       
 ────────────────────────────────────────────────────────────────────────────────
                                          [ : commands ] [ t new tab ] [ e edit ]
+   ◆ one ×  [◆ nginx.conf · web1 ● ×]  ◆ fstab ×   ▾                            
 note /etc/nginx/nginx.conf                                                      
-                                                                                
                                                                                 
         ╔═ Unsaved changes ════════════════════════════════════════════╗        
         ║ ⚠ Some tabs have unsaved changes. Discard them and quit?     ║        
@@ -21,4 +21,4 @@ note /etc/nginx/nginx.conf
                                                                                 
                                                                                 
                                                                                 
-k actions  ? help  q quit  ctrl+] close tab  F3 all tabs  ctrl+pgup previous tab
+k actions  ? help  q quit  m menu  ctrl+] close tab  F3 all tabs                

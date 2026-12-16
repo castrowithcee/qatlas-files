@@ -34,7 +34,7 @@ screens: [project, diff]
 # Fetch, pull and push
 
 - {project.fetch} gets what is new on all remotes and changes nothing of yours. {project.pull} brings it into your branch, and {project.push} brings your commits to the remote. The first push of a new branch makes it there too.
-- All three run in the background. {jobs} shows what Git says, and stops them.
+- All three run in the background. The area Jobs shows what Git says, and stops them.
 - A pull follows the settings of Git. Where both sides have new commits and no setting says how to join them, nothing changes.
 - A push never overwrites. Where the remote has commits you lack, qfiles offers to fetch them.
 - Git uses the credentials it has on the host of the repository. qfiles neither asks for them nor keeps them. Where they are missing, it offers a shell in the repository.

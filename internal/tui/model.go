@@ -35,12 +35,12 @@ func (m Model) Clock(now func() time.Time) { m.s.now = now }
 // Close releases the tabs and everyone who still waits for an answer. Nothing may run after it.
 func (m Model) Close() {
 	close(m.s.ended)
-	for _, t := range m.s.tabs {
-		if r, ok := t.tab.(Rescuer); ok && !m.s.left {
+	for _, t := range m.s.open() {
+		if r, ok := t.(Rescuer); ok && !m.s.left {
 			r.Rescue()
 			continue
 		}
-		t.tab.Close()
+		t.Close()
 	}
 }
 
@@ -88,9 +88,9 @@ func (s *Shell) handle(msg tea.Msg) tea.Cmd {
 	case newerMsg:
 		s.newer = string(msg)
 	case tabMsg:
-		for _, t := range s.tabs {
-			if t.tab == msg.tab {
-				return t.tab.Update(msg.msg)
+		for _, t := range s.open() {
+			if t == msg.tab {
+				return t.Update(msg.msg)
 			}
 		}
 	case *askMsg, withdrawMsg, formMsg, tea.ClipboardMsg, exteditor.UnchangedMsg, exteditor.ChangedMsg, exteditor.FailedMsg:
@@ -152,7 +152,10 @@ func (s *Shell) key(msg tea.KeyPressMsg) tea.Cmd {
 		}
 		return o.key(msg)
 	}
-	if id, ok := s.page().Match(msg, s.input()); ok {
+	if s.page.tab != nil && s.keys.Is(msg, kit.ActionBack, s.input()) {
+		return s.back()
+	}
+	if id, ok := s.pageKeys().Match(msg, s.input()); ok {
 		if _, registered := s.action(id); registered {
 			return s.run(id)
 		}
@@ -196,7 +199,7 @@ func (s *Shell) mouseEvent(msg tea.MouseMsg) tea.Cmd {
 		msg = click
 	}
 	o := s.top()
-	if o == nil {
+	if o == nil && s.page.tab == nil {
 		if req := s.docs.Drag(s.mouse, msg); req.Kind != kit.DocTabNone {
 			return s.tabRequest(req)
 		}
@@ -222,6 +225,8 @@ func (s *Shell) wheel(o overlay, r kit.MouseResult) tea.Cmd {
 		return nil
 	case r.Zone == kit.ZoneDocTabs:
 		return s.tabRequest(s.docs.Wheel(r.WheelSteps))
+	case r.Zone == kit.ZoneTabs:
+		return nil
 	}
 	return s.toTab(r)
 }
@@ -233,6 +238,12 @@ func (s *Shell) click(r kit.MouseResult) tea.Cmd {
 			return s.show(tabsOverlay{s.docs, s}, nil)
 		}
 		return s.tabRequest(req)
+	}
+	if s.nav.OpenClick(s.navigation(), r) {
+		return s.show(menuOverlay{s.nav, s}, nil)
+	}
+	if r.Area != "" {
+		return s.visitArea(r.Area)
 	}
 	if r.Action != "" && r.Item == "" {
 		return s.run(r.Action)
@@ -255,18 +266,13 @@ func (s *Shell) draw() {
 			s.lastFolder = at.Dir
 		}
 	}
-	spec := kit.FrameSpec{
-		Width: s.width, Height: s.height, FooterRows: s.prefs.FooterRows, Product: s.text.Lookup(textProduct),
-		Status: s.marks(), DocTabs: s.docs, Input: s.input(), Message: s.message, Footer: s.hints(), Bar: s.buttons(),
-	}
-	frame := kit.NewFrame(s.page(), s.text)
+	spec := s.navigation()
+	spec.Width, spec.Height, spec.FooterRows, spec.Product = s.width, s.height, s.prefs.FooterRows, s.text.Lookup(textProduct)
+	spec.Status, spec.Input, spec.Message, spec.Footer, spec.Bar = s.marks(), s.input(), s.message, s.hints(), s.buttons()
+	frame := kit.NewFrame(s.pageKeys(), s.text)
 	room := frame.Workspace(spec)
 	var inner []kit.Target
-	if t := s.Active(); t != nil {
-		spec.Workspace, inner = t.Draw(Room{Styles: s.styles, Width: room.Width, Height: room.Height})
-	} else {
-		spec.Workspace = strings.Join([]string{"", s.text.Lookup(textEmpty)}, "\n")
-	}
+	spec.Workspace, inner = s.content(room.Width, room.Height)
 	view, targets := frame.Render(s.styles, spec)
 	targets = append(targets, kit.OffsetTargets(inner, room.X, room.Y)...)
 	if o := s.top(); o != nil {
@@ -277,6 +283,20 @@ func (s *Shell) draw() {
 	s.mouse = kit.NewMouseMap(targets, s.prefs.MouseEnabled)
 }
 
+// content draws the page, or the line of the tabs over the active one.
+func (s *Shell) content(width, height int) (string, []kit.Target) {
+	if s.page.tab != nil {
+		return s.page.tab.Draw(Room{Styles: s.styles, Width: width, Height: height})
+	}
+	line, targets := s.docs.View(s.styles, width, false)
+	t := s.Active()
+	if t == nil {
+		return strings.Join([]string{line, "", s.text.Lookup(textEmpty)}, "\n"), targets
+	}
+	view, inner := t.Draw(Room{Styles: s.styles, Width: width, Height: max(height-1, 1)})
+	return line + "\n" + view, append(targets, kit.OffsetTargets(inner, 0, 1)...)
+}
+
 // drawOver draws o over the screen, or in place of the tab where the terminal is too small for that.
 func (s *Shell) drawOver(o overlay, spec kit.FrameSpec, screen string) (string, []kit.Target) {
 	whole := kit.Rect{Width: s.width, Height: s.height}
@@ -284,25 +304,25 @@ func (s *Shell) drawOver(o overlay, spec kit.FrameSpec, screen string) (string, 
 		return view, targets
 	}
 	spec.Footer, spec.Input, spec.Message, spec.Bar = o.Hints(), o.Input(), nil, nil
-	frame := kit.NewFrame(s.page(), s.text)
+	frame := kit.NewFrame(s.pageKeys(), s.text)
 	room := frame.Workspace(spec)
 	var inner []kit.Target
 	spec.Workspace, inner = o.View(s.styles, room.Width, room.Height)
 	view, targets := frame.Render(s.styles, spec)
-	// The tab line stays visible but takes no click.
+	// The navigation stays visible but takes no click.
 	footer := targets[:0]
 	for _, t := range targets {
-		if t.Action != "" && t.Item == "" && t.Zone == "" {
+		if t.Action != "" && t.Item == "" && t.Zone == "" && t.Area == "" {
 			footer = append(footer, t)
 		}
 	}
 	return view, append(footer, kit.OffsetTargets(inner, room.X, room.Y)...)
 }
 
-// marks name the kind and host of the active tab, and say so while the person is root.
+// marks name the kind and host of the active tab, where one shows, and say so while the person is root.
 func (s *Shell) marks() []kit.StatusMark {
 	var out []kit.StatusMark
-	if t := s.Active(); t != nil {
+	if t := s.Active(); t != nil && s.page.tab == nil {
 		info := t.Info()
 		target := info.Target
 		kind, host := s.text.Lookup(s.kinds[target.Kind].Name), s.HostName(target.Host)

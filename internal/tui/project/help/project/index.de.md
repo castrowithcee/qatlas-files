@@ -32,7 +32,7 @@ keywords: [Git, Projekt, Änderungen, Diff, Vergleich, Vormerken, Zurücknehmen,
 # Fetch, Pull und Push
 
 - {project.fetch} holt, was auf allen Remotes neu ist, und ändert nichts bei dir. {project.pull} bringt es in deinen Branch, und {project.push} bringt deine Commits auf das Remote. Der erste Push eines neuen Branches legt ihn auch dort an.
-- Alle drei laufen im Hintergrund. {jobs} zeigt, was Git meldet, und bricht sie ab.
+- Alle drei laufen im Hintergrund. Der Bereich Aufträge zeigt, was Git meldet, und bricht sie ab.
 - Ein Pull folgt den Einstellungen von Git. Haben beide Seiten neue Commits und sagt keine Einstellung, wie sie zusammenkommen, ändert sich nichts.
 - Ein Push überschreibt nie. Sind auf dem Remote Commits, die dir fehlen, bietet qfiles an, sie zu holen.
 - Git nutzt die Zugangsdaten, die es auf dem Host des Repositorys hat. qfiles fragt sie nicht ab und speichert sie nicht. Fehlen sie, bietet es eine Shell im Repository an.

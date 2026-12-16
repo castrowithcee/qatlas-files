@@ -1,14 +1,14 @@
 qfiles                                   this device: editor
-  [✎ app.yaml ×]  ▾                                         
+  [Files]  Unsaved                                          
 ────────────────────────────────────────────────────────────
                                               [ F6 save as ]
+  [✎ app.yaml ×]  ▾                                         
  this device /srv/app.yaml                                  
 1 |# Where the service listens.                             
 2 listen:                                                   
 3   host: 127.0.0.1                                         
 4   port: 8080                                              
 5                                                           
-                                                            
                                                             
                                                             
                                                             

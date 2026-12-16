@@ -1,7 +1,8 @@
 qfiles                                                         this device: file
-  [≡ app.yaml ×]  ▾                                                             
+  [Files]                                                                       
 ────────────────────────────────────────────────────────────────────────────────
             [ i info ] [ w wrap lines ] [ H hex ] [ L follow ] [ g go to place ]
+  [≡ app.yaml ×]  ▾                                                             
  this device /app.yaml                                                          
                                                                                 
   1  # Where the service listens.                                               
@@ -15,6 +16,5 @@ qfiles                                                         this device: file
                                                                                 
                                                                                 
                                                                                 
-                                                                                
  yaml   186 B   100 %                                                           
-/ search  : commands  k actions  ? help  q quit  t new tab  ctrl+] close tab    
+/ search  : commands  k actions  ? help  q quit  m menu  t new tab              

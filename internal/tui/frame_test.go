@@ -120,10 +120,11 @@ func open(s *tuitest.Screen, w *world, host, path string, where tui.Where) {
 }
 
 func TestEveryActionIsInTheSearchAndRunsByClick(t *testing.T) {
-	names := []string{"commands", "actions", "help", "theme", "language", "answer", "quit", "stay and quit", "new tab", "close tab", "tabs", "previous tab",
-		"next tab", "move tab left", "move tab right", "edit note", "never"}
-	if got := len(tui.Commands(func() *tui.Shell { _, w := plain(t); return w.shell }())); got != len(names) {
-		t.Fatalf("%d commands, the test knows %d", got, len(names))
+	names := []string{"commands", "actions", "help", "theme", "language", "answer", "quit", "stay and quit", "new tab", "close tab", "all tabs", "previous tab",
+		"next tab", "move tab left", "move tab right", "edit note", "never", "menu"}
+	// The command "files" shares its name with the product above.
+	if got := len(tui.Commands(func() *tui.Shell { _, w := plain(t); return w.shell }())); got != len(names)+1 {
+		t.Fatalf("%d commands, the test knows %d", got, len(names)+1)
 	}
 	for _, name := range names {
 		s, _ := plain(t)
@@ -539,11 +540,11 @@ func TestGoldenScreens(t *testing.T) {
 func TestHelpOpensInBothLanguages(t *testing.T) {
 	s, _ := plain(t)
 	s.Press("?")
-	s.Has("Tabs and actions", "Every tab shows one place")
+	s.Has("Tabs and actions", "The line at the top names the areas")
 	s.Press("esc")
 	s.Command("language")
 	s.Press("?")
-	s.Has("Tabs und Aktionen", "Jeder Tab zeigt einen Ort")
+	s.Has("Tabs und Aktionen", "Die Zeile oben nennt die Bereiche")
 }
 
 func TestHiddenQuestionTakesNoAnswer(t *testing.T) {

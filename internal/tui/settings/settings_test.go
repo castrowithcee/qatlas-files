@@ -51,12 +51,12 @@ func TestEverySettingSurvivesARestart(t *testing.T) {
 	dir := t.TempDir()
 	files := tuitest.Store(t, dir)
 	s := start(t, files, 80, 60)
-	s.Press(",")
+	s.Command("settings")
 	s.Has("for some minutes", "~/repos", "English")
 	s.Press("f2")
 	s.Has("Nothing has changed here.")
 	s.Press("f9")
-	s.Has("Settings and files", "F2 saves them")
+	s.Has("Settings and files", "F2 saves the settings")
 	s.Press("esc")
 	s.Press("down")
 	clear(s)
@@ -78,7 +78,7 @@ func TestEverySettingSurvivesARestart(t *testing.T) {
 	}
 
 	again := start(t, tuitest.Store(t, dir), 80, 60)
-	again.Press(",")
+	again.Command("settings")
 	again.Has("15", "nano -w", "~/src", "nichts sagen", "Deutsch")
 	look, _, err := files.Appearance.Load()
 	if err != nil || look.Theme == "" || look.Theme == "terminal" || look.Language == "" {
@@ -102,7 +102,8 @@ func TestEverySettingSurvivesARestart(t *testing.T) {
 func TestWrongValuesAreNotSaved(t *testing.T) {
 	files := tuitest.Store(t, t.TempDir())
 	s := start(t, files, 80, 60)
-	s.Press(",", "down")
+	s.Command("settings")
+	s.Press("down")
 	clear(s)
 	s.Type("0")
 	s.Press("down", "down", "down")
@@ -115,14 +116,14 @@ func TestWrongValuesAreNotSaved(t *testing.T) {
 	if _, err := os.Stat(files.Config.Path()); err == nil {
 		t.Error("a wrong value was saved")
 	}
-	s.Press("ctrl+]")
-	s.Has("settings has unsaved changes.")
+	s.Press("esc")
+	s.Has("Settings has unsaved changes.")
 }
 
 func TestChangeByHandIsTakenAndNeverOverwritten(t *testing.T) {
 	files := tuitest.Store(t, t.TempDir())
 	s := start(t, files, 80, 60)
-	s.Press(",")
+	s.Command("settings")
 	write(t, files.Config.Path(), "editor: micro\n")
 	s.Press("down")
 	s.Has("micro")
@@ -147,7 +148,7 @@ func TestBrokenFileIsReportedAndLeftAlone(t *testing.T) {
 	write(t, files.Config.Path(), text)
 	s := start(t, files, 160, 60)
 	s.Has("qfiles uses the defaults", "config.yaml:2:")
-	s.Press(",")
+	s.Command("settings")
 	s.Has("sudo_duration must be", "~/repos")
 	s.Press("down", "down", "down")
 	s.Type("nano")
@@ -161,7 +162,8 @@ func TestBrokenFileIsReportedAndLeftAlone(t *testing.T) {
 func TestLookChangedElsewhereStays(t *testing.T) {
 	files := tuitest.Store(t, t.TempDir())
 	s := start(t, files, 80, 60)
-	s.Press(",", "right")
+	s.Command("settings")
+	s.Press("right")
 	s.Command("theme")
 	s.Command("language")
 	s.Has("Einstellungen", "bis qfiles endet")
@@ -184,7 +186,7 @@ func TestGoldenSettings(t *testing.T) {
 		if c.german {
 			s.Command("language")
 		}
-		s.Press(",")
+		s.Command("settings")
 		s.Golden(name)
 	}
 }

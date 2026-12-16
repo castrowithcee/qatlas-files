@@ -76,7 +76,7 @@ type actionsOverlay struct {
 
 // openActions lists what can be done now. Where keys type text, that is also what the part of the kit in the tab reads.
 func (s *Shell) openActions() tea.Cmd {
-	keys, close, typing := s.page(), kit.ActionActions, s.input() == kit.InputText
+	keys, close, typing := s.pageKeys(), kit.ActionActions, s.input() == kit.InputText
 	if typing {
 		table, err := s.typingKeys()
 		if err != nil {
@@ -206,7 +206,7 @@ type commandsOverlay struct {
 func (s *Shell) openCommands() tea.Cmd {
 	c, err := kit.NewCommandLine(kit.CommandLineSpec{Commands: s.commands(), CloseOutside: true, Keys: kit.CommandLineKeys{
 		Up: ActUp, Down: ActDown, Next: ActNext, Prev: ActPrevious, Enter: ActEnter, Back: kit.ActionBack,
-	}}, s.page(), s.text)
+	}}, s.pageKeys(), s.text)
 	return s.show(commandsOverlay{c, s}, err)
 }
 

@@ -1,13 +1,13 @@
 qfiles                                                                          dieses Gerät: Editor
-  [✎ app.yaml ● ×]  ▾                                                                               
+  [Dateien]  Ungesichert                                                                            
 ────────────────────────────────────────────────────────────────────────────────────────────────────
+  [✎ app.yaml ● ×]  ▾                                                                               
  dieses Gerät /srv/app.yaml  speichert…                                                             
 1 # mine |# Where the service listens.                                                              
-2 listen:                                                                                           
-3   host: 127.0.0.╔═ Speichern ══════════════════════════════════════════════════╗                  
-4   port: 8080    ║ ⚠ app.yaml wurde seit dem Laden geändert.                    ║                  
-5                 ║                                                              ║                  
-                  ║ Überschreiben verwirft, was nur in der Datei steht. Neu      ║                  
+2 listen:         ╔═ Speichern ══════════════════════════════════════════════════╗                  
+3   host: 127.0.0.║ ⚠ app.yaml wurde seit dem Laden geändert.                    ║                  
+4   port: 8080    ║                                                              ║                  
+5                 ║ Überschreiben verwirft, was nur in der Datei steht. Neu      ║                  
                   ║ laden verwirft deine Änderungen.                             ║                  
                   ║ - nur in der Datei, + nur in deinem Text                     ║                  
                   ║                                                              ║                  

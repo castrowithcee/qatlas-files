@@ -76,7 +76,7 @@ func texts() i18n.Catalogs[kit.TextID] {
 
 func english() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textName:    "jobs",
+		textName:    "Jobs",
 		textNoJobs:  "No job ran yet. Copying, moving and deleting files makes one.",
 		textMore:    "  More: {enter}",
 		textStop:    "cancel",
@@ -101,7 +101,7 @@ func english() map[kit.TextID]string {
 		textMarkActive:  "jobs: %d, %s",
 		textMarkFailed:  "job failed",
 		textTellDone:    "Done: %s",
-		textTellFailed:  "Not complete: %s. {jobs} shows why.",
+		textTellFailed:  "Not complete: %s. The area Jobs shows why.",
 		textTellStopped: "Stopped: %s",
 
 		textNoActive: "The marked job has ended.",
@@ -130,8 +130,8 @@ func english() map[kit.TextID]string {
 
 func german() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textName:    "Jobs",
-		textNoJobs:  "Noch lief kein Job. Kopieren, Verschieben und Löschen legt einen an.",
+		textName:    "Aufträge",
+		textNoJobs:  "Noch lief kein Auftrag. Kopieren, Verschieben und Löschen legt einen an.",
 		textMore:    "  Mehr: {enter}",
 		textStop:    "Abbrechen",
 		textRetry:   "Starten",
@@ -147,25 +147,25 @@ func german() map[kit.TextID]string {
 		textFailuresTitle: "Ausgelassen",
 		textOutputTitle:   "Ausgabe",
 
-		textColumnJob:   "Job",
+		textColumnJob:   "Auftrag",
 		textColumnState: "Stand",
 		textColumnDone:  "Fertig",
 		textColumnSpeed: "Tempo",
 
-		textMarkActive:  "Jobs: %d, %s",
-		textMarkFailed:  "Job fehlgeschlagen",
+		textMarkActive:  "Aufträge: %d, %s",
+		textMarkFailed:  "Auftrag fehlgeschlagen",
 		textTellDone:    "Fertig: %s",
-		textTellFailed:  "Nicht vollständig: %s. {jobs} zeigt den Grund.",
+		textTellFailed:  "Nicht vollständig: %s. Der Bereich Aufträge zeigt den Grund.",
 		textTellStopped: "Abgebrochen: %s",
 
-		textNoActive: "Der markierte Job ist beendet.",
-		textNoFailed: "Nur ein fehlgeschlagener oder abgebrochener Job lässt sich fortsetzen.",
-		textNoEnded:  "Kein Job ist beendet.",
+		textNoActive: "Der markierte Auftrag ist beendet.",
+		textNoFailed: "Nur ein fehlgeschlagener oder abgebrochener Auftrag lässt sich fortsetzen.",
+		textNoEnded:  "Kein Auftrag ist beendet.",
 
-		textExplainOpen:  "Zeigt alle Jobs mit ihrem Fortschritt.",
-		textExplainStop:  "Bricht den markierten Job ab. Was bis dahin fertig ist, bleibt.",
-		textExplainRetry: "Lässt den markierten Job den Rest erledigen.",
-		textExplainClear: "Nimmt alle beendeten Jobs aus der Liste.",
+		textExplainOpen:  "Zeigt alle Aufträge mit ihrem Fortschritt.",
+		textExplainStop:  "Bricht den markierten Auftrag ab. Was bis dahin fertig ist, bleibt.",
+		textExplainRetry: "Lässt den markierten Auftrag den Rest erledigen.",
+		textExplainClear: "Nimmt alle beendeten Aufträge aus der Liste.",
 
 		textIntoItself: "Ein Ordner kann nicht in sich selbst.",
 		textSameFile:   "Quelle und Ziel sind dieselbe Datei.",

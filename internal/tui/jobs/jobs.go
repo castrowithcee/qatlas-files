@@ -14,12 +14,12 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
 
-// Kind is the kind of this tab.
+// Kind is the page of the jobs.
 const Kind tui.Kind = "jobs"
 
 // The actions of this area.
 const (
-	ActOpen  kit.ActionID = "jobs"
+	actOpen               = kit.ActionID(Kind)
 	actStop  kit.ActionID = "jobs.stop"
 	actRetry kit.ActionID = "jobs.retry"
 	actClear kit.ActionID = "jobs.clear"
@@ -48,7 +48,7 @@ func Area(q *jobs.Queue) func(*tui.Shell) tui.Area {
 	return func(s *tui.Shell) tui.Area {
 		b := &board{shell: s, queue: q, known: map[jobs.ID]jobs.State{}}
 		return tui.Area{
-			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: "⇄", Single: true, Open: func(tui.Target) (tui.Tab, tea.Cmd) {
+			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Page: &tui.Page{Key: "j", Command: "jobs", Explain: textExplainOpen}, Open: func(tui.Target) (tui.Tab, tea.Cmd) {
 				b.page = newPage(b)
 				return b.page, nil
 			}}},
@@ -91,9 +91,6 @@ func (b *board) actions() []tui.Action {
 		return textNoEnded
 	}
 	return []tui.Action{
-		{Action: kit.Action{ID: ActOpen, Level: kit.LevelLetter, DefaultKeys: []string{"J"}, Help: textName, Explain: textExplainOpen},
-			Command: "jobs", Does: kit.CommandGo, Priority: 7,
-			Run: func(tui.Tab) tea.Cmd { return b.shell.Open(tui.Target{Kind: Kind}, tui.InNewTab) }},
 		on(actStop, "x", "cancel job", textStop, textExplainStop, 9, jobs.Status.Active, textNoActive, b.queue.Stop),
 		on(actRetry, "s", "start job", textRetry, textExplainRetry, 8, jobs.Status.CanRetry, textNoFailed, b.queue.Retry),
 		clearing,
@@ -162,9 +159,9 @@ func (b *board) mark() (kit.StatusMark, bool) {
 	switch {
 	case active > 0:
 		percent := fmt.Sprintf("%d%%", int(100*share/float64(active)))
-		return kit.StatusMark{Kind: kit.StatusBusy, Text: text.Lookup(textMarkActive, active, percent), Short: []string{percent}, Action: ActOpen}, true
+		return kit.StatusMark{Kind: kit.StatusBusy, Text: text.Lookup(textMarkActive, active, percent), Short: []string{percent}, Action: actOpen}, true
 	case b.unseen:
-		return kit.StatusMark{Kind: kit.StatusFail, Text: text.Lookup(textMarkFailed), Action: ActOpen}, true
+		return kit.StatusMark{Kind: kit.StatusFail, Text: text.Lookup(textMarkFailed), Action: actOpen}, true
 	}
 	return kit.StatusMark{}, false
 }

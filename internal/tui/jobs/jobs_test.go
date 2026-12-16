@@ -56,7 +56,7 @@ func TestGoldenJobs(t *testing.T) {
 		return nil
 	}})
 	<-half
-	s.Press("J")
+	s.Command("jobs")
 	s.WaitFor("jobs: 1, 50%")
 	s.Press("home")
 	s.Golden("running-80-en")
@@ -81,7 +81,8 @@ func TestOutput(t *testing.T) {
 		return &git.Error{Text: "a hook said no"}
 	}})
 	s.WaitFor("Not complete: push main")
-	s.Press("J", "home")
+	s.Command("jobs")
+	s.Press("home")
 	s.Golden("output-80-en")
 	s.Press("enter")
 	s.Has("Output", "line 0")

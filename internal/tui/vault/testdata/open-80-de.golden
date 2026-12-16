@@ -1,5 +1,5 @@
-qfiles                                      dieses Gerät: Tresor  ● Tresor offen
-   ▤ srv ×  [■ Tresor ×]  ▾                                                     
+qfiles                                                            ● Tresor offen
+   Dateien  [Tresor]                                                            
 ────────────────────────────────────────────────────────────────────────────────
    [ d Löschen ] [ g Neuer Wiederherstellungsschlüssel ] [ p Passphrase ändern ]
       NAME                           FÜR  GEÄNDERT                              
@@ -21,4 +21,4 @@ qfiles                                      dieses Gerät: Tresor  ● Tresor of
                                                                                 
                                                                                 
 Der Tresor ist offen.                                                           
-enter Auswählen  / Suchen  esc Zurück  : Befehle  k Aktionen  ? Hilfe  q Beenden
+enter Auswählen  / Suchen  esc Zurück  : Befehle  ? Hilfe  q Beenden  m Menü    

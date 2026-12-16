@@ -81,7 +81,7 @@ func texts() i18n.Catalogs[kit.TextID] {
 
 func english() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textName: "vault", textMarkOpen: "vault open", textMarkLocked: "vault locked",
+		textName: "Vault", textMarkOpen: "vault open", textMarkLocked: "vault locked",
 
 		textLock: "lock or unlock vault", textCreate: "create vault", textPassphrase: "change passphrase", textRecovery: "new recovery key",
 		textExplainOpen: "Opens the page of the vault.", textExplainLock: "Locks the vault, or opens it with the passphrase.",
@@ -90,7 +90,7 @@ func english() map[kit.TextID]string {
 		textExplainRecovery:   "Replaces the recovery key and shows the new one once.",
 		textExplainDelete:     "Deletes the marked entry from the vault after a question.",
 
-		textNoVault: "There is no vault. {vault} opens the page that creates one.", textHasVault: "There is a vault already.",
+		textNoVault: "There is no vault. The area Vault creates one.", textHasVault: "There is a vault already.",
 		textIsLocked: "The vault is locked. {lock} opens it.", textNoEntry: "No entry is marked.",
 
 		textAskSecret: "Passphrase or recovery key:", textAskNew: "New passphrase:", textAskAgain: "The new passphrase once more:",
@@ -129,7 +129,7 @@ func german() map[kit.TextID]string {
 		textExplainRecovery:   "Ersetzt den Wiederherstellungsschlüssel und zeigt den neuen einmal.",
 		textExplainDelete:     "Löscht den markierten Eintrag nach einer Rückfrage aus dem Tresor.",
 
-		textNoVault: "Es gibt keinen Tresor. {vault} öffnet die Seite, die ihn anlegt.", textHasVault: "Es gibt schon einen Tresor.",
+		textNoVault: "Es gibt keinen Tresor. Im Bereich Tresor legst du ihn an.", textHasVault: "Es gibt schon einen Tresor.",
 		textIsLocked: "Der Tresor ist gesperrt. {lock} öffnet ihn.", textNoEntry: "Kein Eintrag ist markiert.",
 
 		textAskSecret: "Passphrase oder Wiederherstellungsschlüssel:", textAskNew: "Neue Passphrase:", textAskAgain: "Die neue Passphrase noch einmal:",

@@ -5,8 +5,8 @@ qfiles                     this device: folder  quick access
   ║       ─────────────────────────────────────────────  ║  
   ║   ▾ Favorites                                        ║  
   ║ >     nginx.conf  web1:/etc/nginx/nginx.conf  proxy  ║  
-> ║       My notes    ~/notes                            ║  
-  ║       gone        web1:~/gone                        ║  
+  ║       My notes    ~/notes                            ║  
+> ║       gone        web1:~/gone                        ║  
   ║   ▾ Projects                                         ║  
   ║       Shop        web1:/srv/www                      ║  
   ║   ▾ Visited                                          ║  
@@ -21,4 +21,4 @@ qfiles                     this device: folder  quick access
   ║ enter choose  esc back                  ↑ up  ↓ down ║  
   ╚══════════════════════════════════════════════════════╝  
   rwxr-xr-x user:user                                       
-enter choose  space toggle  : commands  ? help  q quit      
+enter choose  : commands  ? help  q quit  m menu            

@@ -1,7 +1,8 @@
 qfiles                                                                         dieses Gerät: Projekt
-  [◆ shop ×]  ▾                                                                                     
+  [Dateien]  Ungesichert                                                                            
 ────────────────────────────────────────────────────────────────────────────────────────────────────
    [ h Verlauf ] [ B Branches ] [ P Push ] [ R Neu laden ] [ e Öffnen ] [ K Commit ] [ s Vormerken ]
+  [◆ shop ×]  ▾                                                                                     
           DATEI                         │  @@ -1,7 +1,7 @@                                          
           ──────────────────────────────│   1  1   package main                                     
     shop  main  kein Remote-Branch      │   2  2                                                    
@@ -20,5 +21,4 @@ qfiles                                                                         d
                                         │                                                           
                                         │                                                           
                                         │                                                           
-                                        │                                                           
-enter Auswählen  space Umschalten  / Suchen  esc Zurück  : Befehle  k Aktionen  ? Hilfe  q Beenden  
+enter Auswählen  space Umschalten  / Suchen  esc Zurück  : Befehle  ? Hilfe  q Beenden  m Menü      

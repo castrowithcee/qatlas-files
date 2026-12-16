@@ -1,7 +1,7 @@
-qfiles                                                         this device: jobs
-  [⇄ jobs ×]  ▾                                                                 
+qfiles                                                                          
+   Files  [Jobs]                                                                
 ────────────────────────────────────────────────────────────────────────────────
-                            [ : commands ] [ t new tab ] [ E empty ] [ s start ]
+                                          [ : commands ] [ E empty ] [ s start ]
   JOB                     STATE   DONE  SPEED                                   
   ───────────────────────────────────────────                                   
 > copy site to web1:/srv  failed    0%                                          
@@ -20,5 +20,5 @@ qfiles                                                         this device: jobs
   /home/me/site/part 6: You have no permission for this.                        
   /home/me/site/part 7: You have no permission for this.                        
   /home/me/site/part 8: You have no permission for this.                        
-Not complete: copy site to web1:/srv. J shows why.                              
-enter choose  / search  esc back  k actions  ? help  q quit  ctrl+] close tab   
+Not complete: copy site to web1:/srv. The area Jobs shows why.                  
+enter choose  / search  esc back  k actions  ? help  q quit  m menu         ↑ up

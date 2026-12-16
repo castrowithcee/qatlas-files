@@ -1,17 +1,17 @@
 qfiles                                                       this device: folder
-  [▤ data ×]  ▾                                                                 
+  [Files]  Jobs   Unsaved   Settings                                            
 ────────╔═ Clone a repository ═════════════════════════════════════════╗────────
         ║               ╔════════════════════════════════════════════╗ ║[ u up ]
-  this d║ > URL         ║ git@example.com:group/tool.git_            ║ ║        
-        ║               ╚════════════════════════════════════════════╝ ║        
+  [▤ dat║ > URL         ║ git@example.com:group/tool.git_            ║ ║        
+  this d║               ╚════════════════════════════════════════════╝ ║        
         ║               A password in it is used once and never kept.  ║        
-> [ ]   ║               ╭────────────────────────────────────────────╮ ║        
-  [ ]   ║   Into folder │ ~/repos                                    │ ║        
-  [ ]   ║               ╰────────────────────────────────────────────╯ ║        
-  [ ] r ║               ╭────────────────────────────────────────────╮ ║        
-  [ ]   ║   Name        │ tool                                       │ ║        
-  [ ]   ║               ╰────────────────────────────────────────────╯ ║        
         ║               ╭────────────────────────────────────────────╮ ║        
+> [ ]   ║   Into folder │ ~/repos                                    │ ║        
+  [ ]   ║               ╰────────────────────────────────────────────╯ ║        
+  [ ]   ║               ╭────────────────────────────────────────────╮ ║        
+  [ ] r ║   Name        │ tool                                       │ ║        
+  [ ]   ║               ╰────────────────────────────────────────────╯ ║        
+  [ ]   ║               ╭────────────────────────────────────────────╮ ║        
         ║   Host        │ this device                                │ ║        
         ║               ╰────────────────────────────────────────────╯ ║        
         ║                                                              ║        
@@ -21,4 +21,4 @@ qfiles                                                       this device: folder
   0 sele╚══════════════════════════════════════════════════════════════╝        
   [x] folders first · [ ] hidden entries · columns                              
   rwxr-xr-x user:user                                                           
-enter choose  space toggle  / search  esc back  : commands  ? help  q quit      
+enter choose  space toggle  / search  : commands  ? help  q quit  m menu        

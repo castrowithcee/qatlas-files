@@ -1,13 +1,13 @@
 qfiles                                                       this device: folder
-  [▤ srv ×]  ▾                                                                  
+  [Files]                                                                       
 ────────────────────────────────────────────────────────────────────────────────
         [ i info ] [ D dual ] [ g go to path ] [ ] forward ] [ b back ] [ u up ]
+  [▤ srv ×]  ▾                                                                  
   this device / srv                                                             
         NAME ▲   SIZE  MODIFIED          RIGHTS     OWNER                       
-        ─────────────────────────────────────────────────                       
-> [ ]   ╔═ Run a command ══════════════════════════════════════════════╗        
-  [ ]   ║ Command in /srv. {} stands for the selected entries (1),     ║        
-        ║ each as an argument of its own.                              ║        
+        ╔═ Run a command ══════════════════════════════════════════════╗        
+> [ ]   ║ Command in /srv. {} stands for the selected entries (1),     ║        
+  [ ]   ║ each as an argument of its own.                              ║        
         ║ /srv/-rf                                                     ║        
         ║                                                              ║        
         ║ _                                                            ║        
@@ -21,4 +21,4 @@ qfiles                                                       this device: folder
   0 selected · range · clear selection · sort: name · ▲ ascending               
   [x] folders first · [ ] hidden entries · columns                              
   rw-r--r-- user:user  0 B                                                      
-enter choose  space toggle  / search  esc back  : commands  ? help  q quit      
+enter choose  space toggle  / search  : commands  ? help  q quit  m menu        

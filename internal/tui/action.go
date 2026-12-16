@@ -180,6 +180,9 @@ func (s *Shell) Do(id kit.ActionID) tea.Cmd { return s.run(id) }
 // run does what a key, a click or a command asked for. An action of no area is a key the active tab reads.
 func (s *Shell) run(id kit.ActionID) tea.Cmd {
 	a, ok := s.action(id)
+	if !ok && id == kit.ActionBack && s.page.tab != nil {
+		return s.back()
+	}
 	if !ok {
 		return s.toTab(id)
 	}
@@ -211,13 +214,16 @@ func (s *Shell) hints() []kit.Hint {
 	if t := s.Active(); t != nil {
 		out = append(out, t.Hints()...)
 	}
+	if s.page.tab != nil && !slices.ContainsFunc(out, func(h kit.Hint) bool { return h.Action == kit.ActionBack }) {
+		out = append(out, kit.Hint{Action: kit.ActionBack, Label: kit.TextKeyBack})
+	}
 	for _, a := range s.actions.in(s.activeKind()) {
 		if len(a.DefaultKeys) == 0 || s.refusal(a) != "" {
 			continue
 		}
 		h := kit.Hint{Action: a.ID, Label: a.label(s.Active()), Priority: a.Priority}
 		// The commands hold every action, so a click reaches each of them at every width.
-		if a.ID == kit.ActionHelp || a.ID == kit.ActionQuit || a.ID == kit.ActionCommand {
+		if a.ID == kit.ActionHelp || a.ID == kit.ActionQuit || a.ID == kit.ActionMenu || a.ID == kit.ActionCommand {
 			h.Kind = kit.HintAlways
 		}
 		out = append(out, h)

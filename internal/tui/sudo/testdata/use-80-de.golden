@@ -1,10 +1,10 @@
 qfiles                                                              web1: Ordner
-  [▤ user · web1 ×]  ▾                                                          
+  [Dateien]                                                                     
 ────────────────────────────────────────────────────────────────────────────────
       [ D Zwei Ordner ] [ g Pfad öffnen ] [ ] Vorwärts ] [ b Zurück ] [ u Hoch ]
+  [▤ user · web1 ×]  ▾                                                          
   web1 / home / user                                                            
-  Dieser Ordner ist leer.                                                       
-        ╔═ sudo ═══════════════════════════════════════════════════════╗        
+  Dieser╔═ sudo ═══════════════════════════════════════════════════════╗        
         ║ ⚠ Mit sudo weitermachen? Host: dieses Gerät. sudo will dort  ║        
         ║   kein Passwort.                                             ║        
         ║                                                              ║        
@@ -21,4 +21,4 @@ qfiles                                                              web1: Ordner
   0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name · ▲ Aufsteigend    
   [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten                         
                                                                                 
-enter Auswählen  space Umschalten  / Suchen  : Befehle  ? Hilfe  q Beenden      
+enter Auswählen  space Umschalten  : Befehle  ? Hilfe  q Beenden  m Menü        

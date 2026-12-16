@@ -18,7 +18,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/tui/fileinfo"
 )
 
-// page is the open tab: a list of the jobs, the newest first, and the marked one in detail below.
+// page is the open page: a list of the jobs, the newest first, and the marked one in detail below.
 type page struct {
 	board *board
 	jobs  []jobs.Status
@@ -244,3 +244,12 @@ func (p *page) Hints() []kit.Hint {
 }
 
 func (p *page) Close() { p.board.page = nil }
+
+// Back implements tui.Backer.
+func (p *page) Back() bool {
+	if p.broken != nil {
+		return false
+	}
+	_, done := p.list.Act(kit.ActionBack)
+	return done
+}

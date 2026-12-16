@@ -1,18 +1,18 @@
 qfiles                                                                           this device: folder
-  [▤ data ×]  ▾                                                                                     
+  [Files]  Jobs   Unsaved   Settings                                                                
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [ t new tab ] [ R reload ] [ i info ] [ D dual ] [ g go to path ] [ ] forward ] [ b back ] [ u up ]
-  this device / sr╔═ Permissions and owner ══════════════════════════════════════╗                  
-        NAME ▲    ║ Owner                                                        ║                  
-        ──────────║         ╭──────────────────────────────────────────────────╮ ║                  
-  [ ]   archive/  ║   Owner │ user                                             │ ║                  
-  [x]   app.conf  ║         ╰──────────────────────────────────────────────────╯ ║7 09:30:00        
-> [x]   backup.sh ║         ╭──────────────────────────────────────────────────╮ ║                  
-  [ ] r locked.txt║   Group │ user                                             │ ║                  
-  [ ]   report 202║         ╰──────────────────────────────────────────────────╯ ║                  
-                  ║ Permissions of files ⚠                                       ║                  
-                  ║           ╔════════════════════════════════════════════════╗ ║xxxxxxxxxxxxxxxxx 
-                  ║ > Octal   ║ 06?0_                                          ║ ║                  
+  [▤ data ×]  ▾   ╔═ Permissions and owner ══════════════════════════════════════╗                  
+  this device / sr║ Owner                                                        ║                  
+        NAME ▲    ║         ╭──────────────────────────────────────────────────╮ ║                  
+        ──────────║   Owner │ user                                             │ ║                  
+  [ ]   archive/  ║         ╰──────────────────────────────────────────────────╯ ║                  
+  [x]   app.conf  ║         ╭──────────────────────────────────────────────────╮ ║7 09:30:00        
+> [x]   backup.sh ║   Group │ user                                             │ ║                  
+  [ ] r locked.txt║         ╰──────────────────────────────────────────────────╯ ║                  
+  [ ]   report 202║ Permissions of files ⚠                                       ║                  
+                  ║           ╔════════════════════════════════════════════════╗ ║                  
+                  ║ > Octal   ║ 06?0_                                          ║ ║xxxxxxxxxxxxxxxxx 
                   ║           ╚════════════════════════════════════════════════╝ ║                  
                   ║           Such as 0640. A ? leaves the digit as it is.       ║                  
                   ║           ╭────────────────────────────────────────────────╮ ║                  
@@ -37,4 +37,4 @@ qfiles                                                                          
   ▲ ascending · [x] folders first · [ ] hidden entries     │                                        
   columns                                                  │                                        
   2 selected, 1.5 KiB                                      │                                        
-enter choose  space toggle  / search  esc back  : commands  k actions  ? help  q quit               
+enter choose  space toggle  / search  esc back  : commands  k actions  ? help  q quit  m menu       
