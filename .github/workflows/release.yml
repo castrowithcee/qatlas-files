@@ -3,8 +3,9 @@ name: Release
 # The only way to a release tag v*. Started by hand: starting it is the release approval for exactly that version.
 # It takes the commit of the input, or else the newest commit of main with a green final-check, and checks that the
 # commit is on main and that its final-check run or status is green. It never runs a check itself. It sets the tag only
-# then and with the right release key, and builds and publishes in the same run. A dry run builds the same files, signs
-# them with a throwaway key and installs them, but sets no tag, publishes nothing and never sees the release key.
+# then and with the right release key, and builds and publishes in the same run. A dry run runs the tests of the release
+# build, builds the same files, signs them with a throwaway key and installs them, but sets no tag, publishes nothing
+# and never sees the release key.
 # A release candidate vX.Y.Z-rc.N is published as a prerelease, which neither the self-update nor the installer
 # picks without an explicit version. Its release vX.Y.Z goes on the same commit, given as commit, without new tests.
 on:
@@ -161,6 +162,12 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
+      # The release build runs the same before it builds, on the same kind of runner without further tools. A failure
+      # there leaves a tag without a release.
+      - name: Test as the release build does
+        run: |
+          go vet ./...
+          go test -count=1 ./...
       - name: Build, sign with a throwaway key and install
         env:
           VERSION: ${{ needs.verify.outputs.version }}
