@@ -97,7 +97,7 @@ func TestBackLeadsWhereOneCameFrom(t *testing.T) {
 	s.Click("Trash")
 	s.Click("esc")
 	at("Files")
-	s.Press("H", "J", "D", "V", "Y", ",")
+	s.Press("H", "J", "D", "Y", ",")
 	at("Files")
 	// What is open on a page closes first.
 	s.Press("m", "s", "enter", "esc")

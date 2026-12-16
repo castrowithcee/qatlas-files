@@ -21,4 +21,4 @@ Qatlas Files
   1 selected · range · clear selection · sort: name · ▲ ascending      │                                                
   [x] folders first · [ ] hidden entries · columns                     │                                                
   1 selected, 1.3 KiB                                                  │                                                
-n new  e edit  r rename  c copy  d delete  / search  N new folder  x cut  m menu  k actions  : commands  ? help  q quit 
+n new  e edit  r rename  c copy  d delete  esc clear selection  / search  m menu  k actions  ? help  q quit             

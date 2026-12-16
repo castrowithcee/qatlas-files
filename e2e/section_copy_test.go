@@ -2,6 +2,7 @@ package e2e
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -99,6 +100,54 @@ func sectionCopy(t *testing.T, s *scenario) {
 		transfer(t, c, s, localPlace(t, c, c.home), localPlace(t, c, "/dev/shm"), "x")
 	}
 	transfer(t, c, s, localPlace(t, c, c.home), localPlace(t, c, c.home), "x")
+	p := localPlace(t, c, c.home)
+	p.run(t, makeTwin)
+	duplicate(t, c.start(t, s.qfiles, p.at), "", func() (string, error) { return p.sh(seeTwin, p.dir) })
+}
+
+// makeTwin makes a folder to duplicate, and seeTwin shows what is in its copy.
+const (
+	makeTwin = `mkdir twin && echo "one of two" >twin/file && ln -s file twin/link`
+	seeTwin  = `cd "$1/twin (2)" 2>/dev/null && cat file && readlink link || true`
+)
+
+// duplicate duplicates the folder twin, the only entry on the screen of term. question is what qfiles asks before
+// that, "" for nothing, and password the answer.
+func duplicate(t *testing.T, term *terminal, question string, see func() (string, error), password ...string) {
+	t.Helper()
+	term.waitFor("twin/")
+	term.send("C")
+	if question != "" {
+		term.answer(question, password[0]+"\r")
+	}
+	testwait.Until(t, stepTimeout, "the copy", func() bool { got, err := see(); return err == nil && got == "one of two\nfile\n" })
+	term.waitFor("twin (2)/")
+	term.send("q")
+	term.exit(0)
+}
+
+// duplicateWithSudo duplicates in a folder of root, from here and by qfiles on the host itself.
+func (h *host) duplicateWithSudo(t *testing.T, c *client, s *scenario) {
+	t.Helper()
+	docker, err := exec.LookPath("docker")
+	if err != nil {
+		t.Fatal(err)
+	}
+	mustRun(t, "", "docker", "cp", s.qfiles, h.container+":/e2e/qfiles-copy")
+	for _, inside := range []bool{false, true} {
+		dir := strings.TrimSpace(h.asRoot(t, "sh", "-c", `d=$(mktemp -d /srv/qf.XXXXXX); chmod 755 "$d"; cd "$d"; `+makeTwin+`; echo "$d"`))
+		t.Cleanup(func() { h.asRoot(t, "rm", "-r", dir) })
+		at, name := h.name+":"+dir, h.name
+		var term *terminal
+		if inside {
+			name = "this device"
+			term = c.start(t, docker, "exec", "--interactive", "--tty", "--user", userPassword, "--env", "TERM=xterm-256color", "--env", "LANG=C.UTF-8",
+				"--env", "HOME=/home/"+userPassword, h.container, "/e2e/qfiles-copy", dir)
+		} else {
+			term = c.start(t, s.qfiles, at)
+		}
+		duplicate(t, term, "Your password for sudo on "+name, func() (string, error) { return h.asRoot(t, "sh", "-c", seeTwin, "sh", dir), nil }, s.hosts.password)
+	}
 }
 
 // hostPlace is a new folder of the test on a host.
@@ -132,6 +181,10 @@ func sectionCopyHosts(t *testing.T, s *scenario) {
 			transfer(t, c, s, hostPlace(t, h, home), hostPlace(t, h, home), "c")
 			// A file system of its own, so that the move has to copy.
 			transfer(t, c, s, hostPlace(t, h, home), hostPlace(t, h, "/dev/shm"), "x")
+			p := hostPlace(t, h, home)
+			p.run(t, makeTwin)
+			duplicate(t, c.start(t, s.qfiles, p.at), "", func() (string, error) { return p.sh(seeTwin, p.dir) })
+			h.duplicateWithSudo(t, c, s)
 		})
 	}
 	first := s.hosts.all[0]

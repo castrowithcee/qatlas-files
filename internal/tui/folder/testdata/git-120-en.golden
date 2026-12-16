@@ -21,4 +21,4 @@ Qatlas Files
   [x] folders first · [ ] hidden entries · columns                     │                                                
   rwxr-xr-x user:user  Git: ignored                                    │                                                
 data looks like a project. + pins it.                                                                                   
-n new  r rename  c copy  d delete  / search  N new folder  x cut  m menu  k actions  : commands  ? help  q quit         
+n new  r rename  c copy  d delete  / search  N new folder  x cut  C duplicate  m menu  k actions  ? help  q quit        

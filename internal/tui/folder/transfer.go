@@ -77,10 +77,13 @@ func transferActions() []tui.Action {
 	take := add(kit.ActionCopy, kit.LevelLetter, "c", "copy", kit.TextKeyCopy, textExplainCopy, 1, chosen, func(t *Tab) tea.Cmd { return t.hold(false) })
 	take.Action = tui.Standard(kit.ActionCopy, Kind)
 	take.Explain = textExplainCopy
+	twice := add(kit.ActionClone, kit.LevelLetter, "C", "duplicate", "", "", 5, chosen, (*Tab).duplicate)
+	twice.Action = tui.Standard(kit.ActionClone, Kind)
+	twice.Help, twice.Explain = textDuplicate, textExplainDuplicate
 	return []tui.Action{
 		add(actCopyOver, kit.LevelLetter, ">", "copy over", textCopyOver, textExplainCopyOver, 3, over, func(t *Tab) tea.Cmd { return t.over(false) }),
 		add(actMoveOver, kit.LevelGlobal, "f6", "move over", textMoveOver, textExplainMoveOver, 4, over, func(t *Tab) tea.Cmd { return t.over(true) }),
-		take,
+		take, twice,
 		add(actCut, kit.LevelLetter, "x", "cut", textCut, textExplainCut, 4, chosen, func(t *Tab) tea.Cmd { return t.hold(true) }),
 		add(actPaste, kit.LevelLetter, "v", "paste", textPaste, textExplainPaste, 3, waiting, (*Tab).pasteHeld),
 	}
@@ -123,6 +126,24 @@ func (t *Tab) hold(move bool) tea.Cmd {
 	return p.unselect()
 }
 
+// selects reports whether the key back clears a selection. While a range is chosen or a filter is on,
+// the key ends that first.
+func (p *pane) selects() bool {
+	if p.browser == nil || p.browser.SelectionCount() == 0 {
+		return false
+	}
+	query, held := p.state()
+	return query == "" && !held
+}
+
+func (p *pane) dropSelection() bool {
+	if !p.selects() {
+		return false
+	}
+	p.unselect()
+	return true
+}
+
 func (p *pane) unselect() tea.Cmd {
 	if p.browser.SelectionCount() == 0 {
 		return nil
@@ -138,6 +159,34 @@ func (t *Tab) pasteHeld() tea.Cmd {
 	}
 	t.transfer(h, t.here().at.location())
 	return nil
+}
+
+// duplicate puts a copy of each chosen entry beside it and marks the first one in the shown folder.
+func (t *Tab) duplicate() tea.Cmd {
+	p, shell := t.here(), t.shell
+	host, dir, paths := p.at.host, p.at.dir, p.chosen()
+	// Nothing can be in the way of a new name, so there is no question.
+	work := fileops.NewTransfer(fileops.TransferSpec{FromHost: host, Paths: paths, ToHost: host, Connect: t.opts.Connect, Journal: t.opts.Journal,
+		Ask: func(context.Context, fileops.Conflict) (fileops.Answer, error) {
+			return fileops.Answer{Choice: fileops.KeepBoth}, nil
+		}})
+	places := map[fsys.Location]bool{}
+	for _, one := range paths {
+		places[fsys.Location{Host: host, Path: path.Dir(one)}] = true
+	}
+	what := namer(shell, paths)
+	t.start(jobs.Spec{Title: func() string { return shell.Text().Lookup(textDuplicateTitle, what()) }, Hosts: []string{host}, Run: work.Run,
+		Ended: func(jobs.Status) {
+			for _, at := range work.Placed() {
+				if path.Dir(at) == dir {
+					shell.Post(func() tea.Cmd {
+						return shell.For(t, func() tea.Msg { return changed{host: host, dir: dir, at: at} })
+					})
+					return
+				}
+			}
+		}}, places)
+	return p.unselect()
 }
 
 // over brings the chosen entries into the other folder.

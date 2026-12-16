@@ -8,11 +8,14 @@ const (
 	textCut      kit.TextID = "folder.cut"
 	textPaste    kit.TextID = "folder.paste"
 
-	textExplainCopyOver kit.TextID = "folder.explain.copy.over"
-	textExplainMoveOver kit.TextID = "folder.explain.move.over"
-	textExplainCopy     kit.TextID = "folder.explain.copy"
-	textExplainCut      kit.TextID = "folder.explain.cut"
-	textExplainPaste    kit.TextID = "folder.explain.paste"
+	textExplainCopyOver  kit.TextID = "folder.explain.copy.over"
+	textExplainMoveOver  kit.TextID = "folder.explain.move.over"
+	textExplainCopy      kit.TextID = "folder.explain.copy"
+	textDuplicate        kit.TextID = "folder.duplicate"
+	textExplainDuplicate kit.TextID = "folder.explain.duplicate"
+	textDuplicateTitle   kit.TextID = "folder.job.duplicate"
+	textExplainCut       kit.TextID = "folder.explain.cut"
+	textExplainPaste     kit.TextID = "folder.explain.paste"
 
 	textNoOther     kit.TextID = "folder.noother"
 	textNothingHeld kit.TextID = "folder.nothingheld"
@@ -45,11 +48,14 @@ func transferEnglish() map[kit.TextID]string {
 		textCut:      "cut",
 		textPaste:    "paste",
 
-		textExplainCopyOver: "Copies the selected or marked entries to the other folder.",
-		textExplainMoveOver: "Moves the selected or marked entries to the other folder.",
-		textExplainCopy:     "Remembers the selected or marked entries to copy them elsewhere.",
-		textExplainCut:      "Remembers the selected or marked entries to move them elsewhere.",
-		textExplainPaste:    "Copies or moves the remembered entries into this folder.",
+		textExplainCopyOver:  "Copies the selected or marked entries to the other folder.",
+		textExplainMoveOver:  "Moves the selected or marked entries to the other folder.",
+		textDuplicate:        "duplicate",
+		textExplainDuplicate: "Makes a copy of the selected entries, or of the marked one, beside each of them.",
+		textDuplicateTitle:   "duplicate %s",
+		textExplainCopy:      "Remembers the selected or marked entries to copy them elsewhere.",
+		textExplainCut:       "Remembers the selected or marked entries to move them elsewhere.",
+		textExplainPaste:     "Copies or moves the remembered entries into this folder.",
 
 		textNoOther:     "There is no other folder. {folder.split} opens one.",
 		textNothingHeld: "Nothing is remembered. {copy} or {folder.cut} does that.",
@@ -83,11 +89,14 @@ func transferGerman() map[kit.TextID]string {
 		textCut:      "Ausschneiden",
 		textPaste:    "Einfügen",
 
-		textExplainCopyOver: "Kopiert die ausgewählten oder den markierten Eintrag in den anderen Ordner.",
-		textExplainMoveOver: "Verschiebt die ausgewählten oder den markierten Eintrag in den anderen Ordner.",
-		textExplainCopy:     "Merkt die ausgewählten oder den markierten Eintrag, um ihn woandershin zu kopieren.",
-		textExplainCut:      "Merkt die ausgewählten oder den markierten Eintrag, um ihn woandershin zu verschieben.",
-		textExplainPaste:    "Kopiert oder verschiebt die gemerkten Einträge in diesen Ordner.",
+		textExplainCopyOver:  "Kopiert die ausgewählten oder den markierten Eintrag in den anderen Ordner.",
+		textExplainMoveOver:  "Verschiebt die ausgewählten oder den markierten Eintrag in den anderen Ordner.",
+		textDuplicate:        "Duplizieren",
+		textExplainDuplicate: "Legt von den ausgewählten oder dem markierten Eintrag je eine Kopie daneben an.",
+		textDuplicateTitle:   "Dupliziere %s",
+		textExplainCopy:      "Merkt die ausgewählten oder den markierten Eintrag, um ihn woandershin zu kopieren.",
+		textExplainCut:       "Merkt die ausgewählten oder den markierten Eintrag, um ihn woandershin zu verschieben.",
+		textExplainPaste:     "Kopiert oder verschiebt die gemerkten Einträge in diesen Ordner.",
 
 		textNoOther:     "Es gibt keinen anderen Ordner. {folder.split} öffnet einen.",
 		textNothingHeld: "Nichts ist gemerkt. Das tut {copy} oder {folder.cut}.",

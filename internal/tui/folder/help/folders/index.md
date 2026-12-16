@@ -6,17 +6,19 @@ screens: [folder]
 ---
 # Moving around
 
-- {enter} or a second click opens the marked folder, or the marked file in the editor. {folder.view} only shows the file, such as a log that grows.
+- {enter} or a second click opens the marked folder, or the marked file in the editor, and so does {edit} for a file. {folder.view} only shows the file, such as a log that grows.
 - {folder.parent} goes to the folder above, and so does a click on the path.
 - {folder.back} and {folder.forward} go through the folders you have seen.
 - {folder.go} asks for a path. `host:/path` opens a folder on another host.
-- {back} stops a folder that is still loading, and {reload} reads it again.
+- {back} stops a folder that is still loading. Where entries are selected, it clears the selection first and goes back the next time.
+- {reload} reads it again.
 
 # What the list shows
 
 - {search} filters the list by name.
-- A click on a column title sorts by it. The line under the list shows the order and changes it with a click, as do `sort`, `reverse order` and `folders first` under {command}.
-- {folder.hidden} shows hidden entries and `columns` under {command} chooses the columns. qfiles keeps all of this for the next start.
+- A click on a column title sorts by it. The line under the list shows the order and changes it with a click.
+- {folder.options} opens all options of the view: what to sort by, the order, folders first, hidden entries and the columns. Each choice applies at once to this folder, and {back} closes the list.
+- {folder.hidden} shows hidden entries at once. qfiles keeps all of this for the next start.
 - An `r` before a name marks an entry that its permissions keep you from changing.
 - A `⧵` in a name stands for a backslash.
 
@@ -38,6 +40,7 @@ screens: [folder]
 # Selecting
 
 - {toggle} or a click on the box selects an entry. The selection stays when you go to another folder.
+- {back} or a click on `clear selection` under the list clears the selection.
 - {folder.range} starts a range at the marked entry, and once more ends it.
 - The line under the list counts the selection with its size. The content of folders is not part of it.
 
@@ -51,6 +54,7 @@ screens: [folder]
 
 - {folder.copy.over} copies the selected entries to the other folder and {folder.move.over} moves them there. Without a selection that is the marked entry.
 - {copy} remembers entries to copy and {folder.cut} to move. {folder.paste} then brings them into the folder you are in, also in another tab or on another host.
+- {clone} duplicates the selected entries, or the marked one, in the same folder. The copy gets a number, such as `notes (2).txt`, and the mark.
 - Where a name is taken, qfiles asks whether to skip the entry, to rename it, to replace what is there or to merge two folders.
 - Links stay links. Rights and times stay as they are, the owner only where you may set it.
 - Everything runs in the background. The area Jobs shows how far it is.
