@@ -11,6 +11,10 @@ test-fast *args:
 test filter="":
     @{{run}} sh -ec 'f=$(gofmt -l .); [ -z "$f" ] || { echo "gofmt: $f" >&2; exit 1; }; go build ./...; go vet ./...; if [ -n "$1" ]; then go test -count=1 -run "$1" ./...; else go test -count=1 ./...; fi' sh "{{filter}}"
 
+# Every test function that differs from the base, five times each, for the CI; one failed run fails.
+test-repeat base:
+    @{{run}} scripts/test-repeat "$1" 5
+
 # Scenario at a pseudo-terminal and against SSH hosts in containers, for the CI. Optional section names.
 test-e2e *sections:
     @env TEST_KIND=e2e {{run}} e2e/run.sh "$@"
