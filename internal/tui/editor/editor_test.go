@@ -7,6 +7,7 @@ import (
 	"io"
 	"io/fs"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -642,4 +643,19 @@ func TestHelp(t *testing.T) {
 		s.Lacks("{", "}")
 		s.Press("esc", "ctrl+pgup", "L", "ctrl+pgdown")
 	}
+}
+
+func TestActionsWhileTyping(t *testing.T) {
+	s := show(t, device(t, map[string]string{conf: config}), conf, 100, 60)
+	s.Press("f4")
+	s.Has("alt+s/ctrl+f", "alt+z/ctrl+z", "F2 ", "F9 ", "ctrl+c", "--               reload")
+	for line := range strings.Lines(s.Text()) {
+		if key := regexp.MustCompile(`║ [> ] (\S) `).FindStringSubmatch(line); key != nil {
+			t.Errorf("%q is text here:\n%s", key[1], line)
+		}
+	}
+	s.Click("alt+s/ctrl+f")
+	s.Lacks("Actions")
+	s.Type("port")
+	s.Has("port_")
 }

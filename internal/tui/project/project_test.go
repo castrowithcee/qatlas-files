@@ -124,7 +124,10 @@ func TestGoldenProject(t *testing.T) {
 	s.Press("K")
 	s.Type("A better name")
 	s.Golden("commit-80-en")
-	s.Press("esc", "L")
+	s.Press("f4")
+	s.Has("alt+z/ctrl+z", "undo")
+	s.Lacks("esc/k")
+	s.Press("esc", "esc", "L")
 	s.Press("K")
 	s.Golden("commit-80-de")
 }
