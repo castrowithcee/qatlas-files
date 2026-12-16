@@ -312,11 +312,12 @@ func TestOneLoginServesEveryone(t *testing.T) {
 	if got := c.questions(); len(got) != 1 || got[0] != (Question{Host: "password", Text: "me@password's password:"}) {
 		t.Errorf("asked %+v", got)
 	}
-	c.mu.Lock()
-	if want := []State{Connecting, Connected}; !slices.Equal(c.states, want) {
-		t.Errorf("states %v, want %v", c.states, want)
-	}
-	c.mu.Unlock()
+	// The pool reports the last state only after it has let the callers go.
+	testwait.Until(t, 5*time.Second, "the states connecting and connected", func() bool {
+		c.mu.Lock()
+		defer c.mu.Unlock()
+		return slices.Equal(c.states, []State{Connecting, Connected})
+	})
 
 	// The answer reaches nothing but ssh itself.
 	if err := os.Remove(filepath.Join(c.log, secretFile)); err != nil {
