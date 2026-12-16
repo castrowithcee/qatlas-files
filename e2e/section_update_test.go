@@ -13,10 +13,58 @@ func sectionUpdate(t *testing.T, s *scenario) {
 	if out, err := newClient(t, nil).run(t, "", s.qfiles, "update", "--yes"); err == nil || !strings.Contains(err.Error(), "development build") {
 		t.Errorf("update in a development build: %q, %v", out, err)
 	}
-	out, err := newClient(t, nil).run(t, "", "/bin/sh", "update.sh", buildReleases(t))
+	dir := buildReleases(t)
+	out, err := newClient(t, nil).run(t, "", "/bin/sh", "update.sh", dir)
 	t.Log(out)
 	if err != nil {
 		t.Fatal(err)
+	}
+	updateInside(t, dir)
+}
+
+// updateInside updates qfiles from its own interface, which goes on working.
+func updateInside(t *testing.T, dir string) {
+	t.Helper()
+	c := newClient(t, nil)
+	qfiles := filepath.Join(c.home, "bin", "qfiles")
+	program, err := os.ReadFile(filepath.Join(dir, "v0.1.0"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(c.home, "work", "inner"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Dir(qfiles), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, qfiles, string(program), 0o700)
+	start := func(key string) *terminal {
+		term := c.start(t, filepath.Join(dir, "fakerelease"), "serve", filepath.Join(dir, key), "v0.1.1="+filepath.Join(dir, "v0.1.1"),
+			"--", qfiles, filepath.Join(c.home, "work"))
+		term.waitFor("v0.1.1 is out")
+		term.send("U")
+		term.answer("Update qfiles from v0.1.0 to v0.1.1?", "y")
+		return term
+	}
+	term := start("foreign")
+	// A key right behind escape would read as one with alt, so the screen has to come back first.
+	term.answer("The update failed.", "\x1b")
+	term.waitNext("v0.1.1 is out")
+	term.send("q")
+	term.exit(0)
+	if got := mustRun(t, "", qfiles, "version"); strings.TrimSpace(got) != "qfiles v0.1.0" {
+		t.Fatalf("after a foreign signature: %q", got)
+	}
+
+	term = start("trusted")
+	term.answer("is installed and runs from the next start on", "\x1b")
+	term.waitNext("inner")
+	term.send("\x1b[H\r") // the first folder, inner
+	term.waitFor("This folder is empty.")
+	term.send("q")
+	term.exit(0)
+	if got := mustRun(t, "", qfiles, "version"); strings.TrimSpace(got) != "qfiles v0.1.1" {
+		t.Fatalf("after the update: %q", got)
 	}
 }
 

@@ -104,7 +104,7 @@ func openTUI(host, path string) error {
 	return tui.Run(os.Stdout, os.Environ(), tui.Options{
 		Store: files,
 		Root:  os.Geteuid() == 0,
-		Newer: cli.NewerRelease(),
+		Newer: cli.NewerRelease(), Update: update(),
 		Start: tui.Target{Host: host, Path: path},
 		Leave: leave(),
 		Areas: []func(*tui.Shell) tui.Area{
@@ -126,6 +126,18 @@ func openVault(files *store.Store) (*vault.Vault, error) {
 		config, _, _ := files.Config.Load()
 		return config.VaultIdle()
 	}})
+}
+
+// update hands the self-update of the command line to the interface.
+func update() func(context.Context) (tui.Release, error) {
+	find := cli.Update()
+	if find == nil {
+		return nil
+	}
+	return func(ctx context.Context) (tui.Release, error) {
+		r, err := find(ctx)
+		return tui.Release(r), err
+	}
 }
 
 // leave tells the function of shell-init where to go. It is nil where that function did not start qfiles.

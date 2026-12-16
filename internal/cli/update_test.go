@@ -178,6 +178,48 @@ func TestUpdateRefusesUntrustedSignature(t *testing.T) {
 	}
 }
 
+func TestInterfaceInstallsAsTheCommandDoes(t *testing.T) {
+	if Update() != nil {
+		t.Error("a development build offers an update")
+	}
+	signer := releasetest.NewSigner(t)
+	exe := updateEnv(t, "v0.1.0", signer, signer, "v0.2.0-rc.1", "v0.1.1")
+	t.Setenv(noUpdateCheck, "1")
+	r, err := Update()(t.Context())
+	if err != nil || r.Installed != "v0.1.0" || r.Version != "v0.1.1" || steps(t, exe) != "" {
+		t.Fatalf("got %+v, %v", r, err)
+	}
+	ended, stop := context.WithCancel(t.Context())
+	stop()
+	if _, err := r.Install(ended); err == nil || steps(t, exe) != "" {
+		t.Errorf("installed after the end: %v", err)
+	}
+	if unfinished, err := r.Install(t.Context()); unfinished != nil || err != nil {
+		t.Fatal(unfinished, err)
+	}
+	if got := steps(t, exe); got != "update migrate v0.1.0\n" {
+		t.Errorf("transition step arguments %q", got)
+	}
+	version = "v0.1.1"
+	if r, err := Update()(t.Context()); err != nil || r.Version != "" || r.Installed != "v0.1.1" {
+		t.Errorf("the newest release reports %+v, %v", r, err)
+	}
+}
+
+func TestInterfaceRefusesUntrustedSignature(t *testing.T) {
+	exe := updateEnv(t, "v0.1.0", releasetest.NewSigner(t), releasetest.NewSigner(t), "v0.1.1")
+	before, _ := os.ReadFile(exe)
+	r, err := Update()(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = r.Install(t.Context())
+	after, _ := os.ReadFile(exe)
+	if err == nil || !strings.Contains(err.Error(), "not trusted") || string(before) != string(after) || steps(t, exe) != "" {
+		t.Errorf("an unverified release changed the installation: %v", err)
+	}
+}
+
 func TestMigrateExitsRevertedWhenTakenBack(t *testing.T) {
 	t.Setenv(store.DirEnv, t.TempDir())
 	old := transitions.Register
