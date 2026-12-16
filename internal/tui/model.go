@@ -234,11 +234,14 @@ func (s *Shell) wheel(o overlay, r kit.MouseResult) tea.Cmd {
 
 // click runs what the mouse hit exactly as its key would.
 func (s *Shell) click(r kit.MouseResult) tea.Cmd {
-	if req, ok := s.docs.Click(r); ok {
-		if s.docs.ChoiceOpen() {
-			return s.show(tabsOverlay{s.docs, s}, nil)
+	// The parts of the kit name their targets alike, so only the zone tells the line of the tabs from a tab.
+	if r.Zone == kit.ZoneDocTabs {
+		if req, ok := s.docs.Click(r); ok {
+			if s.docs.ChoiceOpen() {
+				return s.show(tabsOverlay{s.docs, s}, nil)
+			}
+			return s.tabRequest(req)
 		}
-		return s.tabRequest(req)
 	}
 	if s.nav.OpenClick(s.navigation(), r) {
 		return s.show(menuOverlay{s.nav, s}, nil)
