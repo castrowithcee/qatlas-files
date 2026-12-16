@@ -26,8 +26,8 @@ func grepIn(t *testing.T, c *client, s *scenario, p place) {
 	// The match itself has a colour of its own, so only the rest comes in one piece.
 	term.waitNext(" BEHIND")
 	term.send("\r")
-	term.waitNext("follow")
 	term.waitNext("199999")
+	term.waitNext("follow") // the footer of the file
 	term.send("q")
 	term.exit(0)
 
