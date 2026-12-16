@@ -68,9 +68,9 @@ func (s *Shell) navActions() []Action {
 
 // navigation is the part of the frame with the areas.
 func (s *Shell) navigation() kit.FrameSpec {
-	spec := kit.FrameSpec{Areas: []kit.Area{{ID: kit.AreaID(actFiles), Title: textFiles, Key: "f"}}, ActiveArea: kit.AreaID(actFiles)}
+	spec := kit.FrameSpec{Areas: []kit.Area{{ID: kit.AreaID(actFiles), Title: textFiles, Key: "f", IconName: filesIcon}}, ActiveArea: kit.AreaID(actFiles)}
 	for _, kind := range s.pages {
-		spec.Areas = append(spec.Areas, kit.Area{ID: kit.AreaID(kind), Title: s.kinds[kind].Name, Key: s.kinds[kind].Page.Key})
+		spec.Areas = append(spec.Areas, kit.Area{ID: kit.AreaID(kind), Title: s.kinds[kind].Name, IconName: s.kinds[kind].Icon, Key: s.kinds[kind].Page.Key})
 	}
 	if s.page.tab != nil {
 		spec.ActiveArea = kit.AreaID(s.page.kind)

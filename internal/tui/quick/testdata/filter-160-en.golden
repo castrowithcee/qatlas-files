@@ -1,7 +1,7 @@
 Qatlas Files                                                                                                                                                    
-  [Files]                                       ╔═ quick access ═══════════════════════════════════════════════╗                                                
+  [▱ Files]                                     ╔═ quick access ═══════════════════════════════════════════════╗                                                
 ────────────────────────────────────────────────║ w_                                                           ║────────────────────────────────────────────────
-  [▤ srv ×]  ▾                                  ║       NAME        PLACE                       TAGS           ║                                                
+  [▱ srv ×]  ▾                                  ║       NAME        PLACE                       TAGS           ║                                                
   this device / srv                             ║       ─────────────────────────────────────────────          ║                                                
         NAME ▲  SIZE  MODIFIED          RIGHTS  ║   ▾ Favorites                                                ║                                                
         ────────────────────────────────────────║ >     nginx.conf  web1:/etc/nginx/nginx.conf  proxy          ║ folder                                         

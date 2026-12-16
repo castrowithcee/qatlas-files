@@ -289,7 +289,7 @@ func (s *Shell) syncTabs() {
 	for i, t := range s.tabs {
 		info := t.tab.Info()
 		docs[i] = kit.DocTab{ID: t.id, Title: info.Title, Path: folders(info.Target.Path), Origin: info.Target.Host,
-			Icon: s.kinds[info.Target.Kind].Icon, Changed: info.Changed}
+			Icon: s.glyph(s.kinds[info.Target.Kind].Icon), Changed: info.Changed}
 	}
 	if err := s.docs.Set(docs, s.active); err != nil {
 		s.Notify(kit.MessageError, err.Error())

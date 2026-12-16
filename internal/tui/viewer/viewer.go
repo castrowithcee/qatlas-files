@@ -11,6 +11,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-kit/highlight/code"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/castrowithcee/qatlas-kit/tui/icons"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
@@ -50,7 +51,7 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 	}
 	return func(s *tui.Shell) tui.Area {
 		return tui.Area{
-			Kinds: []tui.KindSpec{{Kind: Kind, Icon: "≡", Single: true, Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
+			Kinds: []tui.KindSpec{{Kind: Kind, Icon: icons.FileText, Single: true, Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
 				tab := newTab(s, o, t)
 				return tab, tab.open()
 			}}},

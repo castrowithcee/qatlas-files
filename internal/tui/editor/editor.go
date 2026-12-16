@@ -13,6 +13,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-kit/exteditor"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/castrowithcee/qatlas-kit/tui/icons"
 
 	"github.com/castrowithcee/qatlas-files/internal/external"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
@@ -87,10 +88,10 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 			a.opts.Exec = tea.Exec
 		}
 		return tui.Area{
-			Kinds: []tui.KindSpec{{Kind: Kind, Icon: "✎", Single: true, Outside: a.outside, Open: func(at tui.Target) (tui.Tab, tea.Cmd) {
+			Kinds: []tui.KindSpec{{Kind: Kind, Icon: icons.Edit, Single: true, Outside: a.outside, Open: func(at tui.Target) (tui.Tab, tea.Cmd) {
 				t := newTab(a, at)
 				return t, t.open()
-			}}, {Kind: UnsavedKind, Name: textUnsavedArea, Page: &tui.Page{Key: "u", Command: "unsaved changes", Aliases: []string{"unsaved"}, Explain: textExplainUnsaved}, Open: func(tui.Target) (tui.Tab, tea.Cmd) {
+			}}, {Kind: UnsavedKind, Name: textUnsavedArea, Icon: icons.FileAlert, Page: &tui.Page{Key: "u", Command: "unsaved changes", Aliases: []string{"unsaved"}, Explain: textExplainUnsaved}, Open: func(tui.Target) (tui.Tab, tea.Cmd) {
 				a.list = newList(a)
 				return a.list, a.list.load()
 			}}},

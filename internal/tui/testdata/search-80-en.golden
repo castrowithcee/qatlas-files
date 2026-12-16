@@ -1,7 +1,7 @@
 Qatlas F╔═ Commands ═══════════════════════════════════════════════════╗        
-  [Files║ : tab_                                                       ║        
+  [▱ Fil║ : tab_                                                       ║        
 ────────║                                                              ║────────
-   ◆ one║ > go all tabs        Lists all open tabs to…              F3 ║        
+   ◊ one║ > go all tabs        Lists all open tabs to…              F3 ║        
 note /et║   do new tab         Opens the marked entry…               t ║        
         ║   do close tab       Closes the tab and ask…          ctrl+] ║        
         ║   do previous tab    Switches to the tab on…       ctrl+pgup ║        

@@ -11,8 +11,8 @@ import (
 
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/castrowithcee/qatlas-kit/tui/icons"
 
-	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/tuitest"
 )
@@ -79,8 +79,8 @@ func (w *world) area(s *tui.Shell) tui.Area {
 	}
 	return tui.Area{
 		Kinds: []tui.KindSpec{
-			{Kind: "note", Name: "note.name", Icon: "◆", Open: open},
-			{Kind: "single", Name: "note.single", Icon: "◇", Single: true, Open: open},
+			{Kind: "note", Name: "note.name", Icon: icons.Diamond, Open: open},
+			{Kind: "single", Name: "note.single", Icon: icons.Window, Single: true, Open: open},
 		},
 		Actions: []tui.Action{
 			{Action: explained(kit.ActionEdit, "note.edit.explain", "note"), Command: "edit note", Does: kit.CommandDo, Priority: 1,
@@ -250,7 +250,7 @@ func TestTabsOpenSwitchMoveAndClose(t *testing.T) {
 	s.Press("alt+shift+right")
 	order("two", "one", "three")
 	s.Click("two")
-	s.Has("note /srv/two", "[◆ two · web1")
+	s.Has("note /srv/two", "two · web1 ×]")
 	s.Press("ctrl+]")
 	s.Has("note /srv/one")
 	open(s, w, "", "/srv/four", tui.Here)
@@ -481,7 +481,7 @@ func TestLanguageAndThemeAreKept(t *testing.T) {
 	dir := t.TempDir()
 	s, w := start(t, tuitest.Plain, 100, 24, tui.Options{Store: tuitest.Store(t, dir)})
 	s.Press("T", "L")
-	if got := w.shell.Appearance(); got != (store.Appearance{Theme: "terminal", Language: "english"}) {
+	if got := w.shell.Preferences(); got.Theme != "terminal" || got.Language != "english" {
 		t.Errorf("keys changed it to %+v", got)
 	}
 	s.Command("theme")

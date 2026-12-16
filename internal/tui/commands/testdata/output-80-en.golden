@@ -1,7 +1,7 @@
 Qatlas Files                                                                    
-  [Files]                                                                       
+  [▱ Files]                                                                     
 ────────────────────────────────────────────────────────────────────────────────
-   ▤ srv ×  [› seq ×]  ▾                                                        
+   ▱ srv ×  [› seq ×]  ▾                                                        
  this device /srv                                   following  lines 15-30 of 30
   $ seq 30                                                                      
   line 14                                                                       

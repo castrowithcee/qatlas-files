@@ -7,6 +7,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/castrowithcee/qatlas-kit/tui/icons"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
@@ -54,7 +55,7 @@ func startPlaced(t *testing.T, width int, at tui.Target, r *repos, h *hosts) (*t
 	var tab *placed
 	area := func(s *tui.Shell) tui.Area {
 		shell = s
-		return tui.Area{Hosts: h, Repos: r, Kinds: []tui.KindSpec{{Kind: "placed", Open: func(at tui.Target) (tui.Tab, tea.Cmd) {
+		return tui.Area{Hosts: h, Repos: r, Kinds: []tui.KindSpec{{Kind: "placed", Icon: icons.Diamond, Open: func(at tui.Target) (tui.Tab, tea.Cmd) {
 			tab = &placed{note{target: at}}
 			return tab, nil
 		}}}}

@@ -39,7 +39,7 @@ func TestEveryAreaByClickMenuAndCommand(t *testing.T) {
 			}
 			s.Drain()
 			s.Has(a.shows)
-			if !strings.Contains(navigationLine(s), "["+a.name) {
+			if !strings.Contains(navigationLine(s), a.name+"]") {
 				t.Errorf("%s: %s is not the active area:\n%s", way, a.name, s.Text())
 			}
 			if tabs := strings.Contains(s.Text(), "×]"); tabs != (a.name == "Files") {
@@ -79,7 +79,7 @@ func TestBackLeadsWhereOneCameFrom(t *testing.T) {
 	at := func(want string) {
 		t.Helper()
 		s.Drain()
-		if line := navigationLine(s); !strings.Contains(line, "["+want+"]") {
+		if line := navigationLine(s); !strings.Contains(line, want+"]") {
 			t.Errorf("want %s: %q", want, line)
 		}
 	}
@@ -142,12 +142,12 @@ func TestLeavingChangedSettingsAsks(t *testing.T) {
 		way(s)
 		s.Has("Settings has unsaved changes. Discard them?")
 		s.Press("esc")
-		if !strings.Contains(navigationLine(s), "[Settings]") {
+		if !strings.Contains(navigationLine(s), "Settings]") {
 			t.Errorf("%s: a no leaves the settings", name)
 		}
 		way(s)
 		s.Press("y")
-		if strings.Contains(navigationLine(s), "[Settings]") {
+		if strings.Contains(navigationLine(s), "Settings]") {
 			t.Errorf("%s: a yes stays in the settings", name)
 		}
 	}

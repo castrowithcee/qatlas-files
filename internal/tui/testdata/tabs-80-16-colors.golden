@@ -1,7 +1,7 @@
 [1;34mQatlas Files[m                                                      [1;33m●[m You are root
-  [1;44m Files [m                                                                       
+  [1;44m ▱ Files [m                                                                     
 [90m────────────────────────────────────────────────────────────────────────────────[m
-  [90m [m[90m◆ [mone[90m × [m [44m [m[44m◆ [m[1;44mnginx.conf[m[44m · web1[m[44m ●[m[44m × [m [90m [m[90m◆ [mfstab[90m × [m [90m ▾ [m                           
+  [90m [m[90m◊ [mone[90m × [m [44m [m[44m◊ [m[1;44mnginx.conf[m[44m · web1[m[44m ●[m[44m × [m [90m [m[90m◊ [mfstab[90m × [m [90m ▾ [m                           
 note /etc/nginx/nginx.conf                                                      
                                                                                 
                                                                                 
