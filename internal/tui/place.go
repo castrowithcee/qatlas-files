@@ -74,6 +74,7 @@ func (s *Shell) PlaceLine(styles kit.Styles, place string, targets []kit.Target,
 			text, right = "", 0
 			note = strings.TrimRight(note, " ")
 		}
+		note = styles.Truncate(note, max(width-right-2-min(used, minPlace), 0))
 		right += ansi.StringWidth(note)
 	}
 	room := width

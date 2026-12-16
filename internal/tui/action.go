@@ -192,6 +192,10 @@ func (s *Shell) run(id kit.ActionID) tea.Cmd {
 		s.Notify(kit.MessageWarning, reason)
 		return nil
 	}
+	if t := s.Active(); t != nil && a.ID == kit.ActionReload {
+		host := t.Info().Target.Host
+		s.staleBranches(func(h string) bool { return h == host })
+	}
 	return a.Run(s.Active())
 }
 

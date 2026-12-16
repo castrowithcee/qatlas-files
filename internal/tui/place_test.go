@@ -20,6 +20,9 @@ type placed struct{ note }
 func (p *placed) Info() tui.Info {
 	info := p.note.Info()
 	info.Place, info.Note = p.target.Path, "line 7"
+	if p.typed != "" {
+		info.Note = p.typed
+	}
 	return info
 }
 
@@ -58,7 +61,8 @@ func startPlaced(t *testing.T, width int, at tui.Target, r *repos, h *hosts) (*t
 		return tui.Area{Hosts: h, Repos: r, Kinds: []tui.KindSpec{{Kind: "placed", Icon: icons.Diamond, Open: func(at tui.Target) (tui.Tab, tea.Cmd) {
 			tab = &placed{note{target: at}}
 			return tab, nil
-		}}}}
+		}}}, Actions: []tui.Action{{Action: tui.Standard(kit.ActionReload, "placed"), Command: "reload", Does: kit.CommandDo,
+			Run: func(tui.Tab) tea.Cmd { return nil }}}}
 	}
 	w := &world{}
 	s := tuitest.New(t, tuitest.Plain, width, 24, tui.Options{Start: at, Areas: []func(*tui.Shell) tui.Area{area, w.area}})
@@ -95,9 +99,21 @@ func TestPlaceStandsOverTheTabWithItsBranch(t *testing.T) {
 	s.Send(nil)
 	s.Has("git: main")
 
+	r.branch.Name = "other"
+	s.Press("R")
+	s.Has("git: other")
+	r.branch.Name = "main"
+	s.Press("R")
+
 	// The end of a long path and the branch stay.
 	s.Send(tea.WindowSizeMsg{Width: 40, Height: 24})
 	s.Has("/main.go  line 7  git: main")
+	tab.typed = strings.Repeat("long words ", 9)
+	s.Send(nil)
+	if s.Has("…", "long words"); len([]rune(line(s, 4))) > 40 {
+		t.Errorf("the line is too long: %q", line(s, 4))
+	}
+	tab.typed = ""
 	r.branch = tui.Branch{Failed: true}
 	s.Run(shell.Tell(tui.FoldersChanged{Below: &fsys.Location{Path: "/srv/shop"}}))
 	s.Send(nil)
