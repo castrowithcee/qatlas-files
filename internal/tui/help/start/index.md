@@ -12,7 +12,7 @@ qfiles is a file manager for the terminal. It works on the files of this device 
 
 - **Files:** folders, files, projects, searches and command output, each in a tab of its own.
 - **Hosts:** the hosts of your SSH configuration.
-- **Jobs:** copying and moving in the background.
+- **Jobs:** what runs in the background, such as copying, cloning and what Git fetches or pushes.
 - **Trash:** what you deleted, ready to bring back.
 - **Unsaved:** changes that an earlier start of qfiles could not save.
 - **Vault:** SSH keys and unsaved changes of protected files, kept encrypted.

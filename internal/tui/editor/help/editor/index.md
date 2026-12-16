@@ -29,7 +29,7 @@ screens: [editor, editor/find, editor/newfile, editor/saveas, editor/conflict, e
 
 - qfiles never overwrites what something else has written meanwhile. It shows the lines that differ, `-` only in the file and `+` only in your text, and asks.
 - `overwrite` replaces the file with your text. `reload, lose mine` reads the file again and drops your changes. `save as` writes to another name.
-- `reload, lose mine` is only offered for the file of this tab. Where the file is gone, `make it again` creates it with you as the owner. Where it is too large by now or no regular file, qfiles cannot compare it and only `save as` is left.
+- `reload, lose mine` is only offered for the file of this tab, and only while it is text the editor can take. Where the file is gone, `make it again` creates it with you as the owner. Where it is too large by now or no regular file, qfiles cannot compare it and only `save as` is left.
 - Your answer counts for the file as you saw it. If it changes again, qfiles asks again.
 
 # Reload

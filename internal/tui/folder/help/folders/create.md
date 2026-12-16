@@ -33,4 +33,4 @@ Copying, moving and restoring stop at a name that is there and ask. The question
 - `replace` is only for a file over a file. The old content is deleted for good.
 - `merge` is only for a folder over a folder. It keeps what is there and adds the rest. Restoring from the trash never merges.
 - A folder and a file cannot replace each other, so only `skip` and `rename` are offered.
-- {forall} makes the answer count for every further name of this job that is taken. {back} stops the job.
+- {forall} first, then an answer, makes that answer count for every further name of this job that is taken. {back} stops the job.

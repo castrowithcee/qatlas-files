@@ -13,11 +13,11 @@ no║ Wofür qfiles da ist                                                      
   ║ • Dateien: Ordner, Dateien, Projekte, Suchen und Ausgaben von Befehlen,  ║  
   ║   jeweils in einem eigenen Tab.                                          ║  
   ║ • Hosts: die Hosts deiner SSH-Konfiguration.                             ║  
-  ║ • Aufträge: Kopieren und Verschieben im Hintergrund.                     ║  
+  ║ • Aufträge: was im Hintergrund läuft, etwa Kopieren, Klonen und was Git  ║  
+  ║   holt oder überträgt.                                                   ║  
   ║ • Papierkorb: was du gelöscht hast, bereit zum Zurückholen.              ║  
   ║ • Ungesichert: Änderungen, die ein früherer Start von qfiles nicht mehr  ║  
-  ║   speichern konnte.                                                      ║  
-  ║ Zeilen 1-17 von 42                                                       ║  
+  ║ Zeilen 1-17 von 43                                                       ║  
   ║                                                                          ║  
   ║ o Übersicht  / Suchen  ←/→/tab/shift+tab Thema  esc/? Schließen          ║  
   ╚══════════════════════════════════════════════════════════════════════════╝  

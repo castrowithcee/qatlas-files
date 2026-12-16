@@ -27,7 +27,7 @@ keywords: [Bearbeiten, Text, Speichern, sudo, Konflikt, Kodierung, neue Datei, R
 
 - qfiles überschreibt nie, was inzwischen etwas anderes geschrieben hat. Es zeigt die Zeilen, die sich unterscheiden, `-` nur in der Datei und `+` nur in deinem Text, und fragt.
 - `Überschreiben` ersetzt die Datei durch deinen Text. `Neu laden, meine verwerfen` liest die Datei erneut und wirft deine Änderungen weg. `Speichern unter` schreibt unter einen anderen Namen.
-- `Neu laden, meine verwerfen` gibt es nur für die Datei dieses Tabs. Ist die Datei verschwunden, legt `Neu anlegen` sie mit dir als Besitzer neu an. Ist sie inzwischen zu groß oder keine reguläre Datei, kann qfiles sie nicht vergleichen, und es bleibt nur `Speichern unter`.
+- `Neu laden, meine verwerfen` gibt es nur für die Datei dieses Tabs und nur, solange sie Text ist, den der Editor nimmt. Ist die Datei verschwunden, legt `Neu anlegen` sie mit dir als Besitzer neu an. Ist sie inzwischen zu groß oder keine reguläre Datei, kann qfiles sie nicht vergleichen, und es bleibt nur `Speichern unter`.
 - Deine Antwort gilt für die Datei, wie du sie gesehen hast. Ändert sie sich noch einmal, fragt qfiles erneut.
 
 # Neu laden

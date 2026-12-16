@@ -31,4 +31,4 @@ Kopieren, Verschieben und Zurückholen halten bei einem Namen an, den es schon g
 - `Ersetzen` gibt es nur für eine Datei über einer Datei. Der alte Inhalt wird endgültig gelöscht.
 - `Zusammenführen` gibt es nur für einen Ordner über einem Ordner. Es behält, was da ist, und fügt den Rest hinzu. Beim Zurückholen aus dem Papierkorb wird nie zusammengeführt.
 - Ein Ordner und eine Datei können einander nicht ersetzen, darum gibt es nur `Auslassen` und `Umbenennen`.
-- {forall} lässt die Antwort für jeden weiteren vergebenen Namen dieses Auftrags gelten. {back} bricht den Auftrag ab.
+- Zuerst {forall} und dann eine Antwort lässt sie für jeden weiteren vergebenen Namen dieses Auftrags gelten. {back} bricht den Auftrag ab.
