@@ -41,6 +41,10 @@ func (p *pane) reload(mark string) tea.Cmd {
 // renew puts what reload has read in the place of what shows. Where the person is in the middle of something the list
 // would forget, it waits for the end of that.
 func (p *pane) renew() tea.Cmd {
+	if p.target == "" {
+		// All entries at once leave the mark where it is, also on the one that only stood in for the lost entry.
+		p.target = p.lost
+	}
 	_, held := p.state()
 	if p.due = held && (!p.browser.Loading() || p.target != ""); p.due {
 		return nil
