@@ -18,6 +18,14 @@ jobs:
     name: test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    env:
+      TEST_SLOTS: "1"
+      TEST_JOBS: "4"
+      TEST_TIMEOUT: "15m"
+      # Factor for every deadline of the tests (internal/testwait).
+      TEST_TIME_SCALE: "4"
+      # A missing zsh or fish fails the tests instead of skipping them.
+      TEST_NEED_SHELLS: "1"
     strategy:
       fail-fast: false
       matrix:
@@ -28,6 +36,8 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
+          # The second commit is the base of the repeated tests.
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
@@ -42,15 +52,13 @@ jobs:
       - name: Dependencies
         run: go mod download
       - name: Test
-        env:
-          TEST_SLOTS: "1"
-          TEST_JOBS: "4"
-          TEST_TIMEOUT: "15m"
-          # Factor for every deadline of the tests (internal/testwait).
-          TEST_TIME_SCALE: "4"
-          # A missing zsh or fish fails the tests instead of skipping them.
-          TEST_NEED_SHELLS: "1"
         run: just test
+      # The checkout is the merge of the pull request into its base, so the first parent is the base.
+      - name: Repeat new and changed tests
+        if: github.event_name == 'pull_request'
+        env:
+          TEST_TIMEOUT: "10m"
+        run: just test-repeat HEAD^1
       - name: Build
         run: |
           go build -o qfiles .
