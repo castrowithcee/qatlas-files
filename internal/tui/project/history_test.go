@@ -37,7 +37,7 @@ func TestGoldenHistory(t *testing.T) {
 		s.Golden(fmt.Sprintf("history-%d-en", width))
 		s.Press("enter")
 		s.Golden(fmt.Sprintf("historic-%d-en", width))
-		s.Press("L")
+		s.Command("language")
 		s.Golden(fmt.Sprintf("historic-%d-de", width))
 		s.Press("esc")
 		s.Golden(fmt.Sprintf("history-%d-de", width))

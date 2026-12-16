@@ -110,7 +110,7 @@ func TestGoldenProject(t *testing.T) {
 		s := start(t, root, width, 24, project.Kind)
 		mark(t, s, "main.go")
 		s.Golden(fmt.Sprintf("list-%d-en", width))
-		s.Press("L")
+		s.Command("language")
 		s.Golden(fmt.Sprintf("list-%d-de", width))
 	}
 	for _, width := range []int{80, 120} {
@@ -127,7 +127,8 @@ func TestGoldenProject(t *testing.T) {
 	s.Press("f4")
 	s.Has("alt+z/ctrl+z", "undo")
 	s.Lacks("esc/k")
-	s.Press("esc", "esc", "L")
+	s.Press("esc", "esc")
+	s.Command("language")
 	s.Press("K")
 	s.Golden("commit-80-de")
 }
@@ -174,9 +175,8 @@ func TestStaging(t *testing.T) {
 	}
 	s.Has("staged: 2")
 	mark(t, s, "main.go")
+	s.Has("s unstage")
 	s.Press("s")
-	s.Has("Nothing here is left to stage.")
-	s.Press("u")
 	if got := staged(t, root); len(got) > 0 {
 		t.Errorf("staged is %q", got)
 	}
@@ -190,8 +190,20 @@ func TestStaging(t *testing.T) {
 	s.Lacks("[x]")
 	// The heading stands for all below it.
 	mark(t, s, "staged: 3")
-	s.Press("u")
+	s.Press("s")
 	if got := run(t, root, "diff", "--cached", "--name-only"); got != "" {
+		t.Errorf("staged is %q", got)
+	}
+	// As long as one of them is not staged, all of them are.
+	mark(t, s, "todo.txt")
+	s.Press("s")
+	mark(t, s, "todo.txt")
+	s.Press("space")
+	mark(t, s, "notes.md")
+	s.Press("space")
+	s.Has("s stage")
+	s.Press("s")
+	if got := staged(t, root); !slices.Equal(got, []string{"notes.md", "todo.txt"}) {
 		t.Errorf("staged is %q", got)
 	}
 }
@@ -210,7 +222,7 @@ func TestNameWithControlCharacter(t *testing.T) {
 		t.Errorf("staged is %q", got)
 	}
 	mark(t, s, "A a")
-	s.Press("u")
+	s.Press("s")
 	if got := index(); got != "" {
 		t.Errorf("staged is %q", got)
 	}
@@ -220,7 +232,7 @@ func TestNameWithControlCharacter(t *testing.T) {
 		t.Errorf("staged is %q", got)
 	}
 	mark(t, s, "staged: 3")
-	s.Press("u")
+	s.Press("s")
 	mark(t, s, "+ a")
 	s.Press("d", "y")
 	s.Lacks("+ a")

@@ -21,6 +21,6 @@ Every action has a key, a place to click and a name.
 
 # Screen
 
-- {theme} changes the theme and {language} the language. Both are kept for this device.
+- Search for `theme` or `language` under {command} to change them. Both are kept for this device.
 - Drag over text to copy it. Inside tmux, copying needs `set-clipboard on` or `allow-passthrough on`.
 - {quit} quits.

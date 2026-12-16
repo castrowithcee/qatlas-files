@@ -1,7 +1,7 @@
 qfiles                                                                          this device: project
   [◆ shop ×]  ▾                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-            [ h history ] [ b branches ] [ P push ] [ R reload ] [ e open ] [ K commit ] [ s stage ]
+            [ h history ] [ B branches ] [ P push ] [ R reload ] [ e open ] [ K commit ] [ s stage ]
           FILE                          │  @@ -1,7 +1,7 @@                                          
           ──────────────────────────────│   1  1   package main                                     
     shop  main  no remote branch        │   2  2                                                    

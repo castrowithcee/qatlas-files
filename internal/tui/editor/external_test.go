@@ -135,7 +135,8 @@ func TestGoldenOpenWith(t *testing.T) {
 	for _, lang := range []string{"en", "de"} {
 		o.Press("j")
 		o.Golden("openwith-100-" + lang)
-		o.Press("esc", "L")
+		o.Press("esc")
+		o.Command("language")
 	}
 }
 

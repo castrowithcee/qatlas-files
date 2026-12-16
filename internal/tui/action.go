@@ -17,8 +17,10 @@ import (
 // the buttons all come from it.
 type Action struct {
 	// Action holds the ID, the key, the short name in Help and the sentence in Explain. Pages names the kinds of
-	// tab it works in; none means everywhere.
+	// tab it works in; none means everywhere. Without a key the action is in the command search and nowhere else.
 	kit.Action
+	// Label, where not nil, returns the short name as the active tab needs it, in place of Help. The tab is never nil.
+	Label func(Tab) kit.TextID
 	// Command is the name in the command search: lower-case English words.
 	Command string
 	Aliases []string
@@ -82,15 +84,19 @@ func newActionSet(areas []Area) (*actionSet, error) {
 	return set, errors.Join(errs...)
 }
 
-// table is the key table entry of every action.
+// table is the key table entry of every action with a key.
 func (s *actionSet) table() []kit.Action {
-	out := make([]kit.Action, len(s.ids))
-	for i, id := range s.ids {
-		out[i] = s.byID[id][0].Action
-		out[i].Pages = nil
-		for _, a := range s.byID[id] {
-			out[i].Pages = append(out[i].Pages, a.Pages...)
+	var out []kit.Action
+	for _, id := range s.ids {
+		entry := s.byID[id][0].Action
+		if len(entry.DefaultKeys) == 0 {
+			continue
 		}
+		entry.Pages = nil
+		for _, a := range s.byID[id] {
+			entry.Pages = append(entry.Pages, a.Pages...)
+		}
+		out = append(out, entry)
 	}
 	return out
 }
@@ -147,6 +153,14 @@ func (a Action) worksIn(k Kind) bool {
 	return len(a.Pages) == 0 || slices.Contains(a.Pages, string(k))
 }
 
+// label is the short name of a, which works in t.
+func (a Action) label(t Tab) kit.TextID {
+	if a.Label != nil && t != nil {
+		return a.Label(t)
+	}
+	return a.Help
+}
+
 // refusal says why a cannot run now, or "".
 func (s *Shell) refusal(a Action) string {
 	if !a.worksIn(s.activeKind()) {
@@ -198,10 +212,10 @@ func (s *Shell) hints() []kit.Hint {
 		out = append(out, t.Hints()...)
 	}
 	for _, a := range s.actions.in(s.activeKind()) {
-		if s.refusal(a) != "" {
+		if len(a.DefaultKeys) == 0 || s.refusal(a) != "" {
 			continue
 		}
-		h := kit.Hint{Action: a.ID, Label: a.Help, Priority: a.Priority}
+		h := kit.Hint{Action: a.ID, Label: a.label(s.Active()), Priority: a.Priority}
 		// The commands hold every action, so a click reaches each of them at every width.
 		if a.ID == kit.ActionHelp || a.ID == kit.ActionQuit || a.ID == kit.ActionCommand {
 			h.Kind = kit.HintAlways
@@ -222,7 +236,7 @@ func (s *Shell) buttons() []kit.BarAction {
 	slices.SortStableFunc(picked, func(a, b Action) int { return cmp.Compare(b.Button, a.Button) })
 	out := make([]kit.BarAction, len(picked))
 	for i, a := range picked {
-		out[i] = kit.BarAction{Action: a.ID, Label: a.Help}
+		out[i] = kit.BarAction{Action: a.ID, Label: a.label(s.Active())}
 	}
 	return out
 }

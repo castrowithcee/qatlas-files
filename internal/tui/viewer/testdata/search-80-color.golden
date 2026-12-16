@@ -1,7 +1,7 @@
 [1;34mqfiles[m                                                         [90mthis device: file[m
   [44m [m[44m≡ [m[1;44mapp.yaml[m[44m × [m [90m ▾ [m                                                            
 [90m────────────────────────────────────────────────────────────────────────────────[m
-         [1;34m R [m[7m reload [m [1;34m i [m[7m info [m [1;34m w [m[7m wrap lines [m [1;34m x [m[7m bytes [m [1;34m F [m[7m follow [m [1;34m g [m[7m go to [m
+     [1;34m R [m[7m reload [m [1;34m i [m[7m info [m [1;34m w [m[7m wrap lines [m [1;34m H [m[7m hex [m [1;34m L [m[7m follow [m [1;34m g [m[7m go to place [m
  [1mthis device /app.yaml[m                                                          
                                                                                 
 [90m  1  [m[90m# Where the service listens.[m                                               

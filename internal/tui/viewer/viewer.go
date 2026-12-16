@@ -89,10 +89,10 @@ func actions() []tui.Action {
 	info.Explain = textExplainInfo
 	return []tui.Action{
 		add(letter(actGo, "g", textGo, textExplainGo), "place in file", 8, 4, shown, (*Tab).askPlace),
-		add(letter(actFollow, "F", textFollow, textExplainFollow), "follow", 7, 4, shown, (*Tab).toggleFollow),
-		add(letter(actHex, "x", textHex, textExplainHex), "bytes", 6, 5, shown, change(func(p *pager) *bool { return &p.hex })),
+		add(letter(actFollow, "L", textFollow, textExplainFollow), "follow", 7, 4, shown, (*Tab).toggleFollow),
+		add(letter(actHex, "H", textHex, textExplainHex), "hex", 6, 5, shown, change(func(p *pager) *bool { return &p.hex })),
 		add(letter(actWrap, "w", kit.TextLogWrap, textExplainWrap), "wrap lines", 5, 6, shown, change(func(p *pager) *bool { return &p.wrap })),
-		add(info, "file details", 4, 6, nil, (*Tab).toggleInfo),
+		add(info, "info", 4, 6, nil, (*Tab).toggleInfo),
 		add(tui.Standard(kit.ActionReload), "reload file", 3, 7, nil, (*Tab).reload),
 		add(letter(actNumbers, "#", kit.TextViewNumbers, textExplainNumbers), "line numbers", 0, 7, shown, change(func(p *pager) *bool { return &p.numbers })),
 		add(letter(actNext, "]", kit.TextLogNextMatch, textExplainNext), "next match", 0, 3, searched, func(t *Tab) tea.Cmd { return t.search(false) }),

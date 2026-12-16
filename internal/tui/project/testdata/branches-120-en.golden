@@ -1,7 +1,7 @@
 qfiles                                                                                              this device: project
   [◆ shop ×]  ▾                                                                                                         
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-                            [ : commands ] [ t new tab ] [ h history ] [ b branches ] [ p pull ] [ P push ] [ R reload ]
+                            [ : commands ] [ t new tab ] [ h history ] [ B branches ] [ p pull ] [ P push ] [ R reload ]
   Everything is committed.                      │                                                                       
 >   shop  main  nothing to commit               │                                                                       
     tool  main  no commit yet  nothing to commit│                                                                       

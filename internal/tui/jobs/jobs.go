@@ -81,7 +81,7 @@ func (b *board) actions() []tui.Action {
 			},
 		}
 	}
-	clearing := on(actClear, "X", "clear jobs", textClear, textExplainClear, 7, nil, "", func(jobs.ID) { b.queue.Clear() })
+	clearing := on(actClear, "E", "empty jobs", textClear, textExplainClear, 7, nil, "", func(jobs.ID) { b.queue.Clear() })
 	clearing.Ready = func(tui.Tab) kit.TextID {
 		for _, j := range b.queue.List() {
 			if !j.Active() {
@@ -94,8 +94,8 @@ func (b *board) actions() []tui.Action {
 		{Action: kit.Action{ID: ActOpen, Level: kit.LevelLetter, DefaultKeys: []string{"J"}, Help: textName, Explain: textExplainOpen},
 			Command: "jobs", Does: kit.CommandGo, Priority: 7,
 			Run: func(tui.Tab) tea.Cmd { return b.shell.Open(tui.Target{Kind: Kind}, tui.InNewTab) }},
-		on(actStop, "x", "stop job", textStop, textExplainStop, 9, jobs.Status.Active, textNoActive, b.queue.Stop),
-		on(actRetry, "a", "retry job", textRetry, textExplainRetry, 8, jobs.Status.CanRetry, textNoFailed, b.queue.Retry),
+		on(actStop, "x", "cancel job", textStop, textExplainStop, 9, jobs.Status.Active, textNoActive, b.queue.Stop),
+		on(actRetry, "s", "start job", textRetry, textExplainRetry, 8, jobs.Status.CanRetry, textNoFailed, b.queue.Retry),
 		clearing,
 	}
 }

@@ -17,7 +17,6 @@ const (
 	textFind     kit.TextID = "search.find"
 	textInFolder kit.TextID = "search.infolder"
 	textAll      kit.TextID = "search.all"
-	textPreview  kit.TextID = "search.preview"
 	textOpen     kit.TextID = "search.open"
 	textStop     kit.TextID = "search.stop"
 	textToList   kit.TextID = "search.tolist"
@@ -27,7 +26,7 @@ const (
 	textExplainInFolder kit.TextID = "search.explain.infolder"
 	textExplainHidden   kit.TextID = "search.explain.hidden"
 	textExplainAll      kit.TextID = "search.explain.all"
-	textExplainPreview  kit.TextID = "search.explain.preview"
+	textExplainInfo     kit.TextID = "search.explain.info"
 	textExplainReload   kit.TextID = "search.explain.reload"
 
 	textOpening    kit.TextID = "search.opening"
@@ -62,10 +61,9 @@ func english() map[kit.TextID]string {
 		textTitle: "find in %s",
 		textQuery: "Find:",
 
-		textFind:     "find",
-		textInFolder: "in folder",
+		textFind:     "search files",
+		textInFolder: "open in folder",
 		textAll:      "ignored",
-		textPreview:  "preview",
 		textOpen:     "open",
 		textStop:     "stop",
 		textToList:   "to the list",
@@ -75,7 +73,7 @@ func english() map[kit.TextID]string {
 		textExplainInFolder: "Shows the marked result in its folder.",
 		textExplainHidden:   "Takes entries whose name begins with a dot, or leaves them out.",
 		textExplainAll:      "Takes what Git ignores and folders such as node_modules, or leaves them out.",
-		textExplainPreview:  "Shows or hides the preview beside the results.",
+		textExplainInfo:     "Shows or hides the preview beside the results.",
 		textExplainReload:   "Reads the folder again.",
 
 		textOpening:    "Opening %s…",
@@ -100,10 +98,9 @@ func german() map[kit.TextID]string {
 		textTitle: "Suche in %s",
 		textQuery: "Suche:",
 
-		textFind:     "Suchen",
+		textFind:     "Dateien suchen",
 		textInFolder: "Im Ordner",
 		textAll:      "Ignorierte",
-		textPreview:  "Vorschau",
 		textOpen:     "Öffnen",
 		textStop:     "Abbrechen",
 		textToList:   "Zur Liste",
@@ -113,7 +110,7 @@ func german() map[kit.TextID]string {
 		textExplainInFolder: "Zeigt den markierten Treffer in seinem Ordner.",
 		textExplainHidden:   "Nimmt Einträge, deren Name mit einem Punkt beginnt, auf oder lässt sie aus.",
 		textExplainAll:      "Nimmt auf, was Git ignoriert, und Ordner wie node_modules, oder lässt sie aus.",
-		textExplainPreview:  "Blendet die Vorschau neben den Treffern ein oder aus.",
+		textExplainInfo:     "Blendet die Vorschau neben den Treffern ein oder aus.",
 		textExplainReload:   "Liest den Ordner noch einmal.",
 
 		textOpening:    "Öffnet %s…",

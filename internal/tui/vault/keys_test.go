@@ -38,7 +38,7 @@ func (w *world) keys(t *testing.T) []store.Key {
 
 func TestNewKey(t *testing.T) {
 	s, w := unlocked(t, 120)
-	s.Press("s")
+	s.Press("i")
 	s.Has("No SSH key is marked.")
 	s.Press("n", "enter")
 	s.Has("A key needs a name.")
@@ -71,7 +71,7 @@ func TestNewKey(t *testing.T) {
 	}
 	s.Press("enter")
 	s.WaitFor("every host")
-	s.Press("s")
+	s.Press("i")
 	s.Has("ssh-ed25519 ", "authorized_keys")
 	s.Press("esc", "d", "y")
 	s.WaitFor("The vault is empty.")
@@ -127,6 +127,8 @@ func TestGoldenKeyForms(t *testing.T) {
 	s, _ := unlocked(t, 80)
 	s.Press("n")
 	s.Golden("key-new-80-en")
-	s.Press("esc", "L", "I")
+	s.Press("esc")
+	s.Command("language")
+	s.Press("I")
 	s.Golden("key-import-80-de")
 }

@@ -1,7 +1,7 @@
 qfiles                                                                         dieses Gerät: Projekt
   [◆ shop ×]  ▾                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   [ h Verlauf ] [ b Branches ] [ P Push ] [ R Neu laden ] [ e Öffnen ] [ K Commit ] [ s Vormerken ]
+   [ h Verlauf ] [ B Branches ] [ P Push ] [ R Neu laden ] [ e Öffnen ] [ K Commit ] [ s Vormerken ]
           DATEI                         │  @@ -1,7 +1,7 @@                                          
           ──────────────────────────────│   1  1   package main                                     
     shop  main  kein Remote-Branch      │   2  2                                                    

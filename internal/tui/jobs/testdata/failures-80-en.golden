@@ -1,7 +1,7 @@
 qfiles                                                         this device: jobs
   [⇄ jobs ×]  ▾                                                                 
 ────────────────────────────────────────────────────────────────────────────────
-        ╔═ Left out ═══════════════════════════════════════════════════╗ retry ]
+        ╔═ Left out ═══════════════════════════════════════════════════╗ start ]
   JOB   ║ copy site to web1:/srv                                       ║        
   ──────║                                                              ║        
 > copy s║ /home/me/site/part 0: You have no permission for this.       ║        

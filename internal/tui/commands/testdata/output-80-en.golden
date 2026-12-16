@@ -1,7 +1,7 @@
 qfiles                                                       this device: output
    ▤ srv ×  [› seq ×]  ▾                                                        
 ────────────────────────────────────────────────────────────────────────────────
-                                    [ : commands ] [ t new tab ] [ R run again ]
+                               [ : commands ] [ t new tab ] [ ctrl+r run again ]
   $ seq 30                                                                      
   line 14                                                                       
   line 15                                                                       
@@ -19,6 +19,6 @@ qfiles                                                       this device: output
   line 27                                                                       
   line 28                                                                       
   line 29                                                                       
-[ F following ]  [ / search ]  [ w wrap lines on ]  [ D off ]  lines 15-30 of 30
+[ L following ]  [ / search ]  [ w wrap lines on ]  [ T off ]  lines 15-30 of 30
   Ended with code 0.                                                            
-/ search  F follow  w wrap lines  D timestamps  k actions  ? help  q quit       
+/ search  L follow  w wrap lines  T timestamps  k actions  ? help  q quit       

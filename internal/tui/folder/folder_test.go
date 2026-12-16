@@ -103,22 +103,23 @@ func TestGoldenFolders(t *testing.T) {
 		s := start(t, hosts{"": device, "web1": web}, width, 24, data)
 		s.Press("down", "space", "down", "down")
 		s.Golden(fmt.Sprintf("one-%d-en", width))
-		s.Press("w", "g", "end")
+		s.Press("D", "g", "end")
 		for range len("/srv/data/") {
 			s.Press("backspace")
 		}
 		s.Type("web1:/srv")
 		s.Press("enter")
 		s.Golden(fmt.Sprintf("two-%d-en", width))
-		s.Press("L")
+		s.Command("language")
 		s.Golden(fmt.Sprintf("two-%d-de", width))
-		s.Press("w")
+		s.Press("D")
 		s.Golden(fmt.Sprintf("one-%d-de", width))
 	}
 	s := start(t, hosts{"": device}, 80, 24, data)
 	s.Press("g")
 	s.Golden("path-80-en")
-	s.Press("esc", "v")
+	s.Press("esc")
+	s.Command("columns")
 	s.Golden("columns-80-en")
 	s = start(t, hosts{"": host(t)}, 80, 24, tui.Target{Host: "gone", Path: "/srv"})
 	s.Golden("unreachable-80-en")
@@ -136,7 +137,7 @@ func TestMovingAround(t *testing.T) {
 	s.Has("> [ ]   archive/")
 	s.Press("b")
 	s.Has("old.tar")
-	s.Press("B")
+	s.Press("]")
 	s.Has("> [ ]   archive/")
 	s.Press("alt+left")
 	s.Has("old.tar")
@@ -192,17 +193,24 @@ func TestViewSurvivesARestart(t *testing.T) {
 	files, h := tuitest.Store(t, t.TempDir()), hosts{"": host(t)}
 	s := startIn(t, h, files, 120, 24, data)
 	s.Lacks(".env")
-	s.Press(".", "s", "S", "F", "p", "v", "space", "v")
+	s.Press(".")
+	s.Command("sort")
+	s.Command("reverse order")
+	s.Command("folders first")
+	s.Press("i")
+	s.Command("columns")
+	s.Press("space")
+	s.Command("columns")
 	s.Has(".env", "sort: size", "descending", "[ ] folders first")
 	s.Lacks("Kind", " Size")
 	again := startIn(t, h, files, 120, 24, data)
 	again.Has(".env", "sort: size", "descending", "[ ] folders first")
 	again.Lacks("Kind", " Size")
-	again.Press("p")
+	again.Press("i")
 	again.Has("Kind")
 	again.Lacks("wide enough")
 	narrow := startIn(t, h, files, 80, 24, data)
-	narrow.Press("p", "p")
+	narrow.Press("i", "i")
 	narrow.Has("wide enough")
 }
 
@@ -212,21 +220,22 @@ func TestSelectionAcrossFolders(t *testing.T) {
 	s.Has("1 selected, 1.3 KiB")
 	s.Press("home", "enter", "space")
 	s.Has("2 selected, 6.2 KiB")
-	s.Press("L")
+	s.Command("language")
 	s.Has("2 ausgewählt, 6.2 KiB", "[x]   old.tar")
-	s.Press("L", "u", "space")
+	s.Command("language")
+	s.Press("u", "space")
 	s.Has("3 selected, 6.2 KiB without the content of folders (1)", "[x]   app.conf")
-	s.Press("home", "x", "down", "x")
+	s.Press("home", "-", "down", "-")
 	s.Press("X")
 	s.Lacks("selected, ")
-	s.Press("home", "down", "x", "down", "x")
+	s.Press("home", "down", "-", "down", "-")
 	s.Has("2 selected, 1.5 KiB")
 }
 
 func TestTwoFoldersOnTwoHosts(t *testing.T) {
 	web := host(t)
 	s := start(t, hosts{"": host(t), "web1": web}, 120, 24, data)
-	s.Press("w")
+	s.Press("D")
 	if n := strings.Count(s.Text(), "app.conf"); n != 2 {
 		t.Fatalf("the second folder does not start at the place of the first:\n%s", s.Text())
 	}
@@ -246,7 +255,7 @@ func TestTwoFoldersOnTwoHosts(t *testing.T) {
 	s.Has("web1 /srv/logs/syslog")
 	s.Press("ctrl+pgup", "b")
 	s.Has("this device / srv / data")
-	s.Press("w")
+	s.Press("D")
 	s.Lacks("Copies and moves go here")
 }
 
@@ -261,7 +270,7 @@ func TestBackToAFolderOnAnotherHost(t *testing.T) {
 	s.Has("this device / srv / data", "0 selected")
 	s.Press("b")
 	s.Has("web1 / srv", "> [ ]   logs/")
-	s.Press("B")
+	s.Press("]")
 	s.Has("this device / srv / data")
 }
 
@@ -329,7 +338,7 @@ func TestSlowHost(t *testing.T) {
 	for range len("slow:/srv/data/") {
 		s.Press("backspace")
 	}
-	s.Press("esc", "w")
+	s.Press("esc", "D")
 	s.Press("g", "end")
 	for range len("slow:/srv/data/") {
 		s.Press("backspace")

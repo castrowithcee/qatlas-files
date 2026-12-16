@@ -14,11 +14,11 @@ no║ > e                Bearbeiten       Ändert die Notiz.                    
   ║                                     einem Satz dazu auf.                 ║  
   ║   ?/F9             Hilfe            Öffnet die Hilfe mit Themen und den  ║  
   ║                                     Tasten dieses Bildschirms.           ║  
-  ║   T                Theme            Wechselt zum nächsten Theme.         ║  
-  ║   L                Sprache          Wechselt zwischen Englisch und       ║  
-  ║                                     Deutsch.                             ║  
   ║   q/ctrl+c         Beenden          Beendet qfiles und fragt vorher bei  ║  
-  ║ 1-7 von 17                                                               ║  
+  ║                                     ungespeicherten Änderungen.          ║  
+  ║   Q                Hier beenden     Beendet qfiles und lässt die         ║  
+  ║                                     aufrufende Shell in ihrem Ordner.    ║  
+  ║ 1-7 von 15                                                               ║  
   ║                                                                          ║  
   ║ enter ausführen  / Suchen  esc/k Schließen              ↑ Hoch  ↓ Runter ║  
 k ╚══════════════════════════════════════════════════════════════════════════╝  

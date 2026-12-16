@@ -1,7 +1,7 @@
 qfiles                                                  this device: text search
    ▤ app ×  [◉ text search ×]  ▾                                                
 ────────────────────────────────────────────────────────────────────────────────
-     [ t new tab ] [ R reload ] [ p preview ] [ a ignored ] [ . hidden entries ]
+        [ t new tab ] [ R reload ] [ i info ] [ I ignored ] [ . hidden entries ]
  Find:  ╔═ Find text in files ═════════════════════════════════════════╗        
  nothing║                 ╔══════════════════════════════════════════╗ ║        
         ║ > Text          ║ _                                        ║ ║        

@@ -1,7 +1,7 @@
 qfiles                                                              gone: folder
   [▤ srv · gone ×]  ▾                                                           
 ────────────────────────────────────────────────────────────────────────────────
-          [ p preview ] [ w split ] [ g path ] [ B forward ] [ b back ] [ u up ]
+        [ i info ] [ D dual ] [ g go to path ] [ ] forward ] [ b back ] [ u up ]
   gone /srv                                                                     
                                                                                 
   Could not open this place: The connection to the host is lost. R tries        

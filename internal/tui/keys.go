@@ -85,8 +85,8 @@ func (s *Shell) programActions() []Action {
 		{Action: Standard(kit.ActionCommand), Command: "commands", Does: kit.CommandGo, Button: 1, Run: do(s.openCommands)},
 		{Action: Standard(kit.ActionActions), Command: "actions", Aliases: []string{"keys"}, Does: kit.CommandGo, Run: do(s.openActions)},
 		{Action: Standard(kit.ActionHelp), Command: "help", Does: kit.CommandGo, Run: do(s.openHelp)},
-		{Action: letter(ActTheme, "T", textKeyTheme, textExplainTheme), Command: "theme", Does: kit.CommandDo, Priority: 9, Run: do(s.stepTheme)},
-		{Action: letter(ActLanguage, "L", textKeyLanguage, textExplainLanguage), Command: "language", Does: kit.CommandDo, Priority: 9, Run: do(s.switchLanguage)},
+		{Action: kit.Action{ID: ActTheme, Help: textKeyTheme, Explain: textExplainTheme}, Command: "theme", Does: kit.CommandDo, Priority: 9, Run: do(s.stepTheme)},
+		{Action: kit.Action{ID: ActLanguage, Help: textKeyLanguage, Explain: textExplainLanguage}, Command: "language", Does: kit.CommandDo, Priority: 9, Run: do(s.switchLanguage)},
 		{Action: quit, Command: "quit", Aliases: []string{"exit"}, Does: kit.CommandDo, Run: do(s.requestQuit)},
 		{Action: letter(ActQuitStay, "Q", textKeyQuitStay, textExplainQuitStay), Command: "stay and quit", Does: kit.CommandDo,
 			Priority: 9, Run: do(s.quitStaying), Ready: s.needsCaller},
@@ -110,8 +110,8 @@ func (s *Shell) tabActions() []Action {
 	several := func(a Action) Action { a.Ready = s.needsSeveral; return a }
 	open := tab(ActTabNew, "t", "new tab", textKeyTabNew, textExplainTabNew, func(Tab) tea.Cmd { return s.newTab() })
 	open.Level, open.Ready, open.Button, open.Priority = kit.LevelLetter, nil, 2, 1
-	list := tab(ActTabList, "f3", "tabs", kit.TextDocTabsAll, textExplainTabList, func(Tab) tea.Cmd { return s.openTabList() })
-	list.Does = kit.CommandGo
+	list := tab(ActTabList, "f3", "all tabs", kit.TextDocTabsAll, textExplainTabList, func(Tab) tea.Cmd { return s.openTabList() })
+	list.Does, list.Aliases = kit.CommandGo, []string{"tabs"}
 	closing := tab(ActTabClose, "ctrl+]", "close tab", textKeyTabClose, textExplainTabClose, line(ActTabClose))
 	closing.Priority = 2
 	return []Action{

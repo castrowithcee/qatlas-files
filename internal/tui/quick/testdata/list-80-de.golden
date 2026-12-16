@@ -1,7 +1,7 @@
 qfiles                                      dieses Gerät: Ordner  Schnellzugriff
   [▤ srv╔═ Schnellzugriff ═════════════════════════════════════════════╗        
 ────────║ Zum Suchen tippen                                            ║────────
-   [ p V║       NAME        ORT                         TAGS           ║u Hoch ]
+      [ ║       NAME        ORT                         TAGS           ║u Hoch ]
   dieses║       ─────────────────────────────────────────────          ║        
         ║   ▾ Favoriten                                                ║        
         ║ >     nginx.conf  web1:/etc/nginx/nginx.conf  proxy          ║        

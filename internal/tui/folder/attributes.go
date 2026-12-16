@@ -35,8 +35,8 @@ const (
 
 func attributeActions() []tui.Action {
 	return []tui.Action{{
-		Action:  kit.Action{ID: actAttributes, Level: kit.LevelLetter, DefaultKeys: []string{"A"}, Help: textAttributes, Explain: textExplainAttributes, Pages: []string{string(Kind)}},
-		Command: "permissions", Aliases: []string{"chmod", "chown"}, Does: kit.CommandDo, Priority: 5,
+		Action:  kit.Action{ID: actAttributes, Level: kit.LevelLetter, DefaultKeys: []string{"a"}, Help: textAttributes, Explain: textExplainAttributes, Pages: []string{string(Kind)}},
+		Command: "attributes", Aliases: []string{"permissions", "chmod", "chown"}, Does: kit.CommandDo, Priority: 5,
 		Run: func(t tui.Tab) tea.Cmd { return t.(*Tab).askAttributes() },
 		Ready: func(t tui.Tab) kit.TextID {
 			if p := t.(*Tab).here(); len(p.chosen()) == 0 {

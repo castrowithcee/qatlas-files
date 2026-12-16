@@ -161,7 +161,9 @@ func TestBrokenFileIsReportedAndLeftAlone(t *testing.T) {
 func TestLookChangedElsewhereStays(t *testing.T) {
 	files := tuitest.Store(t, t.TempDir())
 	s := start(t, files, 80, 60)
-	s.Press(",", "right", "T", "L")
+	s.Press(",", "right")
+	s.Command("theme")
+	s.Command("language")
 	s.Has("Einstellungen", "bis qfiles endet")
 	look, _, _ := files.Appearance.Load()
 	s.Press("f2")
@@ -180,7 +182,7 @@ func TestGoldenSettings(t *testing.T) {
 		t.Setenv("HOME", home)
 		s := start(t, tuitest.Store(t, filepath.Join(home, ".qatlas", "files")), c.width, 24)
 		if c.german {
-			s.Press("L")
+			s.Command("language")
 		}
 		s.Press(",")
 		s.Golden(name)

@@ -34,7 +34,7 @@ func TestGoldenLines(t *testing.T) {
 	mark(t, s, "notes.md")
 	s.Press("enter", "down", "down", "down", "space")
 	s.Golden("lines-120-en")
-	s.Press("L")
+	s.Command("language")
 	s.Golden("lines-120-de")
 }
 
@@ -56,10 +56,8 @@ func TestStagingLines(t *testing.T) {
 	s.Press("enter")
 	s.Has("Staged: notes.md", "+line B2")
 	s.Click("+line B2")
-	s.Has("*+line B2")
+	s.Has("*+line B2", "s unstage")
 	s.Press("s")
-	s.Has("Nothing here is left to stage.")
-	s.Press("u")
 	if got := run(t, root, "show", ":notes.md"); !strings.HasPrefix(got, "line a\nline B\nline c\n") {
 		t.Errorf("the index holds %q", got)
 	}

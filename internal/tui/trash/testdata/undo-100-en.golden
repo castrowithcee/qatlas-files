@@ -1,7 +1,7 @@
 qfiles                                                                           this device: folder
   [▤ srv ×]  ▾                                                                                      
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   [ t new tab ] [ R reload ] [ p preview ] [ w split ] [ g path ] [ B forward ] [ b back ] [ u up ]
+ [ t new tab ] [ R reload ] [ i info ] [ D dual ] [ g go to path ] [ ] forward ] [ b back ] [ u up ]
   this device / srv                                                                                 
         NAME ▲  SIZE  MODIFIED          RIGHTS     OWNER                                            
         ────────────────────────────────────────────────                                            

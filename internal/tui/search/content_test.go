@@ -50,7 +50,7 @@ func TestGoldenContent(t *testing.T) {
 	s.Type("notes*")
 	s.Press("enter")
 	s.Golden("content-80-en")
-	s.Press("L")
+	s.Command("language")
 	s.Golden("content-80-de")
 	s = startContent(t, onDevice(t), 120, search.ContentKind, false)
 	s.Type("far down")
@@ -89,7 +89,7 @@ func TestContentOptions(t *testing.T) {
 	s.Type("(x")
 	s.Press("tab", "tab", "space", "f2")
 	s.Has("The expression is not valid")
-	s.Press("/", "esc", "a", ".")
+	s.Press("/", "esc", "I", ".")
 	s.Has("with hidden ones", "with ignored ones")
 }
 

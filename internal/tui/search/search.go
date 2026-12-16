@@ -36,7 +36,7 @@ const (
 	actInFolder kit.ActionID = "search.folder"
 	actHidden   kit.ActionID = "search.hidden"
 	actAll      kit.ActionID = "search.all"
-	actPreview  kit.ActionID = "search.preview"
+	actFind     kit.ActionID = "search.find"
 	actContent  kit.ActionID = "search.content"
 )
 
@@ -67,9 +67,10 @@ func actions(s *tui.Shell, o Options) []tui.Action {
 	letter := func(id kit.ActionID, key string, help kit.TextID) kit.Action {
 		return kit.Action{ID: id, Level: kit.LevelLetter, DefaultKeys: []string{key}, Help: help}
 	}
-	find := tui.Standard(kit.ActionFilter, o.Folder)
-	find.Help, find.Explain = textFind, textExplainFind
-	inFolder := add(letter(actInFolder, "O", textInFolder), "show in folder", 8, 3, textExplainInFolder, (*Tab).showInFolder)
+	find := letter(actFind, "S", textFind)
+	find.Explain, find.Pages = textExplainFind, []string{string(o.Folder)}
+	info := tui.Standard(kit.ActionInfo)
+	inFolder := add(letter(actInFolder, "O", textInFolder), "open in folder", 8, 3, textExplainInFolder, (*Tab).showInFolder)
 	inFolder.Ready = func(t tui.Tab) kit.TextID {
 		l := &t.(*Tab).list
 		if _, ok := l.marked(); ok {
@@ -81,14 +82,14 @@ func actions(s *tui.Shell, o Options) []tui.Action {
 		return textNoResult
 	}
 	return []tui.Action{
-		{Action: find, Command: "find file", Does: kit.CommandGo, Button: 6, Priority: 2, Run: func(t tui.Tab) tea.Cmd {
+		{Action: find, Command: "search files", Aliases: []string{"find file"}, Does: kit.CommandGo, Button: 6, Priority: 2, Run: func(t tui.Tab) tea.Cmd {
 			at := t.Info().Target
 			return s.Open(tui.Target{Kind: Kind, Host: at.Host, Path: at.Path}, tui.InNewTab)
 		}},
 		inFolder,
 		add(letter(actHidden, ".", kit.TextFileHidden), "find hidden entries", 7, 5, textExplainHidden, func(t *Tab) tea.Cmd { t.hidden = !t.hidden; return t.read() }),
-		add(letter(actAll, "a", textAll), "find ignored entries", 6, 5, textExplainAll, func(t *Tab) tea.Cmd { t.all = !t.all; return t.read() }),
-		add(letter(actPreview, "p", textPreview), "preview of results", 5, 6, textExplainPreview, func(t *Tab) tea.Cmd { t.previews = !t.previews; return nil }),
+		add(letter(actAll, "I", textAll), "ignored entries", 6, 5, textExplainAll, func(t *Tab) tea.Cmd { t.all = !t.all; return t.read() }),
+		add(info, "info", 5, 6, textExplainInfo, func(t *Tab) tea.Cmd { t.previews = !t.previews; return nil }),
 		add(tui.Standard(kit.ActionReload), "search again", 4, 6, textExplainReload, (*Tab).again),
 	}
 }
@@ -105,14 +106,15 @@ func contentActions(s *tui.Shell, o Options) []tui.Action {
 		return tui.Action{Action: a, Command: command, Does: kit.CommandDo, Button: button, Priority: priority,
 			Run: func(t tui.Tab) tea.Cmd { return run(t.(*contentTab)) }}
 	}
-	inFolder := add(letter(actInFolder, "O", textInFolder, textExplainInFolder, ContentKind), "show in folder", 8, 3, (*contentTab).showInFolder)
+	inFolder := add(letter(actInFolder, "O", textInFolder, textExplainInFolder, ContentKind), "open in folder", 8, 3, (*contentTab).showInFolder)
 	inFolder.Ready = func(t tui.Tab) kit.TextID {
 		if _, _, ok := t.(*contentTab).target(); !ok {
 			return textNoResult
 		}
 		return ""
 	}
-	reload := tui.Standard(kit.ActionReload, ContentKind)
+	info, reload := tui.Standard(kit.ActionInfo, ContentKind), tui.Standard(kit.ActionReload, ContentKind)
+	info.Explain = textExplainInfo
 	reload.Explain = textExplainAgain
 	return []tui.Action{
 		{Action: letter(actContent, "E", textContent, textExplainContent, o.Folder, Kind), Command: "find text in files", Does: kit.CommandGo, Button: 5, Priority: 2,
@@ -122,8 +124,8 @@ func contentActions(s *tui.Shell, o Options) []tui.Action {
 			}},
 		inFolder,
 		add(letter(actHidden, ".", kit.TextFileHidden, textExplainHidden, ContentKind), "find hidden entries", 7, 5, func(t *contentTab) tea.Cmd { t.hidden = !t.hidden; return t.again() }),
-		add(letter(actAll, "a", textAll, textExplainAll, ContentKind), "find ignored entries", 6, 5, func(t *contentTab) tea.Cmd { t.all = !t.all; return t.again() }),
-		add(letter(actPreview, "p", textPreview, textExplainPreview, ContentKind), "preview of results", 5, 6, func(t *contentTab) tea.Cmd { t.previews = !t.previews; return nil }),
+		add(letter(actAll, "I", textAll, textExplainAll, ContentKind), "ignored entries", 6, 5, func(t *contentTab) tea.Cmd { t.all = !t.all; return t.again() }),
+		add(info, "info", 5, 6, func(t *contentTab) tea.Cmd { t.previews = !t.previews; return nil }),
 		add(reload, "search again", 4, 6, (*contentTab).again),
 	}
 }

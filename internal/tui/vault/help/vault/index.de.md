@@ -8,7 +8,7 @@ Der Tresor bewahrt SSH-Schlüssel und ungespeicherte Änderungen an geschützten
 
 # Öffnen und sperren
 
-- {vault} öffnet die Seite des Tresors, {vault.create} legt ihn dort an.
+- {vault} öffnet die Seite des Tresors, {new} legt ihn dort an.
 - qfiles fragt erst nach der Passphrase, wenn etwas den Tresor braucht. {lock} öffnet oder sperrt ihn jederzeit.
 - Der Tresor sperrt von selbst nach einigen Minuten ohne Nutzung, einstellbar in den Einstellungen, und wenn qfiles endet.
 - Solange er gesperrt ist, warten neue Einträge verschlüsselt und kommen beim Öffnen dazu.
@@ -18,7 +18,7 @@ Der Tresor bewahrt SSH-Schlüssel und ungespeicherte Änderungen an geschützten
 Ein Schlüssel im Tresor meldet dich an Hosts an, ohne je eine Datei auf diesem Gerät zu sein. Die Schlüssel in ~/.ssh und in deinem ssh-agent funktionieren daneben weiter.
 
 - {new} erzeugt einen neuen Schlüssel, {vault.import} übernimmt einen aus einer Datei. qfiles löscht diese Datei nicht.
-- {vault.public} zeigt und kopiert den öffentlichen Teil. Trage diese Zeile auf dem Host in ~/.ssh/authorized_keys ein.
+- {info} zeigt und kopiert den öffentlichen Teil. Trage diese Zeile auf dem Host in ~/.ssh/authorized_keys ein.
 - {vault.hosts} legt fest, für welche Hosts ein Schlüssel ist. qfiles fragt dann nach der Passphrase des Tresors, sobald so ein Host den Schlüssel annimmt. Ein Schlüssel ohne Hosts wird jedem Host angeboten, aber nur solange der Tresor offen ist.
 - Ein Host, an den du deinen Agent weiterleitest, sieht nie die Schlüssel des Tresors, nur deinen eigenen Agent.
 

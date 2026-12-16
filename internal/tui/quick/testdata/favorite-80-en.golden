@@ -1,7 +1,7 @@
 qfiles                                         this device: folder  quick access
   [▤ srv ×]  ▾                                                                  
 ────────────────────────────────────────────────────────────────────────────────
-          [ p preview ] [ w split ] [ g path ] [ B forward ] [ b back ] [ u up ]
+        [ i info ] [ D dual ] [ g go to path ] [ ] forward ] [ b back ] [ u up ]
   this d╔═ Favorite ═══════════════════════════════════════════════════╗        
         ║         ╔══════════════════════════════════════════════════╗ ║        
         ║ > Place ║ /srv/www                                       ▾ ║ ║        

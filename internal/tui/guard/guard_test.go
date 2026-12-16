@@ -58,7 +58,7 @@ func TestGoldenWarning(t *testing.T) {
 	s.Type("new")
 	s.Press("enter")
 	s.WaitFor("This changes something in /etc")
-	s.Press("L")
+	s.Command("language")
 	s.Wait(time.Second)
 	s.Press("esc")
 	s.WaitFor("Nothing was changed.")

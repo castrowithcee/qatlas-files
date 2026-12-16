@@ -208,7 +208,7 @@ func checkKeysInQfiles(t *testing.T, s *scenario, h *host) {
 	term.waitFor("bin/")
 	term.send("V")
 	term.waitNext("creates the vault")
-	term.send("a")
+	term.send("n")
 	term.waitNext("New passphrase")
 	term.send(vaultPassphrase + "\r")
 	term.waitNext("once more")

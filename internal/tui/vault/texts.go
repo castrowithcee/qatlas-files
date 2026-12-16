@@ -108,7 +108,7 @@ func english() map[kit.TextID]string {
 
 		textAbout:       "There is no vault, and qfiles works without one. It keeps SSH keys and unsaved changes to protected files encrypted on this device.",
 		textAboutOpen:   "Only your passphrase and a recovery key open it, not sudo.",
-		textAboutCreate: "{vault.create} creates the vault.",
+		textAboutCreate: "{new} creates the vault.",
 		textPageLocked:  "The vault is locked. {lock} opens it.", textForgotten: "Forgot the passphrase? {vault.passphrase} sets a new one with the recovery key.",
 		textWaiting:       "Entries that wait until the vault opens: %d",
 		textNoRecoveryKey: "This vault has no recovery key. {vault.recovery} makes one.",
@@ -147,7 +147,7 @@ func german() map[kit.TextID]string {
 
 		textAbout:       "Es gibt keinen Tresor, und qfiles funktioniert auch ohne. Er bewahrt SSH-Schlüssel und ungespeicherte Änderungen an geschützten Dateien verschlüsselt auf diesem Gerät auf.",
 		textAboutOpen:   "Nur deine Passphrase und ein Wiederherstellungsschlüssel öffnen ihn, sudo nicht.",
-		textAboutCreate: "{vault.create} legt den Tresor an.",
+		textAboutCreate: "{new} legt den Tresor an.",
 		textPageLocked:  "Der Tresor ist gesperrt. {lock} öffnet ihn.", textForgotten: "Passphrase vergessen? {vault.passphrase} setzt mit dem Wiederherstellungsschlüssel eine neue.",
 		textWaiting:       "Einträge, die auf das Öffnen des Tresors warten: %d",
 		textNoRecoveryKey: "Dieser Tresor hat keinen Wiederherstellungsschlüssel. {vault.recovery} erzeugt einen.",

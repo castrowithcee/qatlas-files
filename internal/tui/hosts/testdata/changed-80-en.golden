@@ -1,7 +1,7 @@
 qfiles                                             web1: folder  ● not connected
    ▤ / ×  [▤ ~ · web1 ×]  ▾                                                     
 ────────────────────────────────────────────────────────────────────────────────
-          [ p preview ] [ w split ] [ g path ] [ B forward ] [ b back ] [ u up ]
+        [ i info ] [ D dual ] [ g go to path ] [ ] forward ] [ b back ] [ u up ]
   web1 ~                                                                        
                                                                                 
   Could not open this place: web1 shows another key than the one ssh knows, so  
@@ -21,4 +21,4 @@ qfiles                                             web1: folder  ● not connect
                                                                                 
                                                                                 
                                                                                 
-: commands  k actions  ? help  q quit  t new tab  ctrl+] close tab  H hosts     
+: commands  k actions  ? help  q quit  t new tab  ctrl+] close tab  F3 all tabs 

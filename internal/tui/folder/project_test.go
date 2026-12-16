@@ -79,9 +79,9 @@ func TestGoldenProject(t *testing.T) {
 	for _, width := range []int{60, 120} {
 		s := startProjects(t, hosts{"": repository(t, answer{status: states})}, width, data)
 		s.Golden(fmt.Sprintf("git-%d-en", width))
-		s.Press("L")
+		s.Command("language")
 		s.Golden(fmt.Sprintf("git-%d-de", width))
-		s.Press("P")
+		s.Press("+")
 		s.Golden(fmt.Sprintf("pin-%d-de", width))
 	}
 }
@@ -91,7 +91,7 @@ func TestGitStates(t *testing.T) {
 	s.Has("git: main", "i archive/", "M app.conf", "! backup.sh", "r locked.txt", "+ report 2026.csv", "Git         ignored")
 	s.Press("down")
 	s.Has("Git: changed")
-	s.Press("L")
+	s.Command("language")
 	s.Has("M app.conf", "Git: geändert")
 	s.Press("u")
 	s.Lacks("git: main")
@@ -150,10 +150,10 @@ func TestHostWithoutGit(t *testing.T) {
 
 func TestPinRenameAndUnpin(t *testing.T) {
 	s := startProjects(t, hosts{"": repository(t, answer{status: states})}, 100, data)
-	s.Has("data looks like a project. P pins it.")
+	s.Has("data looks like a project. + pins it.")
 	s.Press("R")
 	s.Lacks("looks like a project")
-	s.Press("P")
+	s.Press("+")
 	s.Has("Pin project", "/srv/data", "archive")
 	if n := strings.Count(s.Text(), "Repository"); n != 2 {
 		t.Errorf("the prompt names %d repositories:\n%s", n, s.Text())
@@ -169,7 +169,7 @@ func TestPinRenameAndUnpin(t *testing.T) {
 	if got := pinned(); len(got) != 1 || got[0] != (store.Project{Location: store.Location{Path: "/srv/data"}, Name: "data ops"}) {
 		t.Fatalf("got %+v", got)
 	}
-	s.Press("P")
+	s.Command("rename project")
 	s.Has("Rename project", "data ops")
 	for range len("data ops") {
 		s.Press("end", "backspace")
@@ -179,14 +179,16 @@ func TestPinRenameAndUnpin(t *testing.T) {
 	if got := pinned(); len(got) != 1 || got[0].Name != "work" {
 		t.Fatalf("got %+v", got)
 	}
-	s.Press("O")
+	s.Press("+")
 	s.Has("Remove work from the pinned projects?", "The folder and everything in it stay.")
 	s.Press("y")
 	if got := pinned(); len(got) != 0 {
 		t.Fatalf("got %+v", got)
 	}
-	s.Press("O")
+	s.Command("rename project")
 	s.Has("in no pinned project")
+	s.Press("+")
+	s.Has("Pin project")
 }
 
 func TestSuggestionCanBeOff(t *testing.T) {

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strconv"
 	"sync/atomic"
 	"time"
 
@@ -209,6 +210,21 @@ func (s *Shell) Text() kit.Translator { return *s.shared.Load() }
 
 // Keys returns the keys that act in tabs of kind k.
 func (s *Shell) Keys(k Kind) *kit.Keymap { return s.keys.Page(string(k)) }
+
+// KeysWith is Keys with actions that have no key. Some parts of the kit insist on one, so theirs is a key no terminal
+// sends.
+func (s *Shell) KeysWith(k Kind, keyless ...kit.Action) (*kit.Keymap, error) {
+	table := s.keys.Actions()
+	for i, a := range keyless {
+		a.Level, a.DefaultKeys = kit.LevelGlobal, []string{"none-" + strconv.Itoa(i)}
+		table = append(table, a)
+	}
+	keys, err := kit.NewKeymap(table, s.term.Charset)
+	if err != nil {
+		return nil, err
+	}
+	return keys.Page(string(k)), nil
+}
 
 func (s *Shell) page() *kit.Keymap { return s.Keys(s.activeKind()) }
 

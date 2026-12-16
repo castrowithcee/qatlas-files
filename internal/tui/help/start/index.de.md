@@ -20,6 +20,6 @@ Jede Aktion hat eine Taste, eine Stelle zum Klicken und einen Namen.
 
 # Ansicht
 
-- {theme} wechselt das Theme und {language} die Sprache. Beides bleibt für dieses Gerät gespeichert.
+- Suche unter {command} nach `theme` oder `language`, um Theme oder Sprache zu wechseln. Beides bleibt für dieses Gerät gespeichert.
 - Ziehe mit der Maus über Text, um ihn zu kopieren. In tmux braucht das `set-clipboard on` oder `allow-passthrough on`.
 - {quit} beendet qfiles.

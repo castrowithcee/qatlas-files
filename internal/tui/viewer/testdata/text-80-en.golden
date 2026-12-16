@@ -1,7 +1,7 @@
 qfiles                                                         this device: file
   [≡ app.yaml ×]  ▾                                                             
 ────────────────────────────────────────────────────────────────────────────────
-   [ R reload ] [ i info ] [ w wrap lines ] [ x bytes ] [ F follow ] [ g go to ]
+            [ i info ] [ w wrap lines ] [ H hex ] [ L follow ] [ g go to place ]
  this device /app.yaml                                                          
                                                                                 
   1  # Where the service listens.                                               

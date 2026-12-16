@@ -50,30 +50,35 @@ func (e entry) toUnstage() bool { return e.side == staged }
 
 func canStage(t *Tab) kit.TextID {
 	if t.inSide {
-		return cmp.Or(t.idle(), t.side.canMove(false))
+		return cmp.Or(t.idle(), t.side.canMove())
 	}
-	return t.needs(entry.toStage, textNothingToStage)
+	return t.needs(func(entry) bool { return true }, textNothingToStage)
 }
 
-func canUnstage(t *Tab) kit.TextID {
+// takesBack reports whether stage takes back, since everything chosen is staged already.
+func (t *Tab) takesBack() bool {
 	if t.inSide {
-		return cmp.Or(t.idle(), t.side.canMove(true))
+		return t.side.shown.staged
 	}
-	return t.needs(entry.toUnstage, textNothingStaged)
+	return len(t.picked(entry.toUnstage)) > 0 && len(t.picked(entry.toStage)) == 0
 }
 
+func stageLabel(back bool) kit.TextID {
+	if back {
+		return textUnstage
+	}
+	return textStage
+}
+
+// stage stages what is chosen, or takes it back where all of it is staged.
 func (t *Tab) stage() tea.Cmd {
-	if t.inSide {
+	switch {
+	case t.inSide:
 		return t.area.shell.For(t, t.side.moveLines(t.files))
+	case t.takesBack():
+		return t.change(t.batch(entry.toUnstage), git.Unstage)
 	}
 	return t.change(t.batch(entry.toStage), git.Stage)
-}
-
-func (t *Tab) unstage() tea.Cmd {
-	if t.inSide {
-		return t.area.shell.For(t, t.side.moveLines(t.files))
-	}
-	return t.change(t.batch(entry.toUnstage), git.Unstage)
 }
 
 // batch is the chosen part of the changes by repository. It keeps what a change needs, since the tab may read everything

@@ -81,6 +81,8 @@ func (d *Door) actions() []tui.Action {
 			Ready: func(tui.Tab) kit.TextID { return ready() }, Run: func(tui.Tab) tea.Cmd { return run() },
 		}
 	}
+	create := here(ActCreate, "", "create vault", textCreate, textExplainCreate, d.needsNone, d.create)
+	create.DefaultKeys, create.Button = nil, 0
 	lock := tui.Standard(kit.ActionLock)
 	lock.Help, lock.Explain = textLock, textExplainLock
 	remove := tui.Standard(kit.ActionDelete, Kind)
@@ -91,7 +93,7 @@ func (d *Door) actions() []tui.Action {
 			Run: func(tui.Tab) tea.Cmd { return s.Open(tui.Target{Kind: Kind}, tui.InNewTab) }},
 		{Action: lock, Command: "lock or unlock vault", Does: kit.CommandDo, Priority: 2,
 			Ready: func(tui.Tab) kit.TextID { return d.needsVault() }, Run: func(tui.Tab) tea.Cmd { return d.toggle() }},
-		here(ActCreate, "a", "create vault", textCreate, textExplainCreate, d.needsNone, d.create),
+		create,
 		here(ActPassphrase, "p", "change vault passphrase", textPassphrase, textExplainPassphrase, d.needsVault, d.changePassphrase),
 		here(ActRecovery, "g", "new vault recovery key", textRecovery, textExplainRecovery, d.needsOpen, d.newRecoveryKey),
 		{Action: remove, Command: "delete vault entry", Does: kit.CommandDo, Priority: 3, Button: 8,

@@ -16,7 +16,7 @@ const (
 
 	textSuggest     kit.TextID = "folder.project.suggest"
 	textPin         kit.TextID = "folder.project.pin"
-	textUnpinKey    kit.TextID = "folder.project.unpin"
+	textRenamePin   kit.TextID = "folder.project.rename"
 	textPinTitle    kit.TextID = "folder.project.pin.title"
 	textPinYes      kit.TextID = "folder.project.pin.yes"
 	textPinned      kit.TextID = "folder.project.pinned"
@@ -30,8 +30,8 @@ const (
 	textUnpinThen   kit.TextID = "folder.project.unpin.then"
 	textUnpinYes    kit.TextID = "folder.project.unpin.yes"
 
-	textExplainPin   kit.TextID = "folder.explain.pin"
-	textExplainUnpin kit.TextID = "folder.explain.unpin"
+	textExplainPin       kit.TextID = "folder.explain.pin"
+	textExplainRenamePin kit.TextID = "folder.explain.rename.pin"
 )
 
 func projectEnglish() map[kit.TextID]string {
@@ -46,8 +46,8 @@ func projectEnglish() map[kit.TextID]string {
 		textNoGit:       "no Git state",
 
 		textSuggest:     "%s looks like a project. {folder.pin} pins it.",
-		textPin:         "pin project",
-		textUnpinKey:    "unpin project",
+		textPin:         "pin or unpin",
+		textRenamePin:   "rename project",
 		textPinTitle:    "Pin project",
 		textPinYes:      "pin",
 		textPinned:      "Pinned: %s",
@@ -61,8 +61,8 @@ func projectEnglish() map[kit.TextID]string {
 		textUnpinThen:   "The folder and everything in it stay.",
 		textUnpinYes:    "unpin",
 
-		textExplainPin:   "Pins the project of this folder, or renames it.",
-		textExplainUnpin: "Removes the project of this folder from the pinned ones.",
+		textExplainPin:       "Pins the project of this folder, or removes it from the pinned ones.",
+		textExplainRenamePin: "Gives the pinned project of this folder another name.",
 	}
 }
 
@@ -78,8 +78,8 @@ func projectGerman() map[kit.TextID]string {
 		textNoGit:       "kein Git-Status",
 
 		textSuggest:     "%s sieht nach einem Projekt aus. {folder.pin} heftet es an.",
-		textPin:         "Anheften",
-		textUnpinKey:    "Lösen",
+		textPin:         "Anheften oder lösen",
+		textRenamePin:   "Projekt umbenennen",
 		textPinTitle:    "Projekt anheften",
 		textPinYes:      "Anheften",
 		textPinned:      "Angeheftet: %s",
@@ -93,7 +93,7 @@ func projectGerman() map[kit.TextID]string {
 		textUnpinThen:   "Der Ordner und sein Inhalt bleiben.",
 		textUnpinYes:    "Lösen",
 
-		textExplainPin:   "Heftet das Projekt dieses Ordners an oder benennt es um.",
-		textExplainUnpin: "Entfernt das Projekt dieses Ordners aus den angehefteten.",
+		textExplainPin:       "Heftet das Projekt dieses Ordners an oder entfernt es aus den angehefteten.",
+		textExplainRenamePin: "Gibt dem angehefteten Projekt dieses Ordners einen anderen Namen.",
 	}
 }

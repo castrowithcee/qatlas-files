@@ -4,7 +4,7 @@ keywords: [ssh, Host, Verbindung, Passwort, Schlüssel]
 ---
 # Hosts
 
-{hosts} zeigt die Hosts deiner SSH-Konfiguration, auch die aus eingebundenen Dateien. Enter öffnet den markierten, {new} jeden anderen, etwa `user@host:port`. Beim Start öffnet `qfiles host:pfad` einen Ort auf einem Host.
+`hosts` unter {command} zeigt die Hosts deiner SSH-Konfiguration, auch die aus eingebundenen Dateien. Enter öffnet den markierten, {new} jeden anderen, etwa `user@host:port`. Beim Start öffnet `qfiles host:pfad` einen Ort auf einem Host.
 
 qfiles verbindet sich mit dem `ssh` dieses Geräts. Konfiguration, Zwischenhosts, Schlüssel und Agent gelten deshalb wie gewohnt. Alle Tabs eines Hosts teilen sich eine Verbindung.
 

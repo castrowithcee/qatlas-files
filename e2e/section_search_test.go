@@ -20,7 +20,7 @@ func searchIn(t *testing.T, c *client, s *scenario, p place) {
 	}
 	term := c.start(t, s.qfiles, p.at+"/w")
 	term.waitFor("some folder/")
-	term.send("fneedle")
+	term.send("Sneedle")
 	// The matching letters have a colour of their own, so only the rest comes in one piece.
 	term.waitFor("-one.txt")
 	term.send("\tq")
@@ -32,7 +32,7 @@ func searchIn(t *testing.T, c *client, s *scenario, p place) {
 	// What Git ignores shows until Git has said so. Only one file matches this query, so its result never changes.
 	term = c.start(t, s.qfiles, p.at+"/w")
 	term.waitFor("some folder/")
-	term.send("fneedle-one")
+	term.send("Sneedle-one")
 	term.waitFor(".txt")
 	// In its folder the file stands beside the link, whose target no search shows.
 	term.send("\tO")
