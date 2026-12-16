@@ -99,7 +99,8 @@ const updateLong = "update installs the newest stable release of qfiles, or the 
 	"transitions of its release for the stored state, each once. If one fails, it is taken back and the previous\n" +
 	"program is put back. With --check it only reports the installed version and the release it would install.\n" +
 	"The interface looks for a newer release when it starts and says so; a non-empty " + noUpdateCheck + "\n" +
-	"switches that off. A development build cannot update; install a release first."
+	"switches that off. There U looks for the newest stable release at any time and installs it in the same way after\n" +
+	"a question. A development build cannot update; install a release first."
 
 func newUpdateCommand(program *cobracli.Program) *cobra.Command {
 	var tag string
@@ -122,22 +123,7 @@ func newUpdateCommand(program *cobracli.Program) *cobra.Command {
 }
 
 func runUpdate(c *cobra.Command, program *cobracli.Program, gate *cobracli.Gate, tag string, check bool) error {
-	updater, err := newUpdateClient()
-	if err != nil {
-		return updateFailure(err)
-	}
-	ctx := c.Context()
-	if tag == "" {
-		latest, err := updater.Check(ctx)
-		if err != nil {
-			return updateFailure(err)
-		}
-		if !latest.UpdateAvailable {
-			return emitUpdate(c, program, updateReport{installed: version, target: version, checkOnly: check})
-		}
-		tag = latest.Latest
-	}
-	target, err := updater.Target(ctx, tag)
+	updater, target, err := findRelease(c.Context(), tag)
 	if err != nil {
 		var te *selfupdate.TargetError
 		if errors.As(err, &te) {
@@ -155,6 +141,24 @@ func runUpdate(c *cobra.Command, program *cobracli.Program, gate *cobracli.Gate,
 	return gate.Run(cobracli.Request{Question: updateQuestion(updater.Consequences(target))}, func() error {
 		return installUpdate(c, program, updater, target)
 	})
+}
+
+// findRelease looks up the release tag, or the newest stable one without a tag. The target is Current where there is
+// nothing to install.
+func findRelease(ctx context.Context, tag string) (*selfupdate.Client, selfupdate.Target, error) {
+	updater, err := newUpdateClient()
+	if err != nil {
+		return nil, selfupdate.Target{}, err
+	}
+	if tag == "" {
+		latest, err := updater.Check(ctx)
+		if err != nil || !latest.UpdateAvailable {
+			return updater, selfupdate.Target{Entry: selfupdate.Entry{Version: version, Current: true}}, err
+		}
+		tag = latest.Latest
+	}
+	target, err := updater.Target(ctx, tag)
+	return updater, target, err
 }
 
 // updateQuestion words the question from what installing does on this platform now.
@@ -180,17 +184,26 @@ func installUpdate(c *cobra.Command, program *cobracli.Program, updater *selfupd
 		return updateFailure(err)
 	}
 	updater.TransitionStderr = stderr
-	result, err := updater.InstallPrepared(ctx, prepared)
-	var te *selfupdate.TransitionError
-	switch {
-	case errors.As(err, &te) && !te.Reverted && result.Updated:
-		// The program is installed by then: warn, and the step can be run again.
-		_, _ = fmt.Fprintf(stderr, "warning: the transitions of the new release did not all run: %v\n"+
-			"Run 'qfiles update %s' to retry.\n", te.Err, migrateCommand)
-	case err != nil:
+	unfinished, err := installRelease(ctx, updater, prepared)
+	if err != nil {
 		return updateFailure(err)
 	}
+	if unfinished != nil {
+		_, _ = fmt.Fprintf(stderr, "warning: the transitions of the new release did not all run: %v\n"+
+			"Run 'qfiles update %s' to retry.\n", unfinished, migrateCommand)
+	}
 	return emitUpdate(c, program, updateReport{installed: version, target: target.Version, available: true})
+}
+
+// installRelease puts a verified release in place. unfinished is why its transitions did not all run although the
+// program is installed; they can run again.
+func installRelease(ctx context.Context, updater *selfupdate.Client, prepared *selfupdate.Prepared) (unfinished, err error) {
+	result, err := updater.InstallPrepared(ctx, prepared)
+	var te *selfupdate.TransitionError
+	if errors.As(err, &te) && !te.Reverted && result.Updated {
+		return te.Err, nil
+	}
+	return nil, err
 }
 
 // updateFailure is a failed update or release lookup; the message says whether the installation changed.
