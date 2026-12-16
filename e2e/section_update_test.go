@@ -47,7 +47,9 @@ func updateInside(t *testing.T, dir string) {
 		return term
 	}
 	term := start("foreign")
-	term.answer("The update failed.", "\r")
+	// A key right behind escape would read as one with alt, so the screen has to come back first.
+	term.answer("The update failed.", "\x1b")
+	term.waitNext("v0.1.1 is out")
 	term.send("q")
 	term.exit(0)
 	if got := mustRun(t, "", qfiles, "version"); strings.TrimSpace(got) != "qfiles v0.1.0" {
@@ -55,7 +57,8 @@ func updateInside(t *testing.T, dir string) {
 	}
 
 	term = start("trusted")
-	term.answer("is installed and runs from the next start on", "\r")
+	term.answer("is installed and runs from the next start on", "\x1b")
+	term.waitNext("inner")
 	term.send("\x1b[H\r") // the first folder, inner
 	term.waitFor("This folder is empty.")
 	term.send("q")

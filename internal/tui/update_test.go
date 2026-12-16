@@ -51,7 +51,9 @@ func TestUpdateByKeyCommandAndClick(t *testing.T) {
 			s.Has("qfiles v0.2.0 is installed and runs from the next start on.")
 			s.Lacks("is out")
 			s.Wait(time.Second)
-			s.Press("enter", "U")
+			s.Press("esc")
+			s.Lacks("is installed and runs")
+			s.Press("U")
 			s.Has("qfiles v0.2.0 is installed")
 			if u.installed != 1 || u.asked != 2 {
 				t.Errorf("installed %d times, asked %d times", u.installed, u.asked)
