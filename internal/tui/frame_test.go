@@ -11,6 +11,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/castrowithcee/qatlas-kit/tui/icons"
 
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/tuitest"
@@ -78,8 +79,8 @@ func (w *world) area(s *tui.Shell) tui.Area {
 	}
 	return tui.Area{
 		Kinds: []tui.KindSpec{
-			{Kind: "note", Name: "note.name", Icon: "◆", Open: open},
-			{Kind: "single", Name: "note.single", Icon: "◇", Single: true, Open: open},
+			{Kind: "note", Name: "note.name", Icon: icons.Diamond, Open: open},
+			{Kind: "single", Name: "note.single", Icon: icons.Window, Single: true, Open: open},
 		},
 		Actions: []tui.Action{
 			{Action: explained(kit.ActionEdit, "note.edit.explain", "note"), Command: "edit note", Does: kit.CommandDo, Button: 5,

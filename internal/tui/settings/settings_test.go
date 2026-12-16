@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
@@ -184,5 +185,57 @@ func TestGoldenSettings(t *testing.T) {
 		}
 		s.Press(",")
 		s.Golden(name)
+	}
+}
+
+func TestLookOfThisDevice(t *testing.T) {
+	dir := t.TempDir()
+	files := tuitest.Store(t, dir)
+	// A file as an earlier version wrote it loads without a word.
+	write(t, files.Appearance.Path(), "version: 1\ntheme: terminal # mine\nlanguage: english\n")
+	s := start(t, files, 80, 90)
+	s.Lacks("tui.yaml")
+	s.Press(",")
+	s.Has("> Keep sudo", "icons", "pictures", "mouse", "one line", "✲ settings")
+	s.Lacks("start view")
+	change := func(want string, keys ...string) {
+		t.Helper()
+		s.Press(append(keys, "f2")...)
+		s.Has("Settings saved.")
+		if b, _ := os.ReadFile(files.Appearance.Path()); !strings.Contains(string(b), want) {
+			t.Errorf("the file lacks %q:\n%s", want, b)
+		}
+	}
+	clicks := func() bool {
+		s.Click("srv ×")
+		works := strings.Contains(s.Text(), "this device: folder")
+		s.Press(",")
+		return works
+	}
+	change("icons: nerdfont", "down", "down", "down", "down", "down", "down", "down", "down", "down", "right")
+	s.Lacks("✲", "▱")
+	s.Has("\uf013 settings")
+	change("icons: none", "right")
+	s.Has("[settings ×]")
+	change("pictures: false", "down", "right")
+	change("mouse: false", "down", "right")
+	if s.Mouse() || clicks() {
+		t.Error("the mouse works although it is off")
+	}
+	change("footer: 2", "down", "right")
+
+	again := start(t, tuitest.Store(t, dir), 80, 90)
+	again.Press(",")
+	again.Has("[settings ×]", "two lines")
+	again.Lacks("one line", "Unicode", "automatic")
+	if again.Mouse() {
+		t.Error("the mouse is on again after a restart")
+	}
+	change("mouse: true", "up", "right")
+	if !s.Mouse() || !clicks() {
+		t.Error("the mouse stays off")
+	}
+	if b, _ := os.ReadFile(files.Appearance.Path()); !strings.Contains(string(b), "theme: terminal # mine") || strings.Contains(string(b), "start") {
+		t.Errorf("the file became:\n%s", b)
 	}
 }

@@ -9,6 +9,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/castrowithcee/qatlas-kit/tui/icons"
 
 	"github.com/castrowithcee/qatlas-files/internal/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
@@ -48,7 +49,7 @@ func Area(q *jobs.Queue) func(*tui.Shell) tui.Area {
 	return func(s *tui.Shell) tui.Area {
 		b := &board{shell: s, queue: q, known: map[jobs.ID]jobs.State{}}
 		return tui.Area{
-			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: "⇄", Single: true, Open: func(tui.Target) (tui.Tab, tea.Cmd) {
+			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: icons.ClipboardList, Single: true, Open: func(tui.Target) (tui.Tab, tea.Cmd) {
 				b.page = newPage(b)
 				return b.page, nil
 			}}},

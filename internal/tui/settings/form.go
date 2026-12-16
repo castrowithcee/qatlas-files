@@ -2,6 +2,7 @@ package settings
 
 import (
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -21,8 +22,6 @@ const (
 	fieldClone    kit.FieldID = "clone"
 	fieldSuggest  kit.FieldID = "suggest"
 	fieldVault    kit.FieldID = "vault"
-	fieldLanguage kit.FieldID = "language"
-	fieldTheme    kit.FieldID = "theme"
 	fieldFile     kit.FieldID = "file"
 
 	everyOperation kit.ChoiceID = "every"
@@ -36,8 +35,8 @@ const (
 	device  kit.SectionID = "device"
 )
 
-func (p *page) spec() kit.FormSpec {
-	c, look := p.shown.config, p.shown.look
+func (p *page) spec() (kit.FormSpec, error) {
+	c := p.shown.config
 	mode, minutes := someMinutes, c.Sudo.InMinutes()
 	switch c.Sudo {
 	case store.EveryOperation:
@@ -49,32 +48,32 @@ func (p *page) spec() kit.FormSpec {
 	if c.SuggestProjects {
 		suggest = suggestYes
 	}
-	var themes []kit.Choice
-	for _, name := range p.shell.Themes() {
-		themes = append(themes, kit.Choice{ID: kit.ChoiceID(name), Text: name})
+	fields := []kit.FormField{
+		{ID: fieldSudo, Section: general, Kind: kit.FieldChoice, Label: textSudo, Hint: textSudoHint, Value: kit.FormValue{Choice: mode},
+			Choices: []kit.Choice{{ID: everyOperation, Label: textSudoEvery}, {ID: someMinutes, Label: textSudoMinutes}, {ID: untilQuit, Label: textSudoQuit}}},
+		{ID: fieldMinutes, Section: general, Kind: kit.FieldText, Label: textMinutes, Hint: textMinutesHint, Value: kit.FormValue{Text: strconv.Itoa(minutes)}},
+		{ID: fieldStandard, Section: general, Kind: kit.FieldChoice, Label: textStandard, Hint: textStandardHint, Value: kit.FormValue{Choice: kit.ChoiceID(c.Standard)},
+			Choices: []kit.Choice{{ID: kit.ChoiceID(store.BuiltIn), Label: textStandardOwn}, {ID: kit.ChoiceID(store.External), Label: textEditor}}},
+		{ID: fieldEditor, Section: general, Kind: kit.FieldText, Label: textEditor, Hint: textEditorHint, Value: kit.FormValue{Text: c.Editor}},
+		{ID: fieldClone, Section: general, Kind: kit.FieldText, Label: textClone, Hint: textCloneHint, Value: kit.FormValue{Text: c.CloneDir}},
+		{ID: fieldVault, Section: general, Kind: kit.FieldText, Label: textVault, Hint: textVaultHint, Value: kit.FormValue{Text: strconv.Itoa(c.VaultMinutes)}},
+		{ID: fieldSuggest, Section: general, Kind: kit.FieldChoice, Label: textSuggest, Hint: textSuggestHint, Value: kit.FormValue{Choice: suggest},
+			Choices: []kit.Choice{{ID: suggestYes, Label: textSuggestYes}, {ID: suggestNo, Label: textSuggestNo}}},
+		{ID: fieldFile, Section: general, Kind: kit.FieldReadOnly, Label: textFile, Value: kit.FormValue{Text: short(p.files.Config.Path())}},
 	}
+	look, err := p.shell.PreferenceFields(device).Fields(p.shown.look)
+	if err != nil {
+		return kit.FormSpec{}, err
+	}
+	// qfiles always starts with the files.
+	p.look = slices.DeleteFunc(look, func(f kit.FormField) bool { return f.ID == uiprefs.FieldStart })
 	return kit.FormSpec{
 		Sections: []kit.FormSection{{ID: general, Title: textGeneral}, {ID: device, Title: textDevice}},
-		Fields: []kit.FormField{
-			{ID: fieldSudo, Section: general, Kind: kit.FieldChoice, Label: textSudo, Hint: textSudoHint, Value: kit.FormValue{Choice: mode},
-				Choices: []kit.Choice{{ID: everyOperation, Label: textSudoEvery}, {ID: someMinutes, Label: textSudoMinutes}, {ID: untilQuit, Label: textSudoQuit}}},
-			{ID: fieldMinutes, Section: general, Kind: kit.FieldText, Label: textMinutes, Hint: textMinutesHint, Value: kit.FormValue{Text: strconv.Itoa(minutes)}},
-			{ID: fieldStandard, Section: general, Kind: kit.FieldChoice, Label: textStandard, Hint: textStandardHint, Value: kit.FormValue{Choice: kit.ChoiceID(c.Standard)},
-				Choices: []kit.Choice{{ID: kit.ChoiceID(store.BuiltIn), Label: textStandardOwn}, {ID: kit.ChoiceID(store.External), Label: textEditor}}},
-			{ID: fieldEditor, Section: general, Kind: kit.FieldText, Label: textEditor, Hint: textEditorHint, Value: kit.FormValue{Text: c.Editor}},
-			{ID: fieldClone, Section: general, Kind: kit.FieldText, Label: textClone, Hint: textCloneHint, Value: kit.FormValue{Text: c.CloneDir}},
-			{ID: fieldVault, Section: general, Kind: kit.FieldText, Label: textVault, Hint: textVaultHint, Value: kit.FormValue{Text: strconv.Itoa(c.VaultMinutes)}},
-			{ID: fieldSuggest, Section: general, Kind: kit.FieldChoice, Label: textSuggest, Hint: textSuggestHint, Value: kit.FormValue{Choice: suggest},
-				Choices: []kit.Choice{{ID: suggestYes, Label: textSuggestYes}, {ID: suggestNo, Label: textSuggestNo}}},
-			{ID: fieldFile, Section: general, Kind: kit.FieldReadOnly, Label: textFile, Value: kit.FormValue{Text: short(p.files.Config.Path())}},
-			{ID: fieldLanguage, Section: device, Kind: kit.FieldChoice, Label: textLanguage, Value: kit.FormValue{Choice: kit.ChoiceID(look.Language)},
-				Choices: []kit.Choice{{ID: uiprefs.LanguageEnglish, Text: "English"}, {ID: uiprefs.LanguageGerman, Text: "Deutsch"}, {ID: uiprefs.LanguageSystem, Label: textSystem}}},
-			{ID: fieldTheme, Section: device, Kind: kit.FieldChoice, Label: textTheme, Value: kit.FormValue{Choice: kit.ChoiceID(look.Theme)}, Choices: themes},
-		},
+		Fields:   append(fields, p.look...),
 		Keys: kit.FormKeys{Up: tui.ActUp, Down: tui.ActDown, Next: tui.ActNext, Prev: tui.ActPrevious, PageUp: tui.ActPageUp, PageDown: tui.ActPageDown,
 			Left: tui.ActLeft, Right: tui.ActRight, First: tui.ActFirst, Last: tui.ActLast, Enter: tui.ActEnter, Toggle: tui.ActToggle,
 			Save: kit.ActionSave, Back: kit.ActionBack},
-	}
+	}, nil
 }
 
 // short writes the home of the user as "~".
@@ -123,7 +122,14 @@ func (p *page) entered() (state, bool) {
 		wrong(fieldVault, textMinutesWrong, textVaultHint)
 	}
 	next.config.VaultMinutes = minutes
-	next.look = store.Appearance{Theme: string(values[fieldTheme].Choice), Language: string(values[fieldLanguage].Choice)}
+	// Something else may have changed the look meanwhile, so only what was chosen here counts.
+	for _, f := range p.look {
+		if values[f.ID].Choice == f.Value.Choice {
+			delete(values, f.ID)
+		}
+	}
+	look, refused := p.shell.PreferenceFields(device).Take(p.shell.Preferences(), values, p.shell.Text())
+	next.look, problems = look, append(problems, refused...)
 	p.form.SetProblems(problems)
 	return next, len(problems) == 0
 }
@@ -172,9 +178,6 @@ const (
 	textVault         kit.TextID = "settings.vault"
 	textVaultHint     kit.TextID = "settings.vault.hint"
 	textFile          kit.TextID = "settings.file"
-	textLanguage      kit.TextID = "settings.language"
-	textSystem        kit.TextID = "settings.language.system"
-	textTheme         kit.TextID = "settings.theme"
 )
 
 func texts() i18n.Catalogs[kit.TextID] {
@@ -198,7 +201,7 @@ func texts() i18n.Catalogs[kit.TextID] {
 			textSuggest: "Found projects", textSuggestHint: "Whether qfiles offers once to pin a project it finds.",
 			textSuggestYes: "offer to pin", textSuggestNo: "say nothing",
 			textVault: "Vault (minutes)", textVaultHint: "Locks after 0 to 1440 minutes without use; 0 keeps it open until qfiles ends.",
-			textFile: "File", textLanguage: "Language", textSystem: "as the system", textTheme: "Theme",
+			textFile: "File",
 		},
 		i18n.German: {
 			textName: "Einstellungen", textExplainOpen: "Öffnet die Einstellungen von qfiles.", textExplainSave: "Speichert die Einstellungen.",
@@ -219,7 +222,7 @@ func texts() i18n.Catalogs[kit.TextID] {
 			textSuggest: "Gefundene Projekte", textSuggestHint: "Ob qfiles einmal anbietet, ein gefundenes Projekt anzuheften.",
 			textSuggestYes: "Anheften anbieten", textSuggestNo: "nichts sagen",
 			textVault: "Tresor (Minuten)", textVaultHint: "Sperrt nach 0 bis 1440 Minuten ohne Nutzung, 0 lässt ihn offen, bis qfiles endet.",
-			textFile: "Datei", textLanguage: "Sprache", textSystem: "wie das System", textTheme: "Theme",
+			textFile: "Datei",
 		},
 	}
 }

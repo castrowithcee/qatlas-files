@@ -43,6 +43,8 @@ type Terminal struct {
 	Charset kit.CharsetMode
 	// Tmux says that the output passes through tmux.
 	Tmux bool
+	// Environ is the environment of the terminal in the form of os.Environ.
+	Environ []string
 }
 
 // Shell is the frame around the tabs: it holds the tabs, the actions and the prompts, and the areas reach all of
@@ -67,6 +69,10 @@ type Shell struct {
 	// fg and bg are what the terminal reported; the terminal theme needs both.
 	fg, bg kit.Color
 	styles kit.Styles
+	icons  *kit.Icons
+	// iconList is what icons holds, and images the pictures on the screen.
+	iconList []kit.Icon
+	images   []tea.Image
 
 	keys *kit.Keymap
 	text kit.Translator
@@ -108,7 +114,7 @@ type Shell struct {
 func newShell(opts Options, term Terminal) (*Shell, error) {
 	s := &Shell{opts: opts, term: term, kinds: map[Kind]KindSpec{}, mouse: kit.NewMouseMap(nil, false),
 		send: func(tea.Msg) {}, now: time.Now, ended: make(chan struct{})}
-	if err := s.register(); err != nil {
+	if err := cmp.Or(s.register(), s.loadIcons()); err != nil {
 		return nil, err
 	}
 	themes, err := kit.NewThemeSet(nil)
@@ -116,10 +122,10 @@ func newShell(opts Options, term Terminal) (*Shell, error) {
 		return nil, err
 	}
 	s.themes = themes
-	s.schema = uiprefs.Schema{Themes: themes.Names(), Areas: []string{string(s.start)}, DefaultArea: string(s.start)}
+	s.schema = uiprefs.Schema{Themes: themes.Names(), Areas: []string{string(s.start)}, DefaultArea: string(s.start), Pictures: true}
 	prefs, warnings := uiprefs.LoadWarnings(opts.Store.Appearance.Path(), s.schema)
 	s.prefs = prefs
-	if err := s.setTexts(); err != nil {
+	if err := errors.Join(s.icons.Choose(prefs.IconChoice()), s.setTexts()); err != nil {
 		return nil, err
 	}
 	if len(warnings) > 0 {
@@ -295,64 +301,74 @@ func (s *Shell) Tell(msg tea.Msg) tea.Cmd {
 	return tea.Batch(cmds...)
 }
 
-// Themes are the names of all themes.
-func (s *Shell) Themes() []string { return s.themes.Names() }
+// Preferences are the settings of the interface in force on this device.
+func (s *Shell) Preferences() uiprefs.Prefs { return s.prefs }
 
-// Appearance is the theme and the language in force.
-func (s *Shell) Appearance() store.Appearance {
-	return store.Appearance{Theme: s.prefs.Theme, Language: s.prefs.Language}
+// PreferenceFields makes the preferences fields of a form.
+func (s *Shell) PreferenceFields(section kit.SectionID) uiprefs.Settings {
+	return uiprefs.Settings{Schema: s.schema, Section: section}
 }
 
-// SetAppearance puts a into force and keeps it. It stays in force for this run even where it cannot be kept; then
-// the error says why.
-func (s *Shell) SetAppearance(a store.Appearance) (tea.Cmd, error) {
-	before := s.Appearance()
-	s.prefs.Theme, s.prefs.Language = a.Theme, a.Language
+// SetPreferences puts p into force and keeps what it changes. It stays in force for this run even where it cannot be
+// kept; then the error says why.
+func (s *Shell) SetPreferences(p uiprefs.Prefs) (tea.Cmd, error) {
+	before := s.prefs
+	s.prefs = p
 	var cmds []tea.Cmd
-	if a.Language != before.Language {
+	if p.Language != before.Language {
 		if err := s.setTexts(); err != nil {
-			s.prefs.Theme, s.prefs.Language = before.Theme, before.Language
+			s.prefs = before
 			return nil, err
 		}
 		cmds = append(cmds, s.Tell(LanguageChanged{}))
 	}
-	if a.Theme != before.Theme {
+	if p.Theme != before.Theme {
 		s.restyle()
 		cmds = append(cmds, s.askColors())
 	}
-	err := s.opts.Store.Appearance.Update(func(kept *store.Appearance) error {
-		if a.Theme != before.Theme {
-			kept.Theme = a.Theme
+	err := s.icons.Choose(p.IconChoice())
+	return tea.Batch(cmds...), errors.Join(err, s.opts.Store.Appearance.Update(func(kept *store.Appearance) error {
+		setChanged(&kept.Theme, before.Theme, p.Theme)
+		setChanged(&kept.Language, before.Language, p.Language)
+		setChanged(&kept.Icons, before.Icons, p.Icons)
+		setChanged(&kept.Footer, before.FooterRows, p.FooterRows)
+		if p.Pictures != before.Pictures {
+			kept.Pictures = &p.Pictures
 		}
-		if a.Language != before.Language {
-			kept.Language = a.Language
+		if p.MouseEnabled != before.MouseEnabled {
+			kept.Mouse = &p.MouseEnabled
 		}
 		return nil
-	})
-	return tea.Batch(cmds...), err
+	}))
+}
+
+func setChanged[T comparable](kept *T, before, now T) {
+	if now != before {
+		*kept = now
+	}
 }
 
 // stepTheme takes the next theme and keeps it.
 func (s *Shell) stepTheme() tea.Cmd {
-	a := s.Appearance()
-	a.Theme = s.themes.Step(a.Theme, 1)
-	s.Notify(kit.MessageStatus, s.text.Lookup(textThemeNow, a.Theme))
-	return s.keep(a)
+	p := s.prefs
+	p.Theme = s.themes.Step(p.Theme, 1)
+	s.Notify(kit.MessageStatus, s.text.Lookup(textThemeNow, p.Theme))
+	return s.change(p)
 }
 
 // switchLanguage changes between English and German and keeps the choice.
 func (s *Shell) switchLanguage() tea.Cmd {
-	a := s.Appearance()
-	if uiprefs.Language(a.Language) == i18n.German {
-		a.Language = uiprefs.LanguageEnglish
+	p := s.prefs
+	if uiprefs.Language(p.Language) == i18n.German {
+		p.Language = uiprefs.LanguageEnglish
 	} else {
-		a.Language = uiprefs.LanguageGerman
+		p.Language = uiprefs.LanguageGerman
 	}
-	return s.keep(a)
+	return s.change(p)
 }
 
-func (s *Shell) keep(a store.Appearance) tea.Cmd {
-	cmd, err := s.SetAppearance(a)
+func (s *Shell) change(p uiprefs.Prefs) tea.Cmd {
+	cmd, err := s.SetPreferences(p)
 	if err != nil {
 		s.Notify(kit.MessageError, err.Error())
 	}

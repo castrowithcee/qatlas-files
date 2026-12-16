@@ -1,5 +1,5 @@
 [1;34mqfiles[m                                                [90mweb1: note[m  [1;33m●[m You are root
-  [90m [m[90m◆ [mone[90m × [m [44m [m[44m◆ [m[1;44mnginx.conf[m[44m · web1[m[44m ●[m[44m × [m [90m [m[90m◆ [mfstab[90m × [m [90m ▾ [m                           
+  [90m [m[90m◊ [mone[90m × [m [44m [m[44m◊ [m[1;44mnginx.conf[m[44m · web1[m[44m ●[m[44m × [m [90m [m[90m◊ [mfstab[90m × [m [90m ▾ [m                           
 [90m────────────────────────────────────────────────────────────────────────────────[m
                                             [1;34m : [m[7m commands [m [1;34m t [m[7m new tab [m [1;34m e [m[7m edit [m
 note /etc/nginx/nginx.conf                                                      

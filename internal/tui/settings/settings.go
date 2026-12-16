@@ -9,6 +9,8 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/castrowithcee/qatlas-kit/tui/icons"
+	"github.com/castrowithcee/qatlas-kit/uiprefs"
 
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
@@ -29,7 +31,7 @@ func Area(files *store.Store) func(*tui.Shell) tui.Area {
 		save := tui.Standard(kit.ActionSave, Kind)
 		save.Explain = textExplainSave
 		return tui.Area{
-			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: "⚙", Single: true, Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
+			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: icons.Settings, Single: true, Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
 				p := &page{shell: s, files: files}
 				p.load()
 				return p, nil
@@ -65,7 +67,7 @@ func report(s *tui.Shell, files *store.Store) tea.Cmd {
 // state is everything the page shows.
 type state struct {
 	config store.Config
-	look   store.Appearance
+	look   uiprefs.Prefs
 }
 
 // page is the open tab.
@@ -76,13 +78,15 @@ type page struct {
 	// shown is what the form opened with, and seen the revision of config.yaml it came from.
 	shown state
 	seen  store.Revision
+	// look are the fields of this device as the form opened with them.
+	look []kit.FormField
 	// broken is why the form cannot be built, which is a mistake in this package.
 	broken error
 }
 
 func (p *page) read() (state, store.Revision, error) {
 	config, rev, err := p.files.Config.Load()
-	return state{config, p.shell.Appearance()}, rev, err
+	return state{config, p.shell.Preferences()}, rev, err
 }
 
 // load fills the form with what the files hold now.
@@ -103,7 +107,12 @@ func (p *page) load() {
 }
 
 func (p *page) build() {
-	p.form, p.broken = kit.NewForm(p.spec(), p.shell.Keys(Kind), p.shell.Text())
+	spec, err := p.spec()
+	if err != nil {
+		p.form, p.broken = nil, err
+		return
+	}
+	p.form, p.broken = kit.NewForm(spec, p.shell.Keys(Kind), p.shell.Text())
 }
 
 // follow takes a change made outside, such as by hand or with another key, while nothing is typed here.
@@ -133,15 +142,7 @@ func (p *page) save() tea.Cmd {
 		p.shown.config = next.config
 		_, p.seen, _ = p.files.Config.Load()
 	}
-	// Another key may have changed the look meanwhile, so only what was chosen here counts.
-	look := p.shell.Appearance()
-	if next.look.Theme != p.shown.look.Theme {
-		look.Theme = next.look.Theme
-	}
-	if next.look.Language != p.shown.look.Language {
-		look.Language = next.look.Language
-	}
-	cmd, err := p.shell.SetAppearance(look)
+	cmd, err := p.shell.SetPreferences(next.look)
 	p.load()
 	if err != nil {
 		p.problem("", err.Error(), textFixFile)
@@ -165,7 +166,7 @@ func (p *page) Info() tui.Info {
 }
 
 func (p *page) Draw(r tui.Room) (string, []kit.Target) {
-	if p.form != nil && !p.form.Changed() && p.shown.look != p.shell.Appearance() {
+	if p.form != nil && !p.form.Changed() && !reflect.DeepEqual(p.shown.look, p.shell.Preferences()) {
 		p.load()
 	}
 	if p.form == nil {

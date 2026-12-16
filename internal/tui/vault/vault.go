@@ -10,6 +10,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/castrowithcee/qatlas-kit/tui/icons"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/sshkeys"
@@ -61,7 +62,7 @@ func (d *Door) Area(s *tui.Shell) tui.Area {
 	d.shell = s
 	d.vault.Watch(func() { s.Post(d.changed) })
 	return tui.Area{
-		Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: "■", Single: true, Open: func(tui.Target) (tui.Tab, tea.Cmd) {
+		Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: icons.Vault, Single: true, Open: func(tui.Target) (tui.Tab, tea.Cmd) {
 			d.page = newPage(d)
 			return d.page, d.page.load()
 		}}},

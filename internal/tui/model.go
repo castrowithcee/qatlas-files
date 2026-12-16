@@ -54,14 +54,14 @@ func (m Model) Init() tea.Cmd {
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	cmd := tea.Batch(m.s.handle(msg), m.s.dropAsks())
+	cmd := tea.Batch(m.s.icons.Update(msg), m.s.handle(msg), m.s.dropAsks())
 	m.s.draw()
 	return m, cmd
 }
 
 func (m Model) View() tea.View {
 	v := tea.NewView(m.s.view)
-	v.AltScreen = true
+	v.AltScreen, v.Images = true, m.s.images
 	if m.s.prefs.MouseEnabled {
 		v.MouseMode = tea.MouseModeCellMotion
 	}
@@ -247,10 +247,12 @@ func (s *Shell) tooSmall() bool { return s.width < minWidth || s.height < minHei
 // small.
 func (s *Shell) draw() {
 	if s.tooSmall() {
+		s.images = nil
 		s.view, s.mouse = s.text.Lookup(textTooSmall), kit.NewMouseMap(nil, false)
 		return
 	}
 	s.syncTabs()
+	s.styles = s.styles.WithIcons(s.icons) // with what the terminal has answered by now
 	if w, ok := s.Active().(Worker); ok {
 		if at, ok := w.Workplace(); ok && at.Host == "" {
 			s.lastFolder = at.Dir
@@ -274,7 +276,7 @@ func (s *Shell) draw() {
 		view, targets = s.drawOver(o, spec, view)
 	}
 	s.settleAsks()
-	s.view = s.styles.Paint(view, s.width, s.height)
+	s.view, s.images = s.icons.Place(s.styles, s.styles.Paint(view, s.width, s.height), s.width, s.height)
 	s.mouse = kit.NewMouseMap(targets, s.prefs.MouseEnabled)
 }
 

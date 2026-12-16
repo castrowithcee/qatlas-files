@@ -167,8 +167,8 @@ type KindSpec struct {
 	Kind Kind
 	// Name stands in the header while such a tab is active.
 	Name kit.TextID
-	// Icon is one glyph that passes kit.CheckIcon.
-	Icon string
+	// Icon is one of package icons of the kit.
+	Icon kit.IconName
 	// Single keeps one tab per target: opening the target again shows the tab it already has.
 	Single bool
 	// Open returns the tab and its first command. A target that cannot be read is a state of the tab.

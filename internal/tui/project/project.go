@@ -10,6 +10,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/castrowithcee/qatlas-kit/tui/icons"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/git"
@@ -75,9 +76,9 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 		a := &area{Options: o, shell: s, commits: map[*Tab]string{}, exchanges: map[fsys.Location]running{}}
 		return tui.Area{
 			Kinds: []tui.KindSpec{
-				{Kind: Kind, Name: textName, Icon: "◆", Single: true, Open: a.open},
-				{Kind: KindDiff, Name: textDiff, Icon: "±", Open: a.openDiff},
-				{Kind: KindHistory, Name: textHistory, Icon: "↺", Single: true, Open: a.openHistory},
+				{Kind: Kind, Name: textName, Icon: icons.Stack, Single: true, Open: a.open},
+				{Kind: KindDiff, Name: textDiff, Icon: icons.FileDiff, Open: a.openDiff},
+				{Kind: KindHistory, Name: textHistory, Icon: icons.Clock, Single: true, Open: a.openHistory},
 			},
 			Actions: a.actions(),
 			Keys:    editorKeys(),

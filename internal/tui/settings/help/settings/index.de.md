@@ -1,6 +1,6 @@
 ---
 title: Einstellungen und Dateien
-keywords: [Einstellungen, sudo, Editor, Theme, Sprache, YAML]
+keywords: [Einstellungen, sudo, Editor, Theme, Sprache, Symbole, Bilder, Maus, Fußzeile, YAML]
 ---
 # Einstellungen
 
@@ -12,7 +12,14 @@ keywords: [Einstellungen, sudo, Editor, Theme, Sprache, YAML]
 - **Ordner für Klone:** wohin neue Klone von Git-Repos kommen.
 - **Tresor (Minuten):** wie lange ohne Nutzung, bis der Tresor sperrt.
 - **Gefundene Projekte:** ob qfiles einmal anbietet, ein gefundenes Projekt anzuheften.
-- **Sprache und Theme:** gelten nur für dieses Gerät.
+
+Diese gelten nur für dieses Gerät und wirken, sobald sie gespeichert sind:
+
+- **Theme und Sprache:** die Farben und Englisch, Deutsch oder die Sprache des Systems.
+- **Symbole:** Zeichen, die jede Schrift hat, die Zeichen einer Nerd Font oder keine.
+- **Bilder:** ob Symbole als Bilder erscheinen, wo das Terminal sie zeichnen kann. Die Tabs zeigen immer Zeichen.
+- **Maus:** aus überlässt Klicks und das Markieren von Text dem Terminal. Jede Aktion hat auch eine Taste.
+- **Fußzeile:** ob die Tasten unten eine oder zwei Zeilen belegen dürfen.
 
 # Dateien
 

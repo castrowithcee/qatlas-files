@@ -124,6 +124,11 @@ func (p Program) Takes(name string) bool {
 type Appearance struct {
 	Theme    string `yaml:"theme,omitempty"`
 	Language string `yaml:"language,omitempty"`
+	Icons    string `yaml:"icons,omitempty"`
+	// Nil is the default, which is on.
+	Pictures *bool `yaml:"pictures,omitempty"`
+	Mouse    *bool `yaml:"mouse,omitempty"`
+	Footer   int   `yaml:"footer,omitempty"`
 }
 
 // FolderView is how folders show on this device.
