@@ -91,6 +91,8 @@ func asMatches(b *kit.FileBrowser, paths [][]string) bool {
 // show, the first entry has the mark.
 func loadMarked(b *kit.FileBrowser, dir, mark string) kit.FileLoad {
 	names := parts(dir)
+	// The list keeps its entries and filter while it loads the folder it shows, so it leaves that first.
+	b.Load(append(slices.Clone(names), "x"))
 	load := b.Load(names).Load
 	if mark == "" {
 		return *load
