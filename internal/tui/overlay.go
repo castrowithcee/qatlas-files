@@ -99,7 +99,7 @@ func (s *Shell) overviewRows(keys *kit.Keymap, typing bool) (here []kit.ActionOv
 	for _, a := range s.actions.in(s.activeKind()) {
 		id, ok := keyed(keys, append([]kit.ActionID{a.ID}, s.keys.SecondWays(a.ID)...))
 		lost := ok && typing && keys.Keys(id)[0] == typed
-		row := kit.ActionOverviewRow{Action: id, Explain: a.Explain}
+		row := kit.ActionOverviewRow{Action: id, Name: a.label(s.Active()), Explain: a.Explain}
 		switch {
 		case !ok || !a.worksIn(s.activeKind()) || lost && s.refusal(a) != "":
 		case len(a.Pages) == 0:
