@@ -28,6 +28,8 @@ type Options struct {
 	Root bool
 	// Newer names a newer release of qfiles, or "". It runs once in the background; nil asks nothing.
 	Newer func(context.Context) (string, error)
+	// Update looks for the release to install when the person asks for it; nil in a build that cannot update.
+	Update func(context.Context) (Release, error)
 	// Start is the first tab. An empty kind is the first kind of the first area.
 	Start Target
 	// Leave, where not nil, hears at the end which local folder was active last. The calling shell goes there.
@@ -92,6 +94,7 @@ type Shell struct {
 	lastFolder string
 	staying    bool
 	newer      string // the newer release, once known
+	update     updating
 	message    *kit.Message
 
 	width, height int
@@ -141,7 +144,7 @@ func newShell(opts Options, term Terminal) (*Shell, error) {
 
 // register takes what the areas bring, the frame first.
 func (s *Shell) register() error {
-	areas := []Area{s.frameArea()}
+	areas := []Area{s.frameArea(), s.updateArea()}
 	for _, build := range s.opts.Areas {
 		areas = append(areas, build(s))
 	}

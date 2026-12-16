@@ -17,8 +17,8 @@ func TestNewerReleaseIsShownUntilTheEnd(t *testing.T) {
 		err    error
 		want   string
 	}{
-		{100, "v0.2.0", nil, "v0.2.0 is out: qfiles update"},
-		{80, "v0.2.0", nil, "v0.2.0 is out: qfiles update"},
+		{100, "v0.2.0", nil, "v0.2.0 is out: U"},
+		{80, "v0.2.0", nil, "v0.2.0 is out: U"},
 		{100, "", nil, ""},
 		{100, "v0.2.0", errors.New("offline"), ""},
 	} {

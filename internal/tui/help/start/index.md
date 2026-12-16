@@ -31,4 +31,5 @@ Every action has a key, a place to click and a name.
 
 - Search for `theme` or `language` under {command} to change them. Both are kept for this device.
 - Drag over text to copy it. Inside tmux, copying needs `set-clipboard on` or `allow-passthrough on`.
+- {update} looks for a newer release of qfiles and installs it after a question. You go on working meanwhile, and the new version runs from the next start on.
 - {quit} quits.
