@@ -1,7 +1,8 @@
 qfiles                                                                                   dieses Gerät: Ordner  git: main
-  [▱ data ×]  ▾                                                                                                         
+  [▱ Dateien]  ✲ Einstellungen                                                                                          
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-           [ t Neuer Tab ] [ R Neu laden ] [ p Vorschau ] [ w Teilen ] [ g Pfad ] [ B Vorwärts ] [ b Zurück ] [ u Hoch ]
+   [ t Neuer Tab ] [ R Neu laden ] [ i Info ] [ D Zwei Ordner ] [ g Pfad öffnen ] [ ] Vorwärts ] [ b Zurück ] [ u Hoch ]
+  [▱ data ×]  ▾                                                                                                         
   dieses Gerät / srv / data                                            │ archive                                        
         NAME ▲             GRÖßE  GEÄNDERT          RECHTE     BESITZER│                                                
         ───────────────────────────────────────────────────────────────│ Art         Ordner                             
@@ -17,8 +18,7 @@ qfiles                                                                          
                                                                        │                                                
                                                                        │                                                
                                                                        │                                                
-                                                                       │                                                
   0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name           │                                                
   ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten│                                                
   rwxr-xr-x user:user  Git: ignoriert                                  │                                                
-enter Auswählen  space Umschalten  / Suchen  esc Zurück  : Befehle  k Aktionen  ? Hilfe  q Beenden  ctrl+] Tab schließen
+enter Auswählen  space Umschalten  / Suchen  esc Zurück  : Befehle  k Aktionen  ? Hilfe  q Beenden  m Menü              

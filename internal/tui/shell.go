@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strconv"
 	"sync/atomic"
 	"time"
 
@@ -79,10 +80,16 @@ type Shell struct {
 	// shared is text for other goroutines.
 	shared atomic.Pointer[kit.Translator]
 	docs   *kit.DocTabs
+	nav    *kit.PathNav
 
 	tabs   []openTab
 	active kit.DocTabID
 	lastID int
+	// pages are the kinds with a page, in the order of the navigation.
+	pages []Kind
+	page  openPage
+	// trail is where the person came from, the last step at the end and "" for the tabs. It has one while a page shows.
+	trail []Kind
 
 	over overlay
 	asks []*ask
@@ -152,13 +159,7 @@ func (s *Shell) register() error {
 	var errs []error
 	for _, area := range areas {
 		for _, k := range area.Kinds {
-			if _, dup := s.kinds[k.Kind]; dup || k.Kind == "" || k.Open == nil {
-				errs = append(errs, fmt.Errorf("tab kind %q is listed twice or lacks its name or function", k.Kind))
-			}
-			s.kinds[k.Kind] = k
-			if s.start == "" {
-				s.start = k.Kind
-			}
+			errs = append(errs, s.addKind(k))
 		}
 		table = addKeys(table, area.Keys)
 		s.hosts = cmp.Or(s.hosts, area.Hosts)
@@ -179,6 +180,7 @@ func (s *Shell) register() error {
 	if s.start == "" {
 		errs = append(errs, errors.New("no area brings a kind of tab"))
 	}
+	areas = append(areas, Area{Actions: s.navActions()}, Area{Actions: s.tabActions()})
 	actions, err := newActionSet(areas)
 	table = append(actions.table(), table...)
 	// A form prompt reads the key to save, which areas bring only for their own kinds of tab.
@@ -192,6 +194,21 @@ func (s *Shell) register() error {
 	return errors.Join(append(errs, err, keyErr)...)
 }
 
+func (s *Shell) addKind(k KindSpec) error {
+	_, dup := s.kinds[k.Kind]
+	s.kinds[k.Kind] = k
+	if k.Page != nil {
+		s.pages = append(s.pages, k.Kind)
+	}
+	if s.start == "" {
+		s.start = k.Kind
+	}
+	if dup || k.Kind == "" || k.Open == nil {
+		return fmt.Errorf("kind %q is listed twice or lacks its name or function", k.Kind)
+	}
+	return nil
+}
+
 // setTexts builds what keeps texts for the language in force.
 func (s *Shell) setTexts() error {
 	text, err := kit.NewTranslator(uiprefs.Language(s.prefs.Language), s.texts, s.keys)
@@ -201,11 +218,19 @@ func (s *Shell) setTexts() error {
 	choice := ListKeys()
 	choice.Search = ""
 	docs, err := kit.NewDocTabs(kit.DocTabsKeys{Prev: ActTabPrev, Next: ActTabNext, MoveLeft: ActTabMoveLeft, MoveRight: ActTabMoveRight,
-		Close: ActTabClose, Choose: ActTabList, CloseOutside: true, Choice: choice}, s.keys, text)
+		Close: ActTabClose, Choose: ActTabList, CloseOutside: true, Choice: choice}, s.Keys(noTab), text)
 	if err != nil {
 		return err
 	}
-	s.text, s.docs = text, docs
+	nav, err := kit.NewPathNav(kit.PathNavKeys{Up: ActUp, Down: ActDown, PageUp: ActPageUp, PageDown: ActPageDown, First: ActFirst, Last: ActLast,
+		Left: ActLeft, Right: ActRight, Enter: ActEnter, Back: kit.ActionBack, CloseOutside: true}, s.keys, text)
+	if err != nil {
+		return err
+	}
+	if err := nav.CheckAreas(s.navigation().Areas); err != nil {
+		return err
+	}
+	s.text, s.docs, s.nav = text, docs, nav
 	s.shared.Store(&text)
 	return nil
 }
@@ -219,7 +244,22 @@ func (s *Shell) Text() kit.Translator { return *s.shared.Load() }
 // Keys returns the keys that act in tabs of kind k.
 func (s *Shell) Keys(k Kind) *kit.Keymap { return s.keys.Page(string(k)) }
 
-func (s *Shell) page() *kit.Keymap { return s.Keys(s.activeKind()) }
+// KeysWith is Keys with actions that have no key. Some parts of the kit insist on one, so theirs is a key no terminal
+// sends.
+func (s *Shell) KeysWith(k Kind, keyless ...kit.Action) (*kit.Keymap, error) {
+	table := s.keys.Actions()
+	for i, a := range keyless {
+		a.Level, a.DefaultKeys = kit.LevelGlobal, []string{"none-" + strconv.Itoa(i)}
+		table = append(table, a)
+	}
+	keys, err := kit.NewKeymap(table, s.term.Charset)
+	if err != nil {
+		return nil, err
+	}
+	return keys.Page(string(k)), nil
+}
+
+func (s *Shell) pageKeys() *kit.Keymap { return s.Keys(s.activeKind()) }
 
 // Notify shows text under the tab until the next key or click.
 func (s *Shell) Notify(kind kit.MessageKind, text string) {
@@ -292,11 +332,11 @@ func (s *Shell) toTab(msg tea.Msg) tea.Cmd {
 	return nil
 }
 
-// Tell hands msg to every tab.
+// Tell hands msg to every tab and to the page.
 func (s *Shell) Tell(msg tea.Msg) tea.Cmd {
 	var cmds []tea.Cmd
-	for _, t := range s.tabs {
-		cmds = append(cmds, t.tab.Update(msg))
+	for _, t := range s.open() {
+		cmds = append(cmds, t.Update(msg))
 	}
 	return tea.Batch(cmds...)
 }

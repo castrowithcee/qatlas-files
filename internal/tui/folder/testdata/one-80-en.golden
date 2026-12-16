@@ -1,7 +1,8 @@
 qfiles                                                       this device: folder
-  [▱ data ×]  ▾                                                                 
+  [▱ Files]  ⊡ Jobs   ↺ Unsaved   ✲ Settings                                    
 ────────────────────────────────────────────────────────────────────────────────
-          [ p preview ] [ w split ] [ g path ] [ B forward ] [ b back ] [ u up ]
+        [ i info ] [ D dual ] [ g go to path ] [ ] forward ] [ b back ] [ u up ]
+  [▱ data ×]  ▾                                                                 
   this device / srv / data                                                      
         NAME ▲              SIZE  MODIFIED          RIGHTS     OWNER            
         ────────────────────────────────────────────────────────────            
@@ -17,8 +18,7 @@ qfiles                                                       this device: folder
                                                                                 
                                                                                 
                                                                                 
-                                                                                
   1 selected · range · clear selection · sort: name · ▲ ascending               
   [x] folders first · [ ] hidden entries · columns                              
   1 selected, 1.3 KiB                                                           
-enter choose  space toggle  / search  esc back  : commands  ? help  q quit      
+enter choose  space toggle  / search  : commands  ? help  q quit  m menu        

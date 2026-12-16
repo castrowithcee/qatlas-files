@@ -14,7 +14,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/vault"
 )
 
-// page is the open tab.
+// page is the open page.
 type page struct {
 	door   *Door
 	status vault.Status
@@ -225,3 +225,12 @@ func (p *page) Hints() []kit.Hint {
 }
 
 func (p *page) Close() { p.door.page = nil }
+
+// Back implements tui.Backer.
+func (p *page) Back() bool {
+	if !p.listed() {
+		return false
+	}
+	_, done := p.list.Act(kit.ActionBack)
+	return done
+}

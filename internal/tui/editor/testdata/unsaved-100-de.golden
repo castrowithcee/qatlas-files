@@ -1,7 +1,7 @@
-qfiles                                                       dieses Gerät: Ungespeicherte Änderungen
-   ▱ srv ×  [↺ Ungespeicherte Änderungen ×]  ▾                                                      
+qfiles                                                                                              
+   ▱ Dateien  [↺ Ungesichert]                                                                       
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-              [ : Befehle ] [ t Neuer Tab ] [ d Verwerfen ] [ v Vergleichen ] [ b Wiederherstellen ]
+                              [ : Befehle ] [ d Verwerfen ] [ v Vergleichen ] [ b Wiederherstellen ]
                                                                                                     
  Diese Änderungen waren nicht gespeichert, als qfiles endete. Sie bleiben, bis du sie               
  wiederherstellst oder verwirfst.                                                                   
@@ -27,4 +27,4 @@ qfiles                                                       dieses Gerät: Unge
                                                                                                     
                                                                                                     
                                                                                                     
-enter Auswählen  / Suchen  esc Zurück  k Aktionen  ? Hilfe  q Beenden  ctrl+] Tab schließen         
+enter Auswählen  / Suchen  esc Zurück  k Aktionen  ? Hilfe  q Beenden  m Menü       ↑ Hoch  ↓ Runter

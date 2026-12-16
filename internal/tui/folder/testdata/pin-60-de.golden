@@ -1,12 +1,12 @@
 qfiles                       dieses Gerät: Ordner  git: main
-  [▱ data ×]  ▾                                             
+  [▱ Dateien]  ✲ Einstellungen                              
 ────────────────────────────────────────────────────────────
   ╔═ Projekt anheften ═══════════════════════════════════╗ ]
   ║              ╔═════════════════════════════════════╗ ║  
   ║ > Name       ║ data_                               ║ ║  
   ║              ╚═════════════════════════════════════╝ ║  
-> ║              ╭─────────────────────────────────────╮ ║  
-  ║   Ordner     │ /srv/data                           │ ║  
+  ║              ╭─────────────────────────────────────╮ ║  
+> ║   Ordner     │ /srv/data                           │ ║  
   ║              ╰─────────────────────────────────────╯ ║  
   ║              ╭─────────────────────────────────────╮ ║  
   ║   Repository │ .                                   │ ║  
@@ -21,4 +21,4 @@ qfiles                       dieses Gerät: Ordner  git: main
   ╚══════════════════════════════════════════════════════╝  
   [ ] Versteckte Einträge · Spalten                         
   rwxr-xr-x user:user  Git: ignoriert                       
-enter Auswählen  : Befehle  ? Hilfe  q Beenden              
+enter Auswählen  : Befehle  ? Hilfe  q Beenden  m Menü      

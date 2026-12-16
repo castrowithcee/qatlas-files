@@ -31,10 +31,9 @@ const (
 const ActOpen kit.ActionID = "project"
 
 const (
-	actStage   kit.ActionID = "project.stage"
-	actUnstage kit.ActionID = "project.unstage"
-	actCommit  kit.ActionID = "project.commit"
-	actAmend   kit.ActionID = "project.amend"
+	actStage  kit.ActionID = "project.stage"
+	actCommit kit.ActionID = "project.commit"
+	actAmend  kit.ActionID = "project.amend"
 
 	actHistory  kit.ActionID = "project.history"
 	actBranches kit.ActionID = "project.branches"
@@ -121,6 +120,9 @@ func standard(id kit.ActionID, help, explain kit.TextID) kit.Action {
 
 func (a *area) actions() []tui.Action {
 	on := onProject
+	stage := on(letter(actStage, "s", textStage, textExplainStage), "stage", 9, 1, canStage, (*Tab).stage)
+	stage.Aliases = []string{"unstage"}
+	stage.Label = func(t tui.Tab) kit.TextID { return stageLabel(t.(*Tab).takesBack()) }
 	reload := on(standard(kit.ActionReload, "", textExplainReload), "reload changes", 4, 7, func(*Tab) kit.TextID { return "" }, (*Tab).Reload)
 	again := reload
 	again.Pages, again.Ready = []string{string(KindDiff)}, nil
@@ -128,8 +130,7 @@ func (a *area) actions() []tui.Action {
 	return slices.Concat(a.lineActions(), a.exchangeActions(), a.historyActions(), []tui.Action{
 		{Action: letter(ActOpen, "G", textOpen, textExplainOpen), Command: "project changes", Aliases: []string{"git status", "git"}, Does: kit.CommandGo,
 			Priority: 3, Ready: needsFolder, Run: a.openAround},
-		on(letter(actStage, "s", textStage, textExplainStage), "stage", 9, 1, canStage, (*Tab).stage),
-		on(letter(actUnstage, "u", textUnstage, textExplainUnstage), "unstage", 8, 1, canUnstage, (*Tab).unstage),
+		stage,
 		on(letter(actCommit, "K", textCommit, textExplainCommit), "commit", 7, 1, canCommit, func(t *Tab) tea.Cmd { return t.begin(false) }),
 		on(letter(actAmend, "A", textAmend, textExplainAmend), "amend last commit", 0, 4, canAmend, func(t *Tab) tea.Cmd { return t.begin(true) }),
 		on(standard(kit.ActionDelete, textDiscard, textExplainDiscard), "discard changes", 0, 4, canDiscard, (*Tab).discard),

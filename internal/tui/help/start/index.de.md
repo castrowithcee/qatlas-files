@@ -1,10 +1,18 @@
 ---
 title: Tabs und Aktionen
-keywords: [Tabs, Befehle, Maus, Zwischenablage]
+keywords: [Bereiche, Navigation, Menü, Tabs, Befehle, Maus, Zwischenablage]
 ---
+# Bereiche
+
+Die Zeile oben nennt die Bereiche: Dateien, Hosts, Aufträge, Papierkorb, ungesicherte Änderungen, Tresor und Einstellungen.
+
+- Ein Klick öffnet einen Bereich, ebenso {menu} mit einem Buchstaben je Bereich.
+- {back} führt dorthin zurück, woher du kamst.
+- Deine Tabs bleiben dabei offen, mit allem darin.
+
 # Tabs
 
-Jeder Tab zeigt einen Ort auf einem Host. Die Kopfzeile nennt Art und Host des aktiven Tabs, eine Marke am Tab steht für ungespeicherte Änderungen.
+Der Bereich Dateien hat Tabs für Ordner, Dateien, Projekte, Suchen und Ausgaben. Jeder Tab zeigt einen Ort auf einem Host. Die Kopfzeile nennt Art und Host des aktiven Tabs, eine Marke am Tab steht für ungespeicherte Änderungen.
 
 - {tab.new} öffnet den markierten Eintrag oder den aktuellen Ort noch einmal in einem neuen Tab.
 - {tab.prev} und {tab.next} wechseln den Tab, {tab.move.left} und {tab.move.right} verschieben ihn. {tab.list} zeigt alle.
@@ -20,7 +28,7 @@ Jede Aktion hat eine Taste, eine Stelle zum Klicken und einen Namen.
 
 # Ansicht
 
-- {theme} wechselt das Theme und {language} die Sprache. Beides bleibt für dieses Gerät gespeichert.
+- Suche unter {command} nach `theme` oder `language`, um Theme oder Sprache zu wechseln. Beides bleibt für dieses Gerät gespeichert.
 - Ziehe mit der Maus über Text, um ihn zu kopieren. In tmux braucht das `set-clipboard on` oder `allow-passthrough on`.
 - {update} sucht nach einer neueren Version von qfiles und installiert sie nach einer Rückfrage. Du arbeitest dabei weiter, die neue Version gilt ab dem nächsten Start.
 - {quit} beendet qfiles.

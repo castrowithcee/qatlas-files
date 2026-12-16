@@ -137,7 +137,7 @@ func (p *page) Update(msg tea.Msg) tea.Cmd {
 		}
 	}
 	if opened != "" {
-		return p.link.shell.Open(tui.Target{Host: string(opened)}, tui.Here)
+		return p.link.shell.Open(tui.Target{Host: string(opened)}, tui.InNewTab)
 	}
 	return p.inquire()
 }
@@ -186,10 +186,11 @@ func (p *page) Hints() []kit.Hint {
 
 func (p *page) Close() { p.stop() }
 
-func (p *page) Selected() (tui.Target, bool) {
+// Back implements tui.Backer.
+func (p *page) Back() bool {
 	if p.broken != nil {
-		return tui.Target{}, false
+		return false
 	}
-	id, ok := p.list.Selected()
-	return tui.Target{Host: string(id)}, ok
+	_, done := p.list.Act(kit.ActionBack)
+	return done
 }

@@ -1,7 +1,7 @@
-qfiles                                                        this device: hosts
-   ▱ / ×  [⇄ hosts ×]  ▾                                                        
+qfiles                                                                          
+   ▱ Files  [⇄ Hosts]                                                           
 ────────────────────────────────────────────────────────────────────────────────
-                                   [ : commands ] [ t new tab ] [ n other host ]
+                                                 [ : commands ] [ n other host ]
   HOST     CONNECTION                                                           
   ──────────────────────                                                        
 > web1     not connected                                                        
@@ -21,4 +21,4 @@ qfiles                                                        this device: hosts
                                                                                 
                                                                                 
 deploy@web1-internal:22 via bastion                                             
-enter choose  / search  esc back  k actions  ? help  q quit  R reload           
+enter choose  / search  esc back  k actions  ? help  q quit  R reload  m menu   

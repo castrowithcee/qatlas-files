@@ -1,13 +1,13 @@
 qfiles                                        this device: folder  ● jobs: 1, 0%
-  [▱ etc ×]  ▾                                                                  
+  [▱ Files]  ⊡ Jobs                                                             
 ────────────────────────────────────────────────────────────────────────────────
-          [ p preview ] [ w split ] [ g path ] [ B forward ] [ b back ] [ u up ]
+        [ i info ] [ D dual ] [ g go to path ] [ ] forward ] [ b back ] [ u up ]
+  [▱ etc ×]  ▾                                                                  
   this device / etc                                                             
-        NAME ▲  SIZE  MODIFIED          RIGHTS     OWNER                        
         ╔═ System folder ══════════════════════════════════════════════╗        
-  [ ]   ║ ⚠ This changes something in /etc, which belongs to the       ║        
-> [ ]   ║   operating system.                                          ║        
-        ║                                                              ║        
+        ║ ⚠ This changes something in /etc, which belongs to the       ║        
+  [ ]   ║   operating system.                                          ║        
+> [ ]   ║                                                              ║        
         ║ A mistake here can keep this device from starting or         ║        
         ║ working.                                                     ║        
         ║ /etc/a.conf                                                  ║        
@@ -21,4 +21,4 @@ qfiles                                        this device: folder  ● jobs: 1, 
   0 selected · range · clear selection · sort: name · ▲ ascending               
   [x] folders first · [ ] hidden entries · columns                              
   rw-r--r-- user:user  1 B                                                      
-enter choose  space toggle  / search  esc back  : commands  ? help  q quit      
+enter choose  space toggle  / search  : commands  ? help  q quit  m menu        

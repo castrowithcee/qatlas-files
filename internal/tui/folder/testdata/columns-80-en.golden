@@ -1,7 +1,8 @@
 qfiles                                                       this device: folder
-  [▱ data ×]  ▾                                                                 
+  [▱ Files]  ⊡ Jobs   ↺ Unsaved   ✲ Settings                                    
 ────────────────────────────────────────────────────────────────────────────────
-          [ p preview ] [ w split ] [ g path ] [ B forward ] [ b back ] [ u up ]
+        [ i info ] [ D dual ] [ g go to path ] [ ] forward ] [ b back ] [ u up ]
+  [▱ data ×]  ▾                                                                 
   this device / srv / data                                                      
       COLUMNS                                                                   
       ────────                                                                  
@@ -18,7 +19,6 @@ qfiles                                                       this device: folder
                                                                                 
                                                                                 
                                                                                 
-                                                                                
   done                                                                          
   rwxr-xr-x user:user                                                           
-enter choose  space toggle  esc back  : commands  k actions  ? help  q quit     
+enter choose  space toggle  esc back  : commands  ? help  q quit  m menu        

@@ -1,13 +1,13 @@
 qfiles                                                                           this device: editor
-  [✎ app.yaml ● ×]  ▾                                                                               
+  [▱ Files]  ↺ Unsaved                                                                              
 ────────────────────────────────────────────────────────────────────────────────────────────────────
+  [✎ app.yaml ● ×]  ▾                                                                               
  this device /srv/app.yaml  saving…                                                                 
 1 # mine |# Where the service listens.                                                              
-2 listen:                                                                                           
-3   host: 127.0.0.╔═ save ═══════════════════════════════════════════════════════╗                  
-4   port: 8080    ║ ⚠ app.yaml has changed since it was read.                    ║                  
-5                 ║                                                              ║                  
-                  ║ Overwriting loses what is only in the file. Reloading loses  ║                  
+2 listen:         ╔═ save ═══════════════════════════════════════════════════════╗                  
+3   host: 127.0.0.║ ⚠ app.yaml has changed since it was read.                    ║                  
+4   port: 8080    ║                                                              ║                  
+5                 ║ Overwriting loses what is only in the file. Reloading loses  ║                  
                   ║ your changes.                                                ║                  
                   ║ - only in the file, + only in your text                      ║                  
                   ║                                                              ║                  

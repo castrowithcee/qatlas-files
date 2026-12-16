@@ -81,7 +81,7 @@ func texts() i18n.Catalogs[kit.TextID] {
 
 func english() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textName: "vault", textMarkOpen: "vault open", textMarkLocked: "vault locked",
+		textName: "Vault", textMarkOpen: "vault open", textMarkLocked: "vault locked",
 
 		textLock: "lock or unlock vault", textCreate: "create vault", textPassphrase: "change passphrase", textRecovery: "new recovery key",
 		textExplainOpen: "Opens the page of the vault.", textExplainLock: "Locks the vault, or opens it with the passphrase.",
@@ -90,7 +90,7 @@ func english() map[kit.TextID]string {
 		textExplainRecovery:   "Replaces the recovery key and shows the new one once.",
 		textExplainDelete:     "Deletes the marked entry from the vault after a question.",
 
-		textNoVault: "There is no vault. {vault} opens the page that creates one.", textHasVault: "There is a vault already.",
+		textNoVault: "There is no vault. The area Vault creates one.", textHasVault: "There is a vault already.",
 		textIsLocked: "The vault is locked. {lock} opens it.", textNoEntry: "No entry is marked.",
 
 		textAskSecret: "Passphrase or recovery key:", textAskNew: "New passphrase:", textAskAgain: "The new passphrase once more:",
@@ -108,7 +108,7 @@ func english() map[kit.TextID]string {
 
 		textAbout:       "There is no vault, and qfiles works without one. It keeps SSH keys and unsaved changes to protected files encrypted on this device.",
 		textAboutOpen:   "Only your passphrase and a recovery key open it, not sudo.",
-		textAboutCreate: "{vault.create} creates the vault.",
+		textAboutCreate: "{new} creates the vault.",
 		textPageLocked:  "The vault is locked. {lock} opens it.", textForgotten: "Forgot the passphrase? {vault.passphrase} sets a new one with the recovery key.",
 		textWaiting:       "Entries that wait until the vault opens: %d",
 		textNoRecoveryKey: "This vault has no recovery key. {vault.recovery} makes one.",
@@ -129,7 +129,7 @@ func german() map[kit.TextID]string {
 		textExplainRecovery:   "Ersetzt den Wiederherstellungsschlüssel und zeigt den neuen einmal.",
 		textExplainDelete:     "Löscht den markierten Eintrag nach einer Rückfrage aus dem Tresor.",
 
-		textNoVault: "Es gibt keinen Tresor. {vault} öffnet die Seite, die ihn anlegt.", textHasVault: "Es gibt schon einen Tresor.",
+		textNoVault: "Es gibt keinen Tresor. Im Bereich Tresor legst du ihn an.", textHasVault: "Es gibt schon einen Tresor.",
 		textIsLocked: "Der Tresor ist gesperrt. {lock} öffnet ihn.", textNoEntry: "Kein Eintrag ist markiert.",
 
 		textAskSecret: "Passphrase oder Wiederherstellungsschlüssel:", textAskNew: "Neue Passphrase:", textAskAgain: "Die neue Passphrase noch einmal:",
@@ -147,7 +147,7 @@ func german() map[kit.TextID]string {
 
 		textAbout:       "Es gibt keinen Tresor, und qfiles funktioniert auch ohne. Er bewahrt SSH-Schlüssel und ungespeicherte Änderungen an geschützten Dateien verschlüsselt auf diesem Gerät auf.",
 		textAboutOpen:   "Nur deine Passphrase und ein Wiederherstellungsschlüssel öffnen ihn, sudo nicht.",
-		textAboutCreate: "{vault.create} legt den Tresor an.",
+		textAboutCreate: "{new} legt den Tresor an.",
 		textPageLocked:  "Der Tresor ist gesperrt. {lock} öffnet ihn.", textForgotten: "Passphrase vergessen? {vault.passphrase} setzt mit dem Wiederherstellungsschlüssel eine neue.",
 		textWaiting:       "Einträge, die auf das Öffnen des Tresors warten: %d",
 		textNoRecoveryKey: "Dieser Tresor hat keinen Wiederherstellungsschlüssel. {vault.recovery} erzeugt einen.",

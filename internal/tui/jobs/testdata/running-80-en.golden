@@ -1,7 +1,7 @@
-qfiles                                         this device: jobs  ● jobs: 1, 50%
-  [⊡ jobs ×]  ▾                                                                 
+qfiles                                                            ● jobs: 1, 50%
+   ▱ Files  [⊡ Jobs]                                                            
 ────────────────────────────────────────────────────────────────────────────────
-                       [ : commands ] [ t new tab ] [ X clear ended ] [ x stop ]
+                                         [ : commands ] [ E empty ] [ x cancel ]
   JOB                       STATE    DONE  SPEED                                
   ──────────────────────────────────────────────                                
 > move logs to /mnt/backup  running   50%                                       
@@ -21,4 +21,4 @@ qfiles                                         this device: jobs  ● jobs: 1, 5
                                                                                 
                                                                                 
                                                                                 
-enter choose  / search  esc back  k actions  ? help  q quit  ctrl+] close tab   
+enter choose  / search  esc back  k actions  ? help  q quit  m menu         ↑ up

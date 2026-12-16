@@ -2,23 +2,23 @@ qf╔═ Aktionen ════════════════════�
   ║ / suchen…                                                                ║  
 ──║                                                                          ║──
   ║ Dieser Bildschirm                                                        ║ ]
-no║ > e                Bearbeiten       Ändert die Notiz.                    ║  
-  ║   n                Neu              Geht nie.                            ║  
+  ║ > e                Bearbeiten       Ändert die Notiz.                    ║  
+no║   n                Neu              Geht nie.                            ║  
+  ║   t                Neuer Tab        Öffnet den markierten Eintrag oder   ║  
+  ║                                     den aktuellen Ort in einem neuen     ║  
+  ║                                     Tab.                                 ║  
+  ║   ctrl+]           Tab schließen    Schließt den Tab und fragt vorher    ║  
+  ║                                     bei ungespeicherten Änderungen.      ║  
+  ║   F3               alle Tabs        Zeigt alle offenen Tabs zum          ║  
+  ║                                     Wechseln, Verschieben und Schließen. ║  
+  ║   ctrl+pgup        voriger Tab      Wechselt zum Tab links davon.        ║  
+  ║   ctrl+pgdown      nächster Tab     Wechselt zum Tab rechts davon.       ║  
+  ║   alt+shift+left   Tab nach links   Verschiebt den Tab um einen Platz    ║  
+  ║                                     nach links.                          ║  
+  ║   alt+shift+right  Tab nach rechts  Verschiebt den Tab um einen Platz    ║  
+  ║                                     nach rechts.                         ║  
   ║                                                                          ║  
-  ║ Überall                                                                  ║  
-  ║   :                Befehle          Öffnet die Befehlszeile, um einen    ║  
-  ║                                     Befehl über seinen Namen             ║  
-  ║                                     auszuführen.                         ║  
-  ║   k/F4             Aktionen         Listet jede Aktion dieses            ║  
-  ║                                     Bildschirms mit ihrer Taste und      ║  
-  ║                                     einem Satz dazu auf.                 ║  
-  ║   ?/F9             Hilfe            Öffnet die Hilfe mit Themen und den  ║  
-  ║                                     Tasten dieses Bildschirms.           ║  
-  ║   T                Theme            Wechselt zum nächsten Theme.         ║  
-  ║   L                Sprache          Wechselt zwischen Englisch und       ║  
-  ║                                     Deutsch.                             ║  
-  ║   q/ctrl+c         Beenden          Beendet qfiles und fragt vorher bei  ║  
-  ║ 1-7 von 18                                                               ║  
+  ║ 1-9 von 17                                                               ║  
   ║                                                                          ║  
   ║ enter ausführen  / Suchen  esc/k Schließen              ↑ Hoch  ↓ Runter ║  
 k ╚══════════════════════════════════════════════════════════════════════════╝  

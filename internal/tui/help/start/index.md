@@ -1,11 +1,19 @@
 ---
 title: Tabs and actions
 order: 1
-keywords: [tabs, commands, mouse, clipboard]
+keywords: [areas, navigation, menu, tabs, commands, mouse, clipboard]
 ---
+# Areas
+
+The line at the top names the areas: files, hosts, jobs, the trash, unsaved changes, the vault and the settings.
+
+- A click opens an area, and so does {menu} with a letter for each.
+- {back} leads back to where you came from.
+- Your tabs stay open meanwhile, with everything in them.
+
 # Tabs
 
-Every tab shows one place on one host. The header names the kind and the host of the active tab, and a mark on the tab stands for unsaved changes.
+The area Files has tabs for folders, files, projects, searches and output. Every tab shows one place on one host. The header names the kind and the host of the active tab, and a mark on the tab stands for unsaved changes.
 
 - {tab.new} opens the marked entry, or the current place once more, in a new tab.
 - {tab.prev} and {tab.next} switch tabs, {tab.move.left} and {tab.move.right} move the tab. {tab.list} lists all of them.
@@ -21,7 +29,7 @@ Every action has a key, a place to click and a name.
 
 # Screen
 
-- {theme} changes the theme and {language} the language. Both are kept for this device.
+- Search for `theme` or `language` under {command} to change them. Both are kept for this device.
 - Drag over text to copy it. Inside tmux, copying needs `set-clipboard on` or `allow-passthrough on`.
 - {update} looks for a newer release of qfiles and installs it after a question. You go on working meanwhile, and the new version runs from the next start on.
 - {quit} quits.

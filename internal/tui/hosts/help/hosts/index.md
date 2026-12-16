@@ -6,7 +6,7 @@ screens: [hosts]
 ---
 # Hosts
 
-{hosts} lists the hosts of your SSH configuration, also those of included files. Enter opens the marked one, {new} any other, such as `user@host:port`. At the start, `qfiles host:path` opens a place on a host.
+This area lists the hosts of your SSH configuration, also those of included files. {enter} opens the marked one in a new tab, {new} any other, such as `user@host:port`. At the start, `qfiles host:path` opens a place on a host.
 
 qfiles connects with the `ssh` of this device, so your configuration, jump hosts, keys and agent work as usual. All tabs of a host share one connection.
 

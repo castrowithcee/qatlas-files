@@ -33,7 +33,6 @@ const (
 	textForward kit.TextID = "folder.forward"
 	textGo      kit.TextID = "folder.go"
 	textSplit   kit.TextID = "folder.split"
-	textPreview kit.TextID = "folder.preview"
 	textView    kit.TextID = "folder.view"
 	textNoFile  kit.TextID = "folder.nofile"
 	textGone    kit.TextID = "folder.gone"
@@ -45,7 +44,7 @@ const (
 	textExplainForward   kit.TextID = "folder.explain.forward"
 	textExplainGo        kit.TextID = "folder.explain.go"
 	textExplainSplit     kit.TextID = "folder.explain.split"
-	textExplainPreview   kit.TextID = "folder.explain.preview"
+	textExplainInfo      kit.TextID = "folder.explain.info"
 	textExplainView      kit.TextID = "folder.explain.view"
 	textExplainRange     kit.TextID = "folder.explain.range"
 	textExplainUnselect  kit.TextID = "folder.explain.unselect"
@@ -82,7 +81,7 @@ func english() map[kit.TextID]string {
 		textOpening:       "Opening %s…",
 		textFailed:        "Could not open this place: %s {reload} tries again.",
 		textStopped:       "Stopped.",
-		textNoSearch:      "This only filters the folder. The action \"find file\" searches below it.",
+		textNoSearch:      "This only filters the folder. The action \"search files\" searches below it.",
 		textNoBack:        "There is no folder to go back to.",
 		textNoForward:     "There is no folder to go forward to.",
 		textNoParent:      "There is no folder above this one.",
@@ -99,9 +98,8 @@ func english() map[kit.TextID]string {
 		textParent:  "up",
 		textBack:    "back",
 		textForward: "forward",
-		textGo:      "path",
-		textSplit:   "split",
-		textPreview: "preview",
+		textGo:      "go to path",
+		textSplit:   "dual",
 		textView:    "view",
 		textNoFile:  "No file is marked.",
 		textGone:    "The marked entry is not in the list. Mark another one.",
@@ -113,7 +111,7 @@ func english() map[kit.TextID]string {
 		textExplainForward:   "Goes forward again after a step back.",
 		textExplainGo:        "Asks for a path, also on another host, and opens it.",
 		textExplainSplit:     "Shows two folders side by side, or one again.",
-		textExplainPreview:   "Shows or hides the preview beside the list.",
+		textExplainInfo:      "Shows or hides the details and the preview of the marked entry.",
 		textExplainView:      "Shows the marked file without changing it, also one that grows or is very large.",
 		textExplainRange:     "Starts a range at the marked entry and ends it at the next one.",
 		textExplainUnselect:  "Clears the selection in every folder.",
@@ -131,7 +129,7 @@ func german() map[kit.TextID]string {
 		textOpening:       "Öffnet %s…",
 		textFailed:        "Der Ort ließ sich nicht öffnen: %s {reload} versucht es noch einmal.",
 		textStopped:       "Abgebrochen.",
-		textNoSearch:      "Das filtert nur den Ordner. Die Aktion „find file“ sucht darunter.",
+		textNoSearch:      "Das filtert nur den Ordner. Die Aktion „search files“ sucht darunter.",
 		textNoBack:        "Es gibt keinen Ordner, zu dem es zurück geht.",
 		textNoForward:     "Es gibt keinen Ordner, zu dem es vorwärts geht.",
 		textNoParent:      "Über diesem Ordner liegt keiner.",
@@ -148,9 +146,8 @@ func german() map[kit.TextID]string {
 		textParent:  "Hoch",
 		textBack:    "Zurück",
 		textForward: "Vorwärts",
-		textGo:      "Pfad",
-		textSplit:   "Teilen",
-		textPreview: "Vorschau",
+		textGo:      "Pfad öffnen",
+		textSplit:   "Zwei Ordner",
 		textView:    "Ansehen",
 		textNoFile:  "Keine Datei ist markiert.",
 		textGone:    "Der markierte Eintrag steht nicht in der Liste. Markiere einen anderen.",
@@ -162,7 +159,7 @@ func german() map[kit.TextID]string {
 		textExplainForward:   "Geht nach einem Schritt zurück wieder vor.",
 		textExplainGo:        "Fragt nach einem Pfad, auch auf einem anderen Host, und öffnet ihn.",
 		textExplainSplit:     "Zeigt zwei Ordner nebeneinander oder wieder einen.",
-		textExplainPreview:   "Blendet die Vorschau neben der Liste ein oder aus.",
+		textExplainInfo:      "Blendet Einzelheiten und Vorschau des markierten Eintrags ein oder aus.",
 		textExplainView:      "Zeigt die markierte Datei, ohne sie zu ändern, auch eine, die wächst oder sehr groß ist.",
 		textExplainRange:     "Beginnt einen Bereich beim markierten Eintrag und beendet ihn beim nächsten.",
 		textExplainUnselect:  "Hebt die Auswahl in allen Ordnern auf.",

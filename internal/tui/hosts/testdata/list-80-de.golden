@@ -1,7 +1,7 @@
-qfiles                                                       dieses Gerät: Hosts
-   ▱ / ×  [⇄ Hosts ×]  ▾                                                        
+qfiles                                                                          
+   ▱ Dateien  [⇄ Hosts]                                                         
 ────────────────────────────────────────────────────────────────────────────────
-                                [ : Befehle ] [ t Neuer Tab ] [ n Anderer Host ]
+                                                [ : Befehle ] [ n Anderer Host ]
   HOST     VERBINDUNG                                                           
   ───────────────────                                                           
 > web1     getrennt                                                             
@@ -21,4 +21,4 @@ qfiles                                                       dieses Gerät: Host
                                                                                 
                                                                                 
 deploy@web1-internal:22 über bastion                                            
-enter Auswählen  / Suchen  esc Zurück  k Aktionen  ? Hilfe  q Beenden           
+enter Auswählen  / Suchen  esc Zurück  k Aktionen  ? Hilfe  q Beenden  m Menü   

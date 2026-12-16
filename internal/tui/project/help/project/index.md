@@ -19,10 +19,10 @@ screens: [project, diff]
 
 # Staging
 
-- {project.stage} stages the marked file and {project.unstage} takes it back. With ticked files they do that for all of these, and on a heading for everything below it.
+- {project.stage} stages the marked file, or takes it back where it is staged. With ticked files it does that for all of these, and on a heading for everything below it. As long as one of them is not staged, it stages them all.
 - {toggle} or a click on the box ticks a file.
 - Staging a file in conflict says that the conflict is resolved.
-- In a comparison, {toggle} or a click picks a line, and on the line with `@@` the whole part. {project.stage} then stages only these lines and {project.unstage} takes them back. Without a pick that is the part under the mark. The file itself stays as it is.
+- In a comparison, {toggle} or a click picks a line, and on the line with `@@` the whole part. {project.stage} then stages only these lines, or takes staged ones back. Without a pick that is the part under the mark. The file itself stays as it is.
 - {delete} discards what is not staged in a file, after a question. What the file held goes to the trash of its host first.
 
 # Branches
@@ -34,7 +34,7 @@ screens: [project, diff]
 # Fetch, pull and push
 
 - {project.fetch} gets what is new on all remotes and changes nothing of yours. {project.pull} brings it into your branch, and {project.push} brings your commits to the remote. The first push of a new branch makes it there too.
-- All three run in the background. {jobs} shows what Git says, and stops them.
+- All three run in the background. The area Jobs shows what Git says, and stops them.
 - A pull follows the settings of Git. Where both sides have new commits and no setting says how to join them, nothing changes.
 - A push never overwrites. Where the remote has commits you lack, qfiles offers to fetch them.
 - Git uses the credentials it has on the host of the repository. qfiles neither asks for them nor keeps them. Where they are missing, it offers a shell in the repository.

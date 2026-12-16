@@ -1,7 +1,7 @@
-qfiles                                                     this device: settings
-   ▱ srv ×  [✲ settings ×]  ▾                                                   
+qfiles                                                                          
+   ▱ Files  [✲ Settings]                                                        
 ────────────────────────────────────────────────────────────────────────────────
-                                                    [ : commands ] [ t new tab ]
+                                                                  [ : commands ]
 General                                                                         
                     ╔══════════════════════════════════════════════════════════╗
 > Keep sudo open    ║ for some minutes                                       ▾ ║
@@ -21,4 +21,4 @@ General
                     ╰──────────────────────────────────────────────────────────╯
   …                                                                             
                                                                                 
-k actions  ? help  q quit  ctrl+] close tab  F3 all tabs  , settings            
+esc back  k actions  ? help  q quit  m menu         enter choose  tab next field

@@ -102,7 +102,7 @@ func TestGoldenUnsaved(t *testing.T) {
 	}
 	p := h.start("")
 	p.Golden("unsaved-100-en")
-	p.Press("L")
+	p.Command("language")
 	p.Golden("unsaved-100-de")
 }
 
@@ -124,9 +124,9 @@ func TestRestoring(t *testing.T) {
 	p.Press("esc", "enter")
 	p.Has("# mine # Where", "app.yaml ●", "Restored.")
 	// Kept by this program now, so the old one is gone from the list.
-	p.Press("ctrl+pgup")
+	p.Click("Unsaved")
 	p.Has("Nothing is left unsaved.")
-	p.Press("ctrl+pgdown", "f2")
+	p.Press("esc", "f2")
 	p.Has("Saved: app.yaml")
 	if got := content(t, f, conf); got != "# mine "+config {
 		t.Errorf("the file holds %q", got)

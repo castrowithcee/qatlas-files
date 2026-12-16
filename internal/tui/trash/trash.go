@@ -37,7 +37,6 @@ type Options struct {
 }
 
 const (
-	actOpen    kit.ActionID = "trash"
 	actRestore kit.ActionID = "trash.restore"
 	actEmpty   kit.ActionID = "trash.empty"
 )
@@ -46,19 +45,19 @@ const (
 func Area(o Options) func(*tui.Shell) tui.Area {
 	return func(s *tui.Shell) tui.Area {
 		return tui.Area{
-			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: icons.Trash, Single: true, Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
+			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: icons.Trash, Page: &tui.Page{Key: "t", Command: "trash", Explain: textExplainOpen}, Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
 				tab := &Tab{shell: s, opts: o, host: t.Host, loading: true}
 				tab.build()
 				return tab, tab.load()
 			}}},
-			Actions: actions(s),
+			Actions: actions(),
 			Texts:   texts(),
 			Help:    tui.HelpPages(helpFiles),
 		}
 	}
 }
 
-func actions(s *tui.Shell) []tui.Action {
+func actions() []tui.Action {
 	add := func(a kit.Action, command string, button int, explain, none kit.TextID, ready func(*Tab) bool, run func(*Tab) tea.Cmd) tui.Action {
 		a.Pages, a.Explain = []string{string(Kind)}, explain
 		return tui.Action{Action: a, Command: command, Does: kit.CommandDo, Button: button, Priority: 3,
@@ -76,12 +75,7 @@ func actions(s *tui.Shell) []tui.Action {
 	chosen := func(t *Tab) bool { return len(t.chosen()) > 0 }
 	reload := add(tui.Standard(kit.ActionReload), "reload trash", 6, textExplainReload, "", func(*Tab) bool { return true }, (*Tab).load)
 	reload.Priority = 6
-	open := letter(actOpen, "D", textName)
-	open.Pages, open.Explain = []string{string(folder.Kind)}, textExplainOpen
 	return []tui.Action{
-		{Action: open, Command: "trash", Does: kit.CommandGo, Priority: 7, Run: func(t tui.Tab) tea.Cmd {
-			return s.Open(tui.Target{Kind: Kind, Host: t.Info().Target.Host}, tui.InNewTab)
-		}},
 		add(letter(actRestore, "b", textRestore), "restore from trash", 9, textExplainRestore, textNoItem, chosen, (*Tab).restore),
 		add(tui.Standard(kit.ActionDelete), "delete for good", 8, textExplainDelete, textNoItem, chosen, func(t *Tab) tea.Cmd { return t.askDelete(t.chosen(), textAskDelete) }),
 		add(letter(actEmpty, "E", textEmpty), "empty trash", 7, textExplainEmpty, textNothing, func(t *Tab) bool { return len(t.items) > 0 },

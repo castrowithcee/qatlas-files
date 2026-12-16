@@ -115,8 +115,15 @@ func TestCommandOnTheSelection(t *testing.T) {
 	if want := []string{"sh", "-c", `wc -l "$@"`, "sh", "/srv/-rf", "/srv/a b.txt"}; !slices.Equal(ran.Args, want) || ran.Dir != "/srv" {
 		t.Errorf("ran %q in %s", ran.Args, ran.Dir)
 	}
+	s.Has("[ T off ]")
+	s.Press("T")
+	s.Has("[ T on ]")
+	s.Click("T on")
+	s.Has("[ T off ]", "[ L following ]")
+	s.Press("L")
+	s.Lacks("[ L following ]")
 	ran = fsys.Command{}
-	s.Press("R")
+	s.Press("ctrl+r")
 	if len(ran.Args) != 6 {
 		t.Errorf("once more ran %q", ran.Args)
 	}
@@ -165,7 +172,7 @@ func TestGoldenOutput(t *testing.T) {
 	s.Type("seq 30")
 	s.Press("enter")
 	s.Golden("output-80-en")
-	s.Press("L")
+	s.Command("language")
 	s.Golden("output-80-de")
 }
 
@@ -173,7 +180,7 @@ func TestLastFolder(t *testing.T) {
 	f := host(t)
 	must(t, f.Mkdir(t.Context(), "/srv/sub", 0o755))
 	s := start(t, f, "/srv", nil, false)
-	s.Press("enter", ",", "q")
+	s.Press("enter", "q")
 	if got := s.LastFolder(); !s.Quit || got != "/srv/sub" {
 		t.Errorf("the shell goes to %q", got)
 	}

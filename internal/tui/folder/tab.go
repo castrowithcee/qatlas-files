@@ -3,6 +3,7 @@ package folder
 import (
 	"path"
 	"reflect"
+	"slices"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -295,7 +296,7 @@ func (t *Tab) Hints() []kit.Hint {
 
 var registered = func() map[kit.ActionID]bool {
 	out := map[kit.ActionID]bool{}
-	for _, a := range actions() {
+	for _, a := range slices.Concat(actions(), listActions()) {
 		out[a.ID] = true
 	}
 	return out
@@ -316,7 +317,7 @@ func (t *Tab) toggleSplit() tea.Cmd {
 	return p.open(first.at.location(), stepStay)
 }
 
-func (t *Tab) togglePreview() tea.Cmd {
+func (t *Tab) toggleInfo() tea.Cmd {
 	t.view.Preview = !t.view.Preview
 	t.save()
 	if _, shown := t.columns(t.width); t.view.Preview && shown == 0 {

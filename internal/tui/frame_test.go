@@ -120,10 +120,11 @@ func open(s *tuitest.Screen, w *world, host, path string, where tui.Where) {
 }
 
 func TestEveryActionIsInTheSearchAndRunsByClick(t *testing.T) {
-	names := []string{"commands", "actions", "help", "theme", "language", "answer", "update", "quit", "stay and quit", "new tab", "close tab", "tabs", "previous tab",
-		"next tab", "move tab left", "move tab right", "edit note", "never"}
-	if got := len(tui.Commands(func() *tui.Shell { _, w := plain(t); return w.shell }())); got != len(names) {
-		t.Fatalf("%d commands, the test knows %d", got, len(names))
+	names := []string{"commands", "actions", "help", "theme", "language", "answer", "update", "quit", "stay and quit", "new tab", "close tab", "all tabs", "previous tab",
+		"next tab", "move tab left", "move tab right", "edit note", "never", "menu"}
+	// The command "files" shares its name with the product above.
+	if got := len(tui.Commands(func() *tui.Shell { _, w := plain(t); return w.shell }())); got != len(names)+1 {
+		t.Fatalf("%d commands, the test knows %d", got, len(names)+1)
 	}
 	for _, name := range names {
 		s, _ := plain(t)
@@ -480,13 +481,18 @@ func TestLanguageAndThemeAreKept(t *testing.T) {
 	dir := t.TempDir()
 	s, w := start(t, tuitest.Plain, 100, 24, tui.Options{Store: tuitest.Store(t, dir)})
 	s.Press("T", "L")
+	if got := w.shell.Preferences(); got.Theme != "terminal" || got.Language != "english" {
+		t.Errorf("keys changed it to %+v", got)
+	}
+	s.Command("theme")
+	s.Command("language")
 	s.Has("Beenden", "dieses Gerät: Notiz")
 	if w.tabs[0].got[len(w.tabs[0].got)-1] != (tui.LanguageChanged{}) {
 		t.Error("the tab does not learn about the language")
 	}
 	again, _ := start(t, tuitest.Plain, 100, 24, tui.Options{Store: tuitest.Store(t, dir)})
 	again.Has("Beenden")
-	again.Press("L")
+	again.Command("language")
 	again.Has("quit")
 }
 
@@ -520,7 +526,7 @@ func TestGoldenScreens(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			s, w := start(t, c.term, c.width, c.height, tui.Options{Root: c.root})
 			if c.german {
-				s.Press("L")
+				s.Command("language")
 			}
 			open(s, w, "web1", "/etc/nginx/nginx.conf", tui.InNewTab)
 			open(s, w, "", "/etc/fstab", tui.InNewTab)
@@ -534,9 +540,11 @@ func TestGoldenScreens(t *testing.T) {
 func TestHelpOpensInBothLanguages(t *testing.T) {
 	s, _ := plain(t)
 	s.Press("?")
-	s.Has("Tabs and actions", "Every tab shows one place")
-	s.Press("esc", "L", "?")
-	s.Has("Tabs und Aktionen", "Jeder Tab zeigt einen Ort")
+	s.Has("Tabs and actions", "The line at the top names the areas")
+	s.Press("esc")
+	s.Command("language")
+	s.Press("?")
+	s.Has("Tabs und Aktionen", "Die Zeile oben nennt die Bereiche")
 }
 
 func TestHiddenQuestionTakesNoAnswer(t *testing.T) {

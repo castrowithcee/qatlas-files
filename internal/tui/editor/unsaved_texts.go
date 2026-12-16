@@ -4,6 +4,7 @@ import kit "github.com/castrowithcee/qatlas-kit/tui"
 
 const (
 	textUnsaved        kit.TextID = "unsaved.name"
+	textUnsavedArea    kit.TextID = "unsaved.area"
 	textExplainUnsaved kit.TextID = "unsaved.explain"
 	textAboutUnsaved   kit.TextID = "unsaved.about"
 	textNothingLeft    kit.TextID = "unsaved.none"
@@ -34,6 +35,7 @@ const (
 
 func unsavedEnglish() map[kit.TextID]string {
 	return map[kit.TextID]string{
+		textUnsavedArea:    "Unsaved",
 		textUnsaved:        "unsaved changes",
 		textExplainUnsaved: "Lists changes that an earlier start of qfiles could not save.",
 		textAboutUnsaved:   "These changes were not saved when qfiles ended. They stay until you restore or discard them.",
@@ -66,6 +68,7 @@ func unsavedEnglish() map[kit.TextID]string {
 
 func unsavedGerman() map[kit.TextID]string {
 	return map[kit.TextID]string{
+		textUnsavedArea:    "Ungesichert",
 		textUnsaved:        "Ungespeicherte Änderungen",
 		textExplainUnsaved: "Zeigt Änderungen, die bei einem früheren Start nicht gespeichert wurden.",
 		textAboutUnsaved:   "Diese Änderungen waren nicht gespeichert, als qfiles endete. Sie bleiben, bis du sie wiederherstellst oder verwirfst.",

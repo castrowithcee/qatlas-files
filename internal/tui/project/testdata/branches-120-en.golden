@@ -1,11 +1,11 @@
 qfiles                                                                                              this device: project
-  [◆ shop ×]  ▾                                                                                                         
+  [▱ Files]  ↺ Unsaved                                                                                                  
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-                            [ : commands ] [ t new tab ] [ h history ] [ b branches ] [ p pull ] [ P push ] [ R reload ]
+                            [ : commands ] [ t new tab ] [ h history ] [ B branches ] [ p pull ] [ P push ] [ R reload ]
+  [◆ shop ×]  ▾                                                                                                         
   Everything is committed.                      │                                                                       
 >   shop  main  nothing to commit               │                                                                       
     tool  main  no commit yet  nothing to commit│                                                                       
-                                                │                                                                       
                                                 │                                                                       
                             ╔═ branches ═══════════════════════════════════════════════════╗                            
                             ║ Type to search                                               ║                            
@@ -27,4 +27,4 @@ qfiles                                                                          
                                                 │                                                                       
                                                 │                                                                       
                                                 │                                                                       
-enter choose  space toggle  / search  esc back  tab list or comparison  k actions  ? help  q quit  ctrl+] close tab     
+enter choose  space toggle  / search  esc back  tab list or comparison  k actions  ? help  q quit  m menu               

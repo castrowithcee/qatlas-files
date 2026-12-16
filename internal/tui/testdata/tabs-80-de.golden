@@ -1,7 +1,8 @@
 qfiles                                                               web1: Notiz
-   ◊ one ×  [◊ nginx.conf · web1 ● ×]  ◊ fstab ×   ▾                            
+  [▱ Dateien]                                                                   
 ────────────────────────────────────────────────────────────────────────────────
                                   [ : Befehle ] [ t Neuer Tab ] [ e Bearbeiten ]
+   ◊ one ×  [◊ nginx.conf · web1 ● ×]  ◊ fstab ×   ▾                            
 note /etc/nginx/nginx.conf                                                      
                                                                                 
                                                                                 
@@ -20,5 +21,4 @@ note /etc/nginx/nginx.conf
                                                                                 
                                                                                 
                                                                                 
-                                                                                
-k Aktionen  ? Hilfe  q Beenden  ctrl+] Tab schließen  F3 alle Tabs              
+k Aktionen  ? Hilfe  q Beenden  m Menü  ctrl+] Tab schließen  F3 alle Tabs      

@@ -21,7 +21,7 @@ func clone(t *testing.T, s *scenario, c *client, at, host string, sh func(string
 	}
 	term := c.start(t, s.qfiles, at)
 	term.waitFor("origin")
-	term.send("C")
+	term.send("@")
 	term.waitFor("Clone a repository")
 	term.send("\x1b[200~https://me:secretword@example.com/tool\x1b[201~")
 	term.waitFor("https://example.com/tool")

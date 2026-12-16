@@ -183,7 +183,7 @@ const (
 func texts() i18n.Catalogs[kit.TextID] {
 	return i18n.Catalogs[kit.TextID]{
 		i18n.English: {
-			textName: "settings", textExplainOpen: "Opens the settings of qfiles.", textExplainSave: "Saves the settings.",
+			textName: "Settings", textExplainOpen: "Opens the settings of qfiles.", textExplainSave: "Saves the settings.",
 			textNothing: "Nothing has changed here.", textSaved: "Settings saved.",
 			textBroken:  "qfiles uses the defaults and leaves the file alone: %s",
 			textFixFile: "Correct the file. qfiles does not write it until then.",

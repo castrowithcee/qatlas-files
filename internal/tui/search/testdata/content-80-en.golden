@@ -1,7 +1,8 @@
 qfiles                                                  this device: text search
-   ▱ app ×  [◉ “port” ×]  ▾                                                     
+  [▱ Files]                                                                     
 ────────────────────────────────────────────────────────────────────────────────
-   [ R reload ] [ p preview ] [ a ignored ] [ . hidden entries ] [ O in folder ]
+ [ R reload ] [ i info ] [ I ignored ] [ . hidden entries ] [ O open in folder ]
+   ▱ app ×  [◉ “port” ×]  ▾                                                     
  Find: port · notes*                                                            
  matches: 2 in files: 1 · searched files: 1                                     
                                                                                 
@@ -20,5 +21,4 @@ qfiles                                                  this device: text search
                                                                                 
                                                                                 
                                                                                 
-                                                                                
-/ search  enter open  : commands  k actions  ? help  q quit  t new tab          
+/ search  enter open  : commands  k actions  ? help  q quit  m menu  t new tab  

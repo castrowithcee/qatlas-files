@@ -56,11 +56,11 @@ func TestGoldenJobs(t *testing.T) {
 		return nil
 	}})
 	<-half
-	s.Press("J")
+	s.Command("jobs")
 	s.WaitFor("jobs: 1, 50%")
 	s.Press("home")
 	s.Golden("running-80-en")
-	s.Press("L")
+	s.Command("language")
 	s.Golden("running-80-de")
 	s = start(t, &q, 120)
 	s.Press("home")
@@ -81,7 +81,8 @@ func TestOutput(t *testing.T) {
 		return &git.Error{Text: "a hook said no"}
 	}})
 	s.WaitFor("Not complete: push main")
-	s.Press("J", "home")
+	s.Command("jobs")
+	s.Press("home")
 	s.Golden("output-80-en")
 	s.Press("enter")
 	s.Has("Output", "line 0")
@@ -103,14 +104,14 @@ func TestActions(t *testing.T) {
 		return nil
 	}})
 	s.WaitFor("running")
-	s.Press("X")
+	s.Press("E")
 	s.Has("No job has ended.")
-	s.Press("a")
+	s.Press("s")
 	s.Has("Only a job that failed or was stopped can go on.")
 	s.Press("x")
 	s.WaitFor("Stopped: first")
-	s.Press("a")
+	s.Press("s")
 	s.WaitFor("Done: first")
-	s.Press("X")
+	s.Press("E")
 	s.Has("No job ran yet.")
 }

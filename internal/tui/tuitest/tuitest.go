@@ -179,7 +179,7 @@ var named = map[string]tea.Key{
 	"pgup": {Code: tea.KeyPgUp}, "pgdown": {Code: tea.KeyPgDown},
 	"alt+left": {Code: tea.KeyLeft, Mod: tea.ModAlt}, "alt+right": {Code: tea.KeyRight, Mod: tea.ModAlt},
 	"f2": {Code: tea.KeyF2}, "f3": {Code: tea.KeyF3}, "f4": {Code: tea.KeyF4}, "f5": {Code: tea.KeyF5}, "f6": {Code: tea.KeyF6}, "f7": {Code: tea.KeyF7}, "f8": {Code: tea.KeyF8}, "f9": {Code: tea.KeyF9},
-	"ctrl+c": {Code: 'c', Mod: tea.ModCtrl}, "ctrl+x": {Code: 'x', Mod: tea.ModCtrl}, "ctrl+z": {Code: 'z', Mod: tea.ModCtrl}, "alt+z": {Code: 'z', Mod: tea.ModAlt}, "ctrl+l": {Code: 'l', Mod: tea.ModCtrl}, "ctrl+]": {Code: ']', Mod: tea.ModCtrl},
+	"ctrl+c": {Code: 'c', Mod: tea.ModCtrl}, "ctrl+x": {Code: 'x', Mod: tea.ModCtrl}, "ctrl+z": {Code: 'z', Mod: tea.ModCtrl}, "alt+z": {Code: 'z', Mod: tea.ModAlt}, "ctrl+l": {Code: 'l', Mod: tea.ModCtrl}, "ctrl+r": {Code: 'r', Mod: tea.ModCtrl}, "ctrl+]": {Code: ']', Mod: tea.ModCtrl},
 	"ctrl+pgup": {Code: tea.KeyPgUp, Mod: tea.ModCtrl}, "ctrl+pgdown": {Code: tea.KeyPgDown, Mod: tea.ModCtrl},
 	"alt+shift+left":  {Code: tea.KeyLeft, Mod: tea.ModAlt | tea.ModShift},
 	"alt+shift+right": {Code: tea.KeyRight, Mod: tea.ModAlt | tea.ModShift},
@@ -207,6 +207,14 @@ func (s *Screen) Type(text string) {
 	for _, r := range text {
 		s.Press(string(r))
 	}
+}
+
+// Command runs the action name of the command search.
+func (s *Screen) Command(name string) {
+	s.t.Helper()
+	s.Press(":")
+	s.Type(name)
+	s.Press("enter")
 }
 
 // Click clicks on the first place the screen shows text.
@@ -239,6 +247,9 @@ func (s *Screen) View() string { return s.model.View().Content }
 
 // Mouse says whether the interface asks the terminal for the mouse.
 func (s *Screen) Mouse() bool { return s.model.View().MouseMode != tea.MouseModeNone }
+
+// Pictures counts the pictures on the screen.
+func (s *Screen) Pictures() int { return len(s.model.View().Images) }
 
 // Has fails unless the screen shows every text.
 func (s *Screen) Has(texts ...string) {

@@ -1,7 +1,7 @@
-qfiles                                                                                                                                     this device: settings
-   ▱ srv ×  [✲ settings ×]  ▾                                                                                                                                   
+qfiles                                                                                                                                                          
+   ▱ Files  [✲ Settings]                                                                                                                                        
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-                                                                                                                                    [ : commands ] [ t new tab ]
+                                                                                                                                                  [ : commands ]
 ╭──────────────────────╮ ╔═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
 │ > 1 General          │ ║ General                                                                                                                             ║
 │   2 Only this device │ ║                                                                                                                                     ║
@@ -21,4 +21,4 @@ qfiles                                                                          
                          ║   …                                                                                                                                 ║
                          ╚═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╝
                                                                                                                                                                 
-k actions  ? help  q quit  ctrl+] close tab  F3 all tabs  ctrl+pgup previous tab  ctrl+pgdown next tab  alt+shift+left move tab left  , settings                
+esc back  k actions  ? help  q quit  m menu                                                               enter choose  tab next field  shift+tab previous field

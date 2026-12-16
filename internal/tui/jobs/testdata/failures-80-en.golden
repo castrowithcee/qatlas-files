@@ -1,7 +1,7 @@
-qfiles                                                         this device: jobs
-  [⊡ jobs ×]  ▾                                                                 
+qfiles                                                                          
+   ▱ Files  [⊡ Jobs]                                                            
 ────────────────────────────────────────────────────────────────────────────────
-        ╔═ Left out ═══════════════════════════════════════════════════╗ retry ]
+        ╔═ Left out ═══════════════════════════════════════════════════╗ start ]
   JOB   ║ copy site to web1:/srv                                       ║        
   ──────║                                                              ║        
 > copy s║ /home/me/site/part 0: You have no permission for this.       ║        
@@ -21,4 +21,4 @@ qfiles                                                         this device: jobs
   /home/me/site/part 7: You have no permission for this.                        
   /home/me/site/part 8: You have no permission for this.                        
                                                                                 
-enter choose  / search  esc back  k actions  ? help  q quit  ctrl+] close tab   
+enter choose  / search  esc back  k actions  ? help  q quit  m menu         ↑ up

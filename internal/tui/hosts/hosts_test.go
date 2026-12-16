@@ -108,20 +108,21 @@ const fingerprint = "The authenticity of host 'web1 (192.0.2.7)' can't be establ
 func TestListOpensHosts(t *testing.T) {
 	f := &fake{names: []string{"web1", "db1"}}
 	s := start(t, f, here, 80, 24)
-	s.Press("H")
+	s.Command("hosts")
 	s.WaitFor("deploy@web1-internal:22 via bastion")
 	s.Has("web1", "db1", "not connected")
 	s.Press("down")
 	s.WaitFor("deploy@db1-internal:22")
 	s.Press("enter")
 	s.WaitFor("db1: folder  ● connected")
-	s.Press("H")
+	s.Command("hosts")
 	s.WaitFor("deploy@web1-internal:22")
 	s.Press("n")
 	s.Type("me@new:2222")
 	s.Press("enter")
 	s.WaitFor("me@new:2222: folder")
-	s.Press("H", "n")
+	s.Command("hosts")
+	s.Press("n")
 	s.Type("-oProxyCommand=x")
 	s.Press("enter")
 	s.Has("is no host")
@@ -226,11 +227,11 @@ func TestGoldenScreens(t *testing.T) {
 			s := start(t, f, here, c.width, c.height)
 			s.WaitFor("home/")
 			if c.german {
-				s.Press("L")
+				s.Command("language")
 				s.WaitFor("ausgewählt")
 			}
 			f.set("db1", ssh.Connected, nil)
-			s.Press("H")
+			s.Command("hosts")
 			s.WaitFor("deploy@web1")
 			if c.target != list {
 				s.Press("enter")

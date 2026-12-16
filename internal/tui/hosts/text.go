@@ -50,7 +50,7 @@ func texts() i18n.Catalogs[kit.TextID] {
 
 func english() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textName:        "hosts",
+		textName:        "Hosts",
 		textColumnHost:  "Host",
 		textColumnState: "Connection",
 		textEmpty:       "Your SSH configuration names no host. {new} opens one by name.",

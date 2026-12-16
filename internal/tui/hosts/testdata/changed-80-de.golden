@@ -1,7 +1,8 @@
 qfiles                                                  web1: Ordner  ● getrennt
-   ▱ / ×  [▱ ~ · web1 ×]  ▾                                                     
+  [▱ Dateien]  ⇄ Hosts                                                          
 ────────────────────────────────────────────────────────────────────────────────
-   [ p Vorschau ] [ w Teilen ] [ g Pfad ] [ B Vorwärts ] [ b Zurück ] [ u Hoch ]
+      [ D Zwei Ordner ] [ g Pfad öffnen ] [ ] Vorwärts ] [ b Zurück ] [ u Hoch ]
+   ▱ / ×  [▱ ~ · web1 ×]  ▾                                                     
   web1 ~                                                                        
                                                                                 
   Der Ort ließ sich nicht öffnen: web1 zeigt einen anderen Schlüssel als den,   
@@ -20,5 +21,4 @@ qfiles                                                  web1: Ordner  ● getren
                                                                                 
                                                                                 
                                                                                 
-                                                                                
-: Befehle  k Aktionen  ? Hilfe  q Beenden  t Neuer Tab  ctrl+] Tab schließen    
+: Befehle  k Aktionen  ? Hilfe  q Beenden  m Menü  t Neuer Tab                  

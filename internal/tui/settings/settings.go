@@ -16,14 +16,11 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
 
-// Kind is the kind of this tab.
+// Kind is the page of the settings.
 const Kind tui.Kind = "settings"
 
 //go:embed help
 var helpFiles embed.FS
-
-// ActOpen opens the settings.
-const ActOpen kit.ActionID = "settings"
 
 // Area returns the area for the files of s.
 func Area(files *store.Store) func(*tui.Shell) tui.Area {
@@ -31,15 +28,12 @@ func Area(files *store.Store) func(*tui.Shell) tui.Area {
 		save := tui.Standard(kit.ActionSave, Kind)
 		save.Explain = textExplainSave
 		return tui.Area{
-			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: icons.Settings, Single: true, Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
+			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: icons.Settings, Page: &tui.Page{Key: "s", Command: "settings", Explain: textExplainOpen}, Open: func(tui.Target) (tui.Tab, tea.Cmd) {
 				p := &page{shell: s, files: files}
 				p.load()
 				return p, nil
 			}}},
 			Actions: []tui.Action{
-				{Action: kit.Action{ID: ActOpen, Level: kit.LevelLetter, DefaultKeys: []string{","}, Help: textName, Explain: textExplainOpen},
-					Command: "settings", Does: kit.CommandGo, Priority: 3,
-					Run: func(tui.Tab) tea.Cmd { return s.Open(tui.Target{Kind: Kind}, tui.InNewTab) }},
 				{Action: save, Command: "save settings", Does: kit.CommandDo, Button: 9,
 					Ready: func(t tui.Tab) kit.TextID {
 						if !t.Info().Changed {
@@ -70,7 +64,7 @@ type state struct {
 	look   uiprefs.Prefs
 }
 
-// page is the open tab.
+// page is the open page.
 type page struct {
 	shell *tui.Shell
 	files *store.Store
@@ -241,3 +235,12 @@ func (p *page) Hints() []kit.Hint {
 }
 
 func (p *page) Close() {}
+
+// Back implements tui.Backer.
+func (p *page) Back() bool {
+	if p.form == nil || !p.form.Open() {
+		return false
+	}
+	p.form.Act(kit.ActionBack)
+	return true
+}

@@ -1,5 +1,5 @@
-qfiles                                          this device: vault  ● vault open
-   ▱ srv ×  [■ vault ×]  ▾                                                      
+qfiles                                                              ● vault open
+   ▱ Files  [■ Vault]                                                           
 ────────────────────────────────────────────────────────────────────────────────
    [ n new SSH key ] [ d delete ] [ g new recovery key ] [ p change passphrase ]
       NAME                 FOR  CHANGED                                         
@@ -21,4 +21,4 @@ qfiles                                          this device: vault  ● vault op
                                                                                 
                                                                                 
 The vault is open.                                                              
-enter choose  / search  esc back  : commands  k actions  ? help  q quit         
+enter choose  / search  esc back  : commands  k actions  ? help  q quit  m menu 

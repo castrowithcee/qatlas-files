@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	tea "charm.land/bubbletea/v2"
+
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/store"
@@ -52,12 +54,12 @@ func TestEverySettingSurvivesARestart(t *testing.T) {
 	dir := t.TempDir()
 	files := tuitest.Store(t, dir)
 	s := start(t, files, 80, 60)
-	s.Press(",")
+	s.Command("settings")
 	s.Has("for some minutes", "~/repos", "English")
 	s.Press("f2")
 	s.Has("Nothing has changed here.")
 	s.Press("f9")
-	s.Has("Settings and files", "F2 saves them")
+	s.Has("Settings and files", "F2 saves the settings")
 	s.Press("esc")
 	s.Press("down")
 	clear(s)
@@ -79,7 +81,7 @@ func TestEverySettingSurvivesARestart(t *testing.T) {
 	}
 
 	again := start(t, tuitest.Store(t, dir), 80, 60)
-	again.Press(",")
+	again.Command("settings")
 	again.Has("15", "nano -w", "~/src", "nichts sagen", "Deutsch")
 	look, _, err := files.Appearance.Load()
 	if err != nil || look.Theme == "" || look.Theme == "terminal" || look.Language == "" {
@@ -103,7 +105,8 @@ func TestEverySettingSurvivesARestart(t *testing.T) {
 func TestWrongValuesAreNotSaved(t *testing.T) {
 	files := tuitest.Store(t, t.TempDir())
 	s := start(t, files, 80, 60)
-	s.Press(",", "down")
+	s.Command("settings")
+	s.Press("down")
 	clear(s)
 	s.Type("0")
 	s.Press("down", "down", "down")
@@ -116,14 +119,14 @@ func TestWrongValuesAreNotSaved(t *testing.T) {
 	if _, err := os.Stat(files.Config.Path()); err == nil {
 		t.Error("a wrong value was saved")
 	}
-	s.Press("ctrl+]")
-	s.Has("settings has unsaved changes.")
+	s.Press("esc")
+	s.Has("Settings has unsaved changes.")
 }
 
 func TestChangeByHandIsTakenAndNeverOverwritten(t *testing.T) {
 	files := tuitest.Store(t, t.TempDir())
 	s := start(t, files, 80, 60)
-	s.Press(",")
+	s.Command("settings")
 	write(t, files.Config.Path(), "editor: micro\n")
 	s.Press("down")
 	s.Has("micro")
@@ -148,7 +151,7 @@ func TestBrokenFileIsReportedAndLeftAlone(t *testing.T) {
 	write(t, files.Config.Path(), text)
 	s := start(t, files, 160, 60)
 	s.Has("qfiles uses the defaults", "config.yaml:2:")
-	s.Press(",")
+	s.Command("settings")
 	s.Has("sudo_duration must be", "~/repos")
 	s.Press("down", "down", "down")
 	s.Type("nano")
@@ -162,7 +165,10 @@ func TestBrokenFileIsReportedAndLeftAlone(t *testing.T) {
 func TestLookChangedElsewhereStays(t *testing.T) {
 	files := tuitest.Store(t, t.TempDir())
 	s := start(t, files, 80, 60)
-	s.Press(",", "right", "T", "L")
+	s.Command("settings")
+	s.Press("right")
+	s.Command("theme")
+	s.Command("language")
 	s.Has("Einstellungen", "bis qfiles endet")
 	look, _, _ := files.Appearance.Load()
 	s.Press("f2")
@@ -181,9 +187,9 @@ func TestGoldenSettings(t *testing.T) {
 		t.Setenv("HOME", home)
 		s := start(t, tuitest.Store(t, filepath.Join(home, ".qatlas", "files")), c.width, 24)
 		if c.german {
-			s.Press("L")
+			s.Command("language")
 		}
-		s.Press(",")
+		s.Command("settings")
 		s.Golden(name)
 	}
 }
@@ -195,8 +201,8 @@ func TestLookOfThisDevice(t *testing.T) {
 	write(t, files.Appearance.Path(), "version: 1\ntheme: terminal # mine\nlanguage: english\n")
 	s := start(t, files, 80, 90)
 	s.Lacks("tui.yaml")
-	s.Press(",")
-	s.Has("> Keep sudo", "icons", "pictures", "mouse", "one line", "✲ settings")
+	s.Command("settings")
+	s.Has("> Keep sudo", "icons", "pictures", "mouse", "one line", "✲ Settings")
 	s.Lacks("start view")
 	change := func(want string, keys ...string) {
 		t.Helper()
@@ -207,16 +213,18 @@ func TestLookOfThisDevice(t *testing.T) {
 		}
 	}
 	clicks := func() bool {
-		s.Click("srv ×")
+		s.Click("Files")
 		works := strings.Contains(s.Text(), "this device: folder")
-		s.Press(",")
+		if works {
+			s.Command("settings")
+		}
 		return works
 	}
 	change("icons: nerdfont", "down", "down", "down", "down", "down", "down", "down", "down", "down", "right")
 	s.Lacks("✲", "▱")
-	s.Has("\uf013 settings")
+	s.Has("\uf013 Settings")
 	change("icons: none", "right")
-	s.Has("[settings ×]")
+	s.Has("[Settings]")
 	change("pictures: false", "down", "right")
 	change("mouse: false", "down", "right")
 	if s.Mouse() || clicks() {
@@ -225,8 +233,8 @@ func TestLookOfThisDevice(t *testing.T) {
 	change("footer: 2", "down", "right")
 
 	again := start(t, tuitest.Store(t, dir), 80, 90)
-	again.Press(",")
-	again.Has("[settings ×]", "two lines")
+	again.Command("settings")
+	again.Has("[Settings]", "two lines")
 	again.Lacks("one line", "Unicode", "automatic")
 	if again.Mouse() {
 		t.Error("the mouse is on again after a restart")
@@ -237,5 +245,24 @@ func TestLookOfThisDevice(t *testing.T) {
 	}
 	if b, _ := os.ReadFile(files.Appearance.Path()); !strings.Contains(string(b), "theme: terminal # mine") || strings.Contains(string(b), "start") {
 		t.Errorf("the file became:\n%s", b)
+	}
+}
+
+func TestPicturesShowWhereTheTerminalDrawsThem(t *testing.T) {
+	s := start(t, tuitest.Store(t, t.TempDir()), 80, 90)
+	s.Command("settings")
+	if s.Has("✲ Settings"); s.Pictures() > 0 {
+		t.Error("pictures show before the terminal says that it draws them")
+	}
+	s.Send(tea.ImageSupportMsg{Protocol: tea.ImageProtocolKitty})
+	if s.Lacks("✲"); s.Pictures() == 0 {
+		t.Error("no picture shows")
+	}
+	for range 10 {
+		s.Press("down")
+	}
+	s.Press("right", "f2")
+	if s.Has("Settings saved.", "✲ Settings"); s.Pictures() > 0 {
+		t.Error("pictures show although they are off")
 	}
 }

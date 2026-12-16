@@ -189,8 +189,15 @@ func (t *Tab) Update(msg tea.Msg) tea.Cmd {
 	return nil
 }
 
-// Draw implements tui.Tab.
+// Draw implements tui.Tab. The first line names the host.
 func (t *Tab) Draw(r tui.Room) (string, []kit.Target) {
+	place := "  " + r.Styles.Render(kit.StyleTitle, r.Styles.Truncate(kit.Escape(t.text(textPlace, t.shell.HostName(t.host))), max(r.Width-2, 0)))
+	r.Height = max(r.Height-1, 1)
+	view, targets := t.drawItems(r)
+	return place + "\n" + view, kit.OffsetTargets(targets, 0, 1)
+}
+
+func (t *Tab) drawItems(r tui.Room) (string, []kit.Target) {
 	if t.opts.Root != nil && t.opts.Root(t.host) != t.root {
 		t.show()
 	}
@@ -263,3 +270,12 @@ func (t *Tab) Hints() []kit.Hint {
 func (t *Tab) Close() { t.end() }
 
 var _ tui.Tab = (*Tab)(nil)
+
+// Back implements tui.Backer.
+func (t *Tab) Back() bool {
+	if t.broken != nil {
+		return false
+	}
+	_, done := t.list.Act(kit.ActionBack)
+	return done
+}

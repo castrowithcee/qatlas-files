@@ -1,9 +1,9 @@
 qfiles                                                     dieses Gerät: Ausgabe
-   ▱ srv ×  [› seq ×]  ▾                                                        
+  [▱ Dateien]                                                                   
 ────────────────────────────────────────────────────────────────────────────────
-                                 [ : Befehle ] [ t Neuer Tab ] [ R Noch einmal ]
+                            [ : Befehle ] [ t Neuer Tab ] [ ctrl+r Noch einmal ]
+   ▱ srv ×  [› seq ×]  ▾                                                        
   $ seq 30                                                                      
-  line 14                                                                       
   line 15                                                                       
   line 16                                                                       
   line 17                                                                       
@@ -19,6 +19,6 @@ qfiles                                                     dieses Gerät: Ausgab
   line 27                                                                       
   line 28                                                                       
   line 29                                                                       
-[ F mitlaufend ]  [ / Suchen ]  [ w an ]  [ D aus ]          Zeilen 15-30 von 30
+[ L mitlaufend ]  [ / Suchen ]  [ w an ]  [ T aus ]          Zeilen 16-30 von 30
   Beendet mit Code 0.                                                           
-/ Suchen  F mitlaufen  w Zeilen umbrechen  k Aktionen  ? Hilfe  q Beenden       
+/ Suchen  L mitlaufen  k Aktionen  ? Hilfe  q Beenden  m Menü                   

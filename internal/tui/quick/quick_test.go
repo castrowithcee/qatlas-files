@@ -96,7 +96,9 @@ func TestGoldenQuickAccess(t *testing.T) {
 		s.Golden(fmt.Sprintf("list-%d-en", width))
 		s.Type("w")
 		s.Golden(fmt.Sprintf("filter-%d-en", width))
-		s.Press("esc", "esc", "L", "o")
+		s.Press("esc", "esc")
+		s.Command("language")
+		s.Press("o")
 		s.Golden(fmt.Sprintf("list-%d-de", width))
 	}
 	s := start(t, 80, fill(t))

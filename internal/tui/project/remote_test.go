@@ -141,7 +141,7 @@ func TestBranches(t *testing.T) {
 	run(t, other, "push", "-q", "origin", "topic")
 	run(t, root, "fetch", "-q")
 	s := onShop(t, root)
-	s.Press("b")
+	s.Press("B")
 	s.Has("* main", "origin/topic", "package topic")
 	s.Golden("branches-120-en")
 	s.Type("topic")
@@ -150,12 +150,12 @@ func TestBranches(t *testing.T) {
 	if got := run(t, root, "rev-parse", "--abbrev-ref", "@{upstream}"); got != "origin/topic\n" {
 		t.Errorf("the branch follows %q", got)
 	}
-	s.Press("b")
+	s.Press("B")
 	s.Type("origin/topic")
 	s.Press("enter")
 	s.Has("You are on topic already.")
 	write(t, root, map[string]string{"main.go": "package mine"})
-	s.Press("b")
+	s.Press("B")
 	s.Type("origin/main")
 	s.Press("enter")
 	s.Has("Git did not switch to main.", "main.go")

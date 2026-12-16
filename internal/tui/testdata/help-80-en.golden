@@ -2,23 +2,23 @@ qfiles                                                                web1: note
   ╔═ Help ═══════════════════════════════════════════════════════════════════╗  
 ──║ Tabs and actions                                                         ║──
   ║                                                                          ║ ]
-no║ Tabs                                                                     ║  
-  ║ Every tab shows one place on one host. The header names the kind and the ║  
-  ║ host of the active tab, and a mark on the tab stands for unsaved         ║  
+  ║ Areas                                                                    ║  
+no║ The line at the top names the areas: files, hosts, jobs, the trash,      ║  
+  ║ unsaved changes, the vault and the settings.                             ║  
+  ║                                                                          ║  
+  ║ • A click opens an area, and so does m with a letter for each.           ║  
+  ║ • esc leads back to where you came from.                                 ║  
+  ║ • Your tabs stay open meanwhile, with everything in them.                ║  
+  ║                                                                          ║  
+  ║ Tabs                                                                     ║  
+  ║ The area Files has tabs for folders, files, projects, searches and       ║  
+  ║ output. Every tab shows one place on one host. The header names the kind ║  
+  ║ and the host of the active tab, and a mark on the tab stands for unsaved ║  
   ║ changes.                                                                 ║  
   ║                                                                          ║  
   ║ • t opens the marked entry, or the current place once more, in a new     ║  
-  ║   tab.                                                                   ║  
-  ║ • ctrl+pgup and ctrl+pgdown switch tabs, alt+shift+left and              ║  
-  ║   alt+shift+right move the tab. F3 lists all of them.                    ║  
-  ║ • ctrl+] closes the tab. Unsaved changes are never dropped without a     ║  
-  ║   question.                                                              ║  
-  ║                                                                          ║  
-  ║ Actions                                                                  ║  
-  ║ Every action has a key, a place to click and a name.                     ║  
-  ║                                                                          ║  
-  ║ lines 1-17 of 32                                                         ║  
+  ║ lines 1-17 of 42                                                         ║  
   ║                                                                          ║  
   ║ o overview  / search  ←/→/tab/shift+tab topic  ↑/↓ scroll  esc/? close   ║  
   ╚══════════════════════════════════════════════════════════════════════════╝  
-k actions  ? help  q quit  ctrl+] close tab  F3 all tabs  ctrl+pgup previous tab
+k actions  ? help  q quit  m menu  ctrl+] close tab  F3 all tabs                

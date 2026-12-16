@@ -28,7 +28,7 @@ func TestGoldenAttributes(t *testing.T) {
 	f := host(t)
 	must(t, f.Remove(t.Context(), "/srv/data/logs"))
 	s := start(t, hosts{"": f}, 100, 40, data)
-	s.Press("down", "space", "down", "space", "A")
+	s.Press("down", "space", "down", "space", "a")
 	// app.conf has 0644 and backup.sh 0755.
 	s.Has("0??", "mixed, stays: execute")
 	s.Golden("attributes-files-100-en")
@@ -39,21 +39,22 @@ func TestGoldenAttributes(t *testing.T) {
 	s.WaitFor("Done: permissions of 2 entries")
 	mode(t, f, "/srv/data/app.conf", 0o640)
 	mode(t, f, "/srv/data/backup.sh", 0o650)
-	s.Press("L", "home", "A")
+	s.Command("language")
+	s.Press("home", "a")
 	s.Golden("attributes-folder-100-de")
 }
 
 func TestAttributesByBoxes(t *testing.T) {
 	f := host(t)
 	s := start(t, hosts{"": f}, 100, 40, data)
-	s.Press("down", "A", "tab", "tab", "tab", "right", "right", "space")
+	s.Press("down", "a", "tab", "tab", "tab", "right", "right", "space")
 	s.Has("0744")
 	s.Press("f2")
 	s.WaitFor("Done: permissions of app.conf")
 	mode(t, f, "/srv/data/app.conf", 0o744)
-	s.Press("A", "f2")
+	s.Press("a", "f2")
 	s.Has("Nothing to change.")
-	s.Press("A")
+	s.Press("a")
 	s.Type("nobody-here")
 	s.Press("f2")
 	s.Has("The host does not know this name.")
@@ -65,7 +66,7 @@ func TestGoldenAttributesOfTheContent(t *testing.T) {
 	must(t, f.SetModTime(t.Context(), "/srv/data/archive", when))
 	must(t, f.Remove(t.Context(), "/srv/data/logs")) // a link shows the time it was made at
 	s := start(t, hosts{"": f}, 100, 40, data)
-	s.Press("home", "A", "space")
+	s.Press("home", "a", "space")
 	s.Press("tab", "tab", "tab")
 	s.Has("????")
 	s.octal("0700")
@@ -86,6 +87,6 @@ func TestGoldenAttributesOfTheContent(t *testing.T) {
 func TestLinksHaveNoRights(t *testing.T) {
 	f := host(t)
 	s := start(t, hosts{"": f}, 100, 40, data)
-	s.Press("end", "up", "A")
+	s.Press("end", "up", "a")
 	s.Has("A link has no permissions of its own.")
 }

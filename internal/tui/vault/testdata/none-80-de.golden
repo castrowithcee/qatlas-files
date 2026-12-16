@@ -1,7 +1,7 @@
-qfiles                                                      dieses Gerät: Tresor
-   ▱ srv ×  [■ Tresor ×]  ▾                                                     
+qfiles                                                                          
+   ▱ Dateien  [■ Tresor]                                                        
 ────────────────────────────────────────────────────────────────────────────────
-                              [ : Befehle ] [ t Neuer Tab ] [ a Tresor anlegen ]
+                                              [ : Befehle ] [ n Tresor anlegen ]
                                                                                 
 Es gibt keinen Tresor, und qfiles funktioniert auch ohne. Er bewahrt SSH-       
 Schlüssel und ungespeicherte Änderungen an geschützten Dateien verschlüsselt auf
@@ -9,7 +9,7 @@ diesem Gerät auf.
                                                                                 
 Nur deine Passphrase und ein Wiederherstellungsschlüssel öffnen ihn, sudo nicht.
                                                                                 
-a legt den Tresor an.                                                           
+n legt den Tresor an.                                                           
                                                                                 
                                                                                 
                                                                                 
@@ -21,4 +21,4 @@ a legt den Tresor an.
                                                                                 
                                                                                 
                                                                                 
-k Aktionen  ? Hilfe  q Beenden  ctrl+] Tab schließen  F3 alle Tabs  V Tresor    
+esc Zurück  k Aktionen  ? Hilfe  q Beenden  m Menü                              

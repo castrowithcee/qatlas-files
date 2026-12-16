@@ -132,9 +132,10 @@ func TestGoldenNoTrashAsks(t *testing.T) {
 func TestGoldenTrash(t *testing.T) {
 	for _, width := range []int{60, 80, 120} {
 		s := start(t, host(t), width, srv)
-		s.Press("D", "space")
+		s.Command("trash")
+		s.Press("space")
 		s.Golden(map[int]string{60: "list-60-en", 80: "list-80-en", 120: "list-120-en"}[width])
-		s.Press("L")
+		s.Command("language")
 		s.Golden(map[int]string{60: "list-60-de", 80: "list-80-de", 120: "list-120-de"}[width])
 	}
 }
@@ -142,7 +143,8 @@ func TestGoldenTrash(t *testing.T) {
 func TestRestoreAndEmpty(t *testing.T) {
 	f := host(t)
 	s := start(t, f, 100, srv)
-	s.Press("D", "down", "b")
+	s.Command("trash")
+	s.Press("down", "b")
 	s.WaitFor("Done: restore notes.txt")
 	for strings.Contains(s.Text(), "5 KiB") {
 		s.Receive()
@@ -215,4 +217,19 @@ func TestTrashOfRootShowsWhileSudoIsOpen(t *testing.T) {
 	s.Press("down")
 	s.Lacks("secret")
 	s.Has("notes.txt")
+}
+
+func TestTrashIsThatOfTheLastTab(t *testing.T) {
+	s := start(t, host(t), 100, srv)
+	s.Press("g", "end")
+	for range len("/srv/") {
+		s.Press("backspace")
+	}
+	s.Type("web1:/srv")
+	s.Press("enter")
+	s.Command("trash")
+	s.Has("Trash: web1")
+	s.Press("esc", "b")
+	s.Command("trash")
+	s.Has("Trash: this device")
 }

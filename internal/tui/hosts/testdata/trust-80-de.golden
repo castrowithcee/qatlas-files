@@ -1,11 +1,11 @@
 qfiles                                                 web1: Ordner  ● verbindet
-   ▱ / ×  [▱ ~ · web1 ×]  ▾                                                     
+  [▱ Dateien]  ⇄ Hosts                                                          
 ────────────────────────────────────────────────────────────────────────────────
-   [ p Vorschau ] [ w Teilen ] [ g Pfad ] [ B Vorwärts ] [ b Zurück ] [ u Hoch ]
-  web1 ~╔═ Neuer Host ═════════════════════════════════════════════════╗        
-        ║ ⚠ Diesem neuen Host-Schlüssel vertrauen?                     ║        
-  Öffnet║                                                              ║        
-        ║ ssh merkt sich dann den Schlüssel und verbindet. Vergleiche  ║        
+      [ D Zwei Ordner ] [ g Pfad öffnen ] [ ] Vorwärts ] [ b Zurück ] [ u Hoch ]
+   ▱ / ×╔═ Neuer Host ═════════════════════════════════════════════════╗        
+  web1 ~║ ⚠ Diesem neuen Host-Schlüssel vertrauen?                     ║        
+        ║                                                              ║        
+  Öffnet║ ssh merkt sich dann den Schlüssel und verbindet. Vergleiche  ║        
         ║ zuerst den Fingerprint mit dem Betreiber des Hosts.          ║        
         ║ Für die Verbindung zu web1.                                  ║        
         ║ The authenticity of host 'web1 (192.0.2.7)' can't be         ║        
@@ -21,4 +21,4 @@ qfiles                                                 web1: Ordner  ● verbind
                                                                                 
                                                                                 
                                                                                 
-esc Abbrechen  : Befehle  k Aktionen  ? Hilfe  q Beenden  t Neuer Tab           
+esc Abbrechen  : Befehle  k Aktionen  ? Hilfe  q Beenden  m Menü  t Neuer Tab   

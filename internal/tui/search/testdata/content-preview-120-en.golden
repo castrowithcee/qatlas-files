@@ -1,7 +1,8 @@
 qfiles                                                                                          this device: text search
-  [◉ “far down” ×]  ▾                                                                                                   
+  [▱ Files]                                                                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-              [ : commands ] [ t new tab ] [ R reload ] [ p preview ] [ a ignored ] [ . hidden entries ] [ O in folder ]
+            [ : commands ] [ t new tab ] [ R reload ] [ i info ] [ I ignored ] [ . hidden entries ] [ O open in folder ]
+  [◉ “far down” ×]  ▾                                                                                                   
  Find: far down                                                                                                         
  matches: 1 in files: 1 · searched files: 8                                                                             
                                                                                                                         
@@ -19,6 +20,5 @@ qfiles                                                                          
                                                                        │ nothing                                        
                                                                        │ nothing                                        
                                                                        │ nothing                                        
-                                                                       │ nothing                                        
                                                                        │ a port far down                                
-/ search  enter open  k actions  ? help  T theme  L language  q quit  ctrl+] close tab  F3 all tabs                     
+/ search  enter open  k actions  ? help  q quit  m menu  ctrl+] close tab  F3 all tabs                                  

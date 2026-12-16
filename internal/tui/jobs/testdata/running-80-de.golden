@@ -1,8 +1,8 @@
-qfiles                                        dieses Gerät: Jobs  ● Jobs: 1, 50%
-  [⊡ Jobs ×]  ▾                                                                 
+qfiles                                                        ● Aufträge: 1, 50%
+   ▱ Dateien  [⊡ Aufträge]                                                      
 ────────────────────────────────────────────────────────────────────────────────
-          [ : Befehle ] [ t Neuer Tab ] [ X Beendete entfernen ] [ x Abbrechen ]
-  JOB                       STAND           FERTIG  TEMPO                       
+                                      [ : Befehle ] [ E Leeren ] [ x Abbrechen ]
+  AUFTRAG                   STAND           FERTIG  TEMPO                       
   ───────────────────────────────────────────────────────                       
 > move logs to /mnt/backup  läuft              50%                              
   copy site to web1:/srv    fehlgeschlagen      0%                              
@@ -21,4 +21,4 @@ qfiles                                        dieses Gerät: Jobs  ● Jobs: 1, 
                                                                                 
                                                                                 
                                                                                 
-enter Auswählen  / Suchen  esc Zurück  k Aktionen  ? Hilfe  q Beenden           
+enter Auswählen  / Suchen  esc Zurück  k Aktionen  ? Hilfe  q Beenden  m Menü   

@@ -1,7 +1,7 @@
-qfiles                                                                  this device: unsaved changes
-   ▱ srv ×  [↺ unsaved changes ×]  ▾                                                                
+qfiles                                                                                              
+   ▱ Files  [↺ Unsaved]                                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-                              [ : commands ] [ t new tab ] [ d discard ] [ v compare ] [ b restore ]
+                                            [ : commands ] [ d discard ] [ v compare ] [ b restore ]
                                                                                                     
  These changes were not saved when qfiles ended. They stay until you restore or discard them.       
                                                                                                     
@@ -27,4 +27,4 @@ qfiles                                                                  this dev
                                                                                                     
                                                                                                     
                                                                                                     
-enter choose  / search  esc back  k actions  ? help  q quit  ctrl+] close tab  F3 all tabs          
+enter choose  / search  esc back  k actions  ? help  q quit  m menu                     ↑ up  ↓ down

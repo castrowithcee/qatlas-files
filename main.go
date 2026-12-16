@@ -94,30 +94,51 @@ func openTUI(host, path string) error {
 	} else {
 		defer visits.Close()
 	}
-	places := quick.New(quick.Options{Files: files, History: visits, Hosts: hosts.Hosts})
 	background := &jobs.Queue{}
 	defer background.Close(cleanupTime)
-	system := guard.New()
-	reach := connect(hosts, rights, system)
-	door := vaulttab.New(secrets, files.Keys, local.New())
-	hosts.AttachKeys(door.Keys())
 	return tui.Run(os.Stdout, os.Environ(), tui.Options{
 		Store: files,
 		Root:  os.Geteuid() == 0,
 		Newer: cli.NewerRelease(), Update: update(),
 		Start: tui.Target{Host: host, Path: path},
 		Leave: leave(),
-		Areas: []func(*tui.Shell) tui.Area{
-			folder.Area(folder.Options{Connect: reach, View: files.FolderView, Projects: projects.Pins{Files: files}, Visit: places.Visit, Missing: places.Missing, Journal: &fileops.Journal{}, Jobs: background, Project: project.ActOpen}),
-			commands.Area(commands.Options{Connect: reach, Shell: shell(hosts)}),
-			places.Area, viewer.Area(viewer.Options{Connect: reach}),
-			editor.Area(editor.Options{Connect: reach, Folder: folder.Kind, Unsaved: unsaved, Unlock: door.Need, Copies: copies, Config: files.Config}),
-			project.Area(project.Options{Connect: reach, Jobs: background, Projects: projects.Pins{Files: files}, File: editor.Kind, Shell: commands.ActShell}),
-			searchtab.Area(searchtab.Options{Connect: reach, Folder: folder.Kind, File: editor.Kind}),
-			trashtab.Area(trashtab.Options{Connect: reach, Jobs: background, Root: func(host string) bool { return rights.State(host).Open }}),
-			jobstab.Area(background), remote.Area(hosts), settings.Area(files), door.Area, sudotab.Area(rights), guardtab.Area(system),
-		},
+		Areas: areas(parts{files, secrets, unsaved, copies, hosts, rights, visits, background}),
 	})
+}
+
+// parts are what the areas of the interface share.
+type parts struct {
+	files   *store.Store
+	secrets *vault.Vault
+	unsaved *recovery.Store
+	copies  *external.Copies
+	hosts   *ssh.Pool
+	rights  *sudo.Keeper
+	// visits is nil where the history cannot be read.
+	visits     *history.History
+	background *jobs.Queue
+}
+
+// areas are all areas of the interface, the first one with the kind of tab it starts with.
+func areas(p parts) []func(*tui.Shell) tui.Area {
+	places := quick.New(quick.Options{Files: p.files, History: p.visits, Hosts: p.hosts.Hosts})
+	system := guard.New()
+	reach := connect(p.hosts, p.rights, system)
+	door := vaulttab.New(p.secrets, p.files.Keys, local.New())
+	p.hosts.AttachKeys(door.Keys())
+	pins := projects.Pins{Files: p.files}
+	return []func(*tui.Shell) tui.Area{
+		folder.Area(folder.Options{Connect: reach, View: p.files.FolderView, Projects: pins, Visit: places.Visit, Missing: places.Missing, Journal: &fileops.Journal{}, Jobs: p.background, Project: project.ActOpen}),
+		commands.Area(commands.Options{Connect: reach, Shell: shell(p.hosts)}),
+		places.Area, viewer.Area(viewer.Options{Connect: reach}),
+		project.Area(project.Options{Connect: reach, Jobs: p.background, Projects: pins, File: editor.Kind, Shell: commands.ActShell}),
+		searchtab.Area(searchtab.Options{Connect: reach, Folder: folder.Kind, File: editor.Kind}),
+		// From here on the order is that of the navigation.
+		remote.Area(p.hosts), jobstab.Area(p.background),
+		trashtab.Area(trashtab.Options{Connect: reach, Jobs: p.background, Root: func(host string) bool { return p.rights.State(host).Open }}),
+		editor.Area(editor.Options{Connect: reach, Folder: folder.Kind, Unsaved: p.unsaved, Unlock: door.Need, Copies: p.copies, Config: p.files.Config}),
+		door.Area, settings.Area(p.files), sudotab.Area(p.rights), guardtab.Area(system),
+	}
 }
 
 func openVault(files *store.Store) (*vault.Vault, error) {

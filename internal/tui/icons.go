@@ -15,9 +15,12 @@ var ownSymbols = map[kit.IconName]string{
 	icons.Terminal: "›", icons.Vault: "■", icons.ZoomIn: "◉", icons.Trash: "♲",
 }
 
+// filesIcon is that of the area with the tabs.
+const filesIcon = icons.Folder
+
 // loadIcons takes the icons in use. All of them would cost noticeable time at every start.
 func (s *Shell) loadIcons() error {
-	var used []kit.IconName
+	used := []kit.IconName{filesIcon}
 	for _, k := range s.kinds {
 		used = append(used, k.Icon)
 	}

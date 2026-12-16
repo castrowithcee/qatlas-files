@@ -7,7 +7,7 @@ const (
 	textImport        kit.TextID = "vault.keys.import"
 	textPublic        kit.TextID = "vault.keys.public"
 	textHosts         kit.TextID = "vault.keys.hosts"
-	textExplainNewKey kit.TextID = "vault.explain.keys.new"
+	textExplainNew    kit.TextID = "vault.explain.keys.new"
 	textExplainImport kit.TextID = "vault.explain.keys.import"
 	textExplainPublic kit.TextID = "vault.explain.keys.public"
 	textExplainHosts  kit.TextID = "vault.explain.keys.hosts"
@@ -40,7 +40,7 @@ func keysEnglish() map[kit.TextID]string {
 		textImport:        "import SSH key",
 		textPublic:        "public key",
 		textHosts:         "hosts of key",
-		textExplainNewKey: "Makes a new SSH key (Ed25519) in the vault.",
+		textExplainNew:    "Makes a new SSH key (Ed25519) in the vault. Without a vault, creates the vault first.",
 		textExplainImport: "Takes an SSH key from a file into the vault. The file stays.",
 		textExplainPublic: "Shows and copies the public half of the marked SSH key.",
 		textExplainHosts:  "Sets the hosts the marked SSH key is for.",
@@ -74,7 +74,7 @@ func keysGerman() map[kit.TextID]string {
 		textImport:        "SSH-Schlüssel übernehmen",
 		textPublic:        "Öffentlicher Schlüssel",
 		textHosts:         "Hosts des Schlüssels",
-		textExplainNewKey: "Erzeugt einen neuen SSH-Schlüssel (Ed25519) im Tresor.",
+		textExplainNew:    "Erzeugt einen neuen SSH-Schlüssel (Ed25519) im Tresor. Ohne Tresor legt es zuerst den Tresor an.",
 		textExplainImport: "Übernimmt einen SSH-Schlüssel aus einer Datei in den Tresor. Die Datei bleibt.",
 		textExplainPublic: "Zeigt und kopiert den öffentlichen Teil des markierten SSH-Schlüssels.",
 		textExplainHosts:  "Legt fest, für welche Hosts der markierte SSH-Schlüssel ist.",

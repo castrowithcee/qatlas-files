@@ -1,7 +1,8 @@
 qfiles                                                                           this device: folder
-  [▱ data ×]  ▾                                                                                     
+  [▱ Files]  ⊡ Jobs   ↺ Unsaved   ✲ Settings                                                        
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   [ t new tab ] [ R reload ] [ p preview ] [ w split ] [ g path ] [ B forward ] [ b back ] [ u up ]
+ [ t new tab ] [ R reload ] [ i info ] [ D dual ] [ g go to path ] [ ] forward ] [ b back ] [ u up ]
+  [▱ data ×]  ▾                                                                                     
   this device / srv / data                                 │ archive                                
         NAME ▲              SIZE  MODIFIED                 │                                        
         ──────────────────────────────────────────         │ Kind        folder                     
@@ -12,7 +13,6 @@ qfiles                                                                          
   [ ]   report 2026.csv  2.0 MiB  2026-05-17 09:30         │                                        
                                                            │ Entries: 2                             
                                                            │ old.tar                                
-                                                           │ out                                    
                   ╔═ Permissions and owner ══════════════════════════════════════╗                  
                   ║ ⚠ Change 2 entries?                                          ║                  
                   ║                                                              ║                  
@@ -37,4 +37,4 @@ qfiles                                                                          
   columns                                                  │                                        
   rwxr-xr-x user:user                                      │                                        
 Counting the entries…                                                                               
-enter choose  space toggle  / search  esc back  : commands  k actions  ? help  q quit               
+enter choose  space toggle  / search  esc back  : commands  k actions  ? help  q quit  m menu       

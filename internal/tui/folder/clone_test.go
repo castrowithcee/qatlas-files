@@ -42,9 +42,9 @@ func TestGoldenClone(t *testing.T) {
 	for _, width := range []string{"80-en", "80-de"} {
 		s := start(t, hosts{"": host(t)}, 80, 24, data)
 		if width == "80-de" {
-			s.Press("L")
+			s.Command("language")
 		}
-		s.Press("C")
+		s.Press("@")
 		s.Type("git@example.com:group/tool.git")
 		s.Golden("clone-" + width)
 	}
@@ -54,7 +54,7 @@ func TestCloneIsPinnedAndOpens(t *testing.T) {
 	web, refuse := host(t), ""
 	calls := clones(web, &refuse)
 	s := start(t, hosts{"": host(t), "web1": web}, 120, 24, tui.Target{Host: "web1", Path: "/srv/data"})
-	s.Press("C")
+	s.Press("@")
 	s.Has("Clone a repository", "~/repos", "web1")
 	s.Send(tea.PasteMsg{Content: "https://me:secretword@example.com/group/tool.git"})
 	s.Has("https://example.com/group/tool.git", "tool")
@@ -77,12 +77,12 @@ func TestCloneChecksWhatIsTyped(t *testing.T) {
 	device, refuse := host(t), ""
 	calls := clones(device, &refuse)
 	s := start(t, hosts{"": device}, 100, 24, data)
-	s.Press("C", "enter")
+	s.Press("@", "enter")
 	s.Has("It must begin with https:// or ssh://")
 	s.Type("ext::id")
 	s.Press("enter")
 	s.Has("It must begin with https:// or ssh://")
-	s.Press("esc", "C")
+	s.Press("esc", "@")
 	s.Type("https://u:pw@example.com/arc")
 	s.Lacks("pw@")
 	s.Press("tab")
@@ -104,7 +104,7 @@ func TestCloneChecksWhatIsTyped(t *testing.T) {
 
 func TestCloneTakesTheClipboard(t *testing.T) {
 	s := start(t, hosts{"": host(t)}, 100, 24, data)
-	s.Press("C")
+	s.Press("@")
 	s.Send(tea.ClipboardMsg{Content: "a password"})
 	s.Lacks("a password")
 	s.Send(tea.ClipboardMsg{Content: "https://x:token@example.com/tool.git\n"})
@@ -121,17 +121,17 @@ func TestCloneThatFails(t *testing.T) {
 	device, refuse := host(t), "fatal: repository not found\n"
 	clones(device, &refuse)
 	s := start(t, hosts{"": device}, 100, 30, data)
-	s.Press("C")
+	s.Press("@")
 	s.Type("git@example.com:tool")
 	s.Press("enter")
 	s.WaitFor("Not complete: clone tool")
-	s.Press("J")
+	s.Command("jobs")
 	s.Has("fatal: repository not found")
 	s.Lacks("files done")
 	if pinned, _, _ := s.files.Projects.Load(); len(pinned.Projects) != 0 {
 		t.Errorf("pinned is %+v", pinned)
 	}
 	refuse = ""
-	s.Press("a")
+	s.Press("s")
 	s.WaitFor("README")
 }

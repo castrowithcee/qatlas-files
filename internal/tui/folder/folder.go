@@ -56,7 +56,6 @@ const (
 	actForward2  kit.ActionID = "folder.forward.2"
 	actGo        kit.ActionID = "folder.go"
 	actSplit     kit.ActionID = "folder.split"
-	actPreview   kit.ActionID = "folder.preview"
 	actRange     kit.ActionID = "folder.range"
 	actUnselect  kit.ActionID = "folder.unselect"
 	actSort      kit.ActionID = "folder.sort"
@@ -76,7 +75,7 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: icons.Folder, Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
 				return newTab(s, o, shared, told, fsys.Location{Host: t.Host, Path: t.Path})
 			}}},
-			Actions: slices.Concat(actions(), changeActions(), transferActions(), deleteActions(o.Journal), cloneActions(), attributeActions()),
+			Actions: slices.Concat(actions(), listActions(), changeActions(), transferActions(), deleteActions(o.Journal), cloneActions(), attributeActions()),
 			Keys: append(append(transferKeys(), deleteKeys()...), secondWay(actParent2, actParent, textParent, "backspace"), secondWay(actBack2, actBack, textBack, "alt+left"),
 				secondWay(actForward2, actForward, textForward, "alt+right")),
 			Texts: texts(),
@@ -97,15 +96,11 @@ func actions() []tui.Action {
 			Run: func(t tui.Tab) tea.Cmd { return run(t.(*Tab)) },
 		}
 	}
-	// browser is an action the list of the active folder runs itself.
-	browser := func(id kit.ActionID, key, command string, help, explain kit.TextID) tui.Action {
-		a := add(id, key, command, help, explain, func(t *Tab) tea.Cmd { return t.here().act(id) })
-		a.Priority = 8
-		return a
-	}
 	button := func(a tui.Action, rank int) tui.Action { a.Button = rank; return a }
-	reload := browser(kit.ActionReload, "", "reload folder", "", "")
-	reload.Action = tui.Standard(kit.ActionReload, Kind)
+	also := func(a tui.Action, names ...string) tui.Action { a.Aliases = names; return a }
+	info := add(kit.ActionInfo, "", "info", "", "", (*Tab).toggleInfo)
+	info.Action = tui.Standard(kit.ActionInfo, Kind)
+	info.Explain = textExplainInfo
 	view := add(actView, "W", "view file", textView, textExplainView, (*Tab).viewFile)
 	view.Ready = func(t tui.Tab) kit.TextID {
 		if _, ok := t.(*Tab).File(); !ok {
@@ -113,25 +108,59 @@ func actions() []tui.Action {
 		}
 		return ""
 	}
+	rename := add(actRenamePin, "", "rename project", textRenamePin, textExplainRenamePin, func(t *Tab) tea.Cmd { return t.here().renamePin() })
+	rename.DefaultKeys = nil
+	goTo := also(add(actGo, "g", "path", textGo, textExplainGo, (*Tab).askPath), "open path")
+	goTo.Does = kit.CommandGo
 	return []tui.Action{
 		view,
-		button(add(actParent, "u", "parent folder", textParent, textExplainParent, func(t *Tab) tea.Cmd { return t.here().parent() }), 9),
+		button(also(add(actParent, "u", "up", textParent, textExplainParent, func(t *Tab) tea.Cmd { return t.here().parent() }), "parent folder"), 9),
 		button(add(actBack, "b", "back", textBack, textExplainBack, func(t *Tab) tea.Cmd { return t.here().turn(stepBack) }), 8),
-		button(add(actForward, "B", "forward", textForward, textExplainForward, func(t *Tab) tea.Cmd { return t.here().turn(stepForward) }), 7),
-		button(add(actGo, "g", "open path", textGo, textExplainGo, (*Tab).askPath), 6),
-		button(add(actSplit, "w", "two folders", textSplit, textExplainSplit, (*Tab).toggleSplit), 5),
-		button(add(actPreview, "p", "preview", textPreview, textExplainPreview, (*Tab).togglePreview), 4),
-		button(reload, 3),
-		add(actPin, "P", "pin project", textPin, textExplainPin, func(t *Tab) tea.Cmd { return t.here().askPin() }),
-		add(actUnpin, "O", "unpin project", textUnpinKey, textExplainUnpin, func(t *Tab) tea.Cmd { return t.here().askUnpin() }),
-		browser(actRange, "x", "select range", kit.TextFileRange, textExplainRange),
-		browser(actUnselect, "X", "clear selection", kit.TextFileUnselect, textExplainUnselect),
-		browser(actSort, "s", "sort", kit.TextFileSort, textExplainSort),
-		browser(actReverse, "S", "reverse order", kit.TextFileReverse, textExplainReverse),
-		browser(actDirsFirst, "F", "folders first", kit.TextFileDirsFirst, textExplainDirsFirst),
-		browser(actHidden, ".", "hidden entries", kit.TextFileHidden, textExplainHidden),
-		browser(actColumns, "v", "columns", kit.TextFileColumns, textExplainColumns),
+		button(add(actForward, "]", "forward", textForward, textExplainForward, func(t *Tab) tea.Cmd { return t.here().turn(stepForward) }), 7),
+		button(goTo, 6),
+		button(also(add(actSplit, "D", "dual", textSplit, textExplainSplit, (*Tab).toggleSplit), "two folders"), 5),
+		button(also(info, "preview"), 4),
+		also(add(actPin, "+", "pin or unpin project", textPin, textExplainPin, func(t *Tab) tea.Cmd { return t.here().togglePin() }), "pin project", "unpin project"),
+		rename,
 	}
+}
+
+// listActions are those the list of the active folder runs itself.
+func listActions() []tui.Action {
+	browser := func(id kit.ActionID, key, command string, help, explain kit.TextID) tui.Action {
+		a := tui.Action{
+			Action:  kit.Action{ID: id, Level: kit.LevelLetter, Help: help, Explain: explain, Pages: []string{string(Kind)}},
+			Command: command, Does: kit.CommandDo, Priority: 8,
+			Run: func(t tui.Tab) tea.Cmd { return t.(*Tab).here().act(id) },
+		}
+		if key != "" {
+			a.DefaultKeys = []string{key}
+		}
+		return a
+	}
+	reload := browser(kit.ActionReload, "", "reload folder", "", "")
+	reload.Action, reload.Button = tui.Standard(kit.ActionReload, Kind), 3
+	return []tui.Action{
+		reload,
+		browser(actRange, "-", "select range", kit.TextFileRange, textExplainRange),
+		browser(actUnselect, "X", "clear selection", kit.TextFileUnselect, textExplainUnselect),
+		browser(actSort, "", "sort", kit.TextFileSort, textExplainSort),
+		browser(actReverse, "", "reverse order", kit.TextFileReverse, textExplainReverse),
+		browser(actDirsFirst, "", "folders first", kit.TextFileDirsFirst, textExplainDirsFirst),
+		browser(actHidden, ".", "hidden entries", kit.TextFileHidden, textExplainHidden),
+		browser(actColumns, "", "columns", kit.TextFileColumns, textExplainColumns),
+	}
+}
+
+// keymap are the keys for the list. It insists on one for each of its actions, also for those that have none.
+func (t *Tab) keymap() (*kit.Keymap, error) {
+	var keyless []kit.Action
+	for _, a := range listActions() {
+		if len(a.DefaultKeys) == 0 {
+			keyless = append(keyless, a.Action)
+		}
+	}
+	return t.shell.KeysWith(Kind, keyless...)
 }
 
 // browserKeys are the keys the list reads.

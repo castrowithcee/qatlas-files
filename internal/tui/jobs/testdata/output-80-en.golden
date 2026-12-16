@@ -1,7 +1,7 @@
-qfiles                                                         this device: jobs
-  [⊡ jobs ×]  ▾                                                                 
+qfiles                                                                          
+   ▱ Files  [⊡ Jobs]                                                            
 ────────────────────────────────────────────────────────────────────────────────
-                      [ : commands ] [ t new tab ] [ X clear ended ] [ a retry ]
+                                          [ : commands ] [ E empty ] [ s start ]
   JOB        STATE   DONE  SPEED                                                
   ──────────────────────────────                                                
 > push main  failed    0%                                                       
@@ -21,4 +21,4 @@ qfiles                                                         this device: jobs
   line 28                                                                       
   line 29                                                                       
   a hook said no                                                                
-enter choose  / search  esc back  k actions  ? help  q quit  ctrl+] close tab   
+enter choose  / search  esc back  k actions  ? help  q quit  m menu         ↑ up

@@ -1,7 +1,8 @@
 qfiles                                                              web1: Ordner
-  [▱ srv · web1 ×]  ▾                                                           
+  [▱ Dateien]  ⊡ Aufträge   ↺ Ungesichert   ✲ Einstellungen                     
 ────────────────────────────────────────────────────────────────────────────────
-   [ p Vorschau ] [ w Teilen ] [ g Pfad ] [ B Vorwärts ] [ b Zurück ] [ u Hoch ]
+      [ D Zwei Ordner ] [ g Pfad öffnen ] [ ] Vorwärts ] [ b Zurück ] [ u Hoch ]
+  [▱ srv · web1 ×]  ▾                                                           
   web1 / srv                                                                    
         NAME ▲  GRÖßE  GEÄNDERT          RECHTE     BESITZER                    
         ────────────────────────────────────────────────────                    
@@ -17,8 +18,7 @@ qfiles                                                              web1: Ordner
                                                                                 
                                                                                 
                                                                                 
-                                                                                
   0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name · ▲ Aufsteigend    
   [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten                         
   rwxr-xr-x user:user                                                           
-enter Auswählen  space Umschalten  / Suchen  : Befehle  ? Hilfe  q Beenden      
+enter Auswählen  space Umschalten  : Befehle  ? Hilfe  q Beenden  m Menü        

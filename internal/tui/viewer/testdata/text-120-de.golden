@@ -1,7 +1,8 @@
 qfiles                                                                                               dieses Gerät: Datei
-  [≡ app.yaml ×]  ▾                                                                                                     
+  [▱ Dateien]                                                                                                           
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-[ : Befehle ] [ t Neuer Tab ] [ R Neu laden ] [ i Info ] [ w Zeilen umbrechen ] [ x Bytes ] [ F Mitlaufen ] [ g Stelle ]
+  [ : Befehle ] [ t Neuer Tab ] [ R Neu laden ] [ i Info ] [ w Zeilen umbrechen ] [ H Hex ] [ L Mitlaufen ] [ g Stelle ]
+  [≡ app.yaml ×]  ▾                                                                                                     
  dieses Gerät /app.yaml                                                                                                 
  Art         Datei                                                                                                      
  Größe       186 B                                                                                                      
@@ -15,6 +16,5 @@ qfiles                                                                          
   3    host: "127.0.0.1"                                                                                                
   4    port: 8080                                                                                                       
   5  paths: [/srv/data, /srv/logs] # a comment at the end of a line that goes on beyond the right edge of most terminals
-                                                                                                                        
  yaml   186 B   100 %                                                                                                   
-/ Suchen  k Aktionen  ? Hilfe  T Theme  L Sprache  q Beenden  ctrl+] Tab schließen  F3 alle Tabs  # Zeilennummern       
+/ Suchen  k Aktionen  ? Hilfe  q Beenden  # Zeilennummern  m Menü  ctrl+] Tab schließen  F3 alle Tabs                   

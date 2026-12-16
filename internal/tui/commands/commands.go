@@ -24,6 +24,7 @@ const (
 	// ActShell opens a shell in the folder of the tab.
 	ActShell kit.ActionID = "shell"
 	actRun   kit.ActionID = "command.run"
+	actAgain kit.ActionID = "command.again"
 )
 
 // maxNamed is how many of the selected entries the prompt names.
@@ -66,8 +67,7 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 		letter := func(id kit.ActionID, key string, help, explain kit.TextID) kit.Action {
 			return kit.Action{ID: id, Level: kit.LevelLetter, DefaultKeys: []string{key}, Help: help, Explain: explain}
 		}
-		again := tui.Standard(kit.ActionReload, Kind)
-		again.Help, again.Explain = textAgain, textExplainAgain
+		again := kit.Action{ID: actAgain, Level: kit.LevelCtrl, DefaultKeys: []string{"ctrl+r"}, Help: textAgain, Explain: textExplainAgain, Pages: []string{string(Kind)}}
 		return tui.Area{
 			Kinds: []tui.KindSpec{{Kind: Kind, Name: textOutput, Icon: icons.Terminal, Open: a.open}},
 			Actions: []tui.Action{

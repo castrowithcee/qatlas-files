@@ -1,7 +1,8 @@
 qfiles                                  this device: history
-   ◆ shop ×  [↺ shop ×]  ▾                                  
+  [▱ Files]  ↺ Unsaved                                      
 ────────────────────────────────────────────────────────────
               [ t new tab ] [ R reload ] [ i whole message ]
+   ◆ shop ×  [↺ shop ×]  ▾                                  
  raise the answer                                           
  bab5a4db by Test, 2026-01-02 03:04                         
  HEAD -> main                                               
@@ -20,5 +21,4 @@ qfiles                                  this device: history
                                                             
                                                             
                                                             
-                                                            
-enter choose  / search  esc back  : commands  ? help  q quit
+enter choose  / search  : commands  ? help  q quit  m menu  

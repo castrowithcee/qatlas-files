@@ -31,7 +31,7 @@ echo 1 >first/one; echo 2 >first/sub/two; echo 3 >outside/three; chmod 4755 firs
 	}
 	term := c.start(t, s.qfiles, h.name+":"+dir)
 	term.waitNext("outside/")
-	term.send("A")
+	term.send("a")
 	term.waitNext("everything in the folders too")
 	// Its content as well, another owner, the same group, then the values for folders and those for files.
 	term.send(" \t" + userNoPasswd + "\t\t\x150750\t\t\t\t\t\x15?640" + keyF2)

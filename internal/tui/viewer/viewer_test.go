@@ -77,7 +77,8 @@ func TestGolden(t *testing.T) {
 	for _, width := range []int{60, 80, 120} {
 		s := show(t, f, "/app.yaml", width, 20)
 		s.Golden(fmt.Sprintf("text-%d-en", width))
-		s.Press("w", "i", "L")
+		s.Press("w", "i")
+		s.Command("language")
 		s.Golden(fmt.Sprintf("text-%d-de", width))
 		show(t, f, "/data.bin", width, 20).Golden(fmt.Sprintf("bytes-%d-en", width))
 	}
@@ -106,14 +107,14 @@ func TestMoving(t *testing.T) {
 	for range 3000 {
 		s.Press("pgup")
 	}
-	s.Has("line 66989 of")
+	s.Has("line 69990 of")
 	s.Press("home")
 	s.Has("    1  line 1 of")
 	s.Press("g")
 	s.Type("50%")
 	s.Press("enter")
 	s.Has("50 %", "line 50253 of")
-	s.Press("x")
+	s.Press("H")
 	s.Has("6c 69 6e 65") // "line"
 	s.Press("g")
 	s.Type("0x100")
@@ -167,7 +168,7 @@ func TestContentNeverControlsTheTerminal(t *testing.T) {
 			}
 		}
 		check()
-		s.Press("x")
+		s.Press("H")
 		check()
 		s.Press("w")
 		check()
@@ -249,7 +250,7 @@ func TestFollowing(t *testing.T) {
 	}
 	s := tuitest.NewAsync(t, tuitest.Plain, 80, 20, options(f, "/log"))
 	s.WaitFor("line 1 of")
-	s.Press("F")
+	s.Press("L")
 	s.WaitFor("line 50 of")
 	s.Has("following")
 	replace(t, f, "/log", lines(1, 60))
@@ -291,7 +292,7 @@ func TestNothingButFilesIsOpened(t *testing.T) {
 	for _, name := range []string{"/pipe", "/link"} {
 		s := show(t, special, name, 80, 20)
 		s.Has("It never opens devices", "device, pipe or socket")
-		s.Press("F", "x", "/", "g", "R")
+		s.Press("L", "H", "/", "g", "R")
 		s.Has("It never opens")
 	}
 }
@@ -327,7 +328,8 @@ func TestHelp(t *testing.T) {
 		s.Press("?")
 		s.Has(want)
 		s.Lacks("{", "}")
-		s.Press("esc", "L")
+		s.Press("esc")
+		s.Command("language")
 	}
 }
 

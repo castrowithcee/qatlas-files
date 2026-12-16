@@ -1,17 +1,17 @@
 qfiles                                                      dieses Gerät: Ordner
-  [▱ data ×]  ▾                                                                 
+  [▱ Dateien]  ⊡ Aufträge   ↺ Ungesichert   ✲ Einstellungen                     
 ────────╔═ Repository klonen ══════════════════════════════════════════╗────────
-   [ p V║             ╔══════════════════════════════════════════════╗ ║u Hoch ]
-  dieses║ > URL       ║ git@example.com:group/tool.git_              ║ ║        
-        ║             ╚══════════════════════════════════════════════╝ ║R       
-        ║             Ein Passwort darin gilt einmal und wird nie      ║─       
-> [ ]   ║             gespeichert.                                     ║        
-  [ ]   ║             ╭──────────────────────────────────────────────╮ ║        
+      [ ║             ╔══════════════════════════════════════════════╗ ║u Hoch ]
+  [▱ dat║ > URL       ║ git@example.com:group/tool.git_              ║ ║        
+  dieses║             ╚══════════════════════════════════════════════╝ ║        
+        ║             Ein Passwort darin gilt einmal und wird nie      ║R       
+        ║             gespeichert.                                     ║─       
+> [ ]   ║             ╭──────────────────────────────────────────────╮ ║        
   [ ]   ║   In Ordner │ ~/repos                                      │ ║        
-  [ ] r ║             ╰──────────────────────────────────────────────╯ ║        
-  [ ]   ║             ╭──────────────────────────────────────────────╮ ║        
+  [ ]   ║             ╰──────────────────────────────────────────────╯ ║        
+  [ ] r ║             ╭──────────────────────────────────────────────╮ ║        
   [ ]   ║   Name      │ tool                                         │ ║        
-        ║             ╰──────────────────────────────────────────────╯ ║        
+  [ ]   ║             ╰──────────────────────────────────────────────╯ ║        
         ║             ╭──────────────────────────────────────────────╮ ║        
         ║   Host      │ dieses Gerät                                 │ ║        
         ║             ╰──────────────────────────────────────────────╯ ║        
@@ -21,4 +21,4 @@ qfiles                                                      dieses Gerät: Ordne
   0 ausg║ F2 Speichern       tab Nächstes Feld  shift+tab Voriges Feld ║gend    
   [x] Or╚══════════════════════════════════════════════════════════════╝        
   rwxr-xr-x user:user                                                           
-enter Auswählen  space Umschalten  / Suchen  : Befehle  ? Hilfe  q Beenden      
+enter Auswählen  space Umschalten  : Befehle  ? Hilfe  q Beenden  m Menü        

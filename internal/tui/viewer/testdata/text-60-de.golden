@@ -1,7 +1,8 @@
 qfiles                                   dieses Gerät: Datei
-  [≡ app.yaml ×]  ▾                                         
+  [▱ Dateien]                                               
 ────────────────────────────────────────────────────────────
-                    [ x Bytes ] [ F Mitlaufen ] [ g Stelle ]
+                      [ H Hex ] [ L Mitlaufen ] [ g Stelle ]
+  [≡ app.yaml ×]  ▾                                         
  dieses Gerät /app.yaml                                     
  Art         Datei                                          
  Größe       186 B                                          
@@ -15,6 +16,5 @@ qfiles                                   dieses Gerät: Datei
   3    host: "127.0.0.1"                                    
   4    port: 8080                                           
   5  paths: [/srv/data, /srv/logs] # a comment at the end of
-      a line that goes on beyond the right edge of most term
  yaml   186 B   100 %                                       
-/ Suchen  : Befehle  k Aktionen  ? Hilfe  q Beenden         
+/ Suchen  : Befehle  k Aktionen  ? Hilfe  q Beenden  m Menü 
