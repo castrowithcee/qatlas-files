@@ -10,7 +10,14 @@ Die Liste kommt allein von diesem Gerät. qfiles verbindet sich erst mit einem H
 
 # Die Liste pflegen
 
-- {quick.bookmark} macht den markierten Eintrag oder den angezeigten Ordner zum Favoriten mit Namen und Tags.
-- {quick.edit} ändert einen Favoriten, und {quick.remove} entfernt einen Favoriten, ein Projekt oder einen besuchten Ordner aus der Liste. Dateien bleiben.
 - Besuchte Ordner stehen danach geordnet, wie oft und wann zuletzt du dort warst.
-- Gibt es einen Ort nicht mehr, fragt qfiles, ob der Eintrag bleiben soll.
+
+# Favoriten
+
+- {quick.bookmark} öffnet ein Formular für den markierten Eintrag oder den angezeigten Ordner. Wähle den Ort, wo mehrere passen, gib einen Namen (leer nimmt den Namen der Datei oder des Ordners) und Tags an, das sind Wörter zum Finden, durch Leerzeichen getrennt. {save} macht ihn zum Favoriten oder ändert den vorhandenen.
+- {quick.edit} öffnet dasselbe Formular für Name und Tags des markierten Favoriten und kehrt zur Liste zurück. Nur Favoriten haben Name und Tags, die sich ändern lassen.
+
+# Entfernen
+
+- {quick.remove} fragt zuerst und nennt den Ort: {confirm} nimmt den Eintrag aus der Liste, {back} behält ihn. Das geht bei einem Favoriten, einem Projekt und einem besuchten Ordner. Dateien und Ordner bleiben, und Hosts kommen aus deiner SSH-Konfiguration und bleiben in der Liste.
+- Gibt es einen Ort nicht mehr, bietet eine Frage an, seine Einträge zu entfernen. {confirm} entfernt sie, `Behalten` lässt sie in der Liste.

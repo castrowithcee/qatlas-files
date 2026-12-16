@@ -104,6 +104,9 @@ func (t *Tab) Info() tui.Info {
 			info.Branch = &tui.Branch{Name: r.work.Branch, Failed: r.err != nil}
 		}
 	}
+	if t.form != nil {
+		info.Screen = "project/commit"
+	}
 	if t.form != nil && t.form.broken == nil {
 		info.Note = tui.EditorNote(t.area.shell.Text(), t.form.editor)
 	}
@@ -376,7 +379,7 @@ func (t *Tab) complain(err error) {
 		t.area.shell.Notify(kit.MessageError, all[0])
 		return
 	}
-	_ = t.area.shell.Confirm(tui.Prompt{Title: textErrorsTitle, Question: t.text(textErrors, len(all)), Details: all, Notice: true}, nil)
+	_ = t.area.shell.Confirm(tui.Prompt{Screen: "project/errors", Title: textErrorsTitle, Question: t.text(textErrors, len(all)), Details: all, Notice: true}, nil)
 }
 
 // reason is err as a sentence, or in several lines.

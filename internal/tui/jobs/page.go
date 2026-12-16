@@ -197,7 +197,7 @@ func (p *page) open() tea.Cmd {
 	if len(why) == 0 {
 		return nil
 	}
-	return p.board.shell.Confirm(tui.Prompt{Title: title, Question: j.Title(), Details: why, Notice: true}, nil)
+	return p.board.shell.Confirm(tui.Prompt{Screen: "jobs/output", Title: title, Question: j.Title(), Details: why, Notice: true}, nil)
 }
 
 func (p *page) Update(msg tea.Msg) tea.Cmd {

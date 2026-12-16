@@ -52,23 +52,23 @@ func (s *Shell) frameArea() Area {
 }
 
 func frameKeys() []kit.Action {
-	move := func(id kit.ActionID, help kit.TextID, key string) kit.Action {
-		return kit.Action{ID: id, Level: kit.LevelMove, DefaultKeys: []string{key}, Help: help}
+	move := func(id kit.ActionID, help, explain kit.TextID, key string) kit.Action {
+		return kit.Action{ID: id, Level: kit.LevelMove, DefaultKeys: []string{key}, Help: help, Explain: explain}
 	}
 	forceQuit := Standard(kit.ActionForceQuit)
 	forceQuit.Explain, forceQuit.SecondWayOf = textExplainQuit, kit.ActionQuit
 	return []kit.Action{
 		forceQuit, Standard(kit.ActionHelpF9), Standard(kit.ActionActionsF4), Standard(kit.ActionBack), Standard(kit.ActionSearch),
-		move(ActUp, kit.TextKeyUp, "up"), move(ActDown, kit.TextKeyDown, "down"),
-		move(ActLeft, kit.TextKeyLeft, "left"), move(ActRight, kit.TextKeyRight, "right"),
-		move(ActPageUp, kit.TextKeyPageUp, "pgup"), move(ActPageDown, kit.TextKeyPageDown, "pgdown"),
-		move(ActFirst, kit.TextKeyFirst, "home"), move(ActLast, kit.TextKeyLast, "end"),
-		move(ActEnter, kit.TextKeyEnter, "enter"),
-		move(ActNext, kit.TextKeyNext, "tab"), move(ActPrevious, kit.TextKeyPrevious, "shift+tab"),
-		move(ActToggle, kit.TextKeyToggle, "space"),
-		{ID: ActConfirm, Level: kit.LevelConfirm, DefaultKeys: []string{"y"}, Help: kit.TextKeyYes},
-		{ID: ActForAll, Level: kit.LevelConfirm, DefaultKeys: []string{"a"}, Help: textForAll},
-		{ID: ActOutline, Level: kit.LevelHelp, DefaultKeys: []string{"o"}, Help: kit.TextHelpOutline},
+		move(ActUp, kit.TextKeyUp, textExplainUp, "up"), move(ActDown, kit.TextKeyDown, textExplainDown, "down"),
+		move(ActLeft, kit.TextKeyLeft, textExplainLeft, "left"), move(ActRight, kit.TextKeyRight, textExplainRight, "right"),
+		move(ActPageUp, kit.TextKeyPageUp, textExplainPageUp, "pgup"), move(ActPageDown, kit.TextKeyPageDown, textExplainPageDown, "pgdown"),
+		move(ActFirst, kit.TextKeyFirst, textExplainFirst, "home"), move(ActLast, kit.TextKeyLast, textExplainLast, "end"),
+		move(ActEnter, kit.TextKeyEnter, textExplainEnter, "enter"),
+		move(ActNext, kit.TextKeyNext, textExplainNext, "tab"), move(ActPrevious, kit.TextKeyPrevious, textExplainPrevious, "shift+tab"),
+		move(ActToggle, kit.TextKeyToggle, textExplainToggle, "space"),
+		{ID: ActConfirm, Level: kit.LevelConfirm, DefaultKeys: []string{"y"}, Help: kit.TextKeyYes, Explain: textExplainConfirm},
+		{ID: ActForAll, Level: kit.LevelConfirm, DefaultKeys: []string{"a"}, Help: textForAll, Explain: textExplainForAll},
+		{ID: ActOutline, Level: kit.LevelHelp, DefaultKeys: []string{"o"}, Help: kit.TextHelpOutline, Explain: textExplainOutline},
 	}
 }
 
@@ -100,7 +100,7 @@ func (s *Shell) tabActions() []Action {
 	tab := func(id kit.ActionID, key, command string, help, explain kit.TextID, run func(Tab) tea.Cmd) Action {
 		return Action{
 			Action:  kit.Action{ID: id, Level: kit.LevelGlobal, DefaultKeys: []string{key}, Help: help, Explain: explain, Pages: kinds},
-			Command: command, Does: kit.CommandDo, Run: run, Ready: needsTab,
+			Command: command, Does: kit.CommandDo, Run: run,
 		}
 	}
 	line := func(id kit.ActionID) func(Tab) tea.Cmd {
@@ -111,7 +111,7 @@ func (s *Shell) tabActions() []Action {
 	}
 	several := func(a Action) Action { a.Ready = s.needsSeveral; return a }
 	open := tab(ActTabNew, "t", "new tab", textKeyTabNew, textExplainTabNew, func(Tab) tea.Cmd { return s.newTab() })
-	open.Level, open.Ready, open.Priority = kit.LevelLetter, nil, 11
+	open.Level, open.Priority, open.Pages = kit.LevelLetter, 11, append([]string{string(noTab)}, kinds...)
 	list := tab(ActTabList, "f3", "all tabs", kit.TextDocTabsAll, textExplainTabList, func(Tab) tea.Cmd { return s.openTabList() })
 	list.Does, list.Aliases = kit.CommandGo, []string{"tabs"}
 	closing := tab(ActTabClose, "ctrl+]", "close tab", textKeyTabClose, textExplainTabClose, line(ActTabClose))
@@ -135,13 +135,6 @@ func (s *Shell) needsCaller(Tab) kit.TextID {
 func (s *Shell) needsQuestion(Tab) kit.TextID {
 	if s.heldAsk() == nil {
 		return textNoQuestion
-	}
-	return ""
-}
-
-func needsTab(t Tab) kit.TextID {
-	if t == nil {
-		return textNoTab
 	}
 	return ""
 }

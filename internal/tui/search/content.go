@@ -90,7 +90,7 @@ func (t *contentTab) ask() tea.Cmd {
 		}
 	}
 	return t.shell.AskForm(tui.FormPrompt{
-		Title: textContentTitle, Yes: kit.TextKeySearch, Replace: len([]rune(t.query.Text)),
+		Screen: "grep/query", Title: textContentTitle, Yes: kit.TextKeySearch, Replace: len([]rune(t.query.Text)),
 		Fields: []kit.FormField{
 			{ID: fieldText, Kind: kit.FieldText, Label: textContentText, Value: kit.FormValue{Text: t.query.Text}},
 			{ID: fieldNames, Kind: kit.FieldText, Label: textContentNames, Hint: textNamesHint, Value: kit.FormValue{Text: t.query.Names}},

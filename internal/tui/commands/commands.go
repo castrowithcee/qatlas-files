@@ -140,7 +140,7 @@ func (a *area) ask(t tui.Tab) tea.Cmd {
 			names = append(append([]string(nil), names...), fmt.Sprintf("… +%d", n-maxNamed))
 		}
 	}
-	return a.shell.AskText(tui.Prompt{Title: textRunTitle, Question: question, Details: names, Input: true, Yes: textRunYes},
+	return a.shell.AskText(tui.Prompt{Screen: "output/run", Title: textRunTitle, Question: question, Details: names, Input: true, Yes: textRunYes},
 		func(line string) tea.Cmd {
 			script, err := command.Script(line)
 			switch {

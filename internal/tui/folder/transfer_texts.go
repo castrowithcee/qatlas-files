@@ -25,20 +25,22 @@ const (
 	textCopyTitle   kit.TextID = "folder.job.copy"
 	textMoveTitle   kit.TextID = "folder.job.move"
 
-	textConflict    kit.TextID = "folder.conflict"
-	textFileThere   kit.TextID = "folder.conflict.file"
-	textFolderThere kit.TextID = "folder.conflict.folder"
-	textOtherThere  kit.TextID = "folder.conflict.other"
-	textReplaceThen kit.TextID = "folder.conflict.file.then"
-	textMergeThen   kit.TextID = "folder.conflict.folder.then"
-	textOtherThen   kit.TextID = "folder.conflict.other.then"
-	textOldEntry    kit.TextID = "folder.conflict.old"
-	textNewEntry    kit.TextID = "folder.conflict.new"
-	textSkip        kit.TextID = "folder.conflict.skip"
-	textKeepBoth    kit.TextID = "folder.conflict.both"
-	textReplace     kit.TextID = "folder.conflict.replace"
-	textMerge       kit.TextID = "folder.conflict.merge"
-	textStopJob     kit.TextID = "folder.conflict.stop"
+	textConflict        kit.TextID = "folder.conflict"
+	textFileThere       kit.TextID = "folder.conflict.file"
+	textFolderThere     kit.TextID = "folder.conflict.folder"
+	textOtherThere      kit.TextID = "folder.conflict.other"
+	textReplaceThen     kit.TextID = "folder.conflict.file.then"
+	textMergeThen       kit.TextID = "folder.conflict.folder.then"
+	textOtherThen       kit.TextID = "folder.conflict.other.then"
+	textOldEntry        kit.TextID = "folder.conflict.old"
+	textNewEntry        kit.TextID = "folder.conflict.new"
+	textSkip            kit.TextID = "folder.conflict.skip"
+	textExplainSkip     kit.TextID = "folder.conflict.skip.explain"
+	textExplainKeepBoth kit.TextID = "folder.conflict.both.explain"
+	textKeepBoth        kit.TextID = "folder.conflict.both"
+	textReplace         kit.TextID = "folder.conflict.replace"
+	textMerge           kit.TextID = "folder.conflict.merge"
+	textStopJob         kit.TextID = "folder.conflict.stop"
 )
 
 func transferEnglish() map[kit.TextID]string {
@@ -65,20 +67,22 @@ func transferEnglish() map[kit.TextID]string {
 		textCopyTitle:   "copy %s to %s",
 		textMoveTitle:   "move %s to %s",
 
-		textConflict:    "Name taken",
-		textFileThere:   "%s is there already.",
-		textFolderThere: "The folder %s is there already.",
-		textOtherThere:  "%s is there already, as something else.",
-		textReplaceThen: "Replacing it deletes the old content for good.",
-		textMergeThen:   "Merging keeps what is there and adds the rest.",
-		textOtherThen:   "A folder and a file cannot replace each other.",
-		textOldEntry:    "There: %s",
-		textNewEntry:    "New: %s",
-		textSkip:        "skip",
-		textKeepBoth:    "rename",
-		textReplace:     "replace",
-		textMerge:       "merge",
-		textStopJob:     "stop job",
+		textConflict:        "Name taken",
+		textFileThere:       "%s is there already.",
+		textFolderThere:     "The folder %s is there already.",
+		textOtherThere:      "%s is there already, as something else.",
+		textReplaceThen:     "Replacing it deletes the old content for good.",
+		textMergeThen:       "Merging keeps what is there and adds the rest.",
+		textOtherThen:       "A folder and a file cannot replace each other.",
+		textOldEntry:        "There: %s",
+		textNewEntry:        "New: %s",
+		textSkip:            "skip",
+		textExplainSkip:     "Leaves this entry out and goes on.",
+		textExplainKeepBoth: "Puts the new entry beside the old one under another name.",
+		textKeepBoth:        "rename",
+		textReplace:         "replace",
+		textMerge:           "merge",
+		textStopJob:         "stop job",
 	}
 }
 
@@ -106,19 +110,21 @@ func transferGerman() map[kit.TextID]string {
 		textCopyTitle:   "Kopiere %s nach %s",
 		textMoveTitle:   "Verschiebe %s nach %s",
 
-		textConflict:    "Name belegt",
-		textFileThere:   "%s gibt es dort schon.",
-		textFolderThere: "Den Ordner %s gibt es dort schon.",
-		textOtherThere:  "%s gibt es dort schon, aber als etwas anderes.",
-		textReplaceThen: "Ersetzen löscht den alten Inhalt endgültig.",
-		textMergeThen:   "Zusammenführen behält, was dort ist, und ergänzt den Rest.",
-		textOtherThen:   "Ein Ordner und eine Datei können sich nicht ersetzen.",
-		textOldEntry:    "Dort: %s",
-		textNewEntry:    "Neu: %s",
-		textSkip:        "Auslassen",
-		textKeepBoth:    "Umbenennen",
-		textReplace:     "Ersetzen",
-		textMerge:       "Zusammenführen",
-		textStopJob:     "Auftrag abbrechen",
+		textConflict:        "Name belegt",
+		textFileThere:       "%s gibt es dort schon.",
+		textFolderThere:     "Den Ordner %s gibt es dort schon.",
+		textOtherThere:      "%s gibt es dort schon, aber als etwas anderes.",
+		textReplaceThen:     "Ersetzen löscht den alten Inhalt endgültig.",
+		textMergeThen:       "Zusammenführen behält, was dort ist, und ergänzt den Rest.",
+		textOtherThen:       "Ein Ordner und eine Datei können sich nicht ersetzen.",
+		textOldEntry:        "Dort: %s",
+		textNewEntry:        "Neu: %s",
+		textSkip:            "Auslassen",
+		textExplainSkip:     "Lässt diesen Eintrag aus und macht weiter.",
+		textExplainKeepBoth: "Legt den neuen Eintrag unter einem anderen Namen neben den alten.",
+		textKeepBoth:        "Umbenennen",
+		textReplace:         "Ersetzen",
+		textMerge:           "Zusammenführen",
+		textStopJob:         "Auftrag abbrechen",
 	}
 }

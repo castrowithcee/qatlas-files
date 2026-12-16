@@ -206,12 +206,12 @@ func (l *list) compare(c recovery.Change) tea.Cmd {
 		if len(lines) == 0 {
 			question = textSame
 		}
-		return l.shell.Confirm(tui.Prompt{Title: textCompare, Question: l.say(question, path.Base(c.Path)), Notice: true, Details: lines}, nil)
+		return l.shell.Confirm(tui.Prompt{Screen: "unsaved/compare", Title: textCompare, Question: l.say(question, path.Base(c.Path)), Notice: true, Details: lines}, nil)
 	})
 }
 
 func (l *list) drop(c recovery.Change) tea.Cmd {
-	return l.shell.Confirm(tui.Prompt{Title: textUnsaved, Question: l.say(textDropAsk, path.Base(c.Path)), Consequence: l.say(textDropThen),
+	return l.shell.Confirm(tui.Prompt{Screen: "unsaved/discard", Title: textUnsaved, Question: l.say(textDropAsk, path.Base(c.Path)), Consequence: l.say(textDropThen),
 		Yes: kit.TextKeyDiscard, Danger: true}, func() tea.Cmd {
 		var err error
 		return l.shell.Background(func() { err = l.opts.Unsaved.Drop(c) }, func() tea.Cmd {

@@ -193,7 +193,7 @@ func (t *Tab) offer(how exchange, r repo, end jobs.Status) {
 	if len(said) == 0 {
 		said = strings.Split(strings.TrimSpace(end.Err.Error()), "\n")
 	}
-	p := tui.Prompt{Title: textGitRefused, Question: a.text(how.failed, r.name), Consequence: a.text(textAsksInShell), Details: said,
+	p := tui.Prompt{Screen: "project/refused", Title: textGitRefused, Question: a.text(how.failed, r.name), Consequence: a.text(textAsksInShell), Details: said,
 		Yes: textOpenShell, No: textLeave, While: t.shows}
 	var refused *git.Error
 	if !errors.As(end.Err, &refused) || refused.Kind != nil {

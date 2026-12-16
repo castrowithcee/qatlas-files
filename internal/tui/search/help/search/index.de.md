@@ -22,8 +22,8 @@ keywords: [Finden, Suche, unscharf, Name, ignoriert, versteckt, Text, Inhalt, gr
 
 # Text in Dateien suchen
 
-- {search.content} in einem Ordner fragt nach einem Text und findet ihn in den Dateien darunter. Jede Zeile mit einem Treffer steht unter dem Namen ihrer Datei.
-- Die Optionen nehmen einen regulären Ausdruck, unterscheiden Groß- und Kleinschreibung und finden nur ganze Wörter. Die Suche kann bei bestimmten Dateien bleiben: `*.conf *.yaml` nimmt diese, `!alt*` lässt Dateien aus, und ein Muster mit `/` gilt für den Pfad unter dem Ordner.
+- {search.content} in einem Ordner öffnet ein Formular und findet den Text in den Dateien darunter. Jede Zeile mit einem Treffer steht unter dem Namen ihrer Datei.
+- Das Formular hat den Text, der nicht leer sein darf, die Dateien, in denen gesucht wird, und drei Optionen: regulärer Ausdruck, Groß- und Kleinschreibung beachten und ganze Wörter. Die Dateien nehmen Muster: `*.conf *.yaml` nimmt diese, `!alt*` lässt Dateien aus, und ein Muster mit `/` gilt für den Pfad unter dem Ordner. Ein ungültiges Muster wird unter seinem Feld abgelehnt. {save} startet die Suche, {back} schließt das Formular.
 - {enter} öffnet die Datei an der Fundstelle in einem neuen Tab. {search} ändert die Suche, und {back} bricht sie ab. Was bis dahin gefunden ist, bleibt.
 - Dateien mit anderem Inhalt als Text fehlen, ebenso Zeilen über einem Megabyte. Nach 10.000 Treffern hält die Suche an.
 

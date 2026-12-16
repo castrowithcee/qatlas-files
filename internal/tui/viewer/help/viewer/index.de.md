@@ -5,7 +5,7 @@ keywords: [Ansicht, Text, Bytes, Hex, Log, Mitlaufen, Suche, groß]
 # In einer Datei bewegen
 
 - Die Pfeiltasten, {page.up} und {page.down} blättern. {first} und {last} gehen an den Anfang und das Ende.
-- {viewer.go} geht zu einem Anteil wie `50%`, einem Byte wie `4096` oder einer Adresse wie `0x1000`.
+- {viewer.go} fragt in einem Formular nach einem Ort: einem Anteil wie `50%`, einem Byte wie `4096` oder einer Adresse wie `0x1000`. {save} geht dorthin, und ein Ort hinter dem Ende ist das letzte Byte. Ein Text, der kein Ort ist, wird unter dem Feld abgelehnt. {back} schließt das Formular.
 - qfiles liest nur den Teil auf dem Bildschirm und etwas darum herum. Eine Datei jeder Größe öffnet sofort.
 
 # Text und Bytes
@@ -18,7 +18,8 @@ keywords: [Ansicht, Text, Bytes, Hex, Log, Mitlaufen, Suche, groß]
 
 # Suchen
 
-- {search} sucht vom oberen Bildschirmrand an in der ganzen Datei. Groß- und Kleinschreibung sind gleich.
+- {search} fragt in einem Formular nach dem Text, das die letzte Suche enthält. {save} sucht vom oberen Bildschirmrand an in der ganzen Datei, und ein leerer Text beendet die Suche. Groß- und Kleinschreibung sind gleich.
+- Ein Treffer ist im Text markiert, und die Ansicht springt dorthin. Gibt es keinen, sagt eine Meldung es.
 - {viewer.next} und {viewer.prev} gehen zum nächsten und vorigen Treffer. {back} bricht eine Suche ab, die zu lange dauert.
 
 # Logs

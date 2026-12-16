@@ -174,7 +174,7 @@ func (s *Shell) leave(id kit.DocTabID, then func() tea.Cmd) tea.Cmd {
 // discard asks whether the unsaved changes in title may go.
 func (s *Shell) discard(title string, then func() tea.Cmd) tea.Cmd {
 	return s.Confirm(Prompt{
-		Title: kit.TextLeaveTitle, Question: s.text.Lookup(textLeaveTab, title),
+		Screen: "leave", Title: kit.TextLeaveTitle, Question: s.text.Lookup(textLeaveTab, title),
 		Consequence: s.text.Lookup(kit.TextLeaveConsequence), Yes: kit.TextKeyDiscard, Danger: true,
 	}, then)
 }
@@ -261,7 +261,7 @@ func (s *Shell) requestQuit() tea.Cmd {
 	if s.quitting {
 		return nil
 	}
-	p := Prompt{Title: kit.TextLeaveTitle, Details: append(changed, works...), Danger: true, urgent: true}
+	p := Prompt{Screen: "quit", Title: kit.TextLeaveTitle, Details: append(changed, works...), Danger: true, urgent: true}
 	switch {
 	case len(works) == 0:
 		p.Question, p.Consequence, p.Yes = s.text.Lookup(textLeaveAll), s.text.Lookup(kit.TextLeaveConsequence), textQuitDiscard

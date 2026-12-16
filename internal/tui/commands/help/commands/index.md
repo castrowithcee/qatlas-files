@@ -2,7 +2,7 @@
 title: Shell and commands
 order: 4
 keywords: [shell, terminal, command, run, output, cd]
-screens: [output]
+screens: [output, output/running, output/run]
 ---
 # Shell
 
@@ -10,11 +10,11 @@ screens: [output]
 
 # A command on the selection
 
-{command.run} runs a command line in the shown folder and shows its output in a tab of its own.
+{command.run} asks for a command line. The question names the folder, and the selected entries where there are any. {enter} runs it and shows its output in a tab of its own. {back} closes the question. An empty line does nothing.
 
 - `{}` stands for the selected entries, or for the marked one where none is selected. Write it without quotes: every entry arrives as one argument, whatever its name holds. `\{}` stays as it is.
 - The line runs through `sh`, so pipes and `&&` work. It cannot ask you anything, use {shell} for that.
-- {back} stops the command, and {command.again} runs it once more. The last line shows the exit code.
+- While the command runs, {back} stops it. When it has ended, the last line shows the exit code and {command.again} runs it once more.
 - Commands run with the rights of the user who is logged in, never with those of sudo.
 
 # Going to the last folder

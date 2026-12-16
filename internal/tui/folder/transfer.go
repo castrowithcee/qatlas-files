@@ -90,13 +90,13 @@ func transferActions() []tui.Action {
 }
 
 func transferKeys() []kit.Action {
-	answer := func(id kit.ActionID, key string, help kit.TextID) kit.Action {
-		return kit.Action{ID: id, Level: kit.LevelConfirm, DefaultKeys: []string{key}, Help: help}
+	answer := func(id kit.ActionID, key string, help, explain kit.TextID) kit.Action {
+		return kit.Action{ID: id, Level: kit.LevelConfirm, DefaultKeys: []string{key}, Help: help, Explain: explain}
 	}
-	second := secondWay(actCopyOver2, actCopyOver, textCopyOver, "f5")
+	second := secondWay(actCopyOver2, actCopyOver, textCopyOver, textExplainCopyOver, "f5")
 	second.Level = kit.LevelGlobal
-	return []kit.Action{second, answer(ansSkip, "s", textSkip), answer(ansBoth, "r", textKeepBoth), answer(ansReplace, "o", textReplace),
-		answer(ansMerge, "m", textMerge)}
+	return []kit.Action{second, answer(ansSkip, "s", textSkip, textExplainSkip), answer(ansBoth, "r", textKeepBoth, textExplainKeepBoth),
+		answer(ansReplace, "o", textReplace, textReplaceThen), answer(ansMerge, "m", textMerge, textMergeThen)}
 }
 
 // chosen are the paths of the selected entries, or of the marked one.
@@ -234,7 +234,7 @@ func (t *Tab) reread(changed tui.FoldersChanged) tea.Cmd {
 // of this package brings the texts and keys.
 func AskConflict(ctx context.Context, s *tui.Shell, c fileops.Conflict, apart bool) (fileops.Answer, error) {
 	text := s.Text()
-	p := tui.Prompt{Title: textConflict, No: textStopJob, Choices: []tui.Choice{{Action: ansSkip, Label: textSkip}, {Action: ansBoth, Label: textKeepBoth}}}
+	p := tui.Prompt{Screen: "folder/conflict", Title: textConflict, No: textStopJob, Choices: []tui.Choice{{Action: ansSkip, Label: textSkip}, {Action: ansBoth, Label: textKeepBoth}}}
 	switch c.Kind {
 	case fileops.FileOverFile:
 		p.Question, p.Consequence = text.Lookup(textFileThere, path.Base(c.Path)), text.Lookup(textReplaceThen)

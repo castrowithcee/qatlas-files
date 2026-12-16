@@ -75,13 +75,13 @@ func changeActions() []tui.Action {
 	rename.Explain = textExplainRename
 	edit := tui.Standard(kit.ActionEdit, Kind)
 	edit.Explain = textExplainEdit
-	create := add(file, "new file", 1, ready, func(p *pane) tea.Cmd { return p.askNew(textNewFile, fileops.Host.CreateFile) })
+	create := add(file, "new file", 1, ready, func(p *pane) tea.Cmd { return p.askNew("folder/newfile", textNewFile, fileops.Host.CreateFile) })
 	create.Short = kit.TextKeyNew
 	return []tui.Action{
 		create,
 		add(edit, "edit", 1, needsFile, func(p *pane) tea.Cmd { return p.act(tui.ActEnter) }),
 		add(letter(actNewFolder, "N", textNewFolder, textExplainNewFolder), "new folder", 4, ready,
-			func(p *pane) tea.Cmd { return p.askNew(textNewFolder, fileops.Host.CreateFolder) }),
+			func(p *pane) tea.Cmd { return p.askNew("folder/newfolder", textNewFolder, fileops.Host.CreateFolder) }),
 		add(letter(actNewLink, "l", textNewLink, textExplainNewLink), "new link", 0, link, (*pane).askLink),
 		add(rename, "rename", 1, marked, (*pane).askRename),
 	}
@@ -92,10 +92,10 @@ func (p *pane) host() fileops.Host {
 }
 
 // askNew asks for the name of a new file or folder in the shown folder.
-func (p *pane) askNew(title kit.TextID, create func(fileops.Host, context.Context, string, string) error) tea.Cmd {
+func (p *pane) askNew(screen string, title kit.TextID, create func(fileops.Host, context.Context, string, string) error) tea.Cmd {
 	dir, host := p.at.dir, p.host()
 	return p.tab.shell.AskForm(tui.FormPrompt{
-		Title: title, Yes: textCreate,
+		Screen: screen, Title: title, Yes: textCreate,
 		Fields: []kit.FormField{{ID: fieldName, Kind: kit.FieldText, Label: textNameField, Hint: textNewHint}},
 		Check:  func(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]string { return p.checkNew(dir, values) },
 		Done: func(values map[kit.FieldID]kit.FormValue) tea.Cmd {
@@ -113,7 +113,7 @@ func (p *pane) askLink() tea.Cmd {
 	}
 	host := p.host()
 	return p.tab.shell.AskForm(tui.FormPrompt{
-		Title: textNewLink, Yes: textCreate,
+		Screen: "folder/link", Title: textNewLink, Yes: textCreate,
 		Fields: []kit.FormField{
 			{ID: fieldName, Kind: kit.FieldText, Label: textNameField, Hint: textNewHint},
 			{ID: fieldTarget, Kind: kit.FieldPath, Label: fileinfo.TextTarget, Hint: textTargetHint, Value: kit.FormValue{Text: target}, Path: kit.PathSpec{Kind: kit.PathFiles}},
@@ -155,7 +155,7 @@ func (p *pane) askRename() tea.Cmd {
 		stem = fileops.Stem(shown)
 	}
 	return p.tab.shell.AskForm(tui.FormPrompt{
-		Title: kit.TextKeyRename, Yes: kit.TextKeyRename, Replace: len([]rune(shown[:stem])),
+		Screen: "folder/rename", Title: kit.TextKeyRename, Yes: kit.TextKeyRename, Replace: len([]rune(shown[:stem])),
 		Fields: []kit.FormField{{ID: fieldName, Kind: kit.FieldText, Label: textNameField, Hint: textRenameHint, Value: kit.FormValue{Text: shown}}},
 		Check: func(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]string {
 			name := values[fieldName].Text

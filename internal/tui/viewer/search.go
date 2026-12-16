@@ -33,7 +33,7 @@ type progress struct {
 
 func (t *Tab) askSearch() tea.Cmd {
 	return t.shell.AskForm(tui.FormPrompt{
-		Title: textSearchTitle, Yes: kit.TextKeySearch,
+		Screen: "viewer/search", Title: textSearchTitle, Yes: kit.TextKeySearch,
 		Fields: []kit.FormField{{ID: fieldSearch, Kind: kit.FieldText, Label: textSearchField, Value: kit.FormValue{Text: t.query}}},
 		// The first typed text replaces what was searched before.
 		Replace: len([]rune(t.query)),
@@ -121,7 +121,7 @@ func (t *Tab) hear(msg progress) tea.Cmd {
 // askPlace asks for a place in the file.
 func (t *Tab) askPlace() tea.Cmd {
 	return t.shell.AskForm(tui.FormPrompt{
-		Title: textGoTitle, Yes: textGoYes,
+		Screen: "viewer/go", Title: textGoTitle, Yes: textGoYes,
 		Fields: []kit.FormField{{ID: fieldPlace, Kind: kit.FieldText, Label: textGoField, Hint: textGoHint}},
 		Check: func(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]string {
 			if _, err := readPlace(values[fieldPlace].Text, 0); err != nil {

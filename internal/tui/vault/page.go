@@ -127,7 +127,7 @@ func (p *page) remove() tea.Cmd {
 	e, _ := p.marked()
 	d := p.door
 	return d.shell.Confirm(tui.Prompt{
-		Title: textName, Question: d.lookup(textDelete, e.Name), Consequence: d.lookup(textDeleteThen), Yes: kit.TextKeyDelete, Danger: true, While: d.open,
+		Screen: "vault/delete", Title: textName, Question: d.lookup(textDelete, e.Name), Consequence: d.lookup(textDeleteThen), Yes: kit.TextKeyDelete, Danger: true, While: d.open,
 	}, func() tea.Cmd {
 		return d.work(func() error { return d.keys.Delete(e.ID) }, func(err error) tea.Cmd { return d.result(err, textDeleted) })
 	})

@@ -107,7 +107,7 @@ func (t *Tab) askView() tea.Cmd {
 		}
 		return out
 	}
-	return t.shell.Pick(tui.Pick{Title: textOptions, Empty: textNoOption, Columns: []kit.Column{{Title: textOption}}, Groups: groups, Items: items(),
+	return t.shell.Pick(tui.Pick{Screen: "folder/view", Title: textOptions, Empty: textNoOption, Columns: []kit.Column{{Title: textOption}}, Groups: groups, Items: items(),
 		Choose: func(id kit.ItemID, list *tui.Picker) tea.Cmd {
 			n, err := strconv.Atoi(string(id))
 			if err != nil {

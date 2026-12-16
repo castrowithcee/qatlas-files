@@ -147,8 +147,8 @@ func (d *Door) result(err error, done kit.TextID) tea.Cmd {
 }
 
 // secret is the prompt for a hidden text. A problem with the text before stands in front of the question.
-func (d *Door) secret(problem, question kit.TextID) tui.Prompt {
-	p := tui.Prompt{Title: textName, Question: d.lookup(question), Secret: true}
+func (d *Door) secret(screen string, problem, question kit.TextID) tui.Prompt {
+	p := tui.Prompt{Screen: screen, Title: textName, Question: d.lookup(question), Secret: true}
 	if problem != "" {
 		p.Question = d.lookup(problem) + " " + p.Question
 	}
@@ -163,7 +163,7 @@ func (d *Door) toggle() tea.Cmd {
 }
 
 func (d *Door) unlock(problem kit.TextID) tea.Cmd {
-	return d.shell.AskText(d.secret(problem, textAskSecret), func(secret string) tea.Cmd {
+	return d.shell.AskText(d.secret("vault/unlock", problem, textAskSecret), func(secret string) tea.Cmd {
 		return d.work(func() error { return d.vault.Unlock(secret) }, func(err error) tea.Cmd {
 			if errors.Is(err, vault.ErrWrong) {
 				return d.unlock(textWrong)
@@ -194,7 +194,7 @@ func (d *Door) Need(ctx context.Context) error {
 		case vault.Absent:
 			return vault.ErrAbsent
 		}
-		secret, err := d.shell.Ask(ctx, d.secret(problem, textAskSecret))
+		secret, err := d.shell.Ask(ctx, d.secret("vault/unlock", problem, textAskSecret))
 		if err != nil {
 			return err
 		}
@@ -207,11 +207,11 @@ func (d *Door) Need(ctx context.Context) error {
 
 // newPassphrase asks for a passphrase twice.
 func (d *Door) newPassphrase(problem kit.TextID, then func(string) tea.Cmd) tea.Cmd {
-	return d.shell.AskText(d.secret(problem, textAskNew), func(first string) tea.Cmd {
+	return d.shell.AskText(d.secret("vault/passphrase", problem, textAskNew), func(first string) tea.Cmd {
 		if first == "" {
 			return d.newPassphrase(textEmpty, then)
 		}
-		return d.shell.AskText(d.secret("", textAskAgain), func(again string) tea.Cmd {
+		return d.shell.AskText(d.secret("vault/again", "", textAskAgain), func(again string) tea.Cmd {
 			if again != first {
 				return d.newPassphrase(textDiffers, then)
 			}
@@ -227,7 +227,7 @@ func (d *Door) create() tea.Cmd {
 }
 
 func (d *Door) newRecoveryKey() tea.Cmd {
-	return d.shell.Confirm(tui.Prompt{Title: textName, Question: d.lookup(textRenew), Consequence: d.lookup(textRenewThen)}, func() tea.Cmd {
+	return d.shell.Confirm(tui.Prompt{Screen: "vault/renew", Title: textName, Question: d.lookup(textRenew), Consequence: d.lookup(textRenewThen)}, func() tea.Cmd {
 		return d.recoveryKey(textRenewed, d.vault.NewRecoveryKey)
 	})
 }
@@ -237,7 +237,7 @@ func (d *Door) recoveryKey(done kit.TextID, make func() (string, error)) tea.Cmd
 	var key string
 	return d.work(func() (err error) { key, err = make(); return err }, func(err error) tea.Cmd {
 		if err == nil {
-			d.shell.Confirm(tui.Prompt{Title: textRecoveryKey, Question: d.lookup(textKeyOnce), Consequence: d.lookup(textKeyUse),
+			d.shell.Confirm(tui.Prompt{Screen: "vault/recovery", Title: textRecoveryKey, Question: d.lookup(textKeyOnce), Consequence: d.lookup(textKeyUse),
 				Notice: true, Details: []string{grouped(key)}, While: d.open}, nil)
 		}
 		return d.result(err, done)
@@ -261,7 +261,7 @@ func (d *Door) changePassphrase() tea.Cmd {
 }
 
 func (d *Door) replacePassphrase(problem kit.TextID, passphrase string) tea.Cmd {
-	return d.shell.AskText(d.secret(problem, textAskOld), func(secret string) tea.Cmd {
+	return d.shell.AskText(d.secret("vault/current", problem, textAskOld), func(secret string) tea.Cmd {
 		return d.work(func() error { return d.vault.SetPassphrase(secret, passphrase) }, func(err error) tea.Cmd {
 			if errors.Is(err, vault.ErrWrong) {
 				return d.replacePassphrase(textWrong, passphrase)

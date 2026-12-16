@@ -16,6 +16,8 @@ var ErrDeclined = errors.New("declined")
 
 // Prompt is a question or a message over the screen. Its texts are plain; the dialog escapes them.
 type Prompt struct {
+	// Screen names the dialog for the help, such as "folder/undo".
+	Screen   string
 	Title    kit.TextID
 	Question string
 	// Consequence says what follows from a yes. A question without Input needs one.
@@ -164,7 +166,7 @@ func (s *Shell) heldAsk() *ask {
 
 // settleAsks starts the pause of the prompt that has just come on the screen.
 func (s *Shell) settleAsks() {
-	o, _ := s.top().(askOverlay)
+	o, _ := s.window().(askOverlay)
 	for _, a := range s.asks {
 		if a != o.a {
 			a.quiet = time.Time{}
@@ -254,6 +256,9 @@ type askOverlay struct {
 	s *Shell
 	a *ask
 }
+
+func (o askOverlay) screen() string     { return o.a.prompt.Screen }
+func (o askOverlay) table() *kit.Keymap { return o.s.keys }
 
 func (o askOverlay) key(msg tea.KeyPressMsg) tea.Cmd {
 	if o.a.early(o.s.now()) {

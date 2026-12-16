@@ -31,7 +31,7 @@ func (t *Tab) askPath() tea.Cmd {
 		}
 	}
 	return t.shell.AskForm(tui.FormPrompt{
-		Title: textGoTitle, Yes: textGoYes,
+		Screen: "folder/go", Title: textGoTitle, Yes: textGoYes,
 		Fields: []kit.FormField{{ID: fieldPath, Kind: kit.FieldPath, Label: textPath, Hint: textPathHint, Value: kit.FormValue{Text: from.String()},
 			Path: kit.PathSpec{Kind: kit.PathFiles}}},
 		Complete: func(ctx context.Context, load kit.PathLoad) kit.PathResult {

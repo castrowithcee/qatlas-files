@@ -48,6 +48,8 @@ type Info struct {
 	Note string
 	// Branch, where not nil, is known to the tab, so the frame does not ask for it.
 	Branch *Branch
+	// Screen names what the tab shows now where that has a help page of its own, such as "project/commit".
+	Screen string
 }
 
 // Room is the part of the screen a tab draws in.

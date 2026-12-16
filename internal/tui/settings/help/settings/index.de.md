@@ -4,7 +4,7 @@ keywords: [Einstellungen, sudo, Editor, Theme, Sprache, Symbole, Bilder, Maus, F
 ---
 # Einstellungen
 
-{save} speichert die Einstellungen. Verlässt du den Bereich, fragt qfiles nach, bevor eine Änderung verloren geht.
+{save} speichert die Einstellungen. Verlässt du den Bereich mit einer Änderung, die nicht gespeichert ist, fragt qfiles zuerst: {confirm} verwirft sie, {back} bleibt.
 
 - **sudo offen halten:** bei jeder Operation fragen, für einige Minuten oder bis qfiles endet.
 - **Standardeditor:** ob sich eine Datei im Editor von qfiles oder in einem externen öffnet.
@@ -20,6 +20,10 @@ Diese gelten nur für dieses Gerät und wirken, sobald sie gespeichert sind:
 - **Bilder:** ob Symbole als Bilder erscheinen, wo das Terminal sie zeichnen kann. Die Tabs zeigen immer Zeichen.
 - **Maus:** aus überlässt Klicks und das Markieren von Text dem Terminal. Jede Aktion hat auch eine Taste.
 - **Fußzeile:** ob die Tasten unten eine oder zwei Zeilen belegen dürfen.
+
+# Wenn sich die Datei inzwischen geändert hat
+
+Wurde die Einstellungsdatei außerhalb von qfiles geändert, nachdem du diesen Bereich geöffnet hast, überschreibt {save} sie nicht. Eine Frage bietet an, sie neu zu lesen: {confirm} verwirft, was du hier eingegeben hast, und zeigt die Datei, wie sie ist. {back} behält deine Eingaben ungespeichert.
 
 # Dateien
 

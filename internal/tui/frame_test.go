@@ -120,7 +120,7 @@ func open(s *tuitest.Screen, w *world, host, path string, where tui.Where) {
 }
 
 func TestEveryActionIsInTheSearchAndRunsByClick(t *testing.T) {
-	names := []string{"commands", "actions", "help", "theme", "language", "answer", "update", "quit", "stay and quit", "new tab", "close tab", "all tabs", "previous tab",
+	names := []string{"actions", "help", "theme", "language", "update", "quit", "stay and quit", "new tab", "close tab", "all tabs", "previous tab",
 		"next tab", "move tab left", "move tab right", "edit note", "never", "menu"}
 	// The command "files" shares its name with the product above.
 	if got := len(tui.Commands(func() *tui.Shell { _, w := plain(t); return w.shell }())); got != len(names)+1 {
@@ -540,11 +540,11 @@ func TestGoldenScreens(t *testing.T) {
 func TestHelpOpensInBothLanguages(t *testing.T) {
 	s, _ := plain(t)
 	s.Press("?")
-	s.Has("Tabs and actions", "The line at the top names the areas")
+	s.Has("Start", "What qfiles is for")
 	s.Press("esc")
 	s.Command("language")
 	s.Press("?")
-	s.Has("Tabs und Aktionen", "Die Zeile oben nennt die Bereiche")
+	s.Has("Start", "Wofür qfiles da ist")
 }
 
 func TestHiddenQuestionTakesNoAnswer(t *testing.T) {

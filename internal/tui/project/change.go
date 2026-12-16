@@ -114,7 +114,7 @@ func (t *Tab) discard() tea.Cmd {
 		names = append(names, e.change.Path)
 		places[fsys.Location{Host: t.at.Host, Path: path.Dir(t.subject(e).path())}] = true
 	}
-	p := tui.Prompt{Title: textDiscardTitle, Question: t.text(textDiscardAsk, len(names)), Consequence: t.text(textDiscardThen),
+	p := tui.Prompt{Screen: "project/discard", Title: textDiscardTitle, Question: t.text(textDiscardAsk, len(names)), Consequence: t.text(textDiscardThen),
 		Details: names[:min(len(names), maxNamed)], Yes: textDiscard, Danger: true}
 	if more := len(names) - maxNamed; more > 0 {
 		p.Details = append(p.Details, t.text(textAndMore, more))

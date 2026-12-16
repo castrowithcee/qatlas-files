@@ -1,6 +1,6 @@
 ---
 title: Tresor
-keywords: [Tresor, SSH-Schlüssel, Passphrase, Wiederherstellungsschlüssel, verschlüsselt, sperren]
+keywords: [Tresor, Passphrase, Wiederherstellungsschlüssel, verschlüsselt, sperren, löschen]
 ---
 # Wofür er da ist
 
@@ -12,15 +12,8 @@ Der Tresor bewahrt SSH-Schlüssel und ungespeicherte Änderungen an geschützten
 - qfiles fragt erst nach der Passphrase, wenn etwas den Tresor braucht. {lock} öffnet oder sperrt ihn jederzeit.
 - Der Tresor sperrt von selbst nach einigen Minuten ohne Nutzung, einstellbar in den Einstellungen, und wenn qfiles endet.
 - Solange er gesperrt ist, warten neue Einträge verschlüsselt und kommen beim Öffnen dazu.
-
-# SSH-Schlüssel
-
-Ein Schlüssel im Tresor meldet dich an Hosts an, ohne je eine Datei auf diesem Gerät zu sein. Die Schlüssel in ~/.ssh und in deinem ssh-agent funktionieren daneben weiter.
-
-- {new} erzeugt einen neuen Schlüssel, {vault.import} übernimmt einen aus einer Datei. qfiles löscht diese Datei nicht.
-- {info} zeigt und kopiert den öffentlichen Teil. Trage diese Zeile auf dem Host in ~/.ssh/authorized_keys ein.
-- {vault.hosts} legt fest, für welche Hosts ein Schlüssel ist. qfiles fragt dann nach der Passphrase des Tresors, sobald so ein Host den Schlüssel annimmt. Ein Schlüssel ohne Hosts wird jedem Host angeboten, aber nur solange der Tresor offen ist.
-- Ein Host, an den du deinen Agent weiterleitest, sieht nie die Schlüssel des Tresors, nur deinen eigenen Agent.
+- Die Seite ist leer und sagt es, bis es einen Tresor gibt. Ein gesperrter Tresor zeigt keine Einträge, ein offener listet seine Schlüssel und ungespeicherten Änderungen.
+- `Passphrase oder Wiederherstellungsschlüssel` wird verdeckt abgefragt. {enter} öffnet den Tresor, und nach einer falschen fragt es erneut. Braucht etwas anderes den Tresor, kommt dieselbe Frage von selbst, und {back} lehnt ab.
 
 # Passphrase und Wiederherstellungsschlüssel
 
@@ -28,4 +21,11 @@ Jedes von beiden öffnet den Tresor, sonst nichts, auch nicht sudo. Verlierst du
 
 - qfiles zeigt den Wiederherstellungsschlüssel einmal. Bewahre ihn nicht auf diesem Gerät auf.
 - {vault.passphrase} setzt eine neue Passphrase mit der alten oder mit dem Wiederherstellungsschlüssel.
-- {vault.recovery} ersetzt den Wiederherstellungsschlüssel, solange der Tresor offen ist.
+
+# Die Fragen
+
+- Eine neue Passphrase wird zweimal abgefragt. Ist sie leer oder stimmen beide Eingaben nicht überein, fragt qfiles erneut. Der neue Tresor zeigt danach seinen Wiederherstellungsschlüssel.
+- Um die Passphrase zu ändern, fragt qfiles zweimal nach der neuen und dann nach der bisherigen Passphrase oder dem Wiederherstellungsschlüssel. Nach einer falschen fragt es erneut.
+- Der Wiederherstellungsschlüssel erscheint in einem Hinweis, in Gruppen zum Aufschreiben. {back} schließt ihn, und er erscheint nie wieder.
+- {vault.recovery} fragt zuerst, ob ein neuer Wiederherstellungsschlüssel erzeugt werden soll: {confirm} tut es, und der alte funktioniert nicht mehr, {back} lässt ihn.
+- {delete} auf einem Eintrag fragt, ob er aus dem Tresor gelöscht werden soll: {confirm} löscht ihn, das lässt sich nicht zurücknehmen, {back} behält ihn.

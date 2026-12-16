@@ -1,6 +1,6 @@
 ---
-title: Projekte und Commits
-keywords: [Git, Projekt, Änderungen, Diff, Vergleich, Vormerken, Zurücknehmen, Commit, Amend, Hook, Konflikt, Branch, Wechseln, Fetch, Pull, Push, Remote, Upstream]
+title: Projekte und Änderungen
+keywords: [Git, Projekt, Änderungen, Diff, Vergleich, vormerken, Vormerkung zurücknehmen, verwerfen, Konflikt]
 ---
 # Was die Liste zeigt
 
@@ -21,24 +21,9 @@ keywords: [Git, Projekt, Änderungen, Diff, Vergleich, Vormerken, Zurücknehmen,
 - {toggle} oder ein Klick auf das Kästchen kreuzt eine Datei an.
 - Eine Datei im Konflikt vorzumerken heißt, dass der Konflikt gelöst ist.
 - In einem Vergleich wählt {toggle} oder ein Klick eine Zeile aus und auf der Zeile mit `@@` den ganzen Abschnitt. {project.stage} merkt dann nur diese Zeilen vor oder nimmt vorgemerkte zurück. Ohne Auswahl gilt das für den markierten Abschnitt. Die Datei selbst bleibt, wie sie ist.
-- {delete} verwirft nach einer Rückfrage, was in einer Datei nicht vorgemerkt ist. Ihr Inhalt geht vorher in den Papierkorb ihres Hosts.
 
-# Branches
+# Verwerfen
 
-- {project.branches} listet die Branches hier und auf dem Remote. {enter} wechselt zum markierten, und ein Branch vom Remote bekommt hier einen, der ihm folgt.
-- {new} erstellt einen Branch am letzten Commit und wechselt dorthin.
-- Geänderte Dateien kommen mit. Ginge bei einem Wechsel eine Änderung verloren, lehnt Git ab und nennt die Dateien.
-
-# Fetch, Pull und Push
-
-- {project.fetch} holt, was auf allen Remotes neu ist, und ändert nichts bei dir. {project.pull} bringt es in deinen Branch, und {project.push} bringt deine Commits auf das Remote. Der erste Push eines neuen Branches legt ihn auch dort an.
-- Alle drei laufen im Hintergrund. Der Bereich Aufträge zeigt, was Git meldet, und bricht sie ab.
-- Ein Pull folgt den Einstellungen von Git. Haben beide Seiten neue Commits und sagt keine Einstellung, wie sie zusammenkommen, ändert sich nichts.
-- Ein Push überschreibt nie. Sind auf dem Remote Commits, die dir fehlen, bietet qfiles an, sie zu holen.
-- Git nutzt die Zugangsdaten, die es auf dem Host des Repositorys hat. qfiles fragt sie nicht ab und speichert sie nicht. Fehlen sie, bietet es eine Shell im Repository an.
-
-# Committen
-
-- {project.commit} fragt nach der Nachricht, und {save} committet. {back} hebt die Nachricht für später auf.
-- {project.amend} ändert den letzten Commit. qfiles warnt, wenn das Remote ihn schon hat.
-- Hooks und Signaturen laufen wie in einer Shell, und ihre Ausgabe ist zu sehen. Ihre Fragen kann hier niemand beantworten, deshalb bietet qfiles nach einer Ablehnung eine Shell an.
+- {delete} fragt zuerst, mit den genannten Dateien: {confirm} stellt zurück, was nicht vorgemerkt ist, {back} lässt alles. Was die Dateien jetzt enthalten, geht in den Papierkorb ihres Hosts, eine neue Datei als Ganzes. Vorgemerkte Dateien und Konflikte bleiben, wie sie sind.
+- Klappt das nur bei einem Teil der Dateien, listet ein Hinweis jede fehlgeschlagene Datei mit ihrem Grund. {back} schließt ihn.
+- Nimmt der Papierkorb des Hosts eine Datei nicht, ändert sich für sie nichts.

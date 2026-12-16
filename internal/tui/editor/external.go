@@ -122,7 +122,7 @@ func (a *area) openWith(t tui.Tab) tea.Cmd {
 			items = append(items, kit.ListItem{ID: kit.ItemID(strconv.Itoa(i)), Group: name, Cells: []string{p.Name, p.Command}})
 		}
 	}
-	return a.shell.Pick(tui.Pick{Title: textOpenWith, Empty: textNothing, Columns: []kit.Column{{Title: textColumnProgram}, {Title: textColumnCommand, Flex: true, Dimmed: true}},
+	return a.shell.Pick(tui.Pick{Screen: "editor/openwith", Title: textOpenWith, Empty: textNothing, Columns: []kit.Column{{Title: textColumnProgram}, {Title: textColumnCommand, Flex: true, Dimmed: true}},
 		Items: items,
 		Open: func(id kit.ItemID) tea.Cmd {
 			var p program
@@ -322,7 +322,7 @@ func (r *run) fail(err error) tea.Cmd {
 func (r *run) askDone() tea.Cmd {
 	var err error
 	return r.shell.Background(func() {
-		_, err = r.shell.Ask(context.Background(), tui.Prompt{Title: textOpenWith, Question: r.say(textStillOpen, r.name, path.Base(r.at.Path)),
+		_, err = r.shell.Ask(context.Background(), tui.Prompt{Screen: "editor/stillopen", Title: textOpenWith, Question: r.say(textStillOpen, r.name, path.Base(r.at.Path)),
 			Consequence: r.say(textStillOpenThen), Yes: textTakeOver})
 	}, func() tea.Cmd {
 		if err != nil {
@@ -392,7 +392,7 @@ func (r *run) toTab(err error) tea.Cmd {
 // askAgain is for what the editor of qfiles cannot hold.
 func (r *run) askAgain(err error) tea.Cmd {
 	name := path.Base(r.at.Path)
-	p := tui.Prompt{Title: kit.TextKeySave, Question: r.say(textSaveFailed, oneLine(fileinfo.Reason(r.shell.Text(), r.shell.Hosts(), err))), Consequence: r.say(textElseLost), Yes: textSaveAgain}
+	p := tui.Prompt{Screen: "editor/notsaved", Title: kit.TextKeySave, Question: r.say(textSaveFailed, oneLine(fileinfo.Reason(r.shell.Text(), r.shell.Hosts(), err))), Consequence: r.say(textElseLost), Yes: textSaveAgain}
 	var c *document.Conflict
 	if errors.As(err, &c) {
 		p.Question, p.Consequence, p.Yes, p.Danger = r.say(textChanged, name), r.say(textOverElseLost), textOver, true

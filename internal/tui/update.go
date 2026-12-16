@@ -84,7 +84,7 @@ func (s *Shell) offerUpdate(ctx context.Context, r Release) tea.Cmd {
 	if r.Others > 0 {
 		then += " " + s.text.Lookup(textUpdateOthers, r.Others)
 	}
-	return s.surprise(Prompt{Title: textUpdateTitle, Question: s.text.Lookup(textUpdateAsk, r.Installed, r.Version), Consequence: then,
+	return s.surprise(Prompt{Screen: "update", Title: textUpdateTitle, Question: s.text.Lookup(textUpdateAsk, r.Installed, r.Version), Consequence: then,
 		Yes: textUpdateYes}, func(a answer) tea.Cmd {
 		if !a.ok {
 			s.update.busy = false
@@ -109,7 +109,7 @@ func (s *Shell) install(ctx context.Context, r Release) tea.Cmd {
 			return nil
 		}
 		s.update.installed, s.newer = r.Version, ""
-		p := Prompt{Title: textUpdateTitle, Question: s.text.Lookup(textUpdated, r.Version), Notice: true}
+		p := Prompt{Screen: "update/done", Title: textUpdateTitle, Question: s.text.Lookup(textUpdated, r.Version), Notice: true}
 		if unfinished != nil {
 			p.Question, p.Details = s.text.Lookup(textUpdateUnfinished, r.Version), []string{unfinished.Error(), s.text.Lookup(textUpdateMigrate)}
 		} else {
@@ -120,7 +120,7 @@ func (s *Shell) install(ctx context.Context, r Release) tea.Cmd {
 }
 
 func (s *Shell) updateFailed(err error) {
-	s.surprise(Prompt{Title: textUpdateTitle, Question: s.text.Lookup(textUpdateFailed), Notice: true,
+	s.surprise(Prompt{Screen: "update/failed", Title: textUpdateTitle, Question: s.text.Lookup(textUpdateFailed), Notice: true,
 		Details: []string{err.Error(), s.text.Lookup(textUpdateNext)}}, func(answer) tea.Cmd { return nil })
 }
 

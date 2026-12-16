@@ -1,6 +1,8 @@
 package tui
 
 import (
+	"slices"
+
 	tea "charm.land/bubbletea/v2"
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
@@ -12,6 +14,8 @@ const PickPage = "pick"
 
 // Pick is a list over the screen to choose one entry from. Typing filters it.
 type Pick struct {
+	// Screen names the list for the help, such as "folder/options".
+	Screen       string
 	Title, Empty kit.TextID
 	Columns      []kit.Column
 	// Groups stand in this order.
@@ -75,12 +79,34 @@ func (o *Picker) key(msg tea.KeyPressMsg) tea.Cmd {
 }
 
 func (o *Picker) click(r kit.MouseResult) tea.Cmd {
-	open, handled := o.Click(r)
-	if !handled && r.Zone != kit.ZoneOutside && r.Action != kit.ActionBack {
+	if slices.ContainsFunc(o.pick.Buttons, func(b kit.FormButton) bool { return b.Action == r.Action }) {
 		return o.press(r.Action)
 	}
-	return o.take(open, handled, true)
+	act := o.Click
+	if r.Action != "" && r.Item == "" {
+		act = func(r kit.MouseResult) (kit.ItemID, bool) { return o.Act(r.Action) }
+	}
+	open, handled := act(r)
+	return o.take(open, handled, r.Action == kit.ActionBack || r.Zone == kit.ZoneOutside)
 }
+
+// Overlay is that of the list. Its line for the filter takes no click, since typing filters at once.
+func (o *Picker) Overlay(styles kit.Styles, behind string, width, height int, room kit.Rect) (string, []kit.Target, bool) {
+	view, targets, ok := o.List.Overlay(styles, behind, width, height, room)
+	return view, withoutFilter(targets), ok
+}
+
+func (o *Picker) View(styles kit.Styles, width, height int) (string, []kit.Target) {
+	view, targets := o.List.View(styles, width, height)
+	return view, withoutFilter(targets)
+}
+
+func withoutFilter(targets []kit.Target) []kit.Target {
+	return slices.DeleteFunc(targets, func(t kit.Target) bool { return t.Action == kit.ActionSearch })
+}
+
+func (o *Picker) screen() string     { return o.pick.Screen }
+func (o *Picker) table() *kit.Keymap { return o.s.Keys(PickPage) }
 
 func (o *Picker) paste(text string) tea.Cmd { o.Paste(text); return nil }
 

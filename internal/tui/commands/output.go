@@ -32,12 +32,13 @@ const pace = 50 * time.Millisecond
 func outputKeys() []kit.Action {
 	var out []kit.Action
 	for _, k := range []struct {
-		id   kit.ActionID
-		key  string
-		help kit.TextID
-	}{{actFollow, "L", kit.TextLogFollow}, {actNext, "]", kit.TextLogNextMatch}, {actPrev, "[", kit.TextLogPrevMatch},
-		{actWrap, "w", kit.TextLogWrap}, {actTimes, "T", kit.TextLogTimestamps}} {
-		out = append(out, kit.Action{ID: k.id, Level: kit.LevelLetter, DefaultKeys: []string{k.key}, Help: k.help, Pages: []string{string(Kind)}})
+		id            kit.ActionID
+		key           string
+		help, explain kit.TextID
+	}{{actFollow, "L", kit.TextLogFollow, textExplainFollow}, {actNext, "]", kit.TextLogNextMatch, textExplainNext},
+		{actPrev, "[", kit.TextLogPrevMatch, textExplainPrev}, {actWrap, "w", kit.TextLogWrap, textExplainWrap},
+		{actTimes, "T", kit.TextLogTimestamps, textExplainTimes}} {
+		out = append(out, kit.Action{ID: k.id, Level: kit.LevelLetter, DefaultKeys: []string{k.key}, Help: k.help, Explain: k.explain, Pages: []string{string(Kind)}})
 	}
 	return out
 }

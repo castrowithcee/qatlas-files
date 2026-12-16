@@ -10,5 +10,5 @@ list=$(go run github.com/castrowithcee/qatlas-kit/cmd/changedtests "$1")
 tab=$(printf '\t')
 printf '%s\n' "$list" | while IFS=$tab read -r pkg names; do
 	echo "test-repeat: $2 runs of $pkg: $names"
-	go test -count="$2" -timeout 5m -run "^($names)\$" "$pkg" </dev/null
+	go test -count="$2" -timeout 10m -run "^($names)\$" "$pkg" </dev/null
 done

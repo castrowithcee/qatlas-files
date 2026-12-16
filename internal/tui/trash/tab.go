@@ -219,6 +219,11 @@ func (t *Tab) drawItems(r tui.Room) (string, []kit.Target) {
 		detail = nil
 	}
 	view, targets := t.list.View(r.Styles, r.Width, r.Height-len(detail))
+	for i := range targets {
+		if targets[i].Action == tui.ActEnter {
+			targets[i].Action = "" // a click only marks, since nothing in the trash opens
+		}
+	}
 	lines := strings.Split(view, "\n")
 	for len(lines) < r.Height-len(detail) {
 		lines = append(lines, "")

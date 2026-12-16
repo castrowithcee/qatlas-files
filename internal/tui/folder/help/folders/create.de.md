@@ -1,0 +1,34 @@
+---
+title: Anlegen, kopieren und verschieben
+keywords: [neu, Datei, Ordner, Link, umbenennen, kopieren, ausschneiden, einfügen, verschieben, duplizieren, Konflikt, ersetzen, zusammenführen]
+---
+# Anlegen und umbenennen
+
+- {new} legt eine Datei an, {folder.new.folder} einen Ordner und {folder.new.link} einen symbolischen Link. Ein Name wie `a/b` legt auch den Ordner `a` an.
+- Vorhandenes wird nie ersetzt.
+
+# Die Formulare
+
+- {new}, {folder.new.folder} und {folder.new.link} fragen in einem Formular nach einem Namen. Der Knopf `Anlegen` oder {save} legt ihn in diesem Ordner an. Ist ein Name reserviert, zu lang, hat er ein `/` an falscher Stelle oder ist vergeben, sagt das Formular es unter dem Feld.
+- Ein Link fragt auch nach seinem Ziel, relativ zum Ordner des Links oder ab `/`. Der markierte Eintrag wird vorgeschlagen.
+- {rename} fragt nach dem neuen Namen. Der erste getippte Text ersetzt den Namen bis zur Endung, und derselbe Name ändert nichts.
+
+# Kopieren und verschieben
+
+- {folder.copy.over} kopiert die ausgewählten Einträge in den anderen Ordner, {folder.move.over} verschiebt sie dorthin. Ohne Auswahl gilt der markierte Eintrag.
+- {copy} merkt Einträge zum Kopieren und {folder.cut} zum Verschieben. {folder.paste} bringt sie dann in den Ordner, in dem du bist, auch in einem anderen Tab oder auf einem anderen Host.
+- {clone} dupliziert die ausgewählten Einträge oder den markierten im selben Ordner. Die Kopie bekommt eine Nummer, etwa `notizen (2).txt`, und die Markierung.
+- Ist ein Name belegt, fragt qfiles, siehe unten.
+- Links bleiben Links. Rechte und Zeiten bleiben erhalten, der Besitzer nur, wo du ihn setzen darfst.
+- Alles läuft im Hintergrund. Der Bereich Aufträge zeigt, wie weit es ist.
+
+# Wenn ein Name vergeben ist
+
+Kopieren, Verschieben und Zurückholen halten bei einem Namen an, den es schon gibt, und fragen. Die Frage zeigt den Ordner mit Zeit und Größe des alten und des neuen Eintrags.
+
+- `Auslassen` lässt diesen Eintrag weg und macht mit dem Rest weiter.
+- `Umbenennen` legt den neuen Eintrag unter einem anderen Namen neben den alten.
+- `Ersetzen` gibt es nur für eine Datei über einer Datei. Der alte Inhalt wird endgültig gelöscht.
+- `Zusammenführen` gibt es nur für einen Ordner über einem Ordner. Es behält, was da ist, und fügt den Rest hinzu. Beim Zurückholen aus dem Papierkorb wird nie zusammengeführt.
+- Ein Ordner und eine Datei können einander nicht ersetzen, darum gibt es nur `Auslassen` und `Umbenennen`.
+- Zuerst {forall} und dann eine Antwort lässt sie für jeden weiteren vergebenen Namen dieses Auftrags gelten. {back} bricht den Auftrag ab.

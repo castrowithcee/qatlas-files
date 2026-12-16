@@ -25,6 +25,12 @@ const (
 	textStopped      kit.TextID = "commands.stopped"
 	textEnded        kit.TextID = "commands.ended"
 	textNotFound     kit.TextID = "commands.notfound"
+
+	textExplainFollow kit.TextID = "commands.explain.follow"
+	textExplainNext   kit.TextID = "commands.explain.next"
+	textExplainPrev   kit.TextID = "commands.explain.prev"
+	textExplainWrap   kit.TextID = "commands.explain.wrap"
+	textExplainTimes  kit.TextID = "commands.explain.times"
 )
 
 func texts() i18n.Catalogs[kit.TextID] {
@@ -41,6 +47,10 @@ func texts() i18n.Catalogs[kit.TextID] {
 			textQuoted:  "Write {} without quotes: qfiles hands over each entry safely by itself.",
 			textStop:    "stop", textRuns: "Running…", textStopped: "Stopped.", textEnded: "Ended with code %d.",
 			textNotFound: "The host does not know this command, or the folder is gone.",
+
+			textExplainFollow: "Keeps the end of the output in view, or stops that.",
+			textExplainNext:   "Goes to the next match of the search.", textExplainPrev: "Goes to the previous match of the search.",
+			textExplainWrap: "Shows long lines in several rows, or cuts them.", textExplainTimes: "Shows when each line came.",
 		},
 		i18n.German: {
 			textShell: "Shell", textExplainShell: "Öffnet eine Shell in diesem Ordner auf seinem Host. Ihr Ende führt zurück.",
@@ -54,6 +64,10 @@ func texts() i18n.Catalogs[kit.TextID] {
 			textQuoted:  "Schreibe {} ohne Anführungszeichen: qfiles übergibt jeden Eintrag von selbst sicher.",
 			textStop:    "Abbrechen", textRuns: "Läuft…", textStopped: "Abgebrochen.", textEnded: "Beendet mit Code %d.",
 			textNotFound: "Der Host kennt diesen Befehl nicht, oder der Ordner ist weg.",
+
+			textExplainFollow: "Hält das Ende der Ausgabe im Blick oder beendet das.",
+			textExplainNext:   "Geht zum nächsten Treffer der Suche.", textExplainPrev: "Geht zum vorigen Treffer der Suche.",
+			textExplainWrap: "Zeigt lange Zeilen in mehreren Reihen oder schneidet sie ab.", textExplainTimes: "Zeigt, wann jede Zeile kam.",
 		},
 	}
 }

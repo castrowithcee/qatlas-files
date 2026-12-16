@@ -2,11 +2,11 @@
 title: Settings and files
 order: 2
 keywords: [settings, sudo, editor, theme, language, icons, pictures, mouse, footer, yaml]
-screens: [settings]
+screens: [settings, settings/edited, settings/changed]
 ---
 # Settings
 
-{save} saves the settings. When you leave this area, qfiles asks before it drops a change.
+{save} saves the settings. When you leave this area with a change that is not saved, qfiles asks first: {confirm} drops it, {back} stays.
 
 - **Keep sudo open:** ask for every operation, for some minutes or until qfiles ends.
 - **Standard editor:** whether a file opens in the editor of qfiles or in an external one.
@@ -22,6 +22,10 @@ These are kept for this device only and work as soon as they are saved:
 - **Pictures:** whether icons show as pictures where the terminal can draw them. The tabs always show characters.
 - **Mouse:** off leaves clicks and the selection of text to the terminal. Every action has a key as well.
 - **Footer:** whether the keys at the bottom may take one or two lines.
+
+# When the file changed meanwhile
+
+If the settings file was changed outside qfiles after you opened this area, {save} does not overwrite it. A question offers to read it again: {confirm} drops what you entered here and shows the file as it is. {back} keeps your entries unsaved.
 
 # Files
 

@@ -1,8 +1,8 @@
 ---
-title: Projects and commits
+title: Projects and changes
 order: 3
-keywords: [git, project, changes, diff, compare, stage, unstage, commit, amend, hook, conflict, branch, switch, fetch, pull, push, remote, upstream]
-screens: [project, diff]
+keywords: [git, project, changes, diff, compare, stage, unstage, discard, conflict]
+screens: [project, diff, project/discard, project/errors]
 ---
 # What the list shows
 
@@ -23,24 +23,9 @@ screens: [project, diff]
 - {toggle} or a click on the box ticks a file.
 - Staging a file in conflict says that the conflict is resolved.
 - In a comparison, {toggle} or a click picks a line, and on the line with `@@` the whole part. {project.stage} then stages only these lines, or takes staged ones back. Without a pick that is the part under the mark. The file itself stays as it is.
-- {delete} discards what is not staged in a file, after a question. What the file held goes to the trash of its host first.
 
-# Branches
+# Discarding
 
-- {project.branches} lists the branches here and on the remote. {enter} switches to the marked one, and a remote branch gets one here that follows it.
-- {new} makes a branch at the last commit and switches to it.
-- Changed files come along. Where a switch would lose a change, Git refuses and names the files.
-
-# Fetch, pull and push
-
-- {project.fetch} gets what is new on all remotes and changes nothing of yours. {project.pull} brings it into your branch, and {project.push} brings your commits to the remote. The first push of a new branch makes it there too.
-- All three run in the background. The area Jobs shows what Git says, and stops them.
-- A pull follows the settings of Git. Where both sides have new commits and no setting says how to join them, nothing changes.
-- A push never overwrites. Where the remote has commits you lack, qfiles offers to fetch them.
-- Git uses the credentials it has on the host of the repository. qfiles neither asks for them nor keeps them. Where they are missing, it offers a shell in the repository.
-
-# Committing
-
-- {project.commit} asks for a message and {save} commits. {back} leaves the message for later.
-- {project.amend} changes the last commit. qfiles warns where the remote has it already.
-- Hooks and signatures work as in a shell, and what they say shows. Nobody can answer their questions here, so after a refusal qfiles offers a shell.
+- {delete} asks first, with the files named: {confirm} puts back what is not staged, {back} keeps everything. What the files hold now goes to the trash of their host, and a new file goes there as a whole. Staged files and conflicts stay as they are.
+- If that works for only some of the files, a notice lists each file that failed with its reason. {back} closes it.
+- Where the trash of the host does not take a file, nothing changes for it.

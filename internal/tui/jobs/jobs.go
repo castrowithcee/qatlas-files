@@ -98,7 +98,7 @@ func (b *board) actions() []tui.Action {
 	}
 }
 
-// watch lets the screen follow the jobs. It runs beside the event loop for as long as the program.
+// watch lets the screen follow the jobs. It runs beside the event loop until the interface ends.
 func (b *board) watch() {
 	for {
 		changed := b.queue.Changed()
@@ -115,6 +115,8 @@ func (b *board) watch() {
 		select {
 		case <-changed:
 		case <-tick:
+		case <-b.shell.Ended():
+			return
 		}
 	}
 }
@@ -156,11 +158,14 @@ func (b *board) mark() (kit.StatusMark, bool) {
 			share += j.Share()
 		}
 	}
-	text := b.shell.Text()
+	text, open := b.shell.Text(), actOpen
+	if b.page != nil {
+		open = "" // it would lead where the person is
+	}
 	switch {
 	case active > 0:
 		percent := fmt.Sprintf("%d%%", int(100*share/float64(active)))
-		return kit.StatusMark{Kind: kit.StatusBusy, Text: text.Lookup(textMarkActive, active, percent), Short: []string{percent}, Action: actOpen}, true
+		return kit.StatusMark{Kind: kit.StatusBusy, Text: text.Lookup(textMarkActive, active, percent), Short: []string{percent}, Action: open}, true
 	case b.unseen:
 		return kit.StatusMark{Kind: kit.StatusFail, Text: text.Lookup(textMarkFailed), Action: actOpen}, true
 	}

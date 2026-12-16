@@ -14,6 +14,9 @@ const (
 	textNewTab          kit.TextID = "quick.newtab"
 	textEdit            kit.TextID = "quick.edit"
 	textRemove          kit.TextID = "quick.remove"
+	textExplainNewTab   kit.TextID = "quick.newtab.explain"
+	textExplainEdit     kit.TextID = "quick.edit.explain"
+	textExplainRemove   kit.TextID = "quick.remove.explain"
 	textKeep            kit.TextID = "quick.keep"
 	textUnread          kit.TextID = "quick.unread"
 	textNothing         kit.TextID = "quick.nothing"
@@ -44,8 +47,10 @@ func texts() i18n.Catalogs[kit.TextID] {
 		i18n.English: {
 			textQuick: "quick access", textExplainQuick: "Opens a favorite, project, host or visited place.",
 			textBookmark: "favorite", textExplainBookmark: "Makes the marked entry or this folder a favorite, or changes it.",
-			textNoPlace: "There is no place for a favorite here.",
-			textNewTab:  "new tab", textEdit: "edit", textRemove: "remove", textKeep: "keep",
+			textNoPlace:       "There is no place for a favorite here.",
+			textExplainNewTab: "Opens the marked place in a new tab.", textExplainEdit: "Changes the name and the tags of the marked favorite.",
+			textExplainRemove: "Takes the marked place out of the list. The folder itself stays.",
+			textNewTab:        "new tab", textEdit: "edit", textRemove: "remove", textKeep: "keep",
 			textUnread: "Some entries are missing: %s", textNothing: "Nothing here yet. Favorites, pinned projects and visited folders show up in this list.",
 			textColumnName: "Name", textColumnPlace: "Place", textColumnTags: "Tags",
 			textFavorites: "Favorites", textProjects: "Projects", textHosts: "Hosts", textVisited: "Visited",
@@ -58,8 +63,10 @@ func texts() i18n.Catalogs[kit.TextID] {
 		i18n.German: {
 			textQuick: "Schnellzugriff", textExplainQuick: "Öffnet einen Favoriten, ein Projekt, einen Host oder einen besuchten Ort.",
 			textBookmark: "Favorit", textExplainBookmark: "Macht den markierten Eintrag oder diesen Ordner zum Favoriten oder ändert ihn.",
-			textNoPlace: "Hier gibt es keinen Ort für einen Favoriten.",
-			textNewTab:  "Neuer Tab", textEdit: "Ändern", textRemove: "Entfernen", textKeep: "Behalten",
+			textNoPlace:       "Hier gibt es keinen Ort für einen Favoriten.",
+			textExplainNewTab: "Öffnet den markierten Ort in einem neuen Tab.", textExplainEdit: "Ändert Namen und Tags des markierten Favoriten.",
+			textExplainRemove: "Nimmt den markierten Ort aus der Liste. Der Ordner selbst bleibt.",
+			textNewTab:        "Neuer Tab", textEdit: "Ändern", textRemove: "Entfernen", textKeep: "Behalten",
 			textUnread: "Einige Einträge fehlen: %s", textNothing: "Noch ist hier nichts. Favoriten, angeheftete Projekte und besuchte Ordner erscheinen in dieser Liste.",
 			textColumnName: "Name", textColumnPlace: "Ort", textColumnTags: "Tags",
 			textFavorites: "Favoriten", textProjects: "Projekte", textHosts: "Hosts", textVisited: "Besucht",

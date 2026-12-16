@@ -1,23 +1,23 @@
 Qatlas Files                                                                    
   ╔═ Help ═══════════════════════════════════════════════════════════════════╗  
-──║ Tabs and actions                                                         ║──
+──║ Start                                                                    ║──
   ║                                                                          ║  
-no║ Areas                                                                    ║  
-  ║ The line at the top names the areas: files, hosts, jobs, the trash,      ║  
-  ║ unsaved changes, the vault and the settings.                             ║  
+no║ What qfiles is for                                                       ║  
+  ║ qfiles is a file manager for the terminal. It works on the files of this ║  
+  ║ device and of the hosts you reach over SSH: it shows, edits, copies,     ║  
+  ║ moves and deletes them, shows Git projects and keeps your SSH keys in a  ║  
+  ║ vault. Keyboard and mouse can do the same.                               ║  
   ║                                                                          ║  
-  ║ • A click opens an area, and so does m with a letter for each.           ║  
-  ║ • esc leads back to where you came from.                                 ║  
-  ║ • Your tabs stay open meanwhile, with everything in them.                ║  
-  ║                                                                          ║  
-  ║ Tabs                                                                     ║  
-  ║ The area Files has tabs for folders, files, projects, searches and       ║  
-  ║ output. Every tab shows one place on one host. Its first line names the  ║  
-  ║ host and the path, and at the right the branch of a Git repository,      ║  
-  ║ where a click opens the project. A mark on the tab stands for unsaved    ║  
-  ║ changes.                                                                 ║  
-  ║                                                                          ║  
-  ║ lines 1-17 of 52                                                         ║  
+  ║ The seven areas                                                          ║  
+  ║ • Files: folders, files, projects, searches and command output, each in  ║  
+  ║   a tab of its own.                                                      ║  
+  ║ • Hosts: the hosts of your SSH configuration.                            ║  
+  ║ • Jobs: what runs in the background, such as copying, cloning and what   ║  
+  ║   Git fetches or pushes.                                                 ║  
+  ║ • Trash: what you deleted, ready to bring back.                          ║  
+  ║ • Unsaved: changes that an earlier start of qfiles could not save.       ║  
+  ║ • Vault: SSH keys and unsaved changes of protected files, kept           ║  
+  ║ lines 1-17 of 40                                                         ║  
   ║                                                                          ║  
   ║ o overview  / search  ←/→/tab/shift+tab topic  ↑/↓ scroll  esc/? close   ║  
   ╚══════════════════════════════════════════════════════════════════════════╝  
