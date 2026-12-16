@@ -35,6 +35,7 @@ func (m Model) Clock(now func() time.Time) { m.s.now = now }
 // Close releases the tabs and everyone who still waits for an answer. Nothing may run after it.
 func (m Model) Close() {
 	close(m.s.ended)
+	defer m.s.endUpdate()
 	for _, t := range m.s.tabs {
 		if r, ok := t.tab.(Rescuer); ok && !m.s.left {
 			r.Rescue()
@@ -321,7 +322,7 @@ func (s *Shell) marks() []kit.StatusMark {
 		}
 	}
 	if s.newer != "" {
-		out = append(out, kit.StatusMark{Kind: kit.StatusOK, Text: s.text.Lookup(textNewer, s.newer), Short: []string{s.newer}, NoGlyph: true})
+		out = append(out, kit.StatusMark{Kind: kit.StatusOK, Text: s.text.Lookup(textNewer, s.newer), Short: []string{s.newer}, NoGlyph: true, Action: kit.ActionUpdate})
 	}
 	if s.opts.Root {
 		out = append(out, kit.StatusMark{Kind: kit.StatusWarn, Text: s.text.Lookup(textRoot), Short: []string{"root"}, Rank: kit.MarkAlways})

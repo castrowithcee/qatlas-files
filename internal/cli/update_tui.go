@@ -1,0 +1,59 @@
+package cli
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+
+	"github.com/castrowithcee/qatlas-kit/selfupdate"
+)
+
+// Release is the newest stable release as the interface offers it. Version is empty where this program is up to date.
+type Release struct {
+	Installed, Version string
+	// Others counts the other running processes of qfiles, or is negative where they cannot be counted.
+	Others int
+	// Install verifies and installs the release. unfinished is why the transitions of the new program did not all run
+	// although it is installed. Ending the context stops the download, but nothing that has begun to change files.
+	Install func(context.Context) (unfinished, err error)
+}
+
+// Update returns the function that looks for the release "qfiles update" would install. It is nil in a development
+// build, which cannot update.
+func Update() func(context.Context) (Release, error) {
+	if version == "dev" {
+		return nil
+	}
+	return func(ctx context.Context) (Release, error) {
+		updater, target, err := findRelease(ctx, "")
+		if err != nil || target.Current {
+			return Release{Installed: version}, err
+		}
+		return Release{Installed: version, Version: target.Version, Others: updater.Consequences(target).OtherProcesses,
+			Install: func(ctx context.Context) (unfinished, err error) { return installQuietly(ctx, updater, target) }}, nil
+	}
+}
+
+// installQuietly installs target without a word on the terminal, which belongs to the interface. What the transitions
+// say goes into the error.
+func installQuietly(ctx context.Context, updater *selfupdate.Client, target selfupdate.Target) (unfinished, err error) {
+	prepared, err := updater.Prepare(ctx, target)
+	if err == nil {
+		err = ctx.Err()
+	}
+	if err != nil {
+		return nil, err
+	}
+	var said bytes.Buffer
+	updater.TransitionStderr = &said
+	unfinished, err = installRelease(context.WithoutCancel(ctx), updater, prepared)
+	if text := bytes.TrimSpace(said.Bytes()); len(text) > 0 {
+		if unfinished != nil {
+			unfinished = fmt.Errorf("%w: %s", unfinished, text)
+		}
+		if err != nil {
+			err = fmt.Errorf("%w: %s", err, text)
+		}
+	}
+	return unfinished, err
+}

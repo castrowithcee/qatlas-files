@@ -22,4 +22,5 @@ Jede Aktion hat eine Taste, eine Stelle zum Klicken und einen Namen.
 
 - {theme} wechselt das Theme und {language} die Sprache. Beides bleibt für dieses Gerät gespeichert.
 - Ziehe mit der Maus über Text, um ihn zu kopieren. In tmux braucht das `set-clipboard on` oder `allow-passthrough on`.
+- {update} sucht nach einer neueren Version von qfiles und installiert sie nach einer Rückfrage. Du arbeitest dabei weiter, die neue Version gilt ab dem nächsten Start.
 - {quit} beendet qfiles.
