@@ -218,7 +218,8 @@ func (t *Tab) key(msg tea.KeyPressMsg) tea.Cmd {
 func (t *Tab) own(id kit.ActionID) bool {
 	switch {
 	case id == kit.ActionBack:
-		return t.here().stop()
+		p := t.here()
+		return p.stop() || p.dropSelection()
 	case t.split && (id == tui.ActNext || id == tui.ActPrevious):
 		t.active = 1 - t.active
 		return true
@@ -285,9 +286,13 @@ func (t *Tab) Hints() []kit.Hint {
 	if p.busy() {
 		out = append(out, kit.Hint{Action: kit.ActionBack, Label: textStop, Kind: kit.HintAnswer})
 	}
+	picked := p.browser != nil && p.browser.SelectionCount() > 0
+	if picked && !p.busy() {
+		out = append(out, kit.Hint{Action: kit.ActionBack, Label: kit.TextFileUnselect, Priority: 3})
+	}
 	if p.browser != nil {
 		for _, h := range p.browser.Hints() {
-			if !registered[h.Action] && !(p.busy() && h.Action == kit.ActionBack) {
+			if !registered[h.Action] && !((p.busy() || picked) && h.Action == kit.ActionBack) {
 				if h.Kind == kit.HintNormal && h.Action != kit.ActionSearch && p.browser.Input() == kit.InputNavigation {
 					h.Kind = kit.HintNavigation
 				}

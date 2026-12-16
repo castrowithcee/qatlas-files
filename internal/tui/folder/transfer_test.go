@@ -120,7 +120,7 @@ func TestGoldenConflicts(t *testing.T) {
 		s.Receive()
 	}
 	// The files of one job go side by side and ask in any order, so the first one goes alone.
-	s.Press("X", "down", "space", "down", "down")
+	s.Press("down", "space", "down", "down")
 	s.Command("language")
 	s.Press(">")
 	s.WaitFor("app.conf gibt es dort schon.")

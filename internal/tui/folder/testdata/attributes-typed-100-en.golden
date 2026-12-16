@@ -37,4 +37,4 @@ Qatlas Files
   ▲ ascending · [x] folders first · [ ] hidden entries     │                                        
   columns                                                  │                                        
   2 selected, 1.5 KiB                                      │                                        
-n new  e edit  r rename  c copy  d delete  / search  N new folder  m menu  k actions  ? help  q quit
+n new  e edit  r rename  c copy  d delete  esc clear selection  m menu  k actions  ? help  q quit   

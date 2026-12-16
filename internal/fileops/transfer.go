@@ -30,7 +30,8 @@ const parallel = 8
 // TransferSpec says what to copy or move.
 type TransferSpec struct {
 	Move bool
-	// Paths are entries of FromHost. Each goes under its own name into the folder Dir of ToHost.
+	// Paths are entries of FromHost. Each goes under its own name into the folder Dir of ToHost, or stays in its folder
+	// where Dir is empty, which makes a copy under another name.
 	FromHost string
 	Paths    []string
 	ToHost   string
@@ -115,10 +116,25 @@ func NewTransfer(s TransferSpec) *Transfer {
 	for _, p := range slices.Compact(paths) {
 		// What lies in a folder that goes as well goes with it.
 		if !slices.ContainsFunc(t.roots, func(r *item) bool { return inside(p, r.src) }) {
-			t.roots = append(t.roots, &item{src: p, dir: s.Dir})
+			dir := s.Dir
+			if dir == "" {
+				dir = path.Dir(p)
+			}
+			t.roots = append(t.roots, &item{src: p, dir: dir})
 		}
 	}
 	return t
+}
+
+// Placed are the chosen entries that are at their destination, by their paths there. It holds after Run.
+func (t *Transfer) Placed() []string {
+	var out []string
+	for _, it := range t.roots {
+		if it.state == itemDone {
+			out = append(out, it.dst)
+		}
+	}
+	return out
 }
 
 func inside(p, dir string) bool {

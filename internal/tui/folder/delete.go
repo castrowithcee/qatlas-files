@@ -89,8 +89,12 @@ func (p *pane) leave(paths []string) tea.Cmd {
 // start runs a job that changes the folders at places.
 func (t *Tab) start(s jobs.Spec, places map[fsys.Location]bool) {
 	shell := t.shell
-	s.Ended = func(jobs.Status) {
+	then := s.Ended
+	s.Ended = func(status jobs.Status) {
 		shell.Post(func() tea.Cmd { return shell.Tell(tui.FoldersChanged{Places: places}) })
+		if then != nil {
+			then(status)
+		}
 	}
 	t.opts.Jobs.Add(s)
 }

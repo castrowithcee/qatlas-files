@@ -1,0 +1,30 @@
+Qatlas Files                                                                                                            
+  [▱ Files]  ⊡ Jobs   ↺ Unsaved   ✲ Settings                                                                            
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  [▱ data ×]  ▾             ╔═ view options ═══════════════════════════════════════════════╗                            
+  this device / srv / data  ║ Type to search                                               ║                            
+        NAME ▲              ║       OPTION                                                 ║                            
+        ────────────────────║       ──────────────────                                     ║                            
+> [ ]   archive/            ║   ▾ Sort by                                                  ║-17 09:30:00                
+  [ ]   app.conf           1║ >     (x) name                                               ║-x                          
+  [ ]   backup.sh           ║       ( ) size                                               ║                            
+  [ ] r locked.txt          ║       ( ) date                                               ║                            
+  [ ]   logs -> /srv/logs   ║       ( ) type                                               ║                            
+  [ ]   report 2026.csv    2║   ▾ Order                                                    ║                            
+                            ║       (x) ascending                                          ║                            
+                            ║       ( ) descending                                         ║                            
+                            ║   ▾ Show                                                     ║                            
+                            ║       [x] folders first                                      ║                            
+                            ║       [ ] hidden entries                                     ║                            
+                            ║   ▾ Columns                                                  ║                            
+                            ║       [x] Size                                               ║                            
+                            ║       [x] Modified                                           ║                            
+                            ║       [x] Rights                                             ║                            
+                            ║       [x] Owner                                              ║                            
+                            ║       [ ] Group                                              ║                            
+                            ║                                                              ║                            
+                            ║ enter choose  esc back                          ↑ up  ↓ down ║                            
+  0 selected · range · clear╚══════════════════════════════════════════════════════════════╝                            
+  [x] folders first · [ ] hidden entries · columns                     │                                                
+  rwxr-xr-x user:user                                                  │                                                
+n new  r rename  c copy  d delete  / search  N new folder  x cut  C duplicate  m menu  k actions  ? help  q quit        

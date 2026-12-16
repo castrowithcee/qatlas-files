@@ -1,0 +1,30 @@
+Qatlas Files                                                                                                            
+  [▱ Dateien]  ⊡ Aufträge   ↺ Ungesichert   ✲ Einstellungen                                                             
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  [▱ data ×]  ▾             ╔═ Ansicht ════════════════════════════════════════════════════╗                            
+  dieses Gerät / srv / data ║ Zum Suchen tippen                                            ║                            
+        NAME ▲              ║       OPTION                                                 ║                            
+        ────────────────────║       ───────────────────────                                ║                            
+> [ ]   archive/            ║   ▾ Sortieren nach                                           ║-17 09:30:00                
+  [ ]   app.conf           1║ >     (x) Name                                               ║-x                          
+  [ ]   backup.sh           ║       ( ) Größe                                              ║                            
+  [ ] r locked.txt          ║       ( ) Datum                                              ║                            
+  [ ]   logs -> /srv/logs   ║       ( ) Art                                                ║                            
+  [ ]   report 2026.csv    2║   ▾ Reihenfolge                                              ║                            
+                            ║       (x) Aufsteigend                                        ║                            
+                            ║       ( ) Absteigend                                         ║                            
+                            ║   ▾ Anzeigen                                                 ║                            
+                            ║       [x] Ordner zuerst                                      ║                            
+                            ║       [ ] Versteckte Einträge                                ║                            
+                            ║   ▾ Spalten                                                  ║                            
+                            ║       [x] Größe                                              ║                            
+                            ║       [x] Geändert                                           ║                            
+                            ║       [x] Rechte                                             ║                            
+                            ║       [x] Besitzer                                           ║                            
+                            ║       [ ] Gruppe                                             ║                            
+                            ║                                                              ║                            
+                            ║ enter Auswählen  esc Zurück                 ↑ Hoch  ↓ Runter ║                            
+  0 ausgewählt · Bereich · A╚══════════════════════════════════════════════════════════════╝                            
+  ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten│                                                
+  rwxr-xr-x user:user                                                  │                                                
+n Neu  r Umbenennen  c Kopieren  d Löschen  / Suchen  N Neuer Ordner  m Menü  k Aktionen  ? Hilfe  q Beenden            

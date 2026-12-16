@@ -436,6 +436,19 @@ func TestCopyBesideItself(t *testing.T) {
 	same(t, w.a, "/src", want)
 }
 
+func TestCopyBesideEach(t *testing.T) {
+	w := newWorld(t)
+	w.local()
+	tree(t, w.a, "/src", map[string]string{"a.txt": "1", "d/x": "2", "d/link": "->x"})
+	w.spec.Dir = ""
+	tr := w.start("/src/d/x", "/src/a.txt", "/src/d/link")
+	w.done(tr)
+	same(t, w.a, "/src", map[string]string{"a.txt": "1", "a (2).txt": "1", "d/x": "2", "d/x (2)": "2", "d/link": "->x", "d/link (2)": "->x"})
+	if got, want := tr.Placed(), []string{"/src/a (2).txt", "/src/d/link (2)", "/src/d/x (2)"}; !slices.Equal(got, want) {
+		t.Errorf("placed %q, want %q", got, want)
+	}
+}
+
 func TestIntoItself(t *testing.T) {
 	for _, dir := range []string{"/src/t", "/src/t/sub", "/way/sub", "/src/t/../t/sub"} {
 		for _, move := range []bool{false, true} {

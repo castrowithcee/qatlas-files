@@ -20,6 +20,8 @@ type Pick struct {
 	Buttons []kit.FormButton
 	// Open runs after the list has closed on the chosen entry.
 	Open func(kit.ItemID) tea.Cmd
+	// Choose, where not nil, comes in place of Open, and the list stays open.
+	Choose func(kit.ItemID, *Picker) tea.Cmd
 	// Press runs the action of a button on the marked entry. The list stays open until Close.
 	Press func(kit.ActionID, kit.ItemID, *Picker) tea.Cmd
 }
@@ -84,6 +86,8 @@ func (o *Picker) paste(text string) tea.Cmd { o.Paste(text); return nil }
 
 func (o *Picker) take(open kit.ItemID, handled, back bool) tea.Cmd {
 	switch {
+	case open != "" && o.pick.Choose != nil:
+		return o.pick.Choose(open, o)
 	case open != "":
 		o.Close()
 		return o.pick.Open(open)

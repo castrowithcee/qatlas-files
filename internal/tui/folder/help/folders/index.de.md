@@ -4,17 +4,19 @@ keywords: [Git, Projekt, Branch, Anheften, Dateien, Spalten, Sortieren, Auswahl,
 ---
 # Bewegen
 
-- {enter} oder ein zweiter Klick öffnet den markierten Ordner, oder die markierte Datei im Editor. {folder.view} zeigt die Datei nur an, etwa ein Log, das wächst.
+- {enter} oder ein zweiter Klick öffnet den markierten Ordner, oder die markierte Datei im Editor, bei einer Datei auch {edit}. {folder.view} zeigt die Datei nur an, etwa ein Log, das wächst.
 - {folder.parent} geht in den Ordner darüber, ebenso ein Klick auf den Pfad.
 - {folder.back} und {folder.forward} gehen durch die besuchten Ordner.
 - {folder.go} fragt nach einem Pfad. `host:/pfad` öffnet einen Ordner auf einem anderen Host.
-- {back} bricht das Laden eines Ordners ab und {reload} liest ihn noch einmal.
+- {back} bricht das Laden eines Ordners ab. Sind Einträge ausgewählt, hebt es zuerst die Auswahl auf und geht erst beim nächsten Mal zurück.
+- {reload} liest den Ordner noch einmal.
 
 # Was die Liste zeigt
 
 - {search} filtert die Liste nach Namen.
-- Ein Klick auf einen Spaltentitel sortiert danach. Die Zeile unter der Liste zeigt die Reihenfolge und ändert sie per Klick, ebenso `sort`, `reverse order` und `folders first` unter {command}.
-- {folder.hidden} zeigt versteckte Einträge und `columns` unter {command} wählt die Spalten. qfiles behält das alles für den nächsten Start.
+- Ein Klick auf einen Spaltentitel sortiert danach. Die Zeile unter der Liste zeigt die Reihenfolge und ändert sie per Klick.
+- {folder.options} öffnet alle Optionen der Ansicht: Sortierung, Reihenfolge, Ordner zuerst, versteckte Einträge und Spalten. Jede Wahl gilt sofort für diesen Ordner, {back} schließt die Liste.
+- {folder.hidden} zeigt versteckte Einträge sofort. qfiles behält das alles für den nächsten Start.
 - Ein `r` vor einem Namen steht für einen Eintrag, den du nach seinen Rechten nicht ändern darfst.
 - Ein `⧵` in einem Namen steht für einen Backslash.
 
@@ -36,6 +38,7 @@ keywords: [Git, Projekt, Branch, Anheften, Dateien, Spalten, Sortieren, Auswahl,
 # Auswählen
 
 - {toggle} oder ein Klick auf das Kästchen wählt einen Eintrag aus. Die Auswahl bleibt, wenn du den Ordner wechselst.
+- {back} oder ein Klick auf „Auswahl aufheben“ unter der Liste hebt die Auswahl auf.
 - {folder.range} beginnt einen Bereich beim markierten Eintrag und beendet ihn beim zweiten Mal.
 - Die Zeile unter der Liste zählt die Auswahl mit ihrer Größe. Der Inhalt von Ordnern ist nicht enthalten.
 
@@ -49,6 +52,7 @@ keywords: [Git, Projekt, Branch, Anheften, Dateien, Spalten, Sortieren, Auswahl,
 
 - {folder.copy.over} kopiert die ausgewählten Einträge in den anderen Ordner, {folder.move.over} verschiebt sie dorthin. Ohne Auswahl gilt der markierte Eintrag.
 - {copy} merkt Einträge zum Kopieren und {folder.cut} zum Verschieben. {folder.paste} bringt sie dann in den Ordner, in dem du bist, auch in einem anderen Tab oder auf einem anderen Host.
+- {clone} dupliziert die ausgewählten Einträge oder den markierten im selben Ordner. Die Kopie bekommt eine Nummer, etwa `notizen (2).txt`, und die Markierung.
 - Ist ein Name belegt, fragt qfiles, ob es den Eintrag auslässt, umbenennt, den vorhandenen ersetzt oder zwei Ordner zusammenführt.
 - Links bleiben Links. Rechte und Zeiten bleiben erhalten, der Besitzer nur, wo du ihn setzen darfst.
 - Alles läuft im Hintergrund. Der Bereich Aufträge zeigt, wie weit es ist.

@@ -112,6 +112,8 @@ func actions() []tui.Action {
 	view.Ready = needsFile
 	rename := add(actRenamePin, "", "rename project", textRenamePin, textExplainRenamePin, func(t *Tab) tea.Cmd { return t.here().renamePin() })
 	rename.DefaultKeys = nil
+	options := weight(also(add(actOptions, "V", "view options", textOptions, textExplainOptions, (*Tab).askView), "sorting", "columns of the list"), 8)
+	options.Ready = needsList
 	goTo := also(add(actGo, "g", "path", textGo, textExplainGo, (*Tab).askPath), "open path")
 	goTo.Does = kit.CommandGo
 	return []tui.Action{
@@ -123,7 +125,7 @@ func actions() []tui.Action {
 		weight(also(add(actSplit, "D", "dual", textSplit, textExplainSplit, (*Tab).toggleSplit), "two folders"), 10),
 		weight(also(info, "preview"), 8),
 		also(add(actPin, "+", "pin or unpin project", textPin, textExplainPin, func(t *Tab) tea.Cmd { return t.here().togglePin() }), "pin project", "unpin project"),
-		rename,
+		rename, options,
 	}
 }
 
@@ -145,7 +147,7 @@ func listActions() []tui.Action {
 	return []tui.Action{
 		reload,
 		browser(actRange, "-", "select range", kit.TextFileRange, textExplainRange),
-		browser(actUnselect, "X", "clear selection", kit.TextFileUnselect, textExplainUnselect),
+		browser(actUnselect, "", "clear selection", kit.TextFileUnselect, textExplainUnselect),
 		browser(actSort, "", "sort", kit.TextFileSort, textExplainSort),
 		browser(actReverse, "", "reverse order", kit.TextFileReverse, textExplainReverse),
 		browser(actDirsFirst, "", "folders first", kit.TextFileDirsFirst, textExplainDirsFirst),
