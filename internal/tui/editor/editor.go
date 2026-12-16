@@ -90,7 +90,7 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: "✎", Single: true, Outside: a.outside, Open: func(at tui.Target) (tui.Tab, tea.Cmd) {
 				t := newTab(a, at)
 				return t, t.open()
-			}}, {Kind: UnsavedKind, Name: textUnsaved, Icon: "↺", Single: true, Open: func(tui.Target) (tui.Tab, tea.Cmd) {
+			}}, {Kind: UnsavedKind, Name: textUnsavedArea, Page: &tui.Page{Key: "u", Command: "unsaved changes", Aliases: []string{"unsaved"}, Explain: textExplainUnsaved}, Open: func(tui.Target) (tui.Tab, tea.Cmd) {
 				a.list = newList(a)
 				return a.list, a.list.load()
 			}}},

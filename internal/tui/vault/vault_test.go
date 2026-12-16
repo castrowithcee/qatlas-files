@@ -81,7 +81,7 @@ func TestNothingAsksWithoutAVault(t *testing.T) {
 	}
 	s.Press("ctrl+l")
 	s.Has("There is no vault.")
-	s.Press("V")
+	s.Command("vault")
 	s.Has("qfiles works without one", "n creates the vault")
 	if _, err := os.Stat(dir); err == nil {
 		t.Error("the folder came into being")
@@ -92,7 +92,8 @@ func TestCreateShowsTheRecoveryKeyOnce(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "vault")
 	v := secrets(t, dir)
 	s, _ := start(t, v, 100)
-	s.Press("V", "n")
+	s.Command("vault")
+	s.Press("n")
 	// Leaving on the way creates nothing.
 	answer(s, pass)
 	s.Press("esc")
@@ -137,7 +138,7 @@ func TestUnlockShowsWaitingEntriesAndLockDropsThem(t *testing.T) {
 	}
 	s, _ := start(t, v, 100)
 	s.Has("vault locked")
-	s.Press("V")
+	s.Command("vault")
 	s.Has("The vault is locked.", "wait until the vault opens: 2")
 	s.Press("d")
 	s.Has("The vault is locked. ")
@@ -150,11 +151,11 @@ func TestUnlockShowsWaitingEntriesAndLockDropsThem(t *testing.T) {
 	s.WaitFor("id_web")
 	s.Has("SSH keys", "Unsaved changes", "web1:/etc/hosts", "vault open")
 
-	// Locking from another tab takes the entries off the page behind it as well.
-	s.Click("srv")
+	// Locking from a tab takes the entries off the page behind it as well.
+	s.Click("Files")
 	s.Click("vault open")
 	s.WaitFor("vault locked")
-	s.Press("V")
+	s.Command("vault")
 	s.Has("The vault is locked.")
 	s.Lacks("id_web", "/etc/hosts")
 }
@@ -165,7 +166,8 @@ func TestLockThatComesByItself(t *testing.T) {
 		t.Fatal(err)
 	}
 	s, _ := start(t, v, 100)
-	s.Press("V", "ctrl+l")
+	s.Command("vault")
+	s.Press("ctrl+l")
 	answer(s, pass)
 	s.WaitFor("id_web")
 	s.Press("d")
@@ -211,7 +213,8 @@ func TestDelete(t *testing.T) {
 		t.Fatal(err)
 	}
 	s, _ := start(t, v, 100)
-	s.Press("V", "up", "d")
+	s.Command("vault")
+	s.Press("up", "d")
 	s.Has("No entry is marked.")
 	s.Press("down", "d")
 	s.Has("Delete id_web from the vault?")
@@ -229,7 +232,8 @@ func TestDelete(t *testing.T) {
 func TestNewPassphraseWithTheRecoveryKey(t *testing.T) {
 	v, key := created(t)
 	s, _ := start(t, v, 100)
-	s.Press("V", "p")
+	s.Command("vault")
+	s.Press("p")
 	answer(s, "second")
 	answer(s, "second")
 	answer(s, "wrong")
@@ -296,7 +300,8 @@ func TestDamagedVault(t *testing.T) {
 		t.Fatal(err)
 	}
 	s, _ := start(t, v, 160)
-	s.Press("V", "ctrl+l")
+	s.Command("vault")
+	s.Press("ctrl+l")
 	answer(s, pass)
 	s.Has("The vault reports:", "entries.age", "vault locked")
 }
@@ -338,7 +343,7 @@ func goldenVault(t *testing.T) {
 		if c.german {
 			s.Command("language")
 		}
-		s.Press("V")
+		s.Command("vault")
 		if c.keys != nil {
 			c.keys(s, v)
 		}

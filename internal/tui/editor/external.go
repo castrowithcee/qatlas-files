@@ -375,7 +375,8 @@ func (r *run) saved(err error) tea.Cmd {
 func (r *run) toTab(err error) tea.Cmd {
 	r.done()
 	cmd := r.shell.OpenTab(r.at, tui.InNewTab)
-	t, ok := r.shell.Active().(*Tab)
+	// A page with unsaved changes may still show until the person answers.
+	t, ok := r.shell.Find(r.at).(*Tab)
 	if !ok {
 		return cmd
 	}

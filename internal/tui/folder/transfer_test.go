@@ -194,10 +194,10 @@ func TestFailedJobStaysInTheHeader(t *testing.T) {
 	}
 	s := sideBySide(t, hosts{"": host(t), "web1": web}, 100)
 	s.Press("down", ">")
-	s.WaitFor("Not complete: copy app.conf to web1:/srv/logs. J shows why.")
+	s.WaitFor("Not complete: copy app.conf to web1:/srv/logs. The area Jobs shows why.")
 	s.Press("home")
 	s.Click("job failed")
 	s.Has("/srv/data/app.conf: You have no permission for this.")
-	s.Press("ctrl+]")
+	s.Press("esc")
 	s.Lacks("job failed")
 }

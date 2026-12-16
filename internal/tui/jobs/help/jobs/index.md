@@ -6,7 +6,7 @@ screens: [jobs]
 ---
 # Work in the background
 
-- Copying and moving run as jobs, while every tab stays usable. The header counts them, and {jobs} lists them from everywhere.
+- Copying and moving run as jobs, while every tab stays usable. The header counts them, and a click there leads to the area Jobs.
 - Two jobs at once work on the same host. Further ones wait for their turn.
 - {jobs.stop} stops the marked job. Files that are complete stay, and half files go.
 - A fetch, pull or push shows below the list what Git says, and {enter} shows all of it.

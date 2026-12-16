@@ -16,8 +16,11 @@ type openTab struct {
 	tab Tab
 }
 
-// Active is the active tab, nil while none is open.
+// Active is what the person looks at: the page of an area or the active tab, nil while none is open.
 func (s *Shell) Active() Tab {
+	if s.page.tab != nil {
+		return s.page.tab
+	}
 	if i := s.index(s.active); i >= 0 {
 		return s.tabs[i].tab
 	}
@@ -28,7 +31,19 @@ func (s *Shell) activeKind() Kind {
 	if t := s.Active(); t != nil {
 		return t.Info().Target.Kind
 	}
-	return ""
+	return noTab
+}
+
+// open are all tabs and the page.
+func (s *Shell) open() []Tab {
+	out := make([]Tab, 0, len(s.tabs)+1)
+	for _, t := range s.tabs {
+		out = append(out, t.tab)
+	}
+	if s.page.tab != nil {
+		out = append(out, s.page.tab)
+	}
+	return out
 }
 
 func (s *Shell) index(id kit.DocTabID) int {
@@ -36,7 +51,7 @@ func (s *Shell) index(id kit.DocTabID) int {
 }
 
 // Open shows t in the active tab or in a new one. Every list opens its entries with it. It asks before it
-// replaces a tab with unsaved changes.
+// replaces a tab with unsaved changes or leaves a page with some.
 func (s *Shell) Open(t Target, where Where) tea.Cmd {
 	if outside := s.kinds[t.Kind].Outside; outside != nil && s.Find(t) == nil {
 		if cmd, ok := outside(t); ok {
@@ -56,14 +71,18 @@ func (s *Shell) OpenTab(t Target, where Where) tea.Cmd {
 		s.Notify(kit.MessageError, s.text.Lookup(textNoKind, string(t.Kind)))
 		return nil
 	}
+	if spec.Page != nil {
+		return s.visit(t.Kind)
+	}
 	if spec.Single {
 		if i := s.showing(t); i >= 0 {
 			s.active = s.tabs[i].id
-			return nil
+			return s.visit("")
 		}
 	}
-	if where == InNewTab || s.Active() == nil {
-		return s.place(spec, t, s.index(s.active)+1)
+	// A page is no tab the target could take the place of.
+	if where == InNewTab || s.page.tab != nil || s.Active() == nil {
+		return tea.Batch(s.place(spec, t, s.index(s.active)+1), s.visit(""))
 	}
 	if g, ok := s.Active().(Goer); ok && s.activeKind() == t.Kind {
 		return s.For(s.Active(), g.Go(t))
@@ -143,8 +162,13 @@ func (s *Shell) leave(id kit.DocTabID, then func() tea.Cmd) tea.Cmd {
 		return then()
 	}
 	s.active = id
+	return s.discard(info.Title, then)
+}
+
+// discard asks whether the unsaved changes in title may go.
+func (s *Shell) discard(title string, then func() tea.Cmd) tea.Cmd {
 	return s.Confirm(Prompt{
-		Title: kit.TextLeaveTitle, Question: s.text.Lookup(textLeaveTab, info.Title),
+		Title: kit.TextLeaveTitle, Question: s.text.Lookup(textLeaveTab, title),
 		Consequence: s.text.Lookup(kit.TextLeaveConsequence), Yes: kit.TextKeyDiscard, Danger: true,
 	}, then)
 }
@@ -214,8 +238,8 @@ func (m Model) LastFolder() string {
 func (s *Shell) requestQuit() tea.Cmd {
 	s.staying = false
 	var changed, works []string
-	for _, t := range s.tabs {
-		if info := t.tab.Info(); info.Changed {
+	for _, t := range s.open() {
+		if info := t.Info(); info.Changed {
 			changed = append(changed, info.Title+" ("+s.HostName(info.Target.Host)+")")
 		}
 	}

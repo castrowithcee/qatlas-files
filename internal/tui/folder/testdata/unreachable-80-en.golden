@@ -1,7 +1,8 @@
 qfiles                                                              gone: folder
-  [▤ srv · gone ×]  ▾                                                           
+  [Files]  Jobs   Unsaved   Settings                                            
 ────────────────────────────────────────────────────────────────────────────────
         [ i info ] [ D dual ] [ g go to path ] [ ] forward ] [ b back ] [ u up ]
+  [▤ srv · gone ×]  ▾                                                           
   gone /srv                                                                     
                                                                                 
   Could not open this place: The connection to the host is lost. R tries        
@@ -20,5 +21,4 @@ qfiles                                                              gone: folder
                                                                                 
                                                                                 
                                                                                 
-                                                                                
-: commands  k actions  ? help  q quit  t new tab  ctrl+] close tab  , settings  
+: commands  k actions  ? help  q quit  m menu  t new tab  ctrl+] close tab      

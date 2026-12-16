@@ -1,12 +1,12 @@
 qfiles                                         this device: folder  quick access
-  [▤ srv╔═ quick access ═══════════════════════════════════════════════╗        
+  [Files╔═ quick access ═══════════════════════════════════════════════╗        
 ────────║ w_                                                           ║────────
         ║       NAME        PLACE                       TAGS           ║[ u up ]
-  this d║       ─────────────────────────────────────────────          ║        
-        ║   ▾ Favorites                                                ║        
+  [▤ srv║       ─────────────────────────────────────────────          ║        
+  this d║   ▾ Favorites                                                ║        
         ║ >     nginx.conf  web1:/etc/nginx/nginx.conf  proxy          ║        
-> [ ]   ║       gone        web1:~/gone                                ║        
-        ║   ▾ Projects                                                 ║        
+        ║       gone        web1:~/gone                                ║        
+> [ ]   ║   ▾ Projects                                                 ║        
         ║       Shop        web1:/srv/www                              ║        
         ║   ▾ Visited                                                  ║        
         ║       etc         web1:/etc                                  ║        
@@ -21,4 +21,4 @@ qfiles                                         this device: folder  quick access
   0 sele║ enter choose  esc back                          ↑ up  ↓ down ║        
   [x] fo╚══════════════════════════════════════════════════════════════╝        
   rwxr-xr-x user:user                                                           
-enter choose  space toggle  / search  esc back  : commands  ? help  q quit      
+enter choose  space toggle  / search  : commands  ? help  q quit  m menu        

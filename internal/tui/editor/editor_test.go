@@ -389,7 +389,7 @@ func TestNewFile(t *testing.T) {
 	s.Type("~/notes")
 	s.Press("enter")
 	s.Has("this device /home/user/notes", "text")
-	if n := strings.Count(strings.Split(s.Text(), "\n")[1], "notes"); n != 1 {
+	if n := strings.Count(strings.Split(s.Text(), "\n")[4], "notes"); n != 1 {
 		t.Errorf("%d tabs:\n%s", n, s.Text())
 	}
 }

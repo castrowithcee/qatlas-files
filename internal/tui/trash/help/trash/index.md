@@ -13,7 +13,7 @@ screens: [trash]
 # Bringing back
 
 - {folder.undo} takes the last operation back: delete, rename, move, copy or create. qfiles looks first whether something has changed since, and then leaves everything as it is.
-- `trash` under {command} lists the trash of a host with where each entry came from. {trash.restore} puts the ticked entries back, and where a name is taken qfiles asks.
+- The area Trash lists the trash of the host your last tab was on, with where each entry came from. {trash.restore} puts the ticked entries back, and where a name is taken qfiles asks.
 - The trash of root is in the list only while sudo is open.
 
 # Emptying

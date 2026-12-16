@@ -1,7 +1,8 @@
 qfiles                                   this device: folder
-  [▤ data ×]  ▾                                             
+  [Files]  Jobs   Unsaved   Settings                        
 ────────────────────────────────────────────────────────────
           [ g go to path ] [ ] forward ] [ b back ] [ u up ]
+  [▤ data ×]  ▾                                             
   this device / srv / data                                  
         NAME ▲              SIZE  MODIFIED                  
         ──────────────────────────────────────────          
@@ -16,9 +17,8 @@ qfiles                                   this device: folder
                                                             
                                                             
                                                             
-                                                            
   1 selected · range · clear selection · sort: name         
   ▲ ascending · [x] folders first · [ ] hidden entries      
   columns                                                   
   1 selected, 1.3 KiB                                       
-enter choose  space toggle  : commands  ? help  q quit      
+enter choose  : commands  ? help  q quit  m menu            

@@ -6,7 +6,7 @@ screens: [settings]
 ---
 # Settings
 
-{settings} opens the settings and {save} saves them. The frame asks before it drops a change.
+{save} saves the settings. When you leave this area, qfiles asks before it drops a change.
 
 - **Keep sudo open:** ask for every operation, for some minutes or until qfiles ends.
 - **Standard editor:** whether a file opens in the editor of qfiles or in an external one.

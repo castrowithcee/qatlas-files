@@ -11,7 +11,7 @@ keywords: [Löschen, Papierkorb, Wiederherstellen, Rückgängig, Leeren]
 # Zurückholen
 
 - {folder.undo} nimmt die letzte Operation zurück: Löschen, Umbenennen, Verschieben, Kopieren oder Anlegen. qfiles prüft vorher, ob sich seitdem etwas geändert hat, und lässt dann alles, wie es ist.
-- `trash` unter {command} zeigt den Papierkorb eines Hosts mit der Herkunft jedes Eintrags. {trash.restore} legt die angehakten Einträge zurück. Ist ein Name belegt, fragt qfiles.
+- Der Bereich Papierkorb zeigt den Papierkorb des Hosts, auf dem dein letzter Tab war, mit der Herkunft jedes Eintrags. {trash.restore} legt die angehakten Einträge zurück. Ist ein Name belegt, fragt qfiles.
 - Der Papierkorb von root steht nur in der Liste, solange sudo offen ist.
 
 # Leeren

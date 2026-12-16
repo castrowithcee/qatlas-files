@@ -17,11 +17,8 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
 
-// Kind is the kind of the tab with the list of hosts.
+// Kind is the page with the list of hosts.
 const Kind tui.Kind = "hosts"
-
-// ActOpen opens the list of hosts.
-const ActOpen kit.ActionID = "hosts"
 
 //go:embed help
 var helpFiles embed.FS
@@ -46,11 +43,8 @@ func Area(conns Connections) func(*tui.Shell) tui.Area {
 		reload := tui.Standard(kit.ActionReload, Kind)
 		reload.Explain = textExplainReload
 		return tui.Area{
-			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: "⇄", Single: true, Open: l.open}},
+			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Open: l.open, Page: &tui.Page{Key: "h", Command: "hosts", Aliases: []string{"ssh"}, Explain: textExplainOpen}}},
 			Actions: []tui.Action{
-				{Action: kit.Action{ID: ActOpen, Help: textName, Explain: textExplainOpen},
-					Command: "hosts", Aliases: []string{"ssh"}, Does: kit.CommandGo, Priority: 3,
-					Run: func(tui.Tab) tea.Cmd { return s.Open(tui.Target{Kind: Kind}, tui.InNewTab) }},
 				{Action: other, Command: "other host", Does: kit.CommandDo, Button: 7, Run: func(tui.Tab) tea.Cmd { return l.askHost() }},
 				{Action: reload, Command: "reload hosts", Does: kit.CommandDo, Run: func(t tui.Tab) tea.Cmd { return s.For(t, t.(*page).load()) }},
 			},

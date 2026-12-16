@@ -1,16 +1,16 @@
 qfiles                                                       this device: folder
-  [▤ data ×]  ▾                                                                 
+  [Files]  Jobs   Unsaved   Settings                                            
 ────────────────────────────────────────────────────────────────────────────────
         [ i info ] [ D dual ] [ g go to path ] [ ] forward ] [ b back ] [ u up ]
-  this d╔═ Go to path ═════════════════════════════════════════════════╗        
-        ║        ╔═══════════════════════════════════════════════════╗ ║        
+  [▤ dat╔═ Go to path ═════════════════════════════════════════════════╗        
+  this d║        ╔═══════════════════════════════════════════════════╗ ║        
         ║ > Path ║ /srv/data/_                                       ║ ║        
-> [ ]   ║        ╚═══════════════════════════════════════════════════╝ ║        
-  [ ]   ║          /srv/data/app.conf                                  ║        
+        ║        ╚═══════════════════════════════════════════════════╝ ║        
+> [ ]   ║          /srv/data/app.conf                                  ║        
   [ ]   ║          /srv/data/archive                                   ║        
-  [ ] r ║          /srv/data/backup.sh                                 ║        
-  [ ]   ║          /srv/data/locked.txt                                ║        
-        ║          /srv/data/report 2026.csv                           ║        
+  [ ]   ║          /srv/data/backup.sh                                 ║        
+  [ ] r ║          /srv/data/locked.txt                                ║        
+  [ ]   ║          /srv/data/report 2026.csv                           ║        
         ║        host:/path for another host                           ║        
         ║                                                              ║        
         ║ [ F2 open ]  [ esc cancel ]                                  ║        
@@ -21,4 +21,4 @@ qfiles                                                       this device: folder
   0 selected · range · clear selection · sort: name · ▲ ascending               
   [x] folders first · [ ] hidden entries · columns                              
   rwxr-xr-x user:user                                                           
-enter choose  space toggle  / search  esc back  : commands  ? help  q quit      
+enter choose  space toggle  / search  : commands  ? help  q quit  m menu        

@@ -110,6 +110,6 @@ func transferGerman() map[kit.TextID]string {
 		textKeepBoth:    "Umbenennen",
 		textReplace:     "Ersetzen",
 		textMerge:       "Zusammenführen",
-		textStopJob:     "Job abbrechen",
+		textStopJob:     "Auftrag abbrechen",
 	}
 }

@@ -1,7 +1,8 @@
 qfiles                                          web1: folder
-  [▤ srv · web1 ×]  ▾                                       
+  [Files]  Jobs   Unsaved   Settings                        
 ────────────────────────────────────────────────────────────
           [ g go to path ] [ ] forward ] [ b back ] [ u up ]
+  [▤ srv · web1 ×]  ▾                                       
   web1 / srv                 │  this device / srv / data    
         NAME ▲  SIZE         │        NAME ▲                
         ────────────         │        ───────────────       
@@ -13,7 +14,6 @@ qfiles                                          web1: folder
                              │                              
                              │                              
                              │                              
-                             │                              
   0 selected · range         │                              
   clear selection            │  0 selected · range          
   sort: name · ▲ ascending   │  clear selection · sort: name
@@ -21,4 +21,4 @@ qfiles                                          web1: folder
   [ ] hidden entries         │  [x] folders first           
   columns                    │  [ ] hidden entries · columns
   rwxr-xr-x user:user        │  Copies and moves go here    
-enter choose  space toggle  : commands  ? help  q quit      
+enter choose  : commands  ? help  q quit  m menu            

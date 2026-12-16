@@ -1,15 +1,15 @@
 qfiles                                                                                                                      dieses Gerät: Ordner  Schnellzugriff
-  [▤ srv ×]  ▾                                  ╔═ Schnellzugriff ═════════════════════════════════════════════╗                                                
+  [Dateien]                                     ╔═ Schnellzugriff ═════════════════════════════════════════════╗                                                
 ────────────────────────────────────────────────║ Zum Suchen tippen                                            ║────────────────────────────────────────────────
                              [ : Befehle ] [ t N║       NAME        ORT                         TAGS           ║ öffnen ] [ ] Vorwärts ] [ b Zurück ] [ u Hoch ]
-  dieses Gerät / srv                            ║       ─────────────────────────────────────────────          ║                                                
-        NAME ▲  GRÖßE  GEÄNDERT          RECHTE ║   ▾ Favoriten                                                ║                                                
-        ────────────────────────────────────────║ >     nginx.conf  web1:/etc/nginx/nginx.conf  proxy          ║ Ordner                                         
-> [ ]   www/           2026-05-17 09:30  rwxr-xr║       My notes    ~/notes                                    ║ 2026-05-17 09:30:00                            
-                                                ║       gone        web1:~/gone                                ║ rwxr-xr-x                                      
-                                                ║   ▾ Projekte                                                 ║ user                                           
+  [▤ srv ×]  ▾                                  ║       ─────────────────────────────────────────────          ║                                                
+  dieses Gerät / srv                            ║   ▾ Favoriten                                                ║                                                
+        NAME ▲  GRÖßE  GEÄNDERT          RECHTE ║ >     nginx.conf  web1:/etc/nginx/nginx.conf  proxy          ║                                                
+        ────────────────────────────────────────║       My notes    ~/notes                                    ║ Ordner                                         
+> [ ]   www/           2026-05-17 09:30  rwxr-xr║       gone        web1:~/gone                                ║ 2026-05-17 09:30:00                            
+                                                ║   ▾ Projekte                                                 ║ rwxr-xr-x                                      
                                                 ║       Shop        web1:/srv/www                              ║ user                                           
-                                                ║   ▾ Besucht                                                  ║                                                
+                                                ║   ▾ Besucht                                                  ║ user                                           
                                                 ║       etc         web1:/etc                                  ║                                                
                                                 ║       srv         /srv                                       ║                                                
                                                 ║   ▾ Hosts                                                    ║                                                
@@ -21,4 +21,4 @@ qfiles                                                                          
   0 ausgewählt · Bereich · Auswahl aufheben · So║ enter Auswählen  esc Zurück                 ↑ Hoch  ↓ Runter ║                                                
   [ ] Versteckte Einträge · Spalten             ╚══════════════════════════════════════════════════════════════╝                                                
   rwxr-xr-x user:user                                                                              │                                                            
-enter Auswählen  space Umschalten  / Suchen  esc Zurück  k Aktionen  ? Hilfe  q Beenden  ctrl+] Tab schließen  n Neue Datei  d Löschen  o Schnellzugriff        
+enter Auswählen  space Umschalten  / Suchen  esc Zurück  k Aktionen  ? Hilfe  q Beenden  n Neue Datei  d Löschen  o Schnellzugriff  m Menü  ctrl+] Tab schließen

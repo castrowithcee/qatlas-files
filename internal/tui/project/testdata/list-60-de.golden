@@ -1,7 +1,8 @@
 qfiles                                 dieses Gerät: Projekt
-  [◆ shop ×]  ▾                                             
+  [Dateien]  Ungesichert                                    
 ────────────────────────────────────────────────────────────
    [ R Neu laden ] [ e Öffnen ] [ K Commit ] [ s Vormerken ]
+  [◆ shop ×]  ▾                                             
           DATEI                                             
           ───────────────────────────────────────────       
     shop  main  kein Remote-Branch                          
@@ -20,5 +21,4 @@ qfiles                                 dieses Gerät: Projekt
                                                             
                                                             
                                                             
-                                                            
-enter Auswählen  : Befehle  ? Hilfe  q Beenden              
+enter Auswählen  : Befehle  ? Hilfe  q Beenden  m Menü      

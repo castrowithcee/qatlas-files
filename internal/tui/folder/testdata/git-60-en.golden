@@ -1,7 +1,8 @@
 qfiles                        this device: folder  git: main
-  [▤ data ×]  ▾                                             
+  [Files]  Settings                                         
 ────────────────────────────────────────────────────────────
           [ g go to path ] [ ] forward ] [ b back ] [ u up ]
+  [▤ data ×]  ▾                                             
   this device / srv / data                                  
         NAME ▲              SIZE  MODIFIED                  
         ──────────────────────────────────────────          
@@ -15,10 +16,9 @@ qfiles                        this device: folder  git: main
                                                             
                                                             
                                                             
-                                                            
   0 selected · range · clear selection · sort: name         
   ▲ ascending · [x] folders first · [ ] hidden entries      
   columns                                                   
   rwxr-xr-x user:user  Git: ignored                         
 data looks like a project. + pins it.                       
-enter choose  space toggle  : commands  ? help  q quit      
+enter choose  : commands  ? help  q quit  m menu            

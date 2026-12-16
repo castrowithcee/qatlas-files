@@ -218,3 +218,18 @@ func TestTrashOfRootShowsWhileSudoIsOpen(t *testing.T) {
 	s.Lacks("secret")
 	s.Has("notes.txt")
 }
+
+func TestTrashIsThatOfTheLastTab(t *testing.T) {
+	s := start(t, host(t), 100, srv)
+	s.Press("g", "end")
+	for range len("/srv/") {
+		s.Press("backspace")
+	}
+	s.Type("web1:/srv")
+	s.Press("enter")
+	s.Command("trash")
+	s.Has("Trash: web1")
+	s.Press("esc", "b")
+	s.Command("trash")
+	s.Has("Trash: this device")
+}

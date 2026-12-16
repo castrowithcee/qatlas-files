@@ -1,7 +1,8 @@
 qfiles                       dieses Gerät: Ordner  git: main
-  [▤ data ×]  ▾                                             
+  [Dateien]  Einstellungen                                  
 ────────────────────────────────────────────────────────────
     [ g Pfad öffnen ] [ ] Vorwärts ] [ b Zurück ] [ u Hoch ]
+  [▤ data ×]  ▾                                             
   dieses Gerät / srv / data                                 
         NAME ▲             GRÖßE  GEÄNDERT                  
         ──────────────────────────────────────────          
@@ -16,9 +17,8 @@ qfiles                       dieses Gerät: Ordner  git: main
                                                             
                                                             
                                                             
-                                                            
   0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name
   ▲ Aufsteigend · [x] Ordner zuerst                         
   [ ] Versteckte Einträge · Spalten                         
   rwxr-xr-x user:user  Git: ignoriert                       
-enter Auswählen  : Befehle  ? Hilfe  q Beenden              
+enter Auswählen  : Befehle  ? Hilfe  q Beenden  m Menü      

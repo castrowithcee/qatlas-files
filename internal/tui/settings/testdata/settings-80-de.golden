@@ -1,7 +1,7 @@
-qfiles                                               dieses Gerät: Einstellungen
-   ▤ srv ×  [⚙ Einstellungen ×]  ▾                                              
+qfiles                                                                          
+   Dateien  [Einstellungen]                                                     
 ────────────────────────────────────────────────────────────────────────────────
-                                                   [ : Befehle ] [ t Neuer Tab ]
+                                                                   [ : Befehle ]
 Allgemein                                                                       
                      ╔═════════════════════════════════════════════════════════╗
 > sudo offen halten  ║ für einige Minuten                                    ▾ ║
@@ -21,4 +21,4 @@ Allgemein
   Ordner für Klone   │ ~/repos                                                 │
                      ╰─────────────────────────────────────────────────────────╯
   …                                                                             
-k Aktionen  ? Hilfe  q Beenden  ctrl+] Tab schließen  , Einstellungen           
+esc Zurück  k Aktionen  ? Hilfe  q Beenden  m Menü               enter Auswählen

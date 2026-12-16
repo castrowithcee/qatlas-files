@@ -4,7 +4,7 @@ keywords: [Einstellungen, sudo, Editor, Theme, Sprache, YAML]
 ---
 # Einstellungen
 
-{settings} öffnet die Einstellungen und {save} speichert sie. Bevor eine Änderung verloren geht, fragt qfiles nach.
+{save} speichert die Einstellungen. Verlässt du den Bereich, fragt qfiles nach, bevor eine Änderung verloren geht.
 
 - **sudo offen halten:** bei jeder Operation fragen, für einige Minuten oder bis qfiles endet.
 - **Standardeditor:** ob sich eine Datei im Editor von qfiles oder in einem externen öffnet.

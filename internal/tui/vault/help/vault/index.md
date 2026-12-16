@@ -10,7 +10,7 @@ The vault keeps SSH keys and unsaved changes to protected files encrypted on thi
 
 # Open and lock
 
-- {vault} opens the page of the vault, and {new} creates it there.
+- {new} in the area Vault creates it.
 - qfiles asks for the passphrase only when something needs the vault. {lock} opens or locks it at any time.
 - The vault locks by itself after some minutes without use, which the settings change, and when qfiles ends.
 - While it is locked, new entries wait encrypted and join the others once it opens.

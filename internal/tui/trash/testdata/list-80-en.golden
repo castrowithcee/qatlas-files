@@ -1,7 +1,8 @@
-qfiles                                                        this device: trash
-   ▤ srv ×  [♲ trash ×]  ▾                                                      
+qfiles                                                                          
+   Files  [Trash]  Jobs                                                         
 ────────────────────────────────────────────────────────────────────────────────
-[ : commands ] [ t new tab ] [ R reload ] [ E empty ] [ d delete ] [ b restore ]
+              [ : commands ] [ R reload ] [ E empty ] [ d delete ] [ b restore ]
+  Trash: this device                                                            
       NAME       FROM     DELETED              SIZE                             
       ─────────────────────────────────────────────                             
 > [x] logs/      /srv     2026-06-02 11:30                                      
@@ -16,9 +17,8 @@ qfiles                                                        this device: trash
                                                                                 
                                                                                 
                                                                                 
-                                                                                
   From        /srv/logs                                                         
   Lies in     /home/user/.local/share/Trash                                     
   Rights      rwx------  user:user                                              
   Deleted     2026-06-02 11:30:00                                               
-space toggle  / search  esc back  k actions  ? help  q quit  ctrl+] close tab   
+space toggle  / search  esc back  k actions  ? help  q quit  m menu         ↑ up

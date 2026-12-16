@@ -125,7 +125,7 @@ func TestCloneThatFails(t *testing.T) {
 	s.Type("git@example.com:tool")
 	s.Press("enter")
 	s.WaitFor("Not complete: clone tool")
-	s.Press("J")
+	s.Command("jobs")
 	s.Has("fatal: repository not found")
 	s.Lacks("files done")
 	if pinned, _, _ := s.files.Projects.Load(); len(pinned.Projects) != 0 {
