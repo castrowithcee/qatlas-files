@@ -119,7 +119,7 @@ func open(s *tuitest.Screen, w *world, host, path string, where tui.Where) {
 }
 
 func TestEveryActionIsInTheSearchAndRunsByClick(t *testing.T) {
-	names := []string{"commands", "actions", "help", "theme", "language", "answer", "quit", "stay and quit", "new tab", "close tab", "tabs", "previous tab",
+	names := []string{"commands", "actions", "help", "theme", "language", "answer", "update", "quit", "stay and quit", "new tab", "close tab", "tabs", "previous tab",
 		"next tab", "move tab left", "move tab right", "edit note", "never"}
 	if got := len(tui.Commands(func() *tui.Shell { _, w := plain(t); return w.shell }())); got != len(names) {
 		t.Fatalf("%d commands, the test knows %d", got, len(names))

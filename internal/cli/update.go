@@ -99,7 +99,8 @@ const updateLong = "update installs the newest stable release of qfiles, or the 
 	"transitions of its release for the stored state, each once. If one fails, it is taken back and the previous\n" +
 	"program is put back. With --check it only reports the installed version and the release it would install.\n" +
 	"The interface looks for a newer release when it starts and says so; a non-empty " + noUpdateCheck + "\n" +
-	"switches that off. A development build cannot update; install a release first."
+	"switches that off. There U looks for the newest stable release at any time and installs it in the same way after\n" +
+	"a question. A development build cannot update; install a release first."
 
 func newUpdateCommand(program *cobracli.Program) *cobra.Command {
 	var tag string
