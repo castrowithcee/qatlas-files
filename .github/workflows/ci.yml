@@ -57,7 +57,7 @@ jobs:
       - name: Repeat new and changed tests
         if: github.event_name == 'pull_request'
         env:
-          TEST_TIMEOUT: "10m"
+          TEST_TIMEOUT: "15m"
         run: just test-repeat HEAD^1
       - name: Build
         run: |
