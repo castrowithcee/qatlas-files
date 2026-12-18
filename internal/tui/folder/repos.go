@@ -175,9 +175,14 @@ func (l *repoList) look() tea.Cmd {
 
 // fill shows what is known by now.
 func (l *repoList) fill() {
+	_, marked := l.list.Selected()
 	if err := l.list.Fill(l.rows()); err != nil {
 		l.list.SetNote(err.Error(), true)
 		return
+	}
+	// Where the marked row has gone, the list marks a group, and enter would fold that instead of taking what someone types.
+	if _, still := l.list.Selected(); marked && !still {
+		l.list.Select(rowURL)
 	}
 	var notes []string
 	busy, failed := false, false

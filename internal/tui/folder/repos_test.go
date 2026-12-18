@@ -194,6 +194,9 @@ func TestListWithLockedVault(t *testing.T) {
 	s.Press("enter")
 	s.WaitFor("me/tool")
 	s.Lacks("Open the vault")
+	s.Type("site")
+	s.Press("enter")
+	s.Has("git@example.com:team/site.git")
 }
 
 func TestURLBesideTheList(t *testing.T) {
