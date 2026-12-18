@@ -11,6 +11,7 @@ import (
 	"io/fs"
 	"math/rand/v2"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
@@ -446,5 +447,32 @@ func TestLostConnection(t *testing.T) {
 				t.Errorf("error %v blames the archive", err)
 			}
 		})
+	}
+}
+
+// TestTogether reads entries of one archive at the same time, which share its directory and its stream.
+func TestTogether(t *testing.T) {
+	var entries []entry
+	for i := range 12 {
+		entries = append(entries, entry{name: fmt.Sprintf("dir/%d", i), content: strings.Repeat(fmt.Sprint(i), 1000*i)}, entry{name: fmt.Sprintf("link%d", i), link: "dir/1"})
+	}
+	for _, ending := range []string{".zip", ".tar", ".tar.gz", ".tar.zst"} {
+		h := newHost(t, "a"+ending, formats[ending](t, entries...))
+		h.files = archive.New(h.mem) // the count of bytes is for one reader
+		var readers sync.WaitGroup
+		for i := range 4 {
+			readers.Go(func() {
+				for j := range 12 {
+					k := (j*(2*i+1) + i) % 12
+					if got, err := h.content(fmt.Sprintf("/dir/%d", k)); err != nil || got != entries[2*k].content {
+						t.Errorf("%s: entry %d holds %.20q, %v", ending, k, got, err)
+					}
+				}
+				if infos, err := fsys.Entries(t.Context(), h.files, h.path); err != nil || infos["link3"].Link != "dir/1" {
+					t.Errorf("%s: %v, %v", ending, infos["link3"], err)
+				}
+			})
+		}
+		readers.Wait()
 	}
 }
