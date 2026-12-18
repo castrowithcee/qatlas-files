@@ -141,3 +141,20 @@ func TestVisitedPlaceThatIsGone(t *testing.T) {
 		}
 	}
 }
+
+// TestPinnedTabCountsOnceSomeoneLooksAtIt starts with a pinned file that nobody has opened yet.
+func TestPinnedTabCountsOnceSomeoneLooksAtIt(t *testing.T) {
+	st, w := startVisited(t, func(w *world) {
+		w.must(w.files.Tabs.Update(func(all *store.Tabs) error {
+			all.Tabs = []store.Tab{pinnedAt("web", viewer.Kind, "~/plain/one.txt")}
+			return nil
+		}))
+	})
+	if got := seenPlaces(t, w); len(got) != 0 {
+		t.Errorf("the start counts %q", got)
+	}
+	st.do(func() { st.take(press("ctrl+pgup")) })
+	if got, want := seenPlaces(t, w), []string{"file viewer web:" + plain + "/one.txt 1"}; !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
