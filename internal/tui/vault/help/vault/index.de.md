@@ -4,7 +4,7 @@ keywords: [Tresor, Passphrase, Wiederherstellungsschlüssel, verschlüsselt, spe
 ---
 # Wofür er da ist
 
-Der Tresor bewahrt SSH-Schlüssel und ungespeicherte Änderungen an geschützten Dateien verschlüsselt auf diesem Gerät auf. Er ist freiwillig: Ohne ihn funktioniert qfiles und fragt nie danach. Er enthält nie Passwörter und wird nie auf einen Host kopiert.
+Der Tresor bewahrt SSH-Schlüssel, Tokens für Git-Hosts und ungespeicherte Änderungen an geschützten Dateien verschlüsselt auf diesem Gerät auf. Er ist freiwillig: Ohne ihn funktioniert qfiles und fragt nie danach. Er enthält nie Passwörter und wird nie auf einen Host kopiert.
 
 # Öffnen und sperren
 
@@ -12,7 +12,7 @@ Der Tresor bewahrt SSH-Schlüssel und ungespeicherte Änderungen an geschützten
 - qfiles fragt erst nach der Passphrase, wenn etwas den Tresor braucht. {lock} öffnet oder sperrt ihn jederzeit.
 - Der Tresor sperrt von selbst nach einigen Minuten ohne Nutzung, einstellbar in den Einstellungen, und wenn qfiles endet.
 - Solange er gesperrt ist, warten neue Einträge verschlüsselt und kommen beim Öffnen dazu.
-- Die Seite ist leer und sagt es, bis es einen Tresor gibt. Ein gesperrter Tresor zeigt keine Einträge, ein offener listet seine Schlüssel und ungespeicherten Änderungen.
+- Die Seite ist leer und sagt es, bis es einen Tresor gibt. Ein gesperrter Tresor zeigt keine Einträge, ein offener listet seine Schlüssel, Tokens und ungespeicherten Änderungen.
 - `Passphrase oder Wiederherstellungsschlüssel` wird verdeckt abgefragt. {enter} öffnet den Tresor, und nach einer falschen fragt es erneut. Braucht etwas anderes den Tresor, kommt dieselbe Frage von selbst, und {back} lehnt ab.
 
 # Passphrase und Wiederherstellungsschlüssel

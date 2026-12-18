@@ -48,7 +48,8 @@ To edit and synchronise yourself:
 - projects.yaml: pinned projects with host, path, name
 
 For this device alone:
-- local/: theme and language, history and data of the running program
+- local/: theme and language, Git accounts without their tokens, history and
+  data of the running program
 - local/vault/: the encrypted vault, once you create one
 - backups/: earlier versions of the files above
 

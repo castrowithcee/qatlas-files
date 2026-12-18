@@ -51,7 +51,7 @@ func (d *Door) keyActions() []tui.Action {
 		return d.needsOpen()
 	}, func(*page) tea.Cmd {
 		if d.needsNone() == "" {
-			return d.create()
+			return d.create(nil)
 		}
 		return d.newKey()
 	})
@@ -220,7 +220,7 @@ func (p *page) askHosts() tea.Cmd {
 		Done: func(values map[kit.FieldID]kit.FormValue) tea.Cmd {
 			hosts, _ := sshkeys.ParseHosts(values[fieldHosts].Text)
 			return d.work(func() error { return d.keys.Assign(key.ID, hosts) }, func(err error) tea.Cmd {
-				d.result(err, textHostsSet)
+				d.result(err, textHostsSet, nil)
 				if d.page == nil {
 					return nil
 				}
@@ -229,8 +229,11 @@ func (p *page) askHosts() tea.Cmd {
 		}})
 }
 
-// hostsOf is what the list says about the hosts of an entry.
-func (p *page) hostsOf(e vault.Entry) string {
+// placeOf is what the list says about where an entry belongs.
+func (p *page) placeOf(e vault.Entry) string {
+	if e.Kind == vault.GitToken {
+		return p.accounts[e.ID].Address
+	}
 	key, ok := p.keys[e.ID]
 	switch {
 	case !ok:

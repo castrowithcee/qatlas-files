@@ -1,0 +1,24 @@
+Qatlas Files                                                                    
+   ▱ Dateien  [■ Tresor]                                                        
+────────────────────────────────────────────────────────────────────────────────
+  Der Tr╔═ Git-Konto anlegen ══════════════════════════════════════════╗        
+        ║            ╔═══════════════════════════════════════════════╗ ║        
+        ║ > Git-Host ║ GitHub                                      ▾ ║ ║        
+        ║            ╚═══════════════════════════════════════════════╝ ║        
+        ║            ⚠ Kleinste Rechte: ein fine-grained Token mit     ║        
+        ║            Metadata: read für deine Repos.                   ║        
+        ║            ╭───────────────────────────────────────────────╮ ║        
+        ║   Adresse  │ https://github.com                            │ ║        
+        ║            ╰───────────────────────────────────────────────╯ ║        
+        ║            ╭───────────────────────────────────────────────╮ ║        
+        ║   Name     │ leer                                          │ ║        
+        ║            ╰───────────────────────────────────────────────╯ ║        
+        ║                                                              ║        
+        ║ [ F2 Weiter ]  [ esc Abbrechen ]                             ║        
+        ║                                                              ║        
+        ║ enter Auswählen  F2 Speichern              tab Nächstes Feld ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
+[ ctrl+l Tresor sperren oder öffnen ] [ n Neuer SSH-Schlüssel ] [ m Menü ]      
+[ k Aktionen ] [ ? Hilfe ] [ q Beenden ]                                        

@@ -1,0 +1,24 @@
+Qatlas Files                                                                    
+   ▱ Files  [■ Vault]                                                           
+────────────────────────────────────────────────────────────────────────────────
+  The vault is empty.                                                           
+                                                                                
+                                                                                
+                                                                                
+        ╔═ Git accounts ═══════════════════════════════════════════════╗        
+        ║ Token for github.com:                                        ║        
+        ║ Least rights: a fine-grained token with Metadata: read for   ║        
+        ║ your repositories.                                           ║        
+        ║                                                              ║        
+        ║ _                                                            ║        
+        ║                                                              ║        
+        ║ [ enter ok ]  [ cancel ]                                     ║        
+        ║ enter ok  esc cancel                                         ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+[ ctrl+l lock or unlock vault ] [ n new SSH key ] [ I import SSH key ]          
+[ enter choose ] [ / search ] [ m menu ] [ k actions ] [ ? help ] [ q quit ]    
