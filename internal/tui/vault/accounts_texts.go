@@ -55,7 +55,10 @@ const (
 	textPlainAddress   kit.TextID = "account.bad.http"
 	textBadCertificate kit.TextID = "account.bad.certificate"
 	textBusy           kit.TextID = "account.bad.busy"
+	textBusyFor        kit.TextID = "account.bad.busyfor"
 	textAway           kit.TextID = "account.bad.away"
+	textTokenGone      kit.TextID = "account.bad.gone"
+	textMoreRepos      kit.TextID = "account.bad.more"
 )
 
 // needs names the least rights of a token for each kind of Git host.
@@ -92,6 +95,7 @@ func accountsEnglish() map[kit.TextID]string {
 		textPlainAddress:   "http is only for this device. Use https.",
 		textBadCertificate: "This device does not trust the certificate of the Git host. Add its authority to the certificates of the system.",
 		textBusy:           "The Git host takes no more requests for now. Try again later.", textAway: "The Git host cannot be reached.",
+		textBusyFor: "The Git host takes no more requests for now. Try again in %d min.", textTokenGone: "The vault holds no token for this account. Renew it.", textMoreRepos: "There are too many repositories. The list lacks the oldest.",
 	}
 }
 
@@ -125,5 +129,6 @@ func accountsGerman() map[kit.TextID]string {
 		textPlainAddress:   "http gilt nur für dieses Gerät. Nimm https.",
 		textBadCertificate: "Dieses Gerät vertraut dem Zertifikat des Git-Hosts nicht. Nimm seine Zertifizierungsstelle in die Zertifikate des Systems auf.",
 		textBusy:           "Der Git-Host nimmt gerade keine Anfragen mehr an. Versuche es später erneut.", textAway: "Der Git-Host ist nicht erreichbar.",
+		textBusyFor: "Der Git-Host nimmt gerade keine Anfragen mehr an. Versuche es in %d Min. erneut.", textTokenGone: "Der Tresor hat kein Token für dieses Konto. Erneuere es.", textMoreRepos: "Es sind zu viele Repositorys. In der Liste fehlen die ältesten.",
 	}
 }

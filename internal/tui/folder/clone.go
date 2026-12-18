@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"path"
+	"slices"
 	"strings"
 	"time"
 
@@ -11,6 +12,7 @@ import (
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-files/internal/accounts"
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/git"
@@ -24,6 +26,7 @@ const (
 
 	fieldURL  kit.FieldID = "url"
 	fieldHost kit.FieldID = "host"
+	fieldOver kit.FieldID = "over"
 
 	// lookTime bounds the look whether the target of a clone is free.
 	lookTime = 20 * time.Second
@@ -57,26 +60,87 @@ type cloneForm struct {
 	name string
 	// taken is a target that is there already.
 	taken string
+	// urls are those of a repository from the list, by the words of store.CloneWays. With both of them the form offers the
+	// choice, which is over.
+	urls map[string]string
+	over string
 }
 
-// askClone asks for the URL of a repository and clones it onto the host of the shown folder.
+// askClone asks for a repository and clones it onto the host of the shown folder: with accounts at Git hosts from the
+// list of theirs, else by its URL.
 func (p *pane) askClone() tea.Cmd {
-	config, _, _ := p.tab.opts.Projects.Files.Config.Load() // a file that cannot be read gives the defaults
-	c := &cloneForm{pane: p, host: p.at.host, home: p.me.home, files: p.files, err: git.ErrSource}
-	return c.ask(map[kit.FieldID]kit.FormValue{fieldPath: {Text: config.CloneDir}})
+	if known := p.accounts(); len(known) > 0 {
+		return p.askRepos(known)
+	}
+	return p.newClone().askURL("")
+}
+
+// accounts are the accounts at Git hosts. A file that cannot be read says why and gives none.
+func (p *pane) accounts() []store.Account {
+	if p.tab.opts.Accounts == nil {
+		return nil
+	}
+	known, err := p.tab.opts.Accounts.Accounts()
+	if err != nil {
+		p.tab.shell.Notify(kit.MessageError, err.Error())
+	}
+	return known
+}
+
+func (p *pane) newClone() *cloneForm {
+	return &cloneForm{pane: p, host: p.at.host, home: p.me.home, files: p.files, err: git.ErrSource}
+}
+
+func (c *cloneForm) askURL(url string) tea.Cmd {
+	config, _, _ := c.pane.tab.opts.Projects.Files.Config.Load() // a file that cannot be read gives the defaults
+	return c.ask(map[kit.FieldID]kit.FormValue{fieldURL: {Text: url}, fieldPath: {Text: config.CloneDir}, fieldOver: {Choice: kit.ChoiceID(c.over)}})
+}
+
+// askRepo fills the form in with r, over the way of the last choice where r has it.
+func (c *cloneForm) askRepo(r accounts.Repo) tea.Cmd {
+	c.urls = map[string]string{store.CloneWays[0]: r.SSH, store.CloneWays[1]: r.HTTPS}
+	view, _, _ := c.pane.tab.opts.View.Load()
+	for _, way := range append([]string{view.CloneOver}, store.CloneWays...) {
+		if c.over == "" && c.urls[way] != "" {
+			c.over = way
+		}
+	}
+	return c.askURL(c.urls[c.over])
+}
+
+// choosesWay reports whether the repository has more than one URL.
+func (c *cloneForm) choosesWay() bool {
+	return !slices.ContainsFunc(store.CloneWays, func(way string) bool { return c.urls[way] == "" })
+}
+
+func (c *cloneForm) fields(values map[kit.FieldID]kit.FormValue) []kit.FormField {
+	out := []kit.FormField{
+		{ID: fieldURL, Kind: kit.FieldText, Label: textCloneURL, Hint: textCloneHint, Value: values[fieldURL]},
+		{ID: fieldPath, Kind: kit.FieldPath, Label: textCloneDir, Value: values[fieldPath], Path: kit.PathSpec{Kind: kit.PathFiles}},
+		{ID: fieldName, Kind: kit.FieldText, Label: textNameField, Value: values[fieldName]},
+		{ID: fieldHost, Kind: kit.FieldReadOnly, Label: textCloneHost, Value: kit.FormValue{Text: kit.Escape(c.pane.tab.shell.HostName(c.host))}},
+	}
+	if !c.choosesWay() {
+		return out
+	}
+	var ways []kit.Choice
+	for _, way := range store.CloneWays {
+		ways = append(ways, kit.Choice{ID: kit.ChoiceID(way), Text: strings.ToUpper(way)})
+	}
+	return slices.Insert(out, 1, kit.FormField{ID: fieldOver, Kind: kit.FieldChoice, Label: textCloneOver, Hint: textCloneOverHint, Choices: ways, Value: values[fieldOver]})
 }
 
 func (c *cloneForm) ask(values map[kit.FieldID]kit.FormValue) tea.Cmd {
 	t := c.pane.tab
 	known, from := map[string]fsys.FS{c.host: c.files}, fsys.Location{Host: c.host, Path: "/"}
+	var button kit.FormButton
+	if t.opts.Accounts != nil {
+		button = kit.FormButton{Action: actRepos, Label: textRepos}
+	}
 	return t.shell.AskForm(tui.FormPrompt{
-		Screen: "folder/clone", Title: textCloneTitle, Yes: textClone,
-		Fields: []kit.FormField{
-			{ID: fieldURL, Kind: kit.FieldText, Label: textCloneURL, Hint: textCloneHint, Value: values[fieldURL]},
-			{ID: fieldPath, Kind: kit.FieldPath, Label: textCloneDir, Value: values[fieldPath], Path: kit.PathSpec{Kind: kit.PathFiles}},
-			{ID: fieldName, Kind: kit.FieldText, Label: textNameField, Value: values[fieldName]},
-			{ID: fieldHost, Kind: kit.FieldReadOnly, Label: textCloneHost, Value: kit.FormValue{Text: kit.Escape(t.shell.HostName(c.host))}},
-		},
+		Screen: "folder/clone", Title: textCloneTitle, Yes: textClone, Button: button,
+		Other:  func() tea.Cmd { return c.pane.askRepos(c.pane.accounts()) },
+		Fields: c.fields(values),
 		Change: c.change,
 		Offer: func(clipboard string, values map[kit.FieldID]kit.FormValue) map[kit.FieldID]string {
 			if _, err := git.ParseSource(clipboard); err != nil || values[fieldURL].Text != "" {
@@ -94,17 +158,20 @@ func (c *cloneForm) ask(values map[kit.FieldID]kit.FormValue) tea.Cmd {
 
 // change follows the URL: the name comes from it until someone types another one, and credentials leave the screen.
 func (c *cloneForm) change(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]string {
-	typed := values[fieldURL].Text
+	typed, out := values[fieldURL].Text, map[kit.FieldID]string{}
+	if over := string(values[fieldOver].Choice); c.choosesWay() && over != c.over {
+		c.over, typed = over, c.urls[over]
+		out[fieldURL] = typed
+	}
 	if typed == c.seen {
-		return nil
+		return out
 	}
 	c.seen = typed
 	source, err := git.ParseSource(typed)
 	if c.err = err; err != nil {
-		return nil
+		return out
 	}
 	c.source = source.WithLogin(c.source)
-	out := map[kit.FieldID]string{}
 	if source.Login {
 		out[fieldURL], c.seen = source.URL, source.URL
 	}
@@ -141,6 +208,9 @@ func (c *cloneForm) target(values map[kit.FieldID]kit.FormValue) string {
 
 // look starts the clone, or asks again where the target is taken.
 func (c *cloneForm) look(values map[kit.FieldID]kit.FormValue) tea.Cmd {
+	if c.choosesWay() {
+		c.keepWay()
+	}
 	target := c.target(values)
 	var err error
 	return c.pane.tab.shell.Background(func() {
@@ -156,6 +226,13 @@ func (c *cloneForm) look(values map[kit.FieldID]kit.FormValue) tea.Cmd {
 		c.pane.tab.clone(c.source, store.Place{Host: c.host, Home: c.home, Path: target})
 		return nil
 	})
+}
+
+func (c *cloneForm) keepWay() {
+	t := c.pane.tab
+	if err := t.opts.View.Update(func(v *store.FolderView) error { v.CloneOver = c.over; return nil }); err != nil {
+		t.shell.Notify(kit.MessageError, err.Error())
+	}
 }
 
 // clone starts the job. At its end the new project is pinned and opens.

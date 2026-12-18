@@ -185,7 +185,11 @@ func (p *page) reason(err error) string {
 			return p.text(known.text)
 		}
 	}
-	return strings.Join(strings.Fields(fileinfo.Reason(p.board.shell.Text(), p.board.shell.Hosts(), err)), " ")
+	why := strings.Join(strings.Fields(fileinfo.Reason(p.board.shell.Text(), p.board.shell.Hosts(), err)), " ")
+	if errors.Is(err, git.ErrLogin) {
+		why += " " + p.text(textNoLogin)
+	}
+	return why
 }
 
 // open shows everything that went wrong with the marked job, and what its program said.
