@@ -113,6 +113,48 @@ func (f *FS) Entries(ctx context.Context, name string) ([]Entry, error) {
 	return append(folders, rest...), nil
 }
 
+// ArchiveOf implements fsys.Archiver.
+func (f *FS) ArchiveOf(ctx context.Context, name string) string {
+	if fsys.CheckPath(fsys.OpStat, name) != nil {
+		return ""
+	}
+	if _, err := f.FS.Lstat(ctx, name); !errors.Is(err, fsys.ErrNotExist) {
+		return ""
+	}
+	at := f.file(ctx, name, false)
+	if at == "" {
+		return ""
+	}
+	v, err := f.enter(ctx, fsys.OpStat, name, at)
+	if err != nil {
+		return ""
+	}
+	v.close()
+	return at
+}
+
+// Sequence implements fsys.Archiver. Only a packed tar has to be read from its start.
+func (f *FS) Sequence(ctx context.Context, at string, names []string) []string {
+	v, err := f.enter(ctx, fsys.OpStat, at, at)
+	if err != nil {
+		return nil
+	}
+	defer v.close()
+	if v.cat.format != gzipTar && v.cat.format != zstdTar {
+		return nil
+	}
+	index := make(map[string]int, len(names))
+	for _, name := range names {
+		v.rest = strings.TrimPrefix(name, at)
+		if n, err := v.find(false); err == nil {
+			index[name] = n.index
+		}
+	}
+	out := slices.Clone(names)
+	slices.SortStableFunc(out, func(a, b string) int { return cmp.Compare(index[a], index[b]) })
+	return out
+}
+
 func (v *view) entry(at string, n *node) (Entry, error) {
 	info, err := v.info(n)
 	if err != nil {

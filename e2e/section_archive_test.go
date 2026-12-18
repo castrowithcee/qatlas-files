@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
@@ -49,6 +50,39 @@ func packed(t *testing.T, c *client, s *scenario, p place, check func(name, unpa
 	}
 }
 
+// takeFirst remembers the first entry of a folder to copy once it shows. Its name may be on the screen from before.
+func (p *terminal) takeFirst() {
+	p.t.Helper()
+	for range 30 {
+		p.send("c")
+		if p.term.WaitForText(testwait.Scaled(time.Second), "copies it into another folder") == nil {
+			return
+		}
+	}
+	p.t.Fatalf("nothing to copy shows\n%q", p.term.Output())
+}
+
+// browsed opens the archive name of p as a folder and copies the tree in it to this device.
+func browsed(t *testing.T, c *client, s *scenario, p place, name, want string) {
+	t.Helper()
+	to := localPlace(t, c, c.home)
+	to.run(t, `: >"$1/arrived"`)
+	term := c.start(t, s.qfiles, p.at)
+	term.waitFor(name)
+	term.send("\x1b[F\r")
+	term.waitFor("archive, read-only")
+	term.takeFirst()
+	term.send("g\x15" + to.at + "\r")
+	term.waitFor("arrived")
+	term.send("v")
+	term.waitFor("Done: copy")
+	if got := to.tree(t); got != want {
+		t.Errorf("%s holds\n%s\nwant\n%s", name, got, want)
+	}
+	term.send("q")
+	term.exit(0)
+}
+
 // sectionArchive packs on this device, where qfiles uses no program.
 func sectionArchive(t *testing.T, s *scenario) {
 	c := newClient(t, nil)
@@ -56,6 +90,7 @@ func sectionArchive(t *testing.T, s *scenario) {
 	p.run(t, makeTree)
 	want := p.tree(t)
 	packed(t, c, s, p, func(name, unpack string) {
+		browsed(t, c, s, p, name, want)
 		if strings.Contains(unpack, "zstd") {
 			if _, err := p.sh("command -v zstd", p.dir); err != nil {
 				t.Log("this device has no zstd")
@@ -97,7 +132,11 @@ func sectionArchiveHosts(t *testing.T, s *scenario) {
 				p := hostPlace(t, h, home)
 				p.run(t, makeTree)
 				want := p.tree(t)
-				packed(t, newClient(t, s.hosts), s, p, func(name, unpack string) {
+				c := newClient(t, s.hosts)
+				packed(t, c, s, p, func(name, unpack string) {
+					if programs { // which make no difference to it
+						browsed(t, c, s, p, name, want)
+					}
 					to := hostPlace(t, next, home)
 					mustRun(t, "", "/bin/sh", "-c", `docker exec "$1" cat "$2" | docker exec --interactive --user "$3" "$4" sh -c 'cat >"$1"' sh "$5"`, "sh",
 						h.container, p.dir+"/"+name, userPassword, next.container, to.dir+"/packed")
@@ -109,6 +148,7 @@ func sectionArchiveHosts(t *testing.T, s *scenario) {
 			})
 		}
 		t.Run(h.name+" with sudo", func(t *testing.T) { h.archiveWithSudo(t, newClient(t, s.hosts), s) })
+		t.Run(h.name+" only for root", func(t *testing.T) { h.archiveForRoot(t, newClient(t, s.hosts), s) })
 	}
 }
 
@@ -133,4 +173,28 @@ func (h *host) archiveWithSudo(t *testing.T, c *client, s *scenario) {
 	if got := h.asRoot(t, "sh", "-c", `cat "$1/box (2)/box/secret"; ls -A "$1"`, "sh", dir); got != "for root\nbox\nbox (2)\nbox.zip\n" {
 		t.Errorf("the host holds %q", got)
 	}
+}
+
+// archiveForRoot copies a file out of an archive only root may read.
+func (h *host) archiveForRoot(t *testing.T, c *client, s *scenario) {
+	t.Helper()
+	dir := strings.TrimSpace(h.asRoot(t, "sh", "-c", `d=$(mktemp -d /srv/qf.XXXXXX); chmod 755 "$d"; cd "$d"; echo "for root" >secret; tar -czf box.tar.gz secret; rm secret; chmod 600 box.tar.gz; echo "$d"`))
+	t.Cleanup(func() { h.asRoot(t, "rm", "-r", dir) })
+	to := localPlace(t, c, c.home)
+	to.run(t, `: >"$1/arrived"`)
+	term := c.start(t, s.qfiles, h.name+":"+dir)
+	term.waitFor("box.tar.gz")
+	term.send("\r")
+	term.answer("Your password for sudo on "+h.name, s.hosts.password+"\r")
+	term.waitFor("archive, read-only")
+	term.takeFirst()
+	term.send("g\x15" + to.at + "\r")
+	term.waitFor("arrived")
+	term.send("v")
+	term.waitFor("Done: copy")
+	if got, err := to.sh(`cat "$1/secret"`, to.dir); err != nil || got != "for root\n" {
+		t.Errorf("the copy holds %q, %v", got, err)
+	}
+	term.send("q")
+	term.exit(0)
 }

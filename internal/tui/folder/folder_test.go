@@ -12,6 +12,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/archive"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/projects"
@@ -30,7 +31,7 @@ type hosts map[string]*memfs.FS
 
 func (h hosts) connect(_ context.Context, name string) (fsys.FS, error) {
 	if f := h[name]; f != nil {
-		return f, nil
+		return archive.New(f), nil
 	}
 	return nil, &fsys.Error{Op: fsys.OpHome, Path: name, Kind: fsys.ErrDisconnected}
 }

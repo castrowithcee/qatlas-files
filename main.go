@@ -20,6 +20,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/external"
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/archive"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/guard"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/sftp"
@@ -228,7 +229,7 @@ func shell(hosts pool) func(context.Context, string, string) (tea.ExecCommand, e
 // connect returns the access to a host, the same one for every tab.
 func connect(p parts, system *guard.Keeper) func(context.Context, string) (fsys.FS, error) {
 	var mu sync.Mutex
-	known := map[string]fsys.FS{"": system.FS("", p.rights.FS("", p.device, p.root))}
+	known := map[string]fsys.FS{"": archive.New(system.FS("", p.rights.FS("", p.device, p.root)))}
 	return func(ctx context.Context, host string) (fsys.FS, error) {
 		if host != "" {
 			if err := p.hosts.Connect(ctx, host); err != nil {
@@ -239,7 +240,7 @@ func connect(p parts, system *guard.Keeper) func(context.Context, string) (fsys.
 		defer mu.Unlock()
 		if known[host] == nil {
 			files, root := p.hosts.Reach(host)
-			known[host] = system.FS(host, p.rights.FS(host, files, root))
+			known[host] = archive.New(system.FS(host, p.rights.FS(host, files, root)))
 		}
 		return known[host], nil
 	}

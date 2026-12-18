@@ -3,6 +3,7 @@ package folder
 import (
 	"context"
 	"errors"
+	"io/fs"
 	"path"
 	"strconv"
 	"strings"
@@ -129,6 +130,13 @@ func (p *pane) gitState(name string) (kit.FileMark, kit.TextID) {
 
 // entry is info as the list shows it. What git says goes before a missing right to write, except for an ignored one.
 func (p *pane) entry(info fsys.Info) kit.FileEntry {
+	if p.at.archive != "" {
+		e := entry(info, user{}) // whose rights count for nothing there
+		if info.Mode&fs.ModeIrregular != 0 {
+			e.Mark = kit.FileMark{Sign: "!", Style: kit.StyleFail}
+		}
+		return e
+	}
 	e := entry(info, p.me)
 	if mark, word := p.gitState(info.Name); word != "" && (word != textGitIgnored || e.Mark.Sign == "") {
 		e.Mark = mark

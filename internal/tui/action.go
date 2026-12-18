@@ -34,7 +34,9 @@ type Action struct {
 	// Ready returns the text that says why the action cannot run now, or "". Nil is always ready. The tab is nil
 	// while none is open.
 	Ready func(Tab) kit.TextID
-	Run   func(Tab) tea.Cmd
+	// Writes keeps the action from a tab that is ReadOnly.
+	Writes bool
+	Run    func(Tab) tea.Cmd
 }
 
 // Area is what one area brings to the frame.
@@ -172,6 +174,9 @@ func (a Action) label(t Tab) kit.TextID {
 func (s *Shell) refusal(a Action) string {
 	if !a.worksIn(s.activeKind()) {
 		return s.text.Lookup(textNotHere)
+	}
+	if r, ok := s.Active().(ReadOnly); ok && a.Writes && r.ReadOnly() {
+		return s.text.Lookup(TextArchive)
 	}
 	if a.Ready != nil {
 		if id := a.Ready(s.Active()); id != "" {

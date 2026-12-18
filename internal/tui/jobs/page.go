@@ -13,7 +13,6 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/archives"
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
-	"github.com/castrowithcee/qatlas-files/internal/fsys/archive"
 	"github.com/castrowithcee/qatlas-files/internal/git"
 	"github.com/castrowithcee/qatlas-files/internal/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
@@ -179,8 +178,7 @@ func (p *page) reason(err error) string {
 	for _, known := range []struct {
 		kind error
 		text kit.TextID
-	}{{fileops.ErrIntoItself, textIntoItself}, {fileops.ErrSameFile, textSameFile}, {fileops.ErrSpecial, textSpecial}, {archives.ErrNothing, textNothingToPack}, {archives.ErrNoArchive, textNotAnArchive},
-		{archive.ErrUnsafe, textUnsafe}, {archive.ErrEncrypted, textEncrypted}, {archive.ErrDamaged, textDamaged}, {fileops.ErrNoOrigin, textNoOrigin},
+	}{{fileops.ErrIntoItself, textIntoItself}, {fileops.ErrSameFile, textSameFile}, {fileops.ErrSpecial, textSpecial}, {archives.ErrNothing, textNothingToPack}, {archives.ErrNoArchive, textNotAnArchive}, {fileops.ErrNoOrigin, textNoOrigin},
 		{fileops.ErrUndone, textUndone}, {fileops.ErrBusy, textBusy}, {fileops.ErrGone, textGone}, {fsys.ErrChanged, textChanged},
 		{fsys.ErrNoSpace, textNoSpace}, {fsys.ErrNotEmpty, textNotEmpty}, {fsys.ErrExist, textExists}, {git.ErrMissing, textNoGit}} {
 		if errors.Is(err, known.kind) {

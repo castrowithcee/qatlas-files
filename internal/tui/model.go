@@ -303,7 +303,8 @@ func (s *Shell) draw() {
 	s.syncTabs()
 	s.styles = s.styles.WithIcons(s.icons) // with what the terminal has answered by now
 	if w, ok := s.Active().(Worker); ok {
-		if at, ok := w.Workplace(); ok && at.Host == "" {
+		r, inside := w.(ReadOnly)
+		if at, ok := w.Workplace(); ok && at.Host == "" && !(inside && r.ReadOnly()) {
 			s.lastFolder = at.Dir
 		}
 	}

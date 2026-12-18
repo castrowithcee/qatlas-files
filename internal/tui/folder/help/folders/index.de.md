@@ -1,6 +1,6 @@
 ---
 title: Ordner
-keywords: [Dateien, Spalten, Sortieren, Auswahl, Vorschau, Host, Pfad, versteckt, zwei Ordner, Optionen, Prüfsumme, SHA-256]
+keywords: [Dateien, Spalten, Sortieren, Auswahl, Vorschau, Host, Pfad, versteckt, zwei Ordner, Optionen, Prüfsumme, SHA-256, Archiv, zip, tar, nur lesen]
 ---
 # Bewegen
 
@@ -38,6 +38,16 @@ keywords: [Dateien, Spalten, Sortieren, Auswahl, Vorschau, Host, Pfad, versteckt
 - Jeder kann auf einem eigenen Host liegen. Der andere Ordner ist das Ziel für Kopieren und Verschieben.
 - {folder.compare} zeigt, worin sich die markierten Dateien beider Ordner unterscheiden, oder zwei Dateien, die du in einem Ordner auswählst.
 - {info} blendet die Einzelheiten des markierten Eintrags mit dem Anfang seines Inhalts ein oder aus. Das braucht ein breites Terminal.
+
+# In ein Archiv sehen
+
+- {enter} oder ein zweiter Klick auf ein `.zip`, `.tar`, `.tar.gz`, `.tgz`, `.tar.zst` oder `.tzst` zeigt seinen Inhalt wie einen Ordner. In der Zeile mit dem Pfad steht `Archiv, nur lesen`.
+- {folder.parent} geht nach oben und wieder aus ihm heraus. {search}, {info} und {folder.split} gehen wie in einem Ordner, und {enter} zeigt eine Datei.
+- {copy} und dann {folder.paste} in einem anderen Ordner holt Einträge heraus, auch auf einen anderen Host. Mit zwei Ordnern macht das {folder.copy.over}. Der Auftrag fragt bei vergebenen Namen, und {folder.undo} nimmt die Kopie zurück. Eine Kopie gehört dir.
+- In einem Archiv ändert sich nichts. Was dort etwas ändern oder einen Befehl ausführen würde, sagt das, ebenso die Suchen unterhalb eines Ordners. Kopiere heraus, was du brauchst, oder nimm {folder.extract} auf dem Archiv für alles.
+- Ein großes Archiv braucht zum Öffnen einen Moment. {back} bricht das ab.
+- Ein `!` vor einem Namen markiert einen Eintrag, den das Archiv an einen unzulässigen Ort legt. Er lässt sich weder öffnen noch kopieren.
+- `open with` in den Befehlen öffnet das Archiv selbst in einem anderen Programm. Ein Pfad mit `/` am Ende, etwa `/srv/a.zip/`, öffnet das Archiv mit {folder.go}.
 
 # Prüfsummen
 

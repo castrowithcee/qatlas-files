@@ -18,6 +18,8 @@ const (
 	textExplainFiles kit.TextID = "files.explain.area"
 
 	textNotHere kit.TextID = "files.refuse.here"
+	// TextArchive says why something does not work in an archive.
+	TextArchive kit.TextID = "files.refuse.archive"
 	textOneTab  kit.TextID = "files.refuse.onetab"
 	textNoKind  kit.TextID = "files.refuse.kind"
 
@@ -76,6 +78,7 @@ func frameEnglish() map[kit.TextID]string {
 		textThemeNow:   "Theme: %s",
 		textFiles:      "Files", textExplainFiles: "Shows the open tabs.",
 		textNotHere: "This does not work here.",
+		TextArchive: "This does not work in an archive, which is open for reading only.",
 		textOneTab:  "Only one tab is open. Open another with {tab.new}.",
 		textNoKind:  "qfiles cannot open this here: %q",
 
@@ -131,6 +134,7 @@ func frameGerman() map[kit.TextID]string {
 		textThemeNow:   "Theme: %s",
 		textFiles:      "Dateien", textExplainFiles: "Zeigt die offenen Tabs.",
 		textNotHere: "Das geht hier nicht.",
+		TextArchive: "Das geht nicht in einem Archiv, es ist nur zum Lesen offen.",
 		textOneTab:  "Nur ein Tab ist offen. Öffne einen weiteren mit {tab.new}.",
 		textNoKind:  "qfiles kann das hier nicht öffnen: %q",
 

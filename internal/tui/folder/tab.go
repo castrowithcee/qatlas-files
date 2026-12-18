@@ -91,6 +91,9 @@ func (t *Tab) Workplace() (tui.Workplace, bool) {
 	return out, true
 }
 
+// ReadOnly implements tui.ReadOnly.
+func (t *Tab) ReadOnly() bool { return t.here().at.archive != "" }
+
 // Reload implements tui.Worker.
 func (t *Tab) Reload() tea.Cmd {
 	var cmds []tea.Cmd
@@ -120,7 +123,7 @@ func (t *Tab) Bookmarks() []tui.Bookmark {
 		}
 		out = append(out, tui.Bookmark{Place: at(loc.Path), Kind: kind})
 	}
-	return append(out, tui.Bookmark{Place: at(p.at.dir), Kind: store.Folder})
+	return append(out, tui.Bookmark{Place: at(p.at.location().Path), Kind: store.Folder})
 }
 
 // Destination is the other of two folders, where copies and moves go.

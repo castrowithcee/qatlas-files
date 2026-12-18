@@ -132,7 +132,7 @@ func (a *area) actions() []tui.Action {
 	again.Run = func(t tui.Tab) tea.Cmd { return t.(*diffTab).load() }
 	return slices.Concat(a.lineActions(), a.exchangeActions(), a.historyActions(), []tui.Action{
 		{Action: letter(ActOpen, "G", textOpen, textExplainOpen), Command: "project changes", Aliases: []string{"git status", "git"}, Does: kit.CommandGo,
-			Priority: 8, Ready: needsFolder, Run: a.openAround},
+			Priority: 8, Writes: true, Ready: needsFolder, Run: a.openAround},
 		stage,
 		on(letter(actCommit, "K", textCommit, textExplainCommit), "commit", 1, canCommit, func(t *Tab) tea.Cmd { return t.begin(false) }),
 		on(letter(actAmend, "A", textAmend, textExplainAmend), "amend last commit", 6, canAmend, func(t *Tab) tea.Cmd { return t.begin(true) }),

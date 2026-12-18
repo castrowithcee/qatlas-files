@@ -1,6 +1,7 @@
 package folder
 
 import (
+	"io/fs"
 	"slices"
 	"strconv"
 	"strings"
@@ -119,7 +120,11 @@ func (p *pane) draw(styles kit.Styles, width, height int, active bool) ([]string
 			path = append(path, t)
 		}
 	}
-	lines[0], path = p.tab.shell.PlaceLine(styles, lines[0], path, "", p.branch(), width-1)
+	note := ""
+	if p.at.archive != "" {
+		note = p.tab.text(textInArchive)
+	}
+	lines[0], path = p.tab.shell.PlaceLine(styles, lines[0], path, note, p.branch(), width-1)
 	return lines, append(slices.DeleteFunc(targets, first), path...)
 }
 
@@ -138,12 +143,15 @@ func (p *pane) status(styles kit.Styles, width int, active bool) string {
 	case p.lost != "" && !p.browser.Loading():
 		text, style = p.tab.text(textGone), kit.StyleWarn
 	default:
-		if _, info, ok := p.marked(); ok && !info.NameOnly {
+		_, info, ok := p.marked()
+		if ok && info.Mode&fs.ModeIrregular != 0 {
+			text, style = p.tab.text(fileinfo.TextUnsafe), kit.StyleFail
+		} else if ok && !info.NameOnly {
 			text = fileinfo.Rights(info.Mode) + " " + fileinfo.Owner(info) + ":" + fileinfo.Group(info)
 			if info.Mode.IsRegular() {
 				text += "  " + fileinfo.Size(info.Size)
 			}
-			if p.me.readOnly(info) {
+			if p.at.archive == "" && p.me.readOnly(info) {
 				text += "  " + p.tab.text(fileinfo.TextReadOnly)
 			}
 			if _, word := p.gitState(info.Name); word != "" {
@@ -167,7 +175,7 @@ func (t *Tab) drawPreview(styles kit.Styles, width, height int) []string {
 	if _, word := p.gitState(info.Name); word != "" {
 		git = append(git, fileinfo.Fact{Label: textGit, Value: t.text(word)})
 	}
-	for _, line := range fileinfo.Draw(styles, t.shell.Text(), info, p.me.readOnly(info), room, git...) {
+	for _, line := range fileinfo.Draw(styles, t.shell.Text(), info, p.at.archive == "" && p.me.readOnly(info), room, git...) {
 		lines = append(lines, " "+line)
 	}
 	lines = append(lines, "")

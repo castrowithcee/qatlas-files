@@ -6,11 +6,13 @@ import (
 	"io"
 	"io/fs"
 	"path"
+	"strings"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/archive"
 )
 
 // A part of a folder goes to the list when it holds partEntries or after partTime. The list takes one pass over
@@ -37,12 +39,21 @@ type arrived struct {
 // place is a folder on a host and the entry to mark there.
 type place struct {
 	host, dir, mark string
+	// archive is the one the folder lies in or is the top of, or "".
+	archive string
 }
 
-func (p place) location() fsys.Location { return fsys.Location{Host: p.host, Path: p.dir} }
+// location of the top of an archive ends with a slash, since without one it would be that of a file.
+func (p place) location() fsys.Location {
+	loc := fsys.Location{Host: p.host, Path: p.dir}
+	if p.archive != "" && p.dir == p.archive {
+		loc.Path += "/"
+	}
+	return loc
+}
 
 // resolve connects to the host of loc and finds the folder it names. The folder of a file is returned with the file
-// as its mark.
+// as its mark, but an archive with a slash behind it is a folder.
 func resolve(ctx context.Context, connect func(context.Context, string) (fsys.FS, error), loc fsys.Location) (place, fsys.FS, user, error) {
 	files, err := connect(ctx, loc.Host)
 	if err != nil {
@@ -57,9 +68,17 @@ func resolve(ctx context.Context, connect func(context.Context, string) (fsys.FS
 		return place{}, nil, user{}, err
 	}
 	at := place{host: loc.Host, dir: dir}
-	if !info.Mode.IsDir() {
+	if info.Mode.IsRegular() && strings.HasSuffix(loc.Path, "/") {
+		if at.archive, err = opens(ctx, files, dir); err != nil {
+			return place{}, nil, user{}, err
+		}
+	}
+	if !info.Mode.IsDir() && at.archive == "" {
 		at.dir, at.mark = path.Split(dir)
 		at.dir = path.Clean(at.dir)
+	}
+	if at.archive == "" {
+		at.archive = fsys.ArchiveOf(ctx, files, at.dir)
 	}
 	return at, files, whoami(ctx, files), nil
 }
@@ -132,13 +151,33 @@ type linkRead struct {
 	asked int
 	path  string
 	mode  fs.FileMode
-	err   error
+	// archive says that the file opens as a folder.
+	archive bool
+	err     error
+}
+
+// opens returns name where the file there is an archive that can open, and "" otherwise.
+func opens(ctx context.Context, files fsys.FS, name string) (string, error) {
+	ctx, end := fsys.AsOne(ctx)
+	defer end()
+	if fsys.ArchiveOf(ctx, files, name) != "" {
+		return "", nil // one in another stays closed
+	}
+	if kind, err := archive.Kind(ctx, files, name); kind == "" || err != nil {
+		return "", err
+	}
+	return name, nil
 }
 
 func follow(ctx context.Context, files fsys.FS, link linkRead) tea.Cmd {
 	return func() tea.Msg {
 		info, err := files.Stat(ctx, link.path)
 		link.mode, link.err = info.Mode, err
+		if _, named := archive.Stem(path.Base(link.path)); named && err == nil && info.Mode.IsRegular() {
+			var at string
+			at, link.err = opens(ctx, files, link.path)
+			link.archive = at != ""
+		}
 		return link
 	}
 }

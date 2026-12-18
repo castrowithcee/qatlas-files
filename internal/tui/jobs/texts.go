@@ -64,9 +64,6 @@ const (
 	textNoArchive     kit.TextID = "jobs.why.noarchive"
 	textNothingToPack kit.TextID = "jobs.why.nothingtopack"
 	textNotAnArchive  kit.TextID = "jobs.why.notanarchive"
-	textUnsafe        kit.TextID = "jobs.why.unsafe"
-	textEncrypted     kit.TextID = "jobs.why.encrypted"
-	textDamaged       kit.TextID = "jobs.why.damaged"
 )
 
 var stateTexts = map[jobs.State]kit.TextID{
@@ -136,9 +133,6 @@ func english() map[kit.TextID]string {
 		textNoArchive:     "There is no archive, because something could not be read.",
 		textNothingToPack: "Nothing here can go into an archive.",
 		textNotAnArchive:  "The file is no archive that qfiles knows.",
-		textUnsafe:        "The archive puts it at a place that is not allowed.",
-		textEncrypted:     "The archive is protected by a password.",
-		textDamaged:       "The archive is damaged.",
 	}
 }
 
@@ -197,8 +191,5 @@ func german() map[kit.TextID]string {
 		textNoArchive:     "Es gibt kein Archiv, weil sich etwas nicht lesen ließ.",
 		textNothingToPack: "Hier kann nichts in ein Archiv.",
 		textNotAnArchive:  "Die Datei ist kein Archiv, das qfiles kennt.",
-		textUnsafe:        "Das Archiv legt es an einen Ort, der nicht erlaubt ist.",
-		textEncrypted:     "Das Archiv ist mit einem Passwort geschützt.",
-		textDamaged:       "Das Archiv ist beschädigt.",
 	}
 }

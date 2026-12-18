@@ -270,7 +270,7 @@ func (u *Undo) dressLeft(ctx context.Context, from fsys.FS, p *jobs.Progress) {
 	for _, e := range slices.Backward(u.spec.Record.Left) {
 		made, err := from.Lstat(ctx, e.Path)
 		if err == nil {
-			_, err = r.dress(ctx, e.Path, e.State, made)
+			_, err = r.dress(ctx, e.Path, e.State, made, false)
 		}
 		if err != nil {
 			p.Fail(e.Path, err)

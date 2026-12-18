@@ -31,6 +31,8 @@ var (
 	ErrTooLarge = errors.New("the archive has too many entries")
 	// ErrUnsafe comes with fsys.ErrUnsupported for an entry whose place is not allowed.
 	ErrUnsafe = errors.New("the place of the entry is not allowed")
+	// ErrReadOnly comes with fsys.ErrUnsupported for a change or a command in an archive.
+	ErrReadOnly = errors.New("an archive is open for reading only")
 
 	errNone = errors.New("no archive")
 )
@@ -51,6 +53,7 @@ type FS struct {
 var _ interface {
 	fsys.FS
 	fsys.Asker
+	fsys.Archiver
 } = (*FS)(nil)
 
 // New returns files with the content of archives below their paths.
@@ -298,7 +301,7 @@ func (f *FS) refuse(ctx context.Context, op fsys.Op, err error, names ...string)
 		}
 		if v, failed := f.enter(ctx, op, name, at); failed == nil {
 			v.close()
-			return v.fail(fsys.ErrUnsupported, nil)
+			return v.fail(fsys.ErrUnsupported, ErrReadOnly)
 		}
 	}
 	return err
