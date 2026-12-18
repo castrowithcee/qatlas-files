@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
 	"os"
 	"path/filepath"
 	"sync"
@@ -13,6 +14,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"golang.org/x/term"
 
+	"github.com/castrowithcee/qatlas-files/internal/accounts"
 	"github.com/castrowithcee/qatlas-files/internal/archives"
 	"github.com/castrowithcee/qatlas-files/internal/cli"
 	"github.com/castrowithcee/qatlas-files/internal/external"
@@ -119,6 +121,8 @@ type parts struct {
 	root   sudo.Starter
 	hosts  pool
 	rights *sudo.Keeper
+	// web carries requests to Git hosts; nil is the transport of Go.
+	web http.RoundTripper
 	// visits is nil where the history cannot be read.
 	visits     *history.History
 	background *jobs.Queue
@@ -153,7 +157,7 @@ func areas(p parts) []func(*tui.Shell) tui.Area {
 	places := quick.New(quick.Options{Files: p.files, History: p.visits, Hosts: p.hosts.Hosts})
 	system := guard.New()
 	reach := connect(p, system)
-	door := vaulttab.New(p.secrets, p.files.Keys, p.device)
+	door := vaulttab.New(p.secrets, p.files.Keys, accounts.New(p.secrets, p.files.Accounts, p.web), p.device)
 	p.hosts.AttachKeys(door.Keys())
 	pins := projects.Pins{Files: p.files}
 	return []func(*tui.Shell) tui.Area{

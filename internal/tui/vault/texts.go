@@ -66,14 +66,17 @@ const (
 	textColumnChanged kit.TextID = "vault.column.changed"
 	textKindKeys      kit.TextID = "vault.kind.keys"
 	textKindChanges   kit.TextID = "vault.kind.changes"
+	textKindTokens    kit.TextID = "vault.kind.tokens"
 )
 
-var kindNames = map[vault.Kind]kit.TextID{vault.SSHKey: textKindKeys, vault.UnsavedChange: textKindChanges}
+var kindNames = map[vault.Kind]kit.TextID{vault.SSHKey: textKindKeys, vault.UnsavedChange: textKindChanges, vault.GitToken: textKindTokens}
 
 func texts() i18n.Catalogs[kit.TextID] {
 	out := i18n.Catalogs[kit.TextID]{i18n.English: english(), i18n.German: german()}
 	maps.Copy(out[i18n.English], keysEnglish())
 	maps.Copy(out[i18n.German], keysGerman())
+	maps.Copy(out[i18n.English], accountsEnglish())
+	maps.Copy(out[i18n.German], accountsGerman())
 	return out
 }
 
@@ -104,7 +107,7 @@ func english() map[kit.TextID]string {
 		textRenew:  "Make a new recovery key?", textRenewThen: "The one until now stops working.",
 		textDelete: "Delete %s from the vault?", textDeleteThen: "It cannot be restored.",
 
-		textAbout:       "There is no vault, and qfiles works without one. It keeps SSH keys and unsaved changes to protected files encrypted on this device.",
+		textAbout:       "There is no vault, and qfiles works without one. It keeps SSH keys, tokens for Git hosts and unsaved changes to protected files encrypted on this device.",
 		textAboutOpen:   "Only your passphrase and a recovery key open it, not sudo.",
 		textAboutCreate: "{new} creates the vault.",
 		textPageLocked:  "The vault is locked. {lock} opens it.", textForgotten: "Forgot the passphrase? {vault.passphrase} sets a new one with the recovery key.",
@@ -112,7 +115,7 @@ func english() map[kit.TextID]string {
 		textNoRecoveryKey: "This vault has no recovery key. {vault.recovery} makes one.",
 		textBrokenThen:    "qfiles leaves the files of the vault alone.",
 		textNoEntries:     "The vault is empty.", textColumnName: "Name", textColumnChanged: "Changed",
-		textKindKeys: "SSH keys", textKindChanges: "Unsaved changes",
+		textKindKeys: "SSH keys", textKindChanges: "Unsaved changes", textKindTokens: "Tokens for Git hosts",
 	}
 }
 
@@ -143,7 +146,7 @@ func german() map[kit.TextID]string {
 		textRenew:  "Einen neuen Wiederherstellungsschlüssel erzeugen?", textRenewThen: "Der bisherige gilt dann nicht mehr.",
 		textDelete: "%s aus dem Tresor löschen?", textDeleteThen: "Das lässt sich nicht rückgängig machen.",
 
-		textAbout:       "Es gibt keinen Tresor, und qfiles funktioniert auch ohne. Er bewahrt SSH-Schlüssel und ungespeicherte Änderungen an geschützten Dateien verschlüsselt auf diesem Gerät auf.",
+		textAbout:       "Es gibt keinen Tresor, und qfiles funktioniert auch ohne. Er bewahrt SSH-Schlüssel, Tokens für Git-Hosts und ungespeicherte Änderungen an geschützten Dateien verschlüsselt auf diesem Gerät auf.",
 		textAboutOpen:   "Nur deine Passphrase und ein Wiederherstellungsschlüssel öffnen ihn, sudo nicht.",
 		textAboutCreate: "{new} legt den Tresor an.",
 		textPageLocked:  "Der Tresor ist gesperrt. {lock} öffnet ihn.", textForgotten: "Passphrase vergessen? {vault.passphrase} setzt mit dem Wiederherstellungsschlüssel eine neue.",
@@ -151,6 +154,6 @@ func german() map[kit.TextID]string {
 		textNoRecoveryKey: "Dieser Tresor hat keinen Wiederherstellungsschlüssel. {vault.recovery} erzeugt einen.",
 		textBrokenThen:    "qfiles lässt die Dateien des Tresors unverändert.",
 		textNoEntries:     "Der Tresor ist leer.", textColumnName: "Name", textColumnChanged: "Geändert",
-		textKindKeys: "SSH-Schlüssel", textKindChanges: "Ungespeicherte Änderungen",
+		textKindKeys: "SSH-Schlüssel", textKindChanges: "Ungespeicherte Änderungen", textKindTokens: "Tokens für Git-Hosts",
 	}
 }

@@ -31,7 +31,7 @@ type Prompt struct {
 	Notice bool
 	// Yes is the word on the button that agrees; empty is "yes", or "ok" for an input.
 	Yes kit.TextID
-	// No is the word on the button that refuses; empty is "cancel".
+	// No is the word on the button that refuses; empty is "cancel", or "close" for a notice.
 	No kit.TextID
 	// Danger marks a yes that destroys something.
 	Danger bool
@@ -86,6 +86,12 @@ func (s *Shell) Confirm(p Prompt, yes func() tea.Cmd) tea.Cmd {
 		}
 		return nil
 	})
+	return nil
+}
+
+// Decide asks p and runs then with the answer, also after a no. It is for the event loop.
+func (s *Shell) Decide(p Prompt, then func(yes bool) tea.Cmd) tea.Cmd {
+	s.ask(p, func(a answer) tea.Cmd { return then(a.ok) })
 	return nil
 }
 
@@ -244,7 +250,7 @@ func (p Prompt) spec() kit.DialogSpec {
 	no := kit.Answer{Action: kit.ActionBack, Label: orText(p.No, textCancel)}
 	switch {
 	case p.Notice:
-		no.Label = kit.TextHelpClose
+		no.Label = orText(p.No, kit.TextHelpClose)
 		spec.Answers = []kit.Answer{no}
 	case p.Input || p.Secret:
 		spec.Input = &kit.DialogInput{Masked: p.Secret, Value: p.Value}
