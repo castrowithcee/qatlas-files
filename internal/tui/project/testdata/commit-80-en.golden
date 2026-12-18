@@ -20,5 +20,5 @@ A better name|
                                                                                 
                                                                                 
                                                                                 
-                                                                                
-esc back  F2 commit now  alt+z undo  F4 actions  F9 help  ctrl+c quit           
+[ esc back ] [ F2 commit now ] [ alt+z undo ] [ alt+c copy ] [ ctrl+x cut ]     
+[ ctrl+y redo ] [ alt+w wrap lines ] [ F4 actions ] [ F9 help ] [ ctrl+c quit ] 

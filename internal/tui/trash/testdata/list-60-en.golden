@@ -16,9 +16,9 @@ Qatlas Files
                                                             
                                                             
                                                             
-                                                            
   From        /srv/logs                                     
   Lies in     /home/user/.local/share/Trash                 
   Rights      rwx------  user:user                          
   Deleted     2026-06-02 11:30:00                           
-b restore  d delete  m menu  k actions  ? help  q quit      
+[ b restore ] [ d delete ] [ E empty ] [ space toggle ]     
+[ / search ] [ m menu ] [ k actions ] [ ? help ] [ q quit ] 

@@ -16,9 +16,9 @@ Qatlas Files
                                                                                                                         
                                                                                                                         
                                                                                                                         
-                                                                                                                        
   Herkunft    /srv/logs                                                                                                 
   Liegt in    /home/user/.local/share/Trash                                                                             
   Rechte      rwx------  user:user                                                                                      
   Gelöscht    2026-06-02 11:30:00                                                                                       
-b Wiederherstellen  d Löschen  E Leeren  space Umschalten  / Suchen  esc Zurück  m Menü  k Aktionen  ? Hilfe  q Beenden 
+[ b Wiederherstellen ] [ d Löschen ] [ E Leeren ] [ space Umschalten ] [ / Suchen ] [ esc Zurück ] [ R Neu laden ]      
+[ m Menü ] [ k Aktionen ] [ : Befehle ] [ ? Hilfe ] [ q Beenden ]                                       ↑ Hoch  ↓ Runter

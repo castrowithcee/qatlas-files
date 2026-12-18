@@ -56,6 +56,18 @@ type Projects struct {
 	Projects []Project `yaml:"projects"`
 }
 
+// Tab is a pinned tab, which opens with every start.
+type Tab struct {
+	Location `yaml:",inline"`
+	// Kind is what the tab shows of the place, such as folder, editor or project.
+	Kind string `yaml:"kind"`
+}
+
+// Tabs are the pinned tabs from left to right.
+type Tabs struct {
+	Tabs []Tab `yaml:"tabs"`
+}
+
 // Key is what can be told of an SSH key in the vault without opening it. The private half is never here.
 type Key struct {
 	// ID is that of the entry in the vault.
@@ -231,6 +243,18 @@ func (p *Project) UnmarshalYAML(node *yaml.Node) error {
 	return p.check(node)
 }
 
+// UnmarshalYAML reads a pinned tab and refuses one that names no place.
+func (t *Tab) UnmarshalYAML(node *yaml.Node) error {
+	type plain Tab
+	if err := decodeEntry(node, (*plain)(t)); err != nil {
+		return err
+	}
+	if t.Kind == "" {
+		t.Kind = string(Folder)
+	}
+	return t.check(node)
+}
+
 func decodeEntry(node *yaml.Node, into any) error {
 	if node.Kind != yaml.MappingNode {
 		return at(node, "an entry needs a path")
@@ -359,6 +383,18 @@ var (
 			return nil
 		},
 		identity: []string{"host", "path"},
+	}
+	tabsFormat = format[Tabs]{
+		defaults: func() Tabs { return Tabs{} },
+		check: func(t Tabs) error {
+			for _, one := range t.Tabs {
+				if one.Path == "" {
+					return errors.New("a tab needs a path")
+				}
+			}
+			return nil
+		},
+		identity: []string{"host", "path", "kind"},
 	}
 	keysFormat = format[Keys]{
 		defaults: func() Keys { return Keys{} },

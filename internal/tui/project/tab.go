@@ -321,6 +321,14 @@ func (t *Tab) take(msg looked) tea.Cmd {
 	if msg.read != t.reads {
 		return nil
 	}
+	if msg.path != "" {
+		at := t.at
+		at.Path = msg.path
+		if cmd, gone := t.area.shell.Settle(t, at); gone {
+			return cmd
+		}
+		t.at = at
+	}
 	t.loading, t.stale, t.err = false, false, msg.err
 	if msg.err != nil {
 		if len(t.repos) > 0 {

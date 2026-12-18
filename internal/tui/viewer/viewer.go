@@ -51,7 +51,7 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 	}
 	return func(s *tui.Shell) tui.Area {
 		return tui.Area{
-			Kinds: []tui.KindSpec{{Kind: Kind, Icon: icons.FileText, Single: true, Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
+			Kinds: []tui.KindSpec{{Kind: Kind, Icon: icons.FileText, Single: true, Pin: tui.PinFile, Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
 				tab := newTab(s, o, t)
 				return tab, tab.open()
 			}}},

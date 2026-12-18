@@ -148,7 +148,7 @@ func TestProtectedTextIsOnlyInTheVault(t *testing.T) {
 		if err := slot.Keep(slot.Next(), c, Content{Text: []byte(secret)}); !errors.Is(err, vault.ErrAbsent) || s.Vault() {
 			t.Fatalf("without a vault: %v", err)
 		}
-		_, err := s.vault.Create(pass)
+		_, err := s.vault.Create([]byte(pass))
 		must(t, err)
 		// A file that becomes protected takes the text with it.
 		keep(t, slot, Change{Path: "/etc/secret"}, "public")
@@ -165,7 +165,7 @@ func TestProtectedTextIsOnlyInTheVault(t *testing.T) {
 		if _, err := next.Content(c); !errors.Is(err, vault.ErrLocked) || !c.Protected {
 			t.Errorf("locked: %v, %+v", err, c)
 		}
-		must(t, next.vault.Unlock(pass))
+		must(t, next.vault.Unlock([]byte(pass)))
 		if got, err := next.Content(c); err != nil || string(got.Text) != secret || got.Origin != origin {
 			t.Errorf("got %q, %v", got.Text, err)
 		}
@@ -173,7 +173,7 @@ func TestProtectedTextIsOnlyInTheVault(t *testing.T) {
 		next.vault.Lock()
 		must(t, next.Drop(c))
 		left(t, next, 0)
-		must(t, next.vault.Unlock(pass))
+		must(t, next.vault.Unlock([]byte(pass)))
 		if entries, err := next.vault.List(); err != nil || len(entries) != 0 {
 			t.Errorf("the vault still holds %+v, %v", entries, err)
 		}
@@ -192,7 +192,7 @@ func TestProtectionThatFails(t *testing.T) {
 	if got, err := s.Content(Change{ID: slot.id}); err != nil || string(got.Text) != "before" {
 		t.Errorf("got %q, %v", got.Text, err)
 	}
-	_, err := s.vault.Create(pass)
+	_, err := s.vault.Create([]byte(pass))
 	must(t, err)
 	keep(t, slot, Change{Path: "/a", Protected: true}, "secret")
 	keep(t, slot, Change{Path: "/a"}, "public")

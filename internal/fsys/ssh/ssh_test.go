@@ -1,6 +1,7 @@
 package ssh
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -224,7 +225,7 @@ type client struct {
 }
 
 // newClient answers every question with answer, or with errors.New("no") where it is nil.
-func newClient(t *testing.T, answer func(context.Context, Question) (string, error)) *client {
+func newClient(t *testing.T, answer func(context.Context, Question) ([]byte, error)) *client {
 	t.Helper()
 	c := &client{T: t, log: t.TempDir()}
 	bin := t.TempDir()
@@ -240,12 +241,12 @@ func newClient(t *testing.T, answer func(context.Context, Question) (string, err
 	if c.pool, err = NewPool(); err != nil {
 		t.Fatal(err)
 	}
-	c.pool.Attach(func(ctx context.Context, q Question) (string, error) {
+	c.pool.Attach(func(ctx context.Context, q Question) ([]byte, error) {
 		c.mu.Lock()
 		c.asked = append(c.asked, q)
 		c.mu.Unlock()
 		if answer == nil {
-			return "", errors.New("no")
+			return nil, errors.New("no")
 		}
 		return answer(ctx, q)
 	}, func(host string) {
@@ -293,7 +294,8 @@ func (c *client) waitState(host string, want State) {
 
 func TestOneLoginServesEveryone(t *testing.T) {
 	secret := "pa ss'w\"örd"
-	c := newClient(t, func(context.Context, Question) (string, error) { return secret, nil })
+	given := []byte(secret)
+	c := newClient(t, func(context.Context, Question) ([]byte, error) { return given, nil })
 	if err := os.WriteFile(filepath.Join(c.log, secretFile), []byte(secret), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -319,6 +321,10 @@ func TestOneLoginServesEveryone(t *testing.T) {
 		return slices.Equal(c.states, []State{Connecting, Connected})
 	})
 
+	if len(bytes.Trim(given, "\x00")) > 0 {
+		t.Error("the answer stays in memory")
+	}
+
 	// The answer reaches nothing but ssh itself.
 	if err := os.Remove(filepath.Join(c.log, secretFile)); err != nil {
 		t.Fatal(err)
@@ -341,7 +347,7 @@ func TestOneLoginServesEveryone(t *testing.T) {
 }
 
 func TestWrongPassword(t *testing.T) {
-	c := newClient(t, func(context.Context, Question) (string, error) { return "wrong-answer", nil })
+	c := newClient(t, func(context.Context, Question) ([]byte, error) { return []byte("wrong-answer"), nil })
 	err := c.connect("password")
 	c.is(err, ErrLogin)
 	if strings.Contains(err.Error(), "wrong-answer") {
@@ -367,7 +373,7 @@ func TestDeclinedQuestionEndsTheLogin(t *testing.T) {
 }
 
 func TestKindsOfQuestion(t *testing.T) {
-	yes := func(context.Context, Question) (string, error) { return "", nil }
+	yes := func(context.Context, Question) ([]byte, error) { return nil, nil }
 	c := newClient(t, yes)
 	if err := c.connect("new"); err != nil {
 		t.Error(err)
@@ -387,14 +393,14 @@ func TestKindsOfQuestion(t *testing.T) {
 func TestNoticeGoesWithItsReason(t *testing.T) {
 	gone := make(chan struct{})
 	var c *client
-	c = newClient(t, func(ctx context.Context, q Question) (string, error) {
+	c = newClient(t, func(ctx context.Context, q Question) ([]byte, error) {
 		if q.Kind != Notice {
 			t.Errorf("asked %+v", q)
 		}
 		c.touch("touched")
 		<-ctx.Done()
 		close(gone)
-		return "", ctx.Err()
+		return nil, ctx.Err()
 	})
 	if err := c.connect("touch"); err != nil {
 		t.Error(err)
@@ -535,7 +541,7 @@ func TestConnectionEndsWithAKilledProgram(t *testing.T) {
 
 // TestQuestionsTakeOnlyTheirLogin asks over the channel with a wrong secret.
 func TestQuestionsTakeOnlyTheirLogin(t *testing.T) {
-	c := newClient(t, func(context.Context, Question) (string, error) { return "secret", nil })
+	c := newClient(t, func(context.Context, Question) ([]byte, error) { return []byte("secret"), nil })
 	base, err := c.pool.nextPath()
 	if err != nil {
 		t.Fatal(err)

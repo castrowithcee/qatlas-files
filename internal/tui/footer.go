@@ -89,11 +89,11 @@ func (s *Shell) fixedHints() []kit.Hint {
 // fitFixed takes the labels of the best known fixed keys away, one by one, until the main actions fit beside them.
 func (s *Shell) fitFixed(hints []kit.Hint) []kit.Hint {
 	for _, id := range []kit.ActionID{kit.ActionHelp, kit.ActionQuit, kit.ActionMenu} {
-		if s.mainWidth(hints) <= s.width*max(s.prefs.FooterRows, 1) {
+		if s.mainWidth(hints) <= s.width*s.footerLines() {
 			break
 		}
 		for i, h := range hints {
-			if h.Action == id && h.Kind == kit.HintAlways {
+			if h.Kind == kit.HintAlways && (h.Action == id || slices.Contains(s.keys.SecondWays(id), h.Action)) {
 				hints[i].Label = ""
 			}
 		}
@@ -101,13 +101,29 @@ func (s *Shell) fitFixed(hints []kit.Hint) []kit.Hint {
 	return hints
 }
 
+// footerLines are the lines the kit gives the footer at most: one in a terminal too low for two beside the header, the
+// navigation and the rule.
+func (s *Shell) footerLines() int {
+	const others = 3
+	if s.prefs.FooterRows == 1 || s.height-others-2 < kit.FooterMinWorkspace {
+		return 1
+	}
+	return 2
+}
+
 // mainWidth are the cells of what the footer should name at every common width.
 func (s *Shell) mainWidth(hints []kit.Hint) int {
-	const gap = 2
+	// The kit draws a hint with a label as "[ key label ]".
+	const gap, frame = 1, 4
 	width := -gap
 	for _, g := range s.pageKeys().Hints(hints, s.input(), s.text) {
 		if g.Kind == kit.HintAnswer || g.Kind == kit.HintAlways || g.Kind == kit.HintNormal && g.Priority <= mainPriority {
 			width += ansi.StringWidth(g.Text()) + gap
+			if g.Label != "" {
+				width += frame
+			} else {
+				width += gap
+			}
 		}
 	}
 	return width

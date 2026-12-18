@@ -26,5 +26,5 @@ Qatlas Files
                                                                                                     
                                                                                                     
                                                                                                     
-                                                                                                    
-b restore  v compare  enter choose  d discard  / search  esc back  m menu  k actions  ? help  q quit
+[ b restore ] [ v compare ] [ enter choose ] [ d discard ] [ / search ] [ esc back ] [ m menu ]     
+[ k actions ] [ : commands ] [ ? help ] [ q quit ]                                      ↑ up  ↓ down

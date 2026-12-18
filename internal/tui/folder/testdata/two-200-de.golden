@@ -17,8 +17,8 @@ Qatlas Files
                                                                           │                                                                          │ app.conf                                         
                                                                           │                                                                          │ backup.sh                                        
                                                                           │                                                                          │ locked.txt                                       
-                                                                          │                                                                          │ logs                                             
-  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name              │  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name              │ report 2026.csv                                  
-  ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten   │  ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten   │                                                  
+  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name              │  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name              │ logs                                             
+  ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten   │  ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten   │ report 2026.csv                                  
   rwxr-xr-x user:user                                                     │  Ziel für Kopieren und Verschieben                                       │                                                  
-n Neu  r Umbenennen  c Kopieren  d Löschen  > Hinüber kopieren  / Suchen  N Neuer Ordner  F6 Hinüber verschieben  x Ausschneiden  C Duplizieren  m Menü  k Aktionen  : Befehle  ? Hilfe  q Beenden      
+[ n Neu ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ] [ > Hinüber kopieren ] [ / Suchen ] [ N Neuer Ordner ] [ F6 Hinüber verschieben ] [ x Ausschneiden ] [ C Duplizieren ] [ a Rechte ]             
+[ g Pfad öffnen ] [ i Info ] [ V Ansicht ] [ u Hoch ] [ D Zwei Ordner ] [ t Neuer Tab ] [ ctrl+] Tab schließen ] [ m Menü ] [ k Aktionen ] [ : Befehle ] [ ? Hilfe ] [ q Beenden ]    tab Anderer Ordner

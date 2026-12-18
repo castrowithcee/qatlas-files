@@ -26,5 +26,5 @@ Qatlas Files
                                                                                                     
                                                                                                     
                                                                                                     
-                                                                                                    
-alt+s search  alt+z undo  alt+c copy  ctrl+x cut  ctrl+y redo  F4 actions  F9 help  ctrl+c quit     
+[ alt+s search ] [ alt+z undo ] [ alt+c copy ] [ ctrl+x cut ] [ ctrl+y redo ] [ alt+w wrap lines ]  
+[ alt+a select all ] [ tab indent ] [ shift+tab outdent ] [ F4 actions ] [ F9 help ] [ ctrl+c quit ]

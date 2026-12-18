@@ -183,13 +183,13 @@ func (v *Vault) use() {
 
 // Create makes the vault, leaves it open and returns its recovery key, which nobody can read again. An error with
 // the state Open means that only the recovery key is missing.
-func (v *Vault) Create(passphrase string) (recoveryKey string, err error) {
+func (v *Vault) Create(passphrase []byte) (recoveryKey string, err error) {
 	err = v.hold(func() error {
 		empty, err := document{Schema: schema}.encode()
 		if err != nil {
 			return err
 		}
-		if err := v.kit.Create(passphrase, empty); err != nil {
+		if err := v.kit.CreateBytes(passphrase, empty); err != nil {
 			return err
 		}
 		recoveryKey, err = v.kit.NewRecoveryKey()
@@ -199,12 +199,12 @@ func (v *Vault) Create(passphrase string) (recoveryKey string, err error) {
 }
 
 // Unlock opens the vault with the passphrase or the recovery key and takes over the waiting entries. Any other text
-// is ErrWrong.
-func (v *Vault) Unlock(secret string) error {
+// is ErrWrong. Like every method that takes a secret, it keeps no copy, and the caller overwrites secret after use.
+func (v *Vault) Unlock(secret []byte) error {
 	return v.hold(func() error {
-		_, err := v.kit.UnlockWithRecoveryKey(secret)
+		_, err := v.kit.UnlockWithRecoveryKeyBytes(secret)
 		if noRecoveryKey(err) {
-			_, err = v.kit.Unlock(secret)
+			_, err = v.kit.UnlockBytes(secret)
 		}
 		return wrong(err)
 	})
@@ -217,11 +217,11 @@ func (v *Vault) Lock() {
 
 // SetPassphrase replaces the passphrase. secret is the one until now or the recovery key, which stays valid; any
 // other text is ErrWrong.
-func (v *Vault) SetPassphrase(secret, passphrase string) error {
+func (v *Vault) SetPassphrase(secret, passphrase []byte) error {
 	return v.hold(func() error {
-		err := v.kit.ResetPassphrase(secret, passphrase)
+		err := v.kit.ResetPassphraseBytes(secret, passphrase)
 		if noRecoveryKey(err) {
-			err = v.kit.ChangePassphrase(secret, passphrase)
+			err = v.kit.ChangePassphraseBytes(secret, passphrase)
 		}
 		return wrong(err)
 	})

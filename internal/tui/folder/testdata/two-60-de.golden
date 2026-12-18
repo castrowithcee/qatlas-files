@@ -12,7 +12,6 @@ Qatlas Files
                              │  [ ]   report 2026.csv       
                              │                              
                              │                              
-                             │                              
   0 ausgewählt · Bereich     │  0 ausgewählt · Bereich      
   Auswahl aufheben           │  Auswahl aufheben            
   Sortiert: Name             │  Sortiert: Name              
@@ -21,4 +20,5 @@ Qatlas Files
   [ ] Versteckte Einträge    │  [ ] Versteckte Einträge     
   Spalten                    │  Spalten                     
   rwxr-xr-x user:user        │  Ziel für Kopieren und Versc…
-n Neu  r Umbenennen  c Kopieren  m  k Aktionen  ?  q        
+[ n Neu ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ]     
+[ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]         
