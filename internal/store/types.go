@@ -169,6 +169,8 @@ type FolderView struct {
 	// Columns are some of FolderColumns.
 	Columns []string `yaml:"columns,flow"`
 	Preview bool     `yaml:"preview"`
+	// Archive is the format of the last archive someone made, one of ArchiveFormats or empty.
+	Archive string `yaml:"archive,omitempty"`
 }
 
 // FolderSorts and FolderColumns are the words of FolderView, in the order of the interface.
@@ -176,6 +178,9 @@ var (
 	FolderSorts   = []string{"name", "size", "modified", "type"}
 	FolderColumns = []string{"size", "modified", "rights", "owner", "group"}
 )
+
+// ArchiveFormats are the words of FolderView.Archive.
+var ArchiveFormats = []string{"zip", "tar.gz", "tar.zst"}
 
 // SudoDuration is how long sudo stays open: for minutes, for one operation or until qfiles ends.
 type SudoDuration time.Duration
@@ -449,6 +454,9 @@ var (
 				if !slices.Contains(FolderColumns, c) {
 					return fmt.Errorf("columns may hold %s", strings.Join(FolderColumns, ", "))
 				}
+			}
+			if v.Archive != "" && !slices.Contains(ArchiveFormats, v.Archive) {
+				return fmt.Errorf("archive must be one of %s", strings.Join(ArchiveFormats, ", "))
 			}
 			return nil
 		},

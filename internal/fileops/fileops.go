@@ -178,6 +178,11 @@ func (h Host) CreateLink(ctx context.Context, dir, name, target string) error {
 	return h.create(ctx, dir, name, func(at string) error { return h.Files.Symlink(ctx, target, at) })
 }
 
+// Created notes new entries that another package has made, so that they can be undone as those of CreateFile.
+func (h Host) Created(ctx context.Context, paths ...string) {
+	h.Journal.add(Record{Kind: Create, Host: h.Name, Entries: h.states(ctx, paths)})
+}
+
 func (h Host) create(ctx context.Context, dir, name string, last func(at string) error) error {
 	if CheckPath(name) != OK {
 		return &fsys.Error{Op: fsys.OpCreate, Path: path.Join(dir, name), Kind: fsys.ErrInvalid}
