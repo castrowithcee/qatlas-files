@@ -17,8 +17,8 @@ Qatlas Files
                                                 ║                                                              ║                                                
                                                 ║                                                              ║                                                
                                                 ║ [ F6 new tab ]  [ F7 edit ]  [ ctrl+x remove ]               ║                                                
-                                                ║                                                              ║                                                
-  0 selected · range · clear selection · sort: n║ enter choose  esc back                          ↑ up  ↓ down ║                                                
-  [ ] hidden entries · columns                  ╚══════════════════════════════════════════════════════════════╝                                                
-  rwxr-xr-x user:user                                                                              │                                                            
-n new  r rename  c copy  d delete  / search  N new folder  x cut  C duplicate  a attributes  g go to path  i info  m menu  k actions  : commands  ? help  q quit
+  0 selected · range · clear selection · sort: n║                                                              ║                                                
+  [ ] hidden entries · columns                  ║ enter choose  esc back                          ↑ up  ↓ down ║                                                
+  rwxr-xr-x user:user                           ╚══════════════════════════════════════════════════════════════╝                                                
+[ n new ] [ r rename ] [ c copy ] [ d delete ] [ / search ] [ N new folder ] [ x cut ] [ C duplicate ] [ a attributes ] [ g go to path ] [ i info ]             
+[ V view options ] [ u up ] [ D dual ] [ * favorite ] [ t new tab ] [ ctrl+] close tab ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]          

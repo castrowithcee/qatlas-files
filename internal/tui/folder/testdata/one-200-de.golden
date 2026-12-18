@@ -18,7 +18,7 @@ Qatlas Files
                                                                                                                                            │ backup.sh                                                  
                                                                                                                                            │ locked.txt                                                 
                                                                                                                                            │ logs                                                       
-                                                                                                                                           │ report 2026.csv                                            
-  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name · ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten       │                                                            
+  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name · ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten       │ report 2026.csv                                            
   rwxr-xr-x user:user                                                                                                                      │                                                            
-n Neu  r Umbenennen  c Kopieren  d Löschen  / Suchen  N Neuer Ordner  x Ausschneiden  C Duplizieren  a Rechte  g Pfad öffnen  i Info  V Ansicht  m Menü  k Aktionen  : Befehle  ? Hilfe  q Beenden      
+[ n Neu ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ] [ / Suchen ] [ N Neuer Ordner ] [ x Ausschneiden ] [ C Duplizieren ] [ a Rechte ] [ g Pfad öffnen ] [ i Info ] [ V Ansicht ] [ u Hoch ]         
+[ D Zwei Ordner ] [ t Neuer Tab ] [ ctrl+] Tab schließen ] [ m Menü ] [ k Aktionen ] [ : Befehle ] [ ? Hilfe ] [ q Beenden ]             ↑ Hoch  ↓ Runter  enter Auswählen  space Umschalten  esc Zurück

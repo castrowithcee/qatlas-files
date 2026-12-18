@@ -69,9 +69,9 @@ func (f *fake) connect(ctx context.Context, host string) (fsys.FS, error) {
 		q.Host = host
 		text, err := f.ask(ctx, q)
 		if err != nil {
-			text = "error: " + err.Error()
+			text = []byte("error: " + err.Error())
 		}
-		f.answers <- text
+		f.answers <- string(text)
 	}
 	if f.fail != nil {
 		f.set(host, ssh.Disconnected, f.fail)

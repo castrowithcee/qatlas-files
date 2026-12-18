@@ -16,9 +16,9 @@ Qatlas Files
                                                                        │ old.tar                                        
                                                                        │                                                
                                                                        │                                                
-                                                                       │                                                
   0 selected · range · clear selection · sort: name · ▲ ascending      │                                                
   [x] folders first · [ ] hidden entries · columns                     │                                                
   rwxr-xr-x user:user  Git: ignored                                    │                                                
 data looks like a project. + pins it.                                                                                   
-n new  r rename  c copy  d delete  / search  N new folder  x cut  C duplicate  m menu  k actions  ? help  q quit        
+[ n new ] [ r rename ] [ c copy ] [ d delete ] [ / search ] [ N new folder ] [ x cut ] [ C duplicate ] [ a attributes ] 
+[ g go to path ] [ i info ] [ V view options ] [ u up ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]   

@@ -175,11 +175,13 @@ func (d *Door) readKey(name string) ([]byte, error) {
 	return io.ReadAll(io.NewSectionReader(fsys.ReaderAt(ctx, f), 0, maxKeyFile))
 }
 
-// takeKey imports a key and asks for its passphrase where it has one.
+// takeKey imports a key and asks for its passphrase where it has one. It overwrites the passphrase after use, and the
+// text of the key at the end.
 func (d *Door) takeKey(name string, hosts []string, text, passphrase []byte) tea.Cmd {
 	var key store.Key
 	return d.work(func() (err error) {
-		key, err = d.keys.Import(name, hosts, text, passphrase)
+		defer clear(passphrase)
+		key, err = d.addKey(name, hosts, text, passphrase)
 		return err
 	}, func(err error) tea.Cmd {
 		if !errors.Is(err, sshkeys.ErrPassphrase) {
@@ -190,8 +192,12 @@ func (d *Door) takeKey(name string, hosts []string, text, passphrase []byte) tea
 		if len(passphrase) > 0 {
 			problem = textWrong
 		}
-		return d.shell.AskText(d.secret("vault/keysecret", problem, textAskKey), func(secret string) tea.Cmd {
-			return d.takeKey(name, hosts, text, []byte(secret))
+		return d.shell.TakeSecret(d.secret("vault/keysecret", problem, textAskKey), func(secret []byte, ok bool) tea.Cmd {
+			if !ok {
+				clear(text)
+				return nil
+			}
+			return d.takeKey(name, hosts, text, secret)
 		})
 	})
 }

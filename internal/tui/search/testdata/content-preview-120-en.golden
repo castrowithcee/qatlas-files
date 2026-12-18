@@ -19,6 +19,6 @@ Qatlas Files
                                                                        │ nothing                                        
                                                                        │ nothing                                        
                                                                        │ nothing                                        
-                                                                       │ nothing                                        
                                                                        │ a port far down                                
-enter open  O open in folder  i info  / search  . hidden entries  I ignored  R reload  m menu  k actions  ? help  q quit
+[ enter open ] [ O open in folder ] [ i info ] [ / search ] [ . hidden entries ] [ I ignored ] [ R reload ]             
+[ t new tab ] [ ctrl+] close tab ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]                        

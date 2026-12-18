@@ -15,8 +15,8 @@ const (
 )
 
 // ask is the ssh.Asker of the interface.
-func (l *link) ask(ctx context.Context, q ssh.Question) (string, error) {
-	return l.shell.Ask(ctx, l.prompt(q))
+func (l *link) ask(ctx context.Context, q ssh.Question) ([]byte, error) {
+	return l.shell.AskSecret(ctx, l.prompt(q))
 }
 
 // prompt always names the host of the connection, because the words of ssh may be about a host on the way there or

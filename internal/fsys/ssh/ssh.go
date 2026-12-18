@@ -42,9 +42,9 @@ type Question struct {
 	Again bool
 }
 
-// Asker puts q to the person and returns the text for a Secret. Without an error the answer to Trust and Confirm is
+// Asker puts q to the person and returns the text for a Secret, which the login overwrites after use. Without an error the answer to Trust and Confirm is
 // yes. An error is a no, which ends the login except after Confirm and Notice. ctx ends when ssh stops waiting.
-type Asker func(ctx context.Context, q Question) (string, error)
+type Asker func(ctx context.Context, q Question) ([]byte, error)
 
 // State is the state of the connection to a host.
 type State int

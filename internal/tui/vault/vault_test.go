@@ -36,7 +36,7 @@ func secrets(t *testing.T, dir string) *vault.Vault {
 func created(t *testing.T) (*vault.Vault, string) {
 	t.Helper()
 	v := secrets(t, filepath.Join(t.TempDir(), "vault"))
-	key, err := v.Create(pass)
+	key, err := v.Create([]byte(pass))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -123,7 +123,7 @@ func TestCreateShowsTheRecoveryKeyOnce(t *testing.T) {
 	s.Press("esc")
 	s.Lacks("AGE-SECR")
 	s.WaitFor("The vault is empty.")
-	if err := secrets(t, dir).Unlock(key); err != nil {
+	if err := secrets(t, dir).Unlock([]byte(key)); err != nil {
 		t.Errorf("%q: %v", key, err)
 	}
 }
@@ -192,7 +192,7 @@ func TestNeedSeesAVaultOfAnotherInstance(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "vault")
 	v := secrets(t, dir)
 	s, d := start(t, v, 100)
-	if _, err := secrets(t, dir).Create(pass); err != nil {
+	if _, err := secrets(t, dir).Create([]byte(pass)); err != nil {
 		t.Fatal(err)
 	}
 	got := make(chan error, 1)
@@ -206,7 +206,7 @@ func TestNeedSeesAVaultOfAnotherInstance(t *testing.T) {
 
 func TestDelete(t *testing.T) {
 	v, _ := created(t)
-	if err := v.Unlock(pass); err != nil {
+	if err := v.Unlock([]byte(pass)); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := v.Put(vault.Entry{Kind: vault.SSHKey, Name: "id_web"}); err != nil {
@@ -240,16 +240,16 @@ func TestNewPassphraseWithTheRecoveryKey(t *testing.T) {
 	s.Has("That does not fit.")
 	answer(s, key)
 	s.Has("The new passphrase counts now.")
-	if err := v.Unlock(pass); !errors.Is(err, vault.ErrWrong) {
+	if err := v.Unlock([]byte(pass)); !errors.Is(err, vault.ErrWrong) {
 		t.Errorf("got %v", err)
 	}
-	if err := v.Unlock("second"); err != nil {
+	if err := v.Unlock([]byte("second")); err != nil {
 		t.Fatal(err)
 	}
 	s.Press("g", "y")
 	s.Has("Write down the recovery key")
 	v.Lock()
-	if err := v.Unlock(key); !errors.Is(err, vault.ErrWrong) {
+	if err := v.Unlock([]byte(key)); !errors.Is(err, vault.ErrWrong) {
 		t.Errorf("the old recovery key gives %v", err)
 	}
 }
@@ -290,7 +290,7 @@ func TestNeedAsksOnceForSeveralCallers(t *testing.T) {
 func TestDamagedVault(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "vault")
 	v := secrets(t, dir)
-	if _, err := v.Create(pass); err != nil {
+	if _, err := v.Create([]byte(pass)); err != nil {
 		t.Fatal(err)
 	}
 	v.Lock()
@@ -346,5 +346,64 @@ func goldenVault(t *testing.T) {
 			c.keys(s, v)
 		}
 		s.Golden(name)
+	}
+}
+
+// TestSecretsAreOverwritten goes every way a typed secret can take and looks at the bytes afterwards.
+func TestSecretsAreOverwritten(t *testing.T) {
+	s, w := startWorld(t, secrets(t, filepath.Join(t.TempDir(), "vault")), 100)
+	given := w.door.Watch()
+	check := func(what string, want ...string) {
+		t.Helper()
+		if len(given.Texts) != len(want) {
+			t.Fatalf("%s: got %q, want %q", what, given.Texts, want)
+		}
+		for i, text := range want {
+			if given.Texts[i] != text {
+				t.Errorf("%s: got %q, want %q", what, given.Texts[i], text)
+			}
+			if strings.Trim(string(given.Bytes[i]), "\x00") != "" {
+				t.Errorf("%s: %q stays in memory", what, text)
+			}
+		}
+		given.Texts, given.Bytes = nil, nil
+	}
+	s.Command("vault")
+	s.Press("n")
+	answer(s, pass)
+	answer(s, pass)
+	s.Has("AGE-SECR")
+	check("create", pass)
+
+	s.Press("esc", "ctrl+l", "ctrl+l")
+	answer(s, "wrong")
+	answer(s, pass)
+	check("unlock", "wrong", pass)
+
+	s.Press("p")
+	answer(s, "second")
+	answer(s, "second")
+	answer(s, "wrong")
+	// The new passphrase lives on for the next try.
+	if string(given.Bytes[1]) != "second" {
+		t.Errorf("the new passphrase is %q", given.Bytes[1])
+	}
+	s.Press("esc")
+	check("a change given up", "wrong", "second")
+	s.Press("p")
+	answer(s, "second")
+	answer(s, "second")
+	answer(s, pass)
+	check("change", pass, "second")
+}
+
+func TestRepeated(t *testing.T) {
+	first, again := []byte("same"), []byte("same")
+	if !vaulttab.Repeated(first, again) || string(first) != "same" || strings.Trim(string(again), "\x00") != "" {
+		t.Errorf("the same: %q, %q", first, again)
+	}
+	again = []byte("other")
+	if vaulttab.Repeated(first, again) || strings.Trim(string(first)+string(again), "\x00") != "" {
+		t.Errorf("another: %q, %q", first, again)
 	}
 }

@@ -133,11 +133,7 @@ func minutes(d time.Duration) int { return int((d + time.Minute - 1) / time.Minu
 
 // ask is the sudo.Asker of the interface.
 func (a *area) ask(ctx context.Context, q sudo.Question) ([]byte, error) {
-	answer, err := a.shell.Ask(ctx, a.prompt(q))
-	if err != nil {
-		return nil, err
-	}
-	return []byte(answer), nil
+	return a.shell.AskSecret(ctx, a.prompt(q))
 }
 
 func (a *area) prompt(q sudo.Question) tui.Prompt {

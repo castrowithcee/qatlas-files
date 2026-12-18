@@ -342,7 +342,11 @@ func TestBackgroundQuestions(t *testing.T) {
 		go func() { text, err := w.shell.Ask(ctx, p); got <- result{text, err} }()
 		return got
 	}
-	secret := ask(context.Background(), tui.Prompt{Title: "note.name", Question: "Password for web1", Secret: true})
+	secret := make(chan result, 1)
+	go func() {
+		text, err := w.shell.AskSecret(context.Background(), tui.Prompt{Title: "note.name", Question: "Password for web1", Secret: true})
+		secret <- result{string(text), err}
+	}()
 	s.WaitFor("Password for web1")
 	// A second question waits for its turn.
 	ctx, cancel := context.WithCancelCause(context.Background())
@@ -569,5 +573,43 @@ func TestSmallTerminal(t *testing.T) {
 	s.Press("q")
 	if !s.Quit {
 		t.Error("q must quit in a small terminal")
+	}
+}
+
+// TestSecretLeavesTheDialog ends a prompt in every way and looks at what its dialog still holds.
+func TestSecretLeavesTheDialog(t *testing.T) {
+	s, w := plain(t)
+	prompt := tui.Prompt{Title: "note.name", Question: "Password for web1", Secret: true}
+	for _, key := range []string{"enter", "esc"} {
+		var got []byte
+		answered, agreed := false, false
+		s.Run(w.shell.TakeSecret(prompt, func(secret []byte, ok bool) tea.Cmd {
+			got, agreed, answered = secret, ok, true
+			return nil
+		}))
+		dialog := tui.OpenDialog(w.shell)
+		s.Type("hünter")
+		s.Press(key)
+		want := map[string]string{"enter": "hünter"}[key]
+		if !answered || agreed != (key == "enter") || string(got) != want || len(dialog.ValueBytes()) > 0 {
+			t.Errorf("%s: answered %v, agreed %v, got %q, the dialog holds %q", key, answered, agreed, got, dialog.ValueBytes())
+		}
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	ended := make(chan error, 1)
+	go func() { _, err := w.shell.AskSecret(ctx, prompt); ended <- err }()
+	s.WaitFor("Password for web1")
+	dialog := tui.OpenDialog(w.shell)
+	s.Type("hunter")
+	cancel()
+	if err := <-ended; !errors.Is(err, context.Canceled) {
+		t.Errorf("got %v", err)
+	}
+	for strings.Contains(s.Text(), "Password for web1") {
+		s.Receive()
+	}
+	if len(dialog.ValueBytes()) > 0 {
+		t.Error("the dialog keeps the text of a question nobody waits for")
 	}
 }
