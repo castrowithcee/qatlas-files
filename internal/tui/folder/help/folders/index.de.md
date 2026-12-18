@@ -1,6 +1,6 @@
 ---
 title: Ordner
-keywords: [Dateien, Spalten, Sortieren, Auswahl, Vorschau, Host, Pfad, versteckt, zwei Ordner, Optionen]
+keywords: [Dateien, Spalten, Sortieren, Auswahl, Vorschau, Host, Pfad, versteckt, zwei Ordner, Optionen, Prüfsumme, SHA-256]
 ---
 # Bewegen
 
@@ -37,3 +37,10 @@ keywords: [Dateien, Spalten, Sortieren, Auswahl, Vorschau, Host, Pfad, versteckt
 - {folder.split} zeigt einen zweiten Ordner neben dem ersten. {next} oder ein Klick wechselt zum anderen.
 - Jeder kann auf einem eigenen Host liegen. Der andere Ordner ist das Ziel für Kopieren und Verschieben.
 - {info} blendet die Einzelheiten des markierten Eintrags mit dem Anfang seines Inhalts ein oder aus. Das braucht ein breites Terminal.
+
+# Prüfsummen
+
+- `checksum` in der Befehlssuche ({command}) berechnet die SHA-256-Prüfsummen der ausgewählten Dateien oder der markierten. Das läuft im Hintergrund, und der Bereich Aufträge zeigt, wie weit es ist.
+- Danach zeigt ein Dialog jeden Namen mit seiner Prüfsumme. „Kopieren“ legt sie in die Zwischenablage: bei einer Datei die Prüfsumme allein, bei mehreren die Zeilen, die `sha256sum -c` prüft.
+- Auf einem anderen Host rechnet dessen `sha256sum` oder `shasum`, damit die Dateien dort bleiben. Fehlt es oder reichen deine Rechte nicht, liest qfiles die Datei selbst.
+- Eine Datei, die sich währenddessen ändert, bekommt keine Prüfsumme.
