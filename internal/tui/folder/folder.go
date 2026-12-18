@@ -75,7 +75,7 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 			Kinds: []tui.KindSpec{{Kind: Kind, Icon: icons.Folder, Pin: tui.PinPlace, Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
 				return newTab(s, o, shared, told, fsys.Location{Host: t.Host, Path: t.Path})
 			}}},
-			Actions: slices.Concat(actions(), listActions(), changeActions(), transferActions(), deleteActions(o.Journal), cloneActions(), attributeActions()),
+			Actions: slices.Concat(actions(), listActions(), changeActions(), transferActions(), deleteActions(o.Journal), cloneActions(), attributeActions(), checksumActions()),
 			Keys: append(append(transferKeys(), deleteKeys()...), secondWay(actParent2, actParent, textParent, textExplainParent, "backspace"), secondWay(actBack2, actBack, textBack, textExplainBack, "alt+left"),
 				secondWay(actForward2, actForward, textForward, textExplainForward, "alt+right")),
 			Home: func(ctx context.Context, host string) (string, error) {
