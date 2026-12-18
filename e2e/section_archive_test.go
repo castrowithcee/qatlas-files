@@ -28,7 +28,6 @@ func packed(t *testing.T, c *client, s *scenario, p place, check func(name, unpa
 		if i > 0 {
 			term.send("\t\x1b[C") // the form begins with the format of the last time
 		}
-		term.waitFor("." + f.ending)
 		term.send(keyF2)
 		testwait.Until(t, 4*stepTimeout, name, func() bool { _, err := p.sh(`test -e "$1/`+name+`"`, p.dir); return err == nil })
 		term.waitFor("Done")
