@@ -1,8 +1,8 @@
 ---
 title: Folders
 order: 2
-keywords: [files, columns, sort, select, preview, host, path, hidden, dual, options]
-screens: [folder, folder/dual, folder/sudo, folder/go, folder/view]
+keywords: [files, columns, sort, select, preview, host, path, hidden, dual, options, checksum, sha256]
+screens: [folder, folder/dual, folder/sudo, folder/go, folder/view, folder/checksum]
 ---
 # Moving around
 
@@ -39,3 +39,10 @@ screens: [folder, folder/dual, folder/sudo, folder/go, folder/view]
 - {folder.split} shows a second folder beside the first one. {next} or a click goes to the other.
 - Each can lie on a host of its own. The other folder is where copies and moves go.
 - {info} shows or hides the details of the marked entry with the start of its content. This needs a wide terminal.
+
+# Checksums
+
+- `checksum` in the command search ({command}) computes the SHA-256 checksums of the selected files, or of the marked one. It runs in the background, and the area Jobs shows how far it is.
+- A dialog then shows each name with its checksum. `copy` puts them on the clipboard: the checksum alone for one file, and for several the lines that `sha256sum -c` checks.
+- On another host its own `sha256sum` or `shasum` does it, so that the files stay there. Where it has none or your rights do not do, qfiles reads the file itself.
+- A file that changes meanwhile gets no checksum.

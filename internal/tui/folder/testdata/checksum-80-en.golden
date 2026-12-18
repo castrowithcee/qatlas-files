@@ -1,0 +1,24 @@
+Qatlas Files                                                                    
+  [▱ Files]  ⊡ Jobs   ↺ Unsaved   ✲ Settings                                    
+────────────────────────────────────────────────────────────────────────────────
+  [▱ data · web1 ×]  ▾                                                          
+  web1 / srv / data                                                             
+        NAME ▲                SIZE  MODIFIED          RIGHTS     OWNER          
+        ╔═ SHA-256 checksums ══════════════════════════════════════════╗        
+  [ ]   ║ ⚠ Files: 1, on web1                                          ║        
+> [ ]   ║                                                              ║        
+  [ ]   ║ Copying puts the checksums on the clipboard.                 ║        
+  [ ] r ║ app.conf                                                     ║        
+  [ ]   ║   0036e13132838988c5ac177716aa68c8                           ║        
+  [ ]   ║   9f22c443bf9a3e520a8adece2c10929b                           ║        
+        ║                                                              ║        
+        ║ [ copy ]  [ close ]                                          ║        
+        ║ y copy  esc close                                            ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
+  0 selected · range · clear selection · sort: name · ▲ ascending               
+  [x] folders first · [ ] hidden entries · columns                              
+  rw-r--r-- user:user  1.3 KiB                                                  
+Done: checksum of app.conf                                                      
+n new  e edit  r rename  c copy  d delete  m menu  k actions  ? help  q quit    
