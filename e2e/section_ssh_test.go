@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 const keyPassphrase = "e2e pass phrase"
@@ -25,6 +26,7 @@ func sectionSSH(t *testing.T, s *scenario) {
 			h.run(t, "mkdir", "/home/"+userPassword+"/"+emptyFolder)
 
 			checkPassword(t, c, s, h)
+			checkPinned(t, c, s)
 			checkKeys(t, c, s, known)
 		})
 	}
@@ -90,6 +92,32 @@ func checkPassword(t *testing.T, c *client, s *scenario, h *host) {
 	if strings.Contains(term.term.Output(), s.hosts.password) {
 		t.Error("the screen shows the password")
 	}
+}
+
+// checkPinned starts with a pinned tab on a host, which connects only once someone looks at it.
+func checkPinned(t *testing.T, c *client, s *scenario) {
+	t.Helper()
+	dir := filepath.Join(c.home, ".qatlas", "files")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(dir, "tabs.yaml")
+	writeFile(t, file, "tabs:\n  - host: pw\n    path: ~/"+emptyFolder+"\n", 0o600)
+	defer func() { _ = os.Remove(file) }()
+	here := t.TempDir()
+	writeFile(t, filepath.Join(here, "only-here"), "", 0o600)
+	term := c.start(t, s.qfiles, here)
+	term.waitNext("■ " + emptyFolder)
+	term.waitNext("only-here")
+	time.Sleep(time.Second) // for a login that must not come
+	if strings.Contains(term.term.Output(), "SSH login") {
+		t.Error("the start logs in for a tab nobody looks at")
+	}
+	term.send("\x1b[5;5~") // ctrl+pgup, the previous tab
+	term.answer("password:", s.hosts.password+"\r")
+	term.waitNext(connected)
+	term.send("q")
+	term.exit(0)
 }
 
 // setUpLogins replaces the configuration by one name for every way to log in to h. It returns the file for the key

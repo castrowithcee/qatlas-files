@@ -15,6 +15,7 @@ const (
 	ActTabMoveLeft  kit.ActionID = "tab.move.left"
 	ActTabMoveRight kit.ActionID = "tab.move.right"
 	ActTabList      kit.ActionID = "tab.list"
+	ActTabPin       kit.ActionID = "tab.pin"
 	ActTheme        kit.ActionID = "theme"
 	ActLanguage     kit.ActionID = "language"
 	ActAnswer       kit.ActionID = "answer"
@@ -116,8 +117,10 @@ func (s *Shell) tabActions() []Action {
 	list.Does, list.Aliases = kit.CommandGo, []string{"tabs"}
 	closing := tab(ActTabClose, "ctrl+]", "close tab", textKeyTabClose, textExplainTabClose, line(ActTabClose))
 	closing.Priority = 12
+	pin := tab(ActTabPin, "", "pin tab", textKeyPin, textExplainPin, s.togglePin)
+	pin.DefaultKeys, pin.Aliases, pin.Label, pin.Ready = nil, []string{"unpin tab"}, s.pinLabel, s.needsPinnable
 	return []Action{
-		open, closing, list,
+		open, closing, list, pin,
 		several(tab(ActTabPrev, "ctrl+pgup", "previous tab", kit.TextDocTabsPrev, textExplainTabPrev, line(ActTabPrev))),
 		several(tab(ActTabNext, "ctrl+pgdown", "next tab", kit.TextDocTabsNext, textExplainTabNext, line(ActTabNext))),
 		several(tab(ActTabMoveLeft, "alt+shift+left", "move tab left", textKeyTabLeft, textExplainTabLeft, line(ActTabMoveLeft))),

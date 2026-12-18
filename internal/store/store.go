@@ -1,5 +1,5 @@
-// Package store keeps the files of qfiles on this device: config.yaml, favorites.yaml and projects.yaml, which a
-// person may edit and synchronise, and the folder local, which belongs to this device alone. No secret belongs in
+// Package store keeps the files of qfiles on this device: config.yaml, favorites.yaml, projects.yaml and tabs.yaml,
+// which a person may edit and synchronise, and the folder local, which belongs to this device alone. No secret belongs in
 // any of them.
 package store
 
@@ -33,9 +33,11 @@ func Dir() (string, error) {
 // Store is the folder with its files. Every read goes to the disk, so a change by hand or by another qfiles counts
 // at once.
 type Store struct {
-	Config     *File[Config]
-	Favorites  *File[Favorites]
-	Projects   *File[Projects]
+	Config    *File[Config]
+	Favorites *File[Favorites]
+	Projects  *File[Projects]
+	// Tabs are the pinned tabs.
+	Tabs       *File[Tabs]
 	Appearance *File[Appearance]
 	// FolderView is how folders show.
 	FolderView *File[FolderView]
@@ -55,7 +57,7 @@ func Open(dir string) (*Store, error) {
 		return nil, err
 	}
 	s := &Store{dir: dir}
-	var errs [7]error
+	var errs [8]error
 	s.Config, errs[0] = newFile(filepath.Join(dir, "config.yaml"), configFormat)
 	s.Favorites, errs[1] = newFile(filepath.Join(dir, "favorites.yaml"), favoritesFormat)
 	s.Projects, errs[2] = newFile(filepath.Join(dir, "projects.yaml"), projectsFormat)
@@ -63,6 +65,7 @@ func Open(dir string) (*Store, error) {
 	s.FolderView, errs[4] = newFile(filepath.Join(LocalDir(dir), "folders.yaml"), folderViewFormat)
 	s.Suggested, errs[5] = newFile(filepath.Join(LocalDir(dir), "suggested.yaml"), projectsFormat)
 	s.Keys, errs[6] = newFile(filepath.Join(LocalDir(dir), "keys.yaml"), keysFormat)
+	s.Tabs, errs[7] = newFile(filepath.Join(dir, "tabs.yaml"), tabsFormat)
 	return s, errors.Join(errs[:]...)
 }
 
@@ -79,6 +82,8 @@ func (s *Store) Check() []error {
 	_, _, err = s.Favorites.Load()
 	add(err)
 	_, _, err = s.Projects.Load()
+	add(err)
+	_, _, err = s.Tabs.Load()
 	add(err)
 	_, _, err = s.Appearance.Load()
 	add(err)

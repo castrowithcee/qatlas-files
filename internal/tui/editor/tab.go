@@ -180,8 +180,7 @@ func (t *Tab) show(msg opened) tea.Cmd {
 	}
 	at := t.at
 	at.Path = msg.path
-	if there := t.shell.Find(at); there != nil && there != tui.Tab(t) {
-		_, cmd := t.shell.Swap(t, at)
+	if cmd, gone := t.shell.Settle(t, at); gone {
 		return cmd
 	}
 	t.at, t.home, t.err = at, msg.home, msg.err
