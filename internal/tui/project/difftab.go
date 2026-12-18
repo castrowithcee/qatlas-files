@@ -36,7 +36,7 @@ type reached struct {
 
 func (a *area) openDiff(tui.Target) (tui.Tab, tea.Cmd) {
 	ctx, stop := context.WithCancel(context.Background())
-	t := &diffTab{compare: compare{area: a, ctx: ctx}, subject: a.next, cancel: stop}
+	t := &diffTab{compare: a.newCompare(ctx), subject: a.next, cancel: stop}
 	return t, t.load()
 }
 
@@ -89,12 +89,12 @@ func (t *diffTab) Update(msg tea.Msg) tea.Cmd {
 		t.act(msg)
 	case kit.MouseResult:
 		if msg.WheelSteps != 0 {
-			t.scroll(msg.WheelSteps * kit.WheelTextLines)
+			t.Scroll(msg.WheelSteps * kit.WheelTextLines)
 		} else {
 			t.click(msg.Item, false)
 		}
 	case tui.LanguageChanged:
-		t.fresh = false
+		t.Renew()
 	}
 	return nil
 }

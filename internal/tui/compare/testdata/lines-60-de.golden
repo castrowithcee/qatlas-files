@@ -1,0 +1,24 @@
+Qatlas Files                                                
+  [▱ Dateien]                                               
+────────────────────────────────────────────────────────────
+   ▱ etc ×  [± app.conf ×]  ▾                               
+ - dieses Gerät: /etc/app.conf  (725 B, 2026-05-17 09:30:0… 
+ + web1: /etc/app.conf  (725 B, 2026-05-17 09:30:00)        
+                                                            
+ @@ -3,5 +3,6 @@                                            
+  3  3   key3 = 4                                           
+  4  4   key4 = 9                                           
+> 5     -key5 = 16                                          
+     5  +key5 = 17                                          
+     6  +extra = \x1b[31m                                   
+  6  7   key6 = 25                                          
+  7  8   key7 = 36                                          
+ @@ -38,5 +39,4 @@                                          
+ 38 39   key38 = 1369                                       
+ 39 40   key39 = 1444                                       
+ 40     -key40 = 1521                                       
+ 41 41   key41 = 1600                                       
+ 42 42   key42 = 1681                                       
+ @@ -58,3 +58,3 @@                                          
+[ ] Nächster Unterschied ] [ [ Voriger Unterschied ]        
+[ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]         

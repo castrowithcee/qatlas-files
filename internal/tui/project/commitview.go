@@ -39,7 +39,7 @@ type touched struct {
 // show opens a commit in place of the list.
 func (t *historyTab) show(e git.LogEntry) tea.Cmd {
 	ctx, stop := context.WithCancel(t.ctx)
-	t.open = &commitView{tab: t, entry: e, stop: stop, pair: pair{side: compare{area: t.area, ctx: ctx}, wide: t.wide}}
+	t.open = &commitView{tab: t, entry: e, stop: stop, pair: pair{side: t.area.newCompare(ctx), wide: t.wide}}
 	t.open.build()
 	files, root := t.files, t.at.Path
 	return t.area.shell.For(t, func() tea.Msg {

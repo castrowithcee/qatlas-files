@@ -6,6 +6,7 @@ import (
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-files/internal/tui/diffview"
 	"github.com/castrowithcee/qatlas-files/internal/tui/fileinfo"
 )
 
@@ -71,9 +72,6 @@ const (
 	textComparing   kit.TextID = "project.comparing"
 	textBinary      kit.TextID = "project.binary"
 	textSameContent kit.TextID = "project.same"
-	textModes       kit.TextID = "project.modes"
-	textCut         kit.TextID = "project.cut"
-	textNoBreak     kit.TextID = "project.nobreak"
 
 	textPick              kit.TextID = "project.pick"
 	textExplainStageLines kit.TextID = "project.explain.stage.lines"
@@ -111,6 +109,9 @@ const (
 
 func texts() i18n.Catalogs[kit.TextID] {
 	out := fileinfo.Texts()
+	for lang, more := range diffview.Texts() {
+		maps.Copy(out[lang], more)
+	}
 	maps.Copy(out[i18n.English], english())
 	maps.Copy(out[i18n.German], german())
 	maps.Copy(out[i18n.English], commitEnglish())
@@ -167,9 +168,6 @@ func english() map[kit.TextID]string {
 		textComparing:   "Comparing…",
 		textBinary:      "The content is no text, so there are no lines to compare.",
 		textSameContent: "The content does not differ.",
-		textModes:       "Mode %s became %s",
-		textCut:         "The comparison is too long and ends here.",
-		textNoBreak:     "(no line break at the end)",
 	}
 }
 
@@ -218,8 +216,5 @@ func german() map[kit.TextID]string {
 		textComparing:   "Vergleicht…",
 		textBinary:      "Der Inhalt ist kein Text, deshalb gibt es keine Zeilen zu vergleichen.",
 		textSameContent: "Der Inhalt unterscheidet sich nicht.",
-		textModes:       "Modus %s wurde %s",
-		textCut:         "Der Vergleich ist zu lang und endet hier.",
-		textNoBreak:     "(kein Zeilenumbruch am Ende)",
 	}
 }
