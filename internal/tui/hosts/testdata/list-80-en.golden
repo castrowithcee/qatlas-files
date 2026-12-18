@@ -19,6 +19,6 @@ Qatlas Files
                                                                                 
                                                                                 
                                                                                 
-                                                                                
 deploy@web1-internal:22 via bastion                                             
-enter choose  / search  n other host  m menu  k actions  ? help  q quit         
+[ enter choose ] [ / search ] [ n other host ] [ R reload ] [ esc back ]        
+[ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]       ↑ up  ↓ down

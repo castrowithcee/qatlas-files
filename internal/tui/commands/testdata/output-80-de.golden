@@ -2,9 +2,8 @@ Qatlas Files
   [▱ Dateien]                                                                   
 ────────────────────────────────────────────────────────────────────────────────
    ▱ srv ×  [› seq ×]  ▾                                                        
- dieses Gerät /srv                               mitlaufend  Zeilen 15-30 von 30
+ dieses Gerät /srv                               mitlaufend  Zeilen 16-30 von 30
   $ seq 30                                                                      
-  line 14                                                                       
   line 15                                                                       
   line 16                                                                       
   line 17                                                                       
@@ -21,4 +20,5 @@ Qatlas Files
   line 28                                                                       
   line 29                                                                       
   Beendet mit Code 0.                                                           
-L mitlaufen  ctrl+r Noch einmal  w Zeilen umbrechen  m  k Aktionen  ?  q        
+[ L mitlaufen ] [ ctrl+r Noch einmal ] [ w Zeilen umbrechen ] [ T Zeitstempel ] 
+[ / Suchen ] [ m Menü ] [ k Aktionen ] [ : Befehle ] [ ? Hilfe ] [ q Beenden ]  

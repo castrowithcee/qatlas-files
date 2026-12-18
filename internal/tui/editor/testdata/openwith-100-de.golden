@@ -22,9 +22,9 @@ Qatlas Files
                   ║ enter Auswählen  esc Zurück                 ↑ Hoch  ↓ Runter ║                  
                   ╚══════════════════════════════════════════════════════════════╝                  
                                                            │                                        
-                                                           │                                        
   0 ausgewählt · Bereich · Auswahl aufheben                │                                        
   Sortiert: Name · ▲ Aufsteigend · [x] Ordner zuerst       │                                        
   [ ] Versteckte Einträge · Spalten                        │                                        
   rw-r--r-- user:user  5 B                                 │                                        
-n Neu  e Bearbeiten  r Umbenennen  c Kopieren  d Löschen  m Menü  k Aktionen  ? Hilfe  q Beenden    
+[ n Neu ] [ e Bearbeiten ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ] [ / Suchen ]               
+[ N Neuer Ordner ] [ x Ausschneiden ] [ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]           

@@ -15,10 +15,10 @@ Qatlas Files
                                        │                                        
                                        │                                        
                                        │                                        
-                                       │                                        
   0 ausgewählt · Bereich               │  0 ausgewählt · Bereich                
   Auswahl aufheben · Sortiert: Name    │  Auswahl aufheben · Sortiert: Name     
   ▲ Aufsteigend · [x] Ordner zuerst    │  ▲ Aufsteigend · [x] Ordner zuerst     
   [ ] Versteckte Einträge · Spalten    │  [ ] Versteckte Einträge · Spalten     
   rwxr-xr-x user:user                  │  Ziel für Kopieren und Verschieben     
-n Neu  r Umbenennen  c Kopieren  d Löschen  m Menü  k Aktionen  ?  q Beenden    
+[ n Neu ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ] [ > Hinüber kopieren ]  
+[ / Suchen ] [ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]                

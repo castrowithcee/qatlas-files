@@ -2,9 +2,8 @@ Qatlas Files
   [▱ Files]                                                                     
 ────────────────────────────────────────────────────────────────────────────────
    ▱ srv ×  [› seq ×]  ▾                                                        
- this device /srv                                   following  lines 15-30 of 30
+ this device /srv                                   following  lines 16-30 of 30
   $ seq 30                                                                      
-  line 14                                                                       
   line 15                                                                       
   line 16                                                                       
   line 17                                                                       
@@ -21,4 +20,5 @@ Qatlas Files
   line 28                                                                       
   line 29                                                                       
   Ended with code 0.                                                            
-L follow  ctrl+r run again  w wrap lines  T timestamps  m menu  k actions  ?  q 
+[ L follow ] [ ctrl+r run again ] [ w wrap lines ] [ T timestamps ] [ / search ]
+[ t new tab ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]     

@@ -17,8 +17,8 @@ Qatlas Files                                                       ● jobs: 1, 
         ╚══════════════════════════════════════════════════════════════╝        
                                                                                 
                                                                                 
-                                                                                
   0 selected · range · clear selection · sort: name · ▲ ascending               
   [x] folders first · [ ] hidden entries · columns                              
   rw-r--r-- user:user  1 B                                                      
-n new  e edit  r rename  c copy  d delete  m menu  k actions  ? help  q quit    
+[ n new ] [ e edit ] [ r rename ] [ c copy ] [ d delete ] [ / search ]          
+[ N new folder ] [ x cut ] [ m menu ] [ k actions ] [ ? help ] [ q quit ]       

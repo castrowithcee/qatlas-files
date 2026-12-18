@@ -22,9 +22,9 @@ Qatlas Files
   ║       [x] Rechte                                     ║  
   ║       [x] Besitzer                                   ║  
   ║       [ ] Gruppe                                     ║  
-  ║                                                      ║  
-  ║ enter Auswählen  esc Zurück         ↑ Hoch  ↓ Runter ║me
+  ║                                                      ║me
+  ║ enter Auswählen  esc Zurück         ↑ Hoch  ↓ Runter ║  
   ╚══════════════════════════════════════════════════════╝  
-  [ ] Versteckte Einträge · Spalten                         
   rwxr-xr-x user:user                                       
-n Neu  r Umbenennen  c Kopieren  m  k Aktionen  ?  q        
+[ n Neu ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ]     
+[ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]         

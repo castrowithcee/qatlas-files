@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	charm.land/bubbletea/v2 v2.3.0
-	github.com/castrowithcee/qatlas-kit v0.52.0
+	github.com/castrowithcee/qatlas-kit v0.55.0
 	github.com/charmbracelet/x/ansi v0.12.0
 	github.com/pkg/sftp v1.13.13
 	github.com/spf13/cobra v1.10.2
