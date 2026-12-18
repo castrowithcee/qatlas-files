@@ -1,6 +1,7 @@
 package folder_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
@@ -52,6 +53,48 @@ func TestArchiveOfSomethingUnreadable(t *testing.T) {
 	s.WaitFor("Not complete: pack app.conf into app.conf.zip.")
 	s.Click("Jobs")
 	s.Has("pack app.conf into app.conf.zip", "There is no archive, because something could not be read.", "/srv/data/app.conf: ")
+}
+
+func TestExtracting(t *testing.T) {
+	for _, name := range []string{"", "web1"} {
+		f := host(t)
+		s := start(t, hosts{name: f}, 120, 30, tui.Target{Host: name, Path: "/srv/data"})
+		s.Press("down", "X")
+		s.Has("Only archives can be extracted")
+		s.Press("M", "enter")
+		s.WaitFor("> [ ]   app.conf.zip")
+		s.Press("X")
+		s.WaitFor("> [ ]   app.conf (2)") // app.conf is there already
+		s.Press("home", "down", "down", "down", "X")
+		s.WaitFor("> [ ]   app.conf (3)")
+		found, err := fsys.Entries(t.Context(), f, "/srv/data/app.conf (2)")
+		must(t, err)
+		if len(found) != 1 || found["app.conf"].Size != 1300 {
+			t.Errorf("the folder holds %+v", found)
+		}
+		s.Press("alt+z", "y")
+		s.WaitFor("Done: undo")
+		all, err := fsys.Entries(t.Context(), f, "/srv/data")
+		must(t, err)
+		if _, there := all["app.conf (3)"]; there || all["app.conf (2)"].Name == "" {
+			t.Errorf("the folder holds %v", all)
+		}
+		for name := range all {
+			if strings.HasPrefix(name, ".qfiles") {
+				t.Errorf("there is still %s", name)
+			}
+		}
+	}
+}
+
+func TestExtractingDamaged(t *testing.T) {
+	f := host(t)
+	must(t, f.Create(t.Context(), "/srv/data/a.zip", 0o644, strings.NewReader("PK\x03\x04")))
+	s := start(t, hosts{"": f}, 120, 30, data)
+	s.Press("down", "X")
+	s.WaitFor("Not complete: extract a.zip.")
+	s.Click("Jobs")
+	s.Has("/srv/data/a.zip: The archive is damaged.")
 }
 
 // TestFormatStays keeps the last format when the list changes its view.

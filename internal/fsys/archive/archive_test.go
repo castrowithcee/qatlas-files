@@ -288,6 +288,41 @@ func TestHardLinks(t *testing.T) {
 }
 
 // TestStored has entries without compression, whose content is read from the archive directly or checked.
+// TestEntries gives folders first, then the rest as it is in the archive.
+func TestEntries(t *testing.T) {
+	for ending, make := range formats {
+		entries := []entry{{name: "z", content: "1"}, {name: "d/", content: ""}, {name: "d/y", content: "2"}, {name: "c/x", content: "3"}, {name: "../up", content: "4"}, {name: "l", link: "z"}, {name: "z", content: "5"}}
+		want := "c+ d d/y c/x ..\\up! l z*"
+		if ending != ".zip" {
+			entries = append(entries, entry{name: "h", hard: "d/y"})
+			want = "c+ d d/y h=d/y c/x ..\\up! l z*"
+		}
+		h := newHost(t, "a"+ending, make(t, entries...))
+		found, err := h.files.Entries(t.Context(), h.path)
+		must(t, err)
+		var got []string
+		for _, e := range found {
+			for sign, is := range map[string]bool{"+": e.Implied, "*": e.Odd, "!": errors.Is(e.Err, archive.ErrUnsafe), "=" + e.Same: e.Same != ""} {
+				if is {
+					e.Name += sign
+				}
+			}
+			got = append(got, e.Name)
+		}
+		if strings.Join(got, " ") != want {
+			t.Errorf("%s: %q, want %q", ending, got, want)
+		}
+	}
+}
+
+func TestStem(t *testing.T) {
+	for name, want := range map[string]string{"a.zip": "a", "a.b.TAR.GZ": "a.b", "a.tgz": "a", "a.tar.zst": "a", "a.gz": "", ".zip": "", "zip": ""} {
+		if got, ok := archive.Stem(name); ok != (want != "") || ok && got != want {
+			t.Errorf("%s: %q, %v", name, got, ok)
+		}
+	}
+}
+
 func TestStored(t *testing.T) {
 	data := zipOf(t, zip.Store, entry{name: "a", content: "content"})
 	newHost(t, "a.zip", data).holds("/a", "content")

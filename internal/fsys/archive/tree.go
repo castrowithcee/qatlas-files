@@ -25,10 +25,12 @@ type node struct {
 	children map[string]*node
 	// unsafe marks an entry that is not where it wanted to be.
 	unsafe bool
+	// implied marks a folder without an entry of its own, and again what the archive has more than once.
+	implied, again bool
 	// zip is the entry in a zip archive. noLink marks a link whose target cannot be read.
 	zip    *zip.File
 	noLink bool
-	// index counts the headers of a tar archive, and data is where the content starts in it, or -1 when it has to be
+	// index counts the entries of the archive, those of tar by their headers, and data is where the content starts in it, or -1 when it has to be
 	// read through the headers before.
 	index int
 	data  int64
@@ -78,7 +80,7 @@ func newBuilder(archive fsys.Info) *builder {
 func (b *builder) folder(name string) *node {
 	info := b.archive
 	info.Name, info.Size, info.Mode, info.Link = name, 0, fs.ModeDir|0o755, ""
-	return &node{info: info, children: map[string]*node{}}
+	return &node{info: info, children: map[string]*node{}, implied: true}
 }
 
 // take counts a name and fails when there are too many.
@@ -110,23 +112,13 @@ func (b *builder) add(name string, n *node) error {
 		return nil
 	}
 	last := len(elems) - 1
-	dir := b.root
-	for i, elem := range elems[:last] {
-		next := dir.children[elem]
-		if next == nil || !next.info.Mode.IsDir() {
-			if err := b.take(""); err != nil {
-				return err
-			}
-			if next != nil {
-				b.misfits = append(b.misfits, misfit{strings.Join(elems[:i+1], "/"), next})
-			}
-			next = b.folder(elem)
-			dir.children[elem] = next
-		}
-		dir = next
+	dir, err := b.folders(elems[:last])
+	if err != nil {
+		return err
 	}
 	n.info.Name = elems[last]
 	old := dir.children[elems[last]]
+	n.again = old != nil && (!old.implied || old.again)
 	switch {
 	case old == nil || len(old.children) == 0:
 		dir.children[elems[last]] = n
@@ -138,11 +130,32 @@ func (b *builder) add(name string, n *node) error {
 	return nil
 }
 
+// folders returns the folder at elems and makes those that are missing.
+func (b *builder) folders(elems []string) (*node, error) {
+	dir := b.root
+	for i, elem := range elems {
+		next := dir.children[elem]
+		if next == nil || !next.info.Mode.IsDir() {
+			if err := b.take(""); err != nil {
+				return nil, err
+			}
+			if next != nil {
+				b.misfits = append(b.misfits, misfit{strings.Join(elems[:i+1], "/"), next})
+			}
+			next = b.folder(elem)
+			dir.children[elem] = next
+		}
+		dir = next
+	}
+	return dir, nil
+}
+
 // describe gives the folder n what the entry for it says.
 func (n *node) describe(entry *node) {
 	name := n.info.Name
 	n.info = entry.info
 	n.info.Name = name
+	n.implied, n.again = false, entry.again
 }
 
 // lookup returns the entry already added under name without following links, or nil.

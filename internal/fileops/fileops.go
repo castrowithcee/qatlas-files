@@ -179,8 +179,13 @@ func (h Host) CreateLink(ctx context.Context, dir, name, target string) error {
 }
 
 // Created notes new entries that another package has made, so that they can be undone as those of CreateFile.
+// A folder goes as one with all it holds.
 func (h Host) Created(ctx context.Context, paths ...string) {
-	h.Journal.add(Record{Kind: Create, Host: h.Name, Entries: h.states(ctx, paths)})
+	made := h.states(ctx, paths)
+	for i := range made {
+		made[i].Whole = made[i].State.Mode.IsDir()
+	}
+	h.Journal.add(Record{Kind: Create, Host: h.Name, Entries: made})
 }
 
 func (h Host) create(ctx context.Context, dir, name string, last func(at string) error) error {
