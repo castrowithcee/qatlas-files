@@ -36,6 +36,7 @@ keywords: [Dateien, Spalten, Sortieren, Auswahl, Vorschau, Host, Pfad, versteckt
 
 - {folder.split} zeigt einen zweiten Ordner neben dem ersten. {next} oder ein Klick wechselt zum anderen.
 - Jeder kann auf einem eigenen Host liegen. Der andere Ordner ist das Ziel für Kopieren und Verschieben.
+- {folder.compare} zeigt, worin sich die markierten Dateien beider Ordner unterscheiden, oder zwei Dateien, die du in einem Ordner auswählst.
 - {info} blendet die Einzelheiten des markierten Eintrags mit dem Anfang seines Inhalts ein oder aus. Das braucht ein breites Terminal.
 
 # Prüfsummen

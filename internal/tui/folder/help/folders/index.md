@@ -38,6 +38,7 @@ screens: [folder, folder/dual, folder/sudo, folder/go, folder/view, folder/check
 
 - {folder.split} shows a second folder beside the first one. {next} or a click goes to the other.
 - Each can lie on a host of its own. The other folder is where copies and moves go.
+- {folder.compare} shows how the marked files of both folders differ, or two files you select in one folder.
 - {info} shows or hides the details of the marked entry with the start of its content. This needs a wide terminal.
 
 # Checksums

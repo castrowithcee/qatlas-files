@@ -3,7 +3,7 @@ package project
 import (
 	"context"
 	"errors"
-	"strconv"
+	"slices"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -27,24 +27,19 @@ type repoChanged struct{ host, root string }
 // changedLines are the places of the lines that differ in the row at, or in its whole hunk where the row is the head of
 // one.
 func (c *compare) changedLines(at int) [][2]int {
-	if c.shown.commit != "" || at < 0 || at >= len(c.rows) || c.rows[at].hunk < 0 {
+	hunk, places := c.Hunk(at)
+	if c.shown.commit != "" || hunk < 0 {
 		return nil
 	}
-	if len(c.rows[at].cells) == 0 {
-		return c.hunkLines(c.rows[at].hunk)
+	if len(places) == 0 {
+		return c.hunkLines(hunk)
 	}
-	var out [][2]int
-	for _, one := range c.rows[at].cells {
-		if one.line.Sign == '-' || one.line.Sign == '+' {
-			out = append(out, one.place)
-		}
-	}
-	return out
+	return slices.DeleteFunc(places, func(p [2]int) bool { return c.Diff.Hunks[p[0]].Lines[p[1]].Sign == ' ' })
 }
 
 func (c *compare) hunkLines(hunk int) [][2]int {
 	var out [][2]int
-	for j, l := range c.diff.Hunks[hunk].Lines {
+	for j, l := range c.Diff.Hunks[hunk].Lines {
 		if l.Sign != ' ' {
 			out = append(out, [2]int{hunk, j})
 		}
@@ -57,35 +52,35 @@ func (c *compare) toggle(at int) {
 	lines := c.changedLines(at)
 	all := true
 	for _, place := range lines {
-		all = all && c.picked[place]
+		all = all && c.Picked[place]
 	}
-	if c.picked == nil {
-		c.picked = git.Pick{}
+	if c.Picked == nil {
+		c.Picked = git.Pick{}
 	}
 	for _, place := range lines {
 		if all {
-			delete(c.picked, place)
+			delete(c.Picked, place)
 		} else {
-			c.picked[place] = true
+			c.Picked[place] = true
 		}
 	}
 }
 
 // click puts the mark on the row of a target, and toggles its lines unless the click only brings the focus.
 func (c *compare) click(item string, only bool) {
-	n, ok := strings.CutPrefix(item, rowItem)
-	at, err := strconv.Atoi(n)
-	if !ok || err != nil || at >= len(c.rows) {
+	at, ok := c.Row(item)
+	if !ok {
 		return
 	}
-	if c.at = at; !only {
+	if c.At = at; !only {
 		c.toggle(at)
 	}
 }
 
 // canMove says why no line can be staged, or be taken back where the staged side shows.
 func (c *compare) canMove() kit.TextID {
-	d, staged := c.diff, c.shown.staged
+	d, staged := c.Diff, c.shown.staged
+	hunk, _ := c.Hunk(c.At)
 	switch {
 	case c.moving:
 		return textBusy
@@ -98,7 +93,7 @@ func (c *compare) canMove() kit.TextID {
 		return textNothingToStage
 	case !c.shown.change.HasLines(staged) || d.Binary || d.Cut:
 		return textWholeOnly
-	case len(c.picked) == 0 && (c.at >= len(c.rows) || c.rows[c.at].hunk < 0):
+	case len(c.Picked) == 0 && hunk < 0:
 		return textNoLine
 	}
 	return ""
@@ -106,12 +101,13 @@ func (c *compare) canMove() kit.TextID {
 
 // moveLines stages the picked lines or takes them back, or those of the hunk under the mark where none is picked.
 func (c *compare) moveLines(files fsys.FS) tea.Cmd {
-	from, shown, pick := c.shown, c.diff, git.Pick{}
-	for place := range c.picked {
+	from, shown, pick := c.shown, c.Diff, git.Pick{}
+	for place := range c.Picked {
 		pick[place] = true
 	}
 	if len(pick) == 0 {
-		for _, place := range c.hunkLines(c.rows[c.at].hunk) {
+		hunk, _ := c.Hunk(c.At)
+		for _, place := range c.hunkLines(hunk) {
 			pick[place] = true
 		}
 	}
@@ -132,7 +128,7 @@ func (c *compare) settle(msg moved) tea.Cmd {
 	case msg.err != nil:
 		c.area.shell.Notify(kit.MessageError, strings.Join(strings.Fields(c.area.reason(msg.err)), " "))
 	default:
-		c.picked = nil
+		c.Picked = nil
 	}
 	return c.area.shell.Tell(repoChanged{msg.from.host, msg.from.root})
 }
