@@ -47,6 +47,8 @@ type Options struct {
 	Programs *archives.Programs
 	// Project is the action that shows the changes of a project. A click on the branch runs it.
 	Project kit.ActionID
+	// Accounts are the accounts at Git hosts. Without it only a URL leads to a clone.
+	Accounts GitAccounts
 }
 
 // The actions of a folder, beside kit.ActionReload and the keys of the frame.
@@ -79,7 +81,7 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 				return newTab(s, o, shared, told, fsys.Location{Host: t.Host, Path: t.Path})
 			}}},
 			Actions: slices.Concat(actions(), listActions(), changeActions(), transferActions(), deleteActions(o.Journal), cloneActions(), archiveActions(), attributeActions(), checksumActions()),
-			Keys: append(append(transferKeys(), deleteKeys()...), secondWay(actParent2, actParent, textParent, textExplainParent, "backspace"), secondWay(actBack2, actBack, textBack, textExplainBack, "alt+left"),
+			Keys: append(slices.Concat(transferKeys(), deleteKeys(), cloneKeys()), secondWay(actParent2, actParent, textParent, textExplainParent, "backspace"), secondWay(actBack2, actBack, textBack, textExplainBack, "alt+left"),
 				secondWay(actForward2, actForward, textForward, textExplainForward, "alt+right")),
 			Home: func(ctx context.Context, host string) (string, error) {
 				files, err := o.Connect(ctx, host)

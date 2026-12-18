@@ -137,7 +137,7 @@ func (p *page) remove() tea.Cmd {
 	e, _ := p.marked()
 	d := p.door
 	return d.shell.Confirm(tui.Prompt{
-		Screen: "vault/delete", Title: textName, Question: d.lookup(textDelete, e.Name), Consequence: d.lookup(textDeleteThen), Yes: kit.TextKeyDelete, Danger: true, While: d.open,
+		Screen: "vault/delete", Title: textName, Question: d.lookup(textDelete, e.Name), Consequence: d.lookup(textDeleteThen), Yes: kit.TextKeyDelete, Danger: true, While: d.Open,
 	}, func() tea.Cmd {
 		remove := d.keys.Delete
 		if e.Kind == vault.GitToken {

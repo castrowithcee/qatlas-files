@@ -161,7 +161,7 @@ func areas(p parts) []func(*tui.Shell) tui.Area {
 	p.hosts.AttachKeys(door.Keys())
 	pins := projects.Pins{Files: p.files}
 	return []func(*tui.Shell) tui.Area{
-		folder.Area(folder.Options{Connect: reach, View: p.files.FolderView, Projects: pins, Visit: places.Visits(history.Folder, ""), Missing: places.Missing, Journal: &fileops.Journal{}, Jobs: p.background, Project: project.ActOpen, Programs: &archives.Programs{Session: p.hosts.Session}}),
+		folder.Area(folder.Options{Connect: reach, View: p.files.FolderView, Projects: pins, Visit: places.Visits(history.Folder, ""), Missing: places.Missing, Journal: &fileops.Journal{}, Jobs: p.background, Project: project.ActOpen, Programs: &archives.Programs{Session: p.hosts.Session}, Accounts: door}),
 		commands.Area(commands.Options{Connect: reach, Shell: shell(p.hosts)}),
 		places.Area, viewer.Area(viewer.Options{Connect: reach, Visit: places.Visits(history.File, viewer.Kind), Missing: places.Missing}),
 		project.Area(project.Options{Connect: reach, Visit: places.Visits(history.Project, project.Kind), Missing: places.Missing, Jobs: p.background, Projects: pins, File: editor.Kind, Shell: commands.ActShell}),

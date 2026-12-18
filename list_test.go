@@ -94,7 +94,7 @@ func folderScreens() []screen {
 			w.must(w.files.FolderView.Update(func(v *store.FolderView) error { v.Preview = true; return nil }))
 		}), page("folder/dual", nil, "D"),
 		window("folder/newfile", nil, "n"), window("folder/newfolder", nil, "N"), window("folder/link", nil, "l"), window("folder/rename", nil, "r"),
-		window("folder/go", nil, "g"), window("folder/view", nil, "V"), window("folder/clone", nil, "@"), window("folder/archive", nil, "M"),
+		window("folder/go", nil, "g"), window("folder/view", nil, "V"), window("folder/clone", nil, "@"), window("folder/repos", unlocked, "@"), window("folder/archive", nil, "M"),
 		window("folder/pin", nil, "+"), window("folder/unpin", pinned, "+"),
 		window("folder/attributes", nil, "a"), window("folder/checksum", nil, ":", "'checksum", "enter"), window("folder/below", nil, "home", "a", "space", "tab", "'root", "f2"),
 		window("folder/conflict", nil, "c", "u", "up", "enter", "v"),
@@ -275,7 +275,13 @@ func (gitHost) RoundTrip(r *http.Request) (*http.Response, error) {
 		<-r.Context().Done()
 		return nil, r.Context().Err()
 	}
-	return &http.Response{StatusCode: http.StatusOK, Header: http.Header{"X-Oauth-Scopes": {"repo"}}, Body: io.NopCloser(strings.NewReader(`{"login":"someone"}`)), Request: r}, nil
+	answer := `{"login":"someone"}`
+	if r.URL.Path == "/user/repos" {
+		answer = `[{"full_name":"someone/tool","description":"A tool with more words than a narrow terminal has room for","private":true,"archived":true,"fork":true,
+			"pushed_at":"2026-05-17T12:00:00Z","ssh_url":"git@example.com:someone/tool.git","clone_url":"https://example.com/someone/tool.git"},
+			{"full_name":"someone/other","pushed_at":"2026-05-16T12:00:00Z","ssh_url":"git@example.com:someone/other.git","clone_url":"https://example.com/someone/other.git"}]`
+	}
+	return &http.Response{StatusCode: http.StatusOK, Header: http.Header{"X-Oauth-Scopes": {"repo"}}, Body: io.NopCloser(strings.NewReader(answer)), Request: r}, nil
 }
 
 func locked(w *world) {

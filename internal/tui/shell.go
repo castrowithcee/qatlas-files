@@ -195,9 +195,9 @@ func (s *Shell) register() error {
 	table = append(actions.table(), table...)
 	// A form prompt reads the key to save, which areas bring only for their own kinds of tab.
 	if i := slices.IndexFunc(table, func(a kit.Action) bool { return a.ID == kit.ActionSave }); i < 0 {
-		table = append(table, Standard(kit.ActionSave, formPage))
+		table = append(table, Standard(kit.ActionSave, FormPage))
 	} else if len(table[i].Pages) > 0 {
-		table[i].Pages = append(table[i].Pages, formPage)
+		table[i].Pages = append(table[i].Pages, FormPage)
 	}
 	keys, keyErr := kit.NewKeymap(table, s.term.Charset)
 	s.actions, s.keys = actions, keys

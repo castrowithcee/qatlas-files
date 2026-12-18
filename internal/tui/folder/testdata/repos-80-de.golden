@@ -1,0 +1,24 @@
+Qatlas Files                                                                    
+  [▱ Dateien]  ⊡ Aufträge   ■ Tresor                                            
+────────────────────────────────────────────────────────────────────────────────
+  [▱ data ×]  ▾                                                                 
+  ╔═ Repository klonen ══════════════════════════════════════════════════════╗  
+  ║ Zum Suchen tippen                                                        ║  
+  ║   ⚠ codeberg.org: Der Git-Host ist nicht erreichbar.                     ║  
+> ║       REPOSITORY        STATUS                  GEÄNDERT    BESCHREIBUNG ║  
+  ║       ────────────────────────────────────────────────────────────────── ║  
+  ║   ▾ Anderes Repository                                                   ║  
+  ║ >     URL eingeben                                                       ║  
+  ║   ▾ github.com                                                           ║  
+  ║       me/tool           geklont, privat         2026-05-17  A small tool ║  
+  ║       team/site         öffentlich, Fork        2026-04-02  The web site ║  
+  ║       me/old            öffentlich, archiviert  2020-01-01               ║  
+  ║   ▾ codeberg.org                                                         ║  
+  ║       Erneut fragen                                                      ║  
+  ║                                                                          ║  
+  ║ enter Auswählen  esc Zurück                             ↑ Hoch  ↓ Runter ║  
+  ╚══════════════════════════════════════════════════════════════════════════╝  
+  [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten                         
+  rwxr-xr-x user:user                                                           
+[ n Neu ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ] [ / Suchen ]            
+[ N Neuer Ordner ] [ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]          

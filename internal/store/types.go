@@ -171,6 +171,8 @@ type FolderView struct {
 	Preview bool     `yaml:"preview"`
 	// Archive is the format of the last archive someone made, one of ArchiveFormats or empty.
 	Archive string `yaml:"archive,omitempty"`
+	// CloneOver is how the last repository from a list was cloned, one of CloneWays or empty.
+	CloneOver string `yaml:"clone_over,omitempty"`
 }
 
 // FolderSorts and FolderColumns are the words of FolderView, in the order of the interface.
@@ -181,6 +183,9 @@ var (
 
 // ArchiveFormats are the words of FolderView.Archive.
 var ArchiveFormats = []string{"zip", "tar.gz", "tar.zst"}
+
+// CloneWays are the words of FolderView.CloneOver.
+var CloneWays = []string{"ssh", "https"}
 
 // SudoDuration is how long sudo stays open: for minutes, for one operation or until qfiles ends.
 type SudoDuration time.Duration
@@ -457,6 +462,9 @@ var (
 			}
 			if v.Archive != "" && !slices.Contains(ArchiveFormats, v.Archive) {
 				return fmt.Errorf("archive must be one of %s", strings.Join(ArchiveFormats, ", "))
+			}
+			if v.CloneOver != "" && !slices.Contains(CloneWays, v.CloneOver) {
+				return fmt.Errorf("clone_over must be one of %s", strings.Join(CloneWays, ", "))
 			}
 			return nil
 		},

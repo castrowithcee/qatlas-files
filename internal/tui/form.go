@@ -3,6 +3,7 @@ package tui
 import (
 	"context"
 	"maps"
+	"slices"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -42,10 +43,14 @@ type FormPrompt struct {
 	Replace int
 	// Done runs on the event loop after a yes, which closes the prompt.
 	Done func(values map[kit.FieldID]kit.FormValue) tea.Cmd
+	// Button, where it names an action of FormPage, leads to another way to fill the prompt in. It closes the prompt and
+	// runs Other.
+	Button kit.FormButton
+	Other  func() tea.Cmd
 }
 
-// formPage is the page of the key table for every FormPrompt.
-const formPage = "prompt"
+// FormPage is the page of the key table for every FormPrompt.
+const FormPage = "prompt"
 
 // formOverlay is the open FormPrompt.
 type formOverlay struct {
@@ -69,8 +74,12 @@ type formMsg struct {
 func (s *Shell) AskForm(p FormPrompt) tea.Cmd {
 	keys := kit.FormKeys{Up: ActUp, Down: ActDown, Next: ActNext, Prev: ActPrevious, PageUp: ActPageUp, PageDown: ActPageDown,
 		Left: ActLeft, Right: ActRight, First: ActFirst, Last: ActLast, Enter: ActEnter, Toggle: ActToggle, Save: kit.ActionSave, Back: kit.ActionBack}
+	buttons := []kit.FormButton{{Action: kit.ActionSave, Label: p.Yes, Primary: true}, {Action: kit.ActionBack, Label: textCancel}}
+	if p.Button.Action != "" {
+		buttons = slices.Insert(buttons, 1, p.Button)
+	}
 	form, err := kit.NewForm(kit.FormSpec{Title: p.Title, Fields: p.Fields, Sections: p.Sections, Keys: keys, CloseOutside: true,
-		Buttons: []kit.FormButton{{Action: kit.ActionSave, Label: p.Yes, Primary: true}, {Action: kit.ActionBack, Label: textCancel}}}, s.Keys(formPage), s.text)
+		Buttons: buttons}, s.Keys(FormPage), s.text)
 	o := &formOverlay{Form: form, s: s, prompt: p, fresh: p.Replace > 0, stop: func() {}}
 	if cmd := s.show(o, err); err != nil {
 		return cmd
@@ -139,7 +148,7 @@ func (o *formOverlay) click(r kit.MouseResult) tea.Cmd {
 }
 
 func (o *formOverlay) screen() string     { return o.prompt.Screen }
-func (o *formOverlay) table() *kit.Keymap { return o.s.Keys(formPage) }
+func (o *formOverlay) table() *kit.Keymap { return o.s.Keys(FormPage) }
 
 // Hints call the yes by its own word, as its button does.
 func (o *formOverlay) Hints() []kit.Hint {
@@ -159,8 +168,9 @@ func (o *formOverlay) paste(text string) tea.Cmd {
 }
 
 func (o *formOverlay) take(id kit.ActionID, _ bool) tea.Cmd {
-	switch id {
-	case kit.ActionSave:
+	switch {
+	case id == "":
+	case id == kit.ActionSave:
 		o.refused = true
 		if wrong := o.check(); len(wrong) > 0 {
 			for _, f := range o.prompt.Fields {
@@ -173,9 +183,12 @@ func (o *formOverlay) take(id kit.ActionID, _ bool) tea.Cmd {
 		}
 		o.close()
 		return o.prompt.Done(maps.Clone(o.Values()))
-	case kit.ActionBack:
+	case id == kit.ActionBack:
 		o.close()
 		return nil
+	case id == o.prompt.Button.Action:
+		o.close()
+		return o.prompt.Other()
 	}
 	return o.changed()
 }

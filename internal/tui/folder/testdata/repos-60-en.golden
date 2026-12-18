@@ -1,0 +1,24 @@
+Qatlas Files                                                
+  [▱ Files]  ⊡ Jobs   ■ Vault                               
+────────────────────────────────────────────────────────────
+  [▱ data ×]  ▾                                             
+  ╔═ Clone a repository ═════════════════════════════════╗  
+  ║ Type to search                                       ║  
+  ║   ⚠ codeberg.org: The Git host cannot be reached.    ║  
+> ║       REPOSITORY        STATE           DESCRIPTION  ║  
+  ║       ────────────────────────────────────────────── ║  
+  ║   ▾ Another repository                               ║  
+  ║ >     Enter a URL                                    ║  
+  ║   ▾ github.com                                       ║  
+  ║       me/tool           cloned, priva…  A small tool ║  
+  ║       team/site         public, fork    The web site ║  
+  ║       me/old            public, archi…               ║  
+  ║   ▾ codeberg.org                                     ║  
+  ║       Ask again                                      ║  
+  ║                                                      ║  
+  ║ enter choose  esc back                  ↑ up  ↓ down ║  
+  ╚══════════════════════════════════════════════════════╝  
+  columns                                                   
+  rwxr-xr-x user:user                                       
+[ n new ] [ r rename ] [ c copy ] [ d delete ] [ / search ] 
+[ m menu ] [ k actions ] [ ? help ] [ q quit ]              

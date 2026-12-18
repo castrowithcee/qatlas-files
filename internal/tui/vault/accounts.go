@@ -3,6 +3,7 @@ package vault
 import (
 	"context"
 	"errors"
+	"math"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -12,6 +13,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/accounts"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
+	"github.com/castrowithcee/qatlas-files/internal/vault"
 )
 
 // The actions for accounts at Git hosts. They have no keys and stand in the command search.
@@ -49,7 +51,7 @@ type accountForm struct {
 
 // newAccount opens the vault first, so that no typed token is lost over it.
 func (d *Door) newAccount() tea.Cmd {
-	return d.opened(func() tea.Cmd {
+	return d.Opened(func() tea.Cmd {
 		return d.withAccounts(func(known []store.Account) tea.Cmd {
 			first := accounts.Services[0]
 			f := &accountForm{door: d, known: known, service: first}
@@ -202,11 +204,29 @@ func (d *Door) sayProblem(account store.Account, err error) {
 		d.shell.Notify(kit.MessageStatus, d.lookup(textStopped))
 		return
 	}
-	text := err.Error()
-	if id := problemOf(err); id != "" {
-		text = d.lookup(id)
+	d.shell.Notify(kit.MessageError, account.Name+": "+d.Problem(err))
+}
+
+// Accounts are the accounts at Git hosts.
+func (d *Door) Accounts() ([]store.Account, error) { return d.accounts.List() }
+
+// Repos hands over the repositories of account page by page, see accounts.Accounts.Repos.
+func (d *Door) Repos(ctx context.Context, account store.Account, each func([]accounts.Repo)) error {
+	return d.accounts.Repos(ctx, account, each)
+}
+
+// AddAccount asks for a new account.
+func (d *Door) AddAccount() tea.Cmd { return d.newAccount() }
+
+// Problem says in a sentence why a Git host gave no good answer.
+func (d *Door) Problem(err error) string {
+	if wait := accounts.Wait(err); wait > 0 {
+		return d.lookup(textBusyFor, int(math.Ceil(wait.Minutes())))
 	}
-	d.shell.Notify(kit.MessageError, account.Name+": "+text)
+	if id := problemOf(err); id != "" {
+		return d.lookup(id)
+	}
+	return err.Error()
 }
 
 // problemOf is the text for an error of the accounts, empty for another one.
@@ -216,7 +236,8 @@ func problemOf(err error) kit.TextID {
 		text kit.TextID
 	}{
 		{accounts.ErrToken, textBadToken}, {accounts.ErrRights, textFewRights}, {accounts.ErrAddress, textBadAddress}, {accounts.ErrNoAddress, textNoAddress},
-		{accounts.ErrPlain, textPlainAddress}, {accounts.ErrCertificate, textBadCertificate}, {accounts.ErrBusy, textBusy}, {accounts.ErrAway, textAway},
+		{accounts.ErrPlain, textPlainAddress}, {accounts.ErrCertificate, textBadCertificate}, {accounts.ErrBusy, textBusy}, {accounts.ErrAway, textAway}, {vault.ErrNotFound, textTokenGone}, {vault.ErrLocked, textIsLocked},
+		{accounts.ErrMore, textMoreRepos},
 	} {
 		if errors.Is(err, p.err) {
 			return p.text
@@ -240,13 +261,13 @@ func (d *Door) pickAccount(then func(store.Account) tea.Cmd) tea.Cmd {
 }
 
 func (d *Door) renewToken(account store.Account) tea.Cmd {
-	return d.opened(func() tea.Cmd {
+	return d.Opened(func() tea.Cmd {
 		return d.askToken(account, "", func(token []byte) error { return d.accounts.Renew(account, token) }, nil, textTokenRenewed)
 	})
 }
 
 func (d *Door) checkAccount(account store.Account) tea.Cmd {
-	return d.opened(func() tea.Cmd {
+	return d.Opened(func() tea.Cmd {
 		return d.asking(account, func(ctx context.Context) (accounts.Found, error) { return d.accounts.Check(ctx, account) }, func(found accounts.Found, err error) tea.Cmd {
 			switch {
 			case err != nil:
@@ -262,9 +283,9 @@ func (d *Door) checkAccount(account store.Account) tea.Cmd {
 }
 
 func (d *Door) removeAccount(account store.Account) tea.Cmd {
-	return d.opened(func() tea.Cmd {
+	return d.Opened(func() tea.Cmd {
 		return d.shell.Confirm(tui.Prompt{Screen: "vault/forget", Title: textAccounts, Question: d.lookup(textForget, account.Name), Consequence: d.lookup(textForgetThen),
-			Yes: kit.TextKeyDelete, Danger: true, While: d.open}, func() tea.Cmd {
+			Yes: kit.TextKeyDelete, Danger: true, While: d.Open}, func() tea.Cmd {
 			return d.work(func() error { return d.accounts.Delete(account.ID) }, func(err error) tea.Cmd { return d.result(err, textAccountRemoved, nil) })
 		})
 	})

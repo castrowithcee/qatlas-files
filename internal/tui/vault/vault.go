@@ -132,7 +132,7 @@ func (d *Door) needsOpen() kit.TextID {
 	return d.needsVault()
 }
 
-func (d *Door) open() bool { return d.vault.State() == vault.Open }
+func (d *Door) Open() bool { return d.vault.State() == vault.Open }
 
 func (d *Door) lookup(id kit.TextID, args ...any) string { return d.shell.Text().Lookup(id, args...) }
 
@@ -180,8 +180,8 @@ func (d *Door) toggle() tea.Cmd {
 	return d.unlock("", nil)
 }
 
-// opened runs then with the open vault. Before that it offers to create the vault or asks for its passphrase.
-func (d *Door) opened(then func() tea.Cmd) tea.Cmd {
+// Opened runs then with the open vault. Before that it offers to create the vault or asks for its passphrase.
+func (d *Door) Opened(then func() tea.Cmd) tea.Cmd {
 	switch d.vault.State() {
 	case vault.Absent:
 		return d.shell.Confirm(tui.Prompt{Screen: "vault/need", Title: textName, Question: d.lookup(textNeed), Consequence: d.lookup(textAboutOpen), Yes: textCreate},
@@ -299,7 +299,7 @@ func (d *Door) recoveryKey(done kit.TextID, make func() (string, error), then fu
 	return d.work(func() (err error) { key, err = make(); return err }, func(err error) tea.Cmd {
 		if err == nil {
 			d.shell.Confirm(tui.Prompt{Screen: "vault/recovery", Title: textRecoveryKey, Question: d.lookup(textKeyOnce), Consequence: d.lookup(textKeyUse),
-				Notice: true, Details: []string{grouped(key)}, While: d.open}, nil)
+				Notice: true, Details: []string{grouped(key)}, While: d.Open}, nil)
 		}
 		return d.result(err, done, then)
 	})

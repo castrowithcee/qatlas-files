@@ -28,6 +28,10 @@ type Pick struct {
 	Choose func(kit.ItemID, *Picker) tea.Cmd
 	// Press runs the action of a button on the marked entry. The list stays open until Close.
 	Press func(kit.ActionID, kit.ItemID, *Picker) tea.Cmd
+	// Start, where not nil, runs once the list shows, such as to load more entries for Fill.
+	Start func(*Picker) tea.Cmd
+	// Paste, where not nil, gets pasted text first and reports whether it took it. Else it goes to the filter.
+	Paste func(string, *Picker) (tea.Cmd, bool)
 }
 
 // Picker is an open Pick.
@@ -50,7 +54,11 @@ func (s *Shell) Pick(p Pick) tea.Cmd {
 		return s.show(nil, err)
 	}
 	list.Reset()
-	return s.show(o, nil)
+	s.show(o, nil)
+	if p.Start != nil {
+		return p.Start(o)
+	}
+	return nil
 }
 
 // Fill replaces the entries. The filter and the marked entry stay.
@@ -61,9 +69,12 @@ func (o *Picker) Fill(groups []kit.ListGroup, items []kit.ListItem) error {
 	return o.SetItems(items)
 }
 
+// Showing reports whether the list is still open, also under a question.
+func (o *Picker) Showing() bool { return o.s.over == overlay(o) }
+
 // Close takes the list off the screen.
 func (o *Picker) Close() {
-	if o.s.over == overlay(o) {
+	if o.Showing() {
 		o.s.over = nil
 	}
 }
@@ -108,7 +119,15 @@ func withoutFilter(targets []kit.Target) []kit.Target {
 func (o *Picker) screen() string     { return o.pick.Screen }
 func (o *Picker) table() *kit.Keymap { return o.s.Keys(PickPage) }
 
-func (o *Picker) paste(text string) tea.Cmd { o.Paste(text); return nil }
+func (o *Picker) paste(text string) tea.Cmd {
+	if o.pick.Paste != nil {
+		if cmd, taken := o.pick.Paste(text, o); taken {
+			return cmd
+		}
+	}
+	o.Paste(text)
+	return nil
+}
 
 func (o *Picker) take(open kit.ItemID, handled, back bool) tea.Cmd {
 	switch {
