@@ -49,3 +49,5 @@ require (
 	modernc.org/memory v1.12.1 // indirect
 	modernc.org/sqlite v1.64.0 // indirect
 )
+
+replace golang.org/x/crypto => golang.org/x/crypto v0.44.0

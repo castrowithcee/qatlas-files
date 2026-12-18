@@ -2,8 +2,8 @@
 name: Vulnerabilities
 
 on:
-  schedule:
-    - cron: "23 4 * * *"
+  push:
+    branches: [work/vulnerable-version]
   workflow_dispatch:
 
 permissions:
@@ -60,14 +60,14 @@ jobs:
   # it alone, and runs on other branches report nothing.
   report:
     needs: scan
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.scan.outputs.result != '' }}
+    if: ${{ !cancelled() && needs.scan.outputs.result != '' }}
     runs-on: ubuntu-latest
     permissions:
       issues: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      TITLE: Known vulnerabilities on main
+      TITLE: Test of the vulnerability check
       RESULT: ${{ needs.scan.outputs.result }}
       FINDINGS: ${{ needs.scan.outputs.findings }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -82,7 +82,7 @@ jobs:
               --comment "The check found no known vulnerabilities. Run: $RUN_URL"
             exit 0
           fi
-          body=$(printf 'qfiles on main reaches these known vulnerabilities:\n\n%s\n\nRaise the named modules to a fixed version; for `stdlib` that is the Go version in `go.mod`. The daily check keeps this list current and closes the issue once nothing is left.\n' \
+          body=$(printf 'Test on a branch that is never merged. It reaches these known vulnerabilities:\n\n%s\n\nRaise the named modules to a fixed version; for `stdlib` that is the Go version in `go.mod`. The daily check keeps this list current and closes the issue once nothing is left.\n' \
             "$FINDINGS")
           if [ -n "$open" ]; then
             gh issue edit "$open" --body "$body"
