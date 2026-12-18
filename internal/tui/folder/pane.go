@@ -66,7 +66,9 @@ type pane struct {
 	// height is that of the list as it was drawn last.
 	height        int
 	back, forward []place
-	picked        picked
+	// opened are the archives on the host that were open here.
+	opened []string
+	picked picked
 }
 
 // picked sums up the selected entries.
@@ -144,7 +146,7 @@ func (p *pane) arrive(msg arrived) tea.Cmd {
 			p.err = err
 			return nil
 		}
-		p.picked = picked{}
+		p.picked, p.opened = picked{}, nil
 	}
 	p.files, p.me, p.at = msg.files, msg.me, msg.place
 	return p.show(msg.place.dir, msg.place.mark)
@@ -191,6 +193,7 @@ func (p *pane) turn(how step) tea.Cmd {
 	}
 	p.stopOpening()
 	p.remember(p.spot(), how)
+	p.at.archive = to.archive
 	return p.show(to.dir, to.mark)
 }
 
@@ -223,6 +226,12 @@ func (p *pane) start(load kit.FileLoad) tea.Cmd {
 	p.lost, p.entered, p.again, p.due, p.target = "", true, false, false, ""
 	p.around = around{}
 	p.at.dir, p.at.mark = join(load.Dir), ""
+	if p.at.archive != "" && !within(p.at.dir, p.at.archive) {
+		p.at.archive = ""
+	}
+	if p.at.archive != "" && !slices.Contains(p.opened, p.at.archive) {
+		p.opened = append(p.opened, p.at.archive)
+	}
 	return p.read()
 }
 
@@ -234,8 +243,12 @@ func (p *pane) read() tea.Cmd {
 	ctx, stop := context.WithCancel(context.Background())
 	p.loading, p.listed, p.looking, p.unmarked = stop, false, true, false
 	p.reads++
-	return p.run(tea.Batch(take(list(ctx, p.files, p.at.dir, part{pane: p, read: p.reads})),
-		look(ctx, p.files, p.at.dir, looked{pane: p, read: p.reads})))
+	around := looked{pane: p, read: p.reads}
+	surround := look(ctx, p.files, p.at.dir, around)
+	if p.at.archive != "" { // where git cannot run
+		surround = func() tea.Msg { return around }
+	}
+	return p.run(tea.Batch(take(list(ctx, p.files, p.at.dir, part{pane: p, read: p.reads})), surround))
 }
 
 func (p *pane) receive(msg part) tea.Cmd {
@@ -411,34 +424,6 @@ func (p *pane) move(load kit.FileLoad, was place) tea.Cmd {
 		return p.show(dir, mark)
 	}
 	return p.start(load)
-}
-
-// enterEntry opens what is no folder: only the host knows where a link leads.
-func (p *pane) enterEntry(e kit.FileEntry) tea.Cmd {
-	at := path.Join(p.at.dir, nameReal.Replace(e.Name))
-	if e.Kind != kit.FileLink {
-		return p.tab.openFile(fsys.Location{Host: p.at.host, Path: at})
-	}
-	p.stopOpening()
-	ctx, stop := context.WithCancel(context.Background())
-	p.opening = stop
-	p.asked++
-	return p.run(follow(ctx, p.files, linkRead{pane: p, asked: p.asked, path: at}))
-}
-
-func (p *pane) followed(msg linkRead) tea.Cmd {
-	if msg.asked != p.asked || p.opening == nil {
-		return nil
-	}
-	p.stopOpening()
-	switch {
-	case msg.err != nil:
-		p.tab.complain(msg.err)
-		return nil
-	case msg.mode.IsDir():
-		return p.enter(msg.path, "")
-	}
-	return p.tab.openFile(fsys.Location{Host: p.at.host, Path: msg.path})
 }
 
 // marked is the marked entry with its path, none while the one that should have the mark is not listed.

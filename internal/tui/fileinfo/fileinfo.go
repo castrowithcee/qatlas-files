@@ -15,6 +15,7 @@ import (
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/archive"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/sudo"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
@@ -30,9 +31,14 @@ const (
 	textKindLink     kit.TextID = "file.kind.link"
 	textKindFile     kit.TextID = "file.kind.file"
 	textKindSpecial  kit.TextID = "file.kind.special"
+	textKindUnsafe   kit.TextID = "file.kind.unsafe"
 	textDenied       kit.TextID = "file.denied"
 	textMissing      kit.TextID = "file.missing"
 	textDisconnected kit.TextID = "file.disconnected"
+	// TextUnsafe is about an entry of an archive.
+	TextUnsafe    kit.TextID = "file.archive.unsafe"
+	textEncrypted kit.TextID = "file.archive.encrypted"
+	textDamaged   kit.TextID = "file.archive.damaged"
 
 	textSudoWrong      kit.TextID = "file.sudo.wrong"
 	textSudoNotAllowed kit.TextID = "file.sudo.notallowed"
@@ -55,6 +61,10 @@ func Texts() i18n.Catalogs[kit.TextID] {
 			textDenied:       "You have no permission for this.",
 			textMissing:      "It does not exist.",
 			textDisconnected: "The connection to the host is lost.",
+			textKindUnsafe:   "Entry with a place that is not allowed",
+			TextUnsafe:       "The archive puts it at a place that is not allowed.",
+			textEncrypted:    "The archive is protected by a password.",
+			textDamaged:      "The archive is damaged.",
 
 			textSudoWrong:      "You have no permission for this, and sudo took none of the passwords.",
 			textSudoNotAllowed: "You have no permission for this, and the host does not let you use sudo for files. Some users may run only single commands with it.",
@@ -73,6 +83,10 @@ func Texts() i18n.Catalogs[kit.TextID] {
 			textDenied:       "Dir fehlt dafür das Recht.",
 			textMissing:      "Das gibt es nicht.",
 			textDisconnected: "Die Verbindung zum Host ist unterbrochen.",
+			textKindUnsafe:   "Eintrag mit unzulässigem Ort",
+			TextUnsafe:       "Das Archiv legt es an einen Ort, der nicht erlaubt ist.",
+			textEncrypted:    "Das Archiv ist mit einem Passwort geschützt.",
+			textDamaged:      "Das Archiv ist beschädigt.",
 
 			textSudoWrong:      "Dir fehlt dafür das Recht, und sudo hat keines der Passwörter angenommen.",
 			textSudoNotAllowed: "Dir fehlt dafür das Recht, und der Host lässt dich sudo nicht für Dateien nutzen. Manche Nutzer dürfen damit nur einzelne Befehle ausführen.",
@@ -96,7 +110,8 @@ func Reason(text kit.Translator, hosts tui.Hosts, err error) string {
 	for _, known := range []struct {
 		kind error
 		text kit.TextID
-	}{{fsys.ErrPermission, textDenied}, {fsys.ErrNotExist, textMissing}, {fs.ErrNotExist, textMissing}, {fsys.ErrDisconnected, textDisconnected}} {
+	}{{archive.ErrReadOnly, tui.TextArchive}, {archive.ErrUnsafe, TextUnsafe}, {archive.ErrEncrypted, textEncrypted}, {archive.ErrDamaged, textDamaged},
+		{fsys.ErrPermission, textDenied}, {fsys.ErrNotExist, textMissing}, {fs.ErrNotExist, textMissing}, {fsys.ErrDisconnected, textDisconnected}} {
 		if errors.Is(err, known.kind) {
 			return text.Lookup(known.text)
 		}
@@ -171,8 +186,11 @@ func kindText(info fsys.Info) kit.TextID {
 	case kit.FileLink:
 		return textKindLink
 	}
-	if info.Mode.IsRegular() {
+	switch {
+	case info.Mode.IsRegular():
 		return textKindFile
+	case info.Mode&fs.ModeIrregular != 0:
+		return textKindUnsafe
 	}
 	return textKindSpecial
 }

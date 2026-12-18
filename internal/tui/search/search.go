@@ -83,7 +83,7 @@ func actions(s *tui.Shell, o Options) []tui.Action {
 		return textNoResult
 	}
 	return []tui.Action{
-		{Action: find, Command: "search files", Aliases: []string{"find file"}, Does: kit.CommandGo, Priority: 9, Run: func(t tui.Tab) tea.Cmd {
+		{Action: find, Command: "search files", Aliases: []string{"find file"}, Does: kit.CommandGo, Priority: 9, Writes: true, Run: func(t tui.Tab) tea.Cmd {
 			at := t.Info().Target
 			return s.Open(tui.Target{Kind: Kind, Host: at.Host, Path: at.Path}, tui.InNewTab)
 		}},
@@ -118,7 +118,7 @@ func contentActions(s *tui.Shell, o Options) []tui.Action {
 	info.Explain = textExplainInfo
 	reload.Explain = textExplainAgain
 	return []tui.Action{
-		{Action: letter(actContent, "E", textContent, textExplainContent, o.Folder, Kind), Command: "find text in files", Does: kit.CommandGo, Priority: 9,
+		{Action: letter(actContent, "E", textContent, textExplainContent, o.Folder, Kind), Command: "find text in files", Does: kit.CommandGo, Priority: 9, Writes: true,
 			Run: func(t tui.Tab) tea.Cmd {
 				at := t.Info().Target
 				return s.Open(tui.Target{Kind: ContentKind, Host: at.Host, Path: at.Path}, tui.InNewTab)

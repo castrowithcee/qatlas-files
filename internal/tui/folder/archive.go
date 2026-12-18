@@ -166,6 +166,7 @@ func (t *Tab) pack(host, dir, name string, format archives.Format, paths []strin
 
 const (
 	textArchive        kit.TextID = "folder.archive"
+	textInArchive      kit.TextID = "folder.archive.inside"
 	textExplainArchive kit.TextID = "folder.explain.archive"
 	textArchiveTitle   kit.TextID = "folder.archive.title"
 	textArchiveYes     kit.TextID = "folder.archive.yes"
@@ -182,6 +183,7 @@ const (
 func archiveEnglish() map[kit.TextID]string {
 	return map[kit.TextID]string{
 		textArchive:        "make archive",
+		textInArchive:      "archive, read-only",
 		textExplainArchive: "Packs the selected entries into an archive in this folder.",
 		textArchiveTitle:   "Make an archive",
 		textArchiveYes:     "pack",
@@ -199,6 +201,7 @@ func archiveEnglish() map[kit.TextID]string {
 func archiveGerman() map[kit.TextID]string {
 	return map[kit.TextID]string{
 		textArchive:        "Archiv packen",
+		textInArchive:      "Archiv, nur lesen",
 		textExplainArchive: "Packt die ausgewählten Einträge in ein Archiv in diesem Ordner.",
 		textArchiveTitle:   "Archiv packen",
 		textArchiveYes:     "Packen",

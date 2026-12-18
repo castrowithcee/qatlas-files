@@ -1,6 +1,8 @@
 package main
 
 import (
+	"archive/zip"
+	"bytes"
 	"context"
 	"crypto/ed25519"
 	"encoding/pem"
@@ -74,6 +76,19 @@ func frameScreens() []screen {
 
 func folderScreens() []screen {
 	noTrash := func(w *world) { w.write(w.device, memfs.HomeDir+"/.local", "") }
+	packed := func(w *world) {
+		var out bytes.Buffer
+		to := zip.NewWriter(&out)
+		for _, name := range []string{"docs/guide.txt", "readme"} {
+			f, err := to.Create(name)
+			w.must(err)
+			_, err = f.Write([]byte("text\n"))
+			w.must(err)
+		}
+		w.must(to.Close())
+		w.write(w.device, plain+"/packed.zip", out.String())
+		w.at("", plain+"/packed.zip/")
+	}
 	pinned := func(w *world) { w.must(projects.Pins{Files: w.files}.Pin(store.Place{Path: work}, "Work")) }
 	marked := func(w *world) {
 		w.must(w.files.Favorites.Update(func(f *store.Favorites) error {
@@ -88,7 +103,7 @@ func folderScreens() []screen {
 	return []screen{
 		page("folder", func(w *world) {
 			w.must(w.files.FolderView.Update(func(v *store.FolderView) error { v.Preview = true; return nil }))
-		}), page("folder/dual", nil, "D"),
+		}), page("folder/dual", nil, "D"), page("folder/inside", packed, "down"),
 		window("folder/newfile", nil, "n"), window("folder/newfolder", nil, "N"), window("folder/link", nil, "l"), window("folder/rename", nil, "r"),
 		window("folder/go", nil, "g"), window("folder/view", nil, "V"), window("folder/clone", nil, "@"), window("folder/archive", nil, "M"),
 		window("folder/pin", nil, "+"), window("folder/unpin", pinned, "+"),

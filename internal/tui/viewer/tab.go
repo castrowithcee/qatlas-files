@@ -34,6 +34,8 @@ type Tab struct {
 	// info describes what the path leads to, with the target of a link. It is set once found.
 	info  fsys.Info
 	found bool
+	// archived says that the file lies in an archive.
+	archived bool
 	// visited says that Visit has heard of the file.
 	visited bool
 	err     error
@@ -85,6 +87,8 @@ type opened struct {
 	info  fsys.Info
 	ex    *excerpt.Excerpt
 	err   error
+
+	archived bool
 }
 
 type loaded struct {
@@ -121,6 +125,9 @@ func (t *Tab) source() excerpt.Source { return excerpt.Source{Files: t.files, Pa
 func (t *Tab) Info() tui.Info {
 	return tui.Info{Target: t.at, Title: path.Base(t.at.Path), Place: t.at.Path}
 }
+
+// ReadOnly implements tui.ReadOnly.
+func (t *Tab) ReadOnly() bool { return t.archived }
 
 // Close implements tui.Tab.
 func (t *Tab) Close() { t.stop() }
@@ -175,6 +182,7 @@ func (t *Tab) open() tea.Cmd {
 		if out.info, out.err = describe(ctx, out.files, out.path); out.err != nil || !out.info.Mode.IsRegular() {
 			return out
 		}
+		out.archived = fsys.ArchiveOf(ctx, out.files, out.path) != ""
 		out.ex, out.err = excerpt.Source{Files: out.files, Path: out.path}.Around(ctx, 0)
 		return out
 	})
@@ -309,7 +317,7 @@ func (t *Tab) receiveFile(msg opened) tea.Cmd {
 		}
 		return nil
 	}
-	t.info, t.found = msg.info, true
+	t.info, t.found, t.archived = msg.info, true, msg.archived
 	if msg.ex == nil {
 		return nil
 	}

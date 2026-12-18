@@ -1,8 +1,8 @@
 ---
 title: Folders
 order: 2
-keywords: [files, columns, sort, select, preview, host, path, hidden, dual, options, checksum, sha256]
-screens: [folder, folder/dual, folder/sudo, folder/go, folder/view, folder/checksum]
+keywords: [files, columns, sort, select, preview, host, path, hidden, dual, options, checksum, sha256, archive, zip, tar, read-only]
+screens: [folder, folder/dual, folder/inside, folder/sudo, folder/go, folder/view, folder/checksum]
 ---
 # Moving around
 
@@ -39,6 +39,16 @@ screens: [folder, folder/dual, folder/sudo, folder/go, folder/view, folder/check
 - {folder.split} shows a second folder beside the first one. {next} or a click goes to the other.
 - Each can lie on a host of its own. The other folder is where copies and moves go.
 - {info} shows or hides the details of the marked entry with the start of its content. This needs a wide terminal.
+
+# Looking into an archive
+
+- {enter} or a second click on a `.zip`, `.tar`, `.tar.gz`, `.tgz`, `.tar.zst` or `.tzst` shows what is in it like a folder. The line with the path says `archive, read-only`.
+- {folder.parent} goes up and out of it again. {search}, {info} and {folder.split} work as in a folder, and {enter} shows a file.
+- {copy} and then {folder.paste} in another folder takes entries out, also to another host. {folder.copy.over} does so with two folders. The job asks about names that are taken, and {folder.undo} takes the copy back. A copy belongs to you.
+- Nothing changes in an archive. What would change something or run a command there says so, and so do the searches below a folder. Copy out what you need, or use {folder.extract} on the archive for all of it.
+- A large archive takes a moment to open. {back} stops that.
+- A `!` before a name marks an entry that the archive puts at a place that is not allowed. It cannot be opened or copied.
+- {openwith} on the archive itself opens it in another program. A path that ends with `/`, such as `/srv/a.zip/`, opens the archive with {folder.go}.
 
 # Checksums
 

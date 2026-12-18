@@ -160,19 +160,19 @@ func (a *area) actions() []tui.Action {
 		{Action: save, Command: "save", Does: kit.CommandDo, Priority: 1, Ready: loaded, Run: func(t tui.Tab) tea.Cmd { return t.(*Tab).save() }},
 		{Action: saveAs, Command: "save as", Does: kit.CommandDo, Priority: 2, Ready: loaded,
 			Run: func(t tui.Tab) tea.Cmd { tab := t.(*Tab); return tab.askSaveAs(tab.at.Path) }},
-		{Action: create, Command: "write new file", Does: kit.CommandDo, Priority: 8, Ready: func(t tui.Tab) kit.TextID {
+		{Action: create, Command: "write new file", Does: kit.CommandDo, Priority: 8, Writes: true, Ready: func(t tui.Tab) kit.TextID {
 			if _, ok := folderOf(t); !ok {
 				return textNothing
 			}
 			return ""
 		}, Run: a.askNew},
 		{Action: reload, Command: "load file again", Does: kit.CommandDo, Priority: 8, Ready: idle, Run: func(t tui.Tab) tea.Cmd { return t.(*Tab).askReload() }},
-		{Action: edit, Command: "edit", Does: kit.CommandGo, Priority: 1, Run: func(t tui.Tab) tea.Cmd {
+		{Action: edit, Command: "edit", Does: kit.CommandGo, Priority: 1, Writes: true, Run: func(t tui.Tab) tea.Cmd {
 			at := t.Info().Target
 			at.Kind = Kind
 			return a.shell.Open(at, tui.InNewTab)
 		}},
-		{Action: with, Command: "open with", Does: kit.CommandGo, Priority: 7, Run: a.openWith, Ready: func(t tui.Tab) kit.TextID {
+		{Action: with, Command: "open with", Does: kit.CommandGo, Priority: 7, Writes: true, Run: a.openWith, Ready: func(t tui.Tab) kit.TextID {
 			if _, ok := fileOf(t); !ok || a.opts.Copies == nil {
 				return textNoFileMarked
 			}

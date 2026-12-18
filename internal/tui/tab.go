@@ -100,6 +100,11 @@ type Workplace struct {
 	Selected []string
 }
 
+// ReadOnly is a Tab that may show the inside of an archive, where nothing can change and no command runs.
+type ReadOnly interface {
+	ReadOnly() bool
+}
+
 // Worker is a Tab that shows a folder to work in.
 type Worker interface {
 	// Workplace reports false while the folder is not open.
