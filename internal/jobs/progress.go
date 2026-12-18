@@ -85,6 +85,13 @@ func (p *Progress) Step(line string, percent int) {
 	p.count.Now, p.count.Steps, p.count.Percent, p.count.Planned = line, true, percent, true
 }
 
+// Restart forgets what was counted, before the same work begins again in another way.
+func (p *Progress) Restart() {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.count, p.markBytes = Count{}, 0
+}
+
 // File counts one entry as done.
 func (p *Progress) File() {
 	p.mu.Lock()

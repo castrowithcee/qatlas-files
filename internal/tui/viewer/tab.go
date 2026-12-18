@@ -34,7 +34,9 @@ type Tab struct {
 	// info describes what the path leads to, with the target of a link. It is set once found.
 	info  fsys.Info
 	found bool
-	err   error
+	// visited says that Visit has heard of the file.
+	visited bool
+	err     error
 
 	page pager
 	// pending is a match to show once the file is open, nil for none.
@@ -300,7 +302,11 @@ func (t *Tab) receiveFile(msg opened) tea.Cmd {
 		t.at = at
 	}
 	t.files, t.err = msg.files, msg.err
+	loc := fsys.Location{Host: t.at.Host, Path: t.at.Path}
 	if t.err != nil {
+		if errors.Is(t.err, fsys.ErrNotExist) && t.opts.Missing != nil {
+			return t.opts.Missing(loc)
+		}
 		return nil
 	}
 	t.info, t.found = msg.info, true
@@ -309,6 +315,10 @@ func (t *Tab) receiveFile(msg opened) tea.Cmd {
 	}
 	t.page.hex = t.bytes || excerpt.Binary(msg.ex.Data)
 	cmd := t.take(msg.ex, goal{})
+	if !t.visited && t.opts.Visit != nil {
+		t.visited = true
+		cmd = tea.Batch(cmd, t.opts.Visit(loc))
+	}
 	if t.pending != nil {
 		cmd = tea.Batch(cmd, t.ShowMatch(*t.pending))
 		t.pending = nil

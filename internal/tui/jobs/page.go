@@ -10,6 +10,7 @@ import (
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-files/internal/archives"
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/git"
@@ -156,6 +157,9 @@ func (p *page) output(styles kit.Styles, width, height int) []string {
 // failures are what went wrong, one line each.
 func (p *page) failures(j jobs.Status) []string {
 	out := make([]string, 0, len(j.Failures)+1)
+	if errors.Is(j.Err, archives.ErrIncomplete) {
+		out = append(out, p.text(textNoArchive))
+	}
 	for _, f := range j.Failures {
 		out = append(out, f.Path+": "+p.reason(f.Err))
 	}
@@ -174,7 +178,7 @@ func (p *page) reason(err error) string {
 	for _, known := range []struct {
 		kind error
 		text kit.TextID
-	}{{fileops.ErrIntoItself, textIntoItself}, {fileops.ErrSameFile, textSameFile}, {fileops.ErrSpecial, textSpecial}, {fileops.ErrNoOrigin, textNoOrigin},
+	}{{fileops.ErrIntoItself, textIntoItself}, {fileops.ErrSameFile, textSameFile}, {fileops.ErrSpecial, textSpecial}, {archives.ErrNothing, textNothingToPack}, {fileops.ErrNoOrigin, textNoOrigin},
 		{fileops.ErrUndone, textUndone}, {fileops.ErrBusy, textBusy}, {fileops.ErrGone, textGone}, {fsys.ErrChanged, textChanged},
 		{fsys.ErrNoSpace, textNoSpace}, {fsys.ErrNotEmpty, textNotEmpty}, {fsys.ErrExist, textExists}, {git.ErrMissing, textNoGit}} {
 		if errors.Is(err, known.kind) {

@@ -68,6 +68,14 @@ func (p *Pool) State(name string) (State, error) {
 	return Disconnected, nil
 }
 
+// Session is a value of its own for each connection to host, nil without one.
+func (p *Pool) Session(host string) any {
+	if m := p.master(host); m != nil {
+		return m
+	}
+	return nil
+}
+
 // Connect returns once host is connected, at once where it already is. Callers that come during a login wait for the
 // same one, so the person is asked once. The login ends when the last of them gives up.
 func (p *Pool) Connect(ctx context.Context, name string) error {

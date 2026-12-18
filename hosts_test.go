@@ -181,6 +181,8 @@ func (n *network) set(host string, state ssh.State, err error) {
 	n.changed(host)
 }
 
+func (n *network) Session(string) any { return nil }
+
 func (n *network) Reach(host string) (fsys.FS, sudo.Starter) { return n.files[host], becomesRoot{} }
 
 func (n *network) Shell(context.Context, string, string) (tea.ExecCommand, error) {

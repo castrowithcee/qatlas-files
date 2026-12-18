@@ -1,17 +1,17 @@
 Qatlas Files                                                                                                                                                    
   [▱ Files]                                     ╔═ quick access ═══════════════════════════════════════════════╗                                                
 ────────────────────────────────────────────────║ w_                                                           ║────────────────────────────────────────────────
-  [▱ srv ×]  ▾                                  ║       NAME        PLACE                       TAGS           ║                                                
-  this device / srv                             ║       ─────────────────────────────────────────────          ║                                                
+  [▱ srv ×]  ▾                                  ║         NAME        PLACE                       TAGS         ║                                                
+  this device / srv                             ║         ─────────────────────────────────────────────        ║                                                
         NAME ▲  SIZE  MODIFIED          RIGHTS  ║   ▾ Favorites                                                ║                                                
-        ────────────────────────────────────────║ >     nginx.conf  web1:/etc/nginx/nginx.conf  proxy          ║ folder                                         
-> [ ]   www/          2026-05-17 09:30  rwxr-xr-║       gone        web1:~/gone                                ║ 2026-05-17 09:30:00                            
+        ────────────────────────────────────────║ >       nginx.conf  web1:/etc/nginx/nginx.conf  proxy        ║ folder                                         
+> [ ]   www/          2026-05-17 09:30  rwxr-xr-║         gone        web1:~/gone                              ║ 2026-05-17 09:30:00                            
                                                 ║   ▾ Projects                                                 ║ rwxr-xr-x                                      
-                                                ║       Shop        web1:/srv/www                              ║ user                                           
+                                                ║         Shop        web1:/srv/www                            ║ user                                           
                                                 ║   ▾ Visited                                                  ║ user                                           
-                                                ║       etc         web1:/etc                                  ║                                                
+                                                ║       ▱ etc         web1:/etc                                ║                                                
                                                 ║   ▾ Hosts                                                    ║                                                
-                                                ║       web1                                                   ║                                                
+                                                ║         web1                                                 ║                                                
                                                 ║                                                              ║                                                
                                                 ║                                                              ║                                                
                                                 ║                                                              ║                                                
