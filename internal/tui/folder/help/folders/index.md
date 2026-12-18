@@ -48,7 +48,7 @@ screens: [folder, folder/dual, folder/inside, folder/sudo, folder/go, folder/vie
 - Nothing changes in an archive. What would change something or run a command there says so, and so do the searches below a folder. Copy out what you need, or use {folder.extract} on the archive for all of it.
 - A large archive takes a moment to open. {back} stops that.
 - A `!` before a name marks an entry that the archive puts at a place that is not allowed. It cannot be opened or copied.
-- {openwith} on the archive itself opens it in another program. A path that ends with `/`, such as `/srv/a.zip/`, opens the archive with {folder.go}.
+- `open with` on the archive itself opens it in another program. A path that ends with `/`, such as `/srv/a.zip/`, opens the archive with {folder.go}.
 
 # Checksums
 

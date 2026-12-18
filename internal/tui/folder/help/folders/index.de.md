@@ -46,7 +46,7 @@ keywords: [Dateien, Spalten, Sortieren, Auswahl, Vorschau, Host, Pfad, versteckt
 - In einem Archiv ändert sich nichts. Was dort etwas ändern oder einen Befehl ausführen würde, sagt das, ebenso die Suchen unterhalb eines Ordners. Kopiere heraus, was du brauchst, oder nimm {folder.extract} auf dem Archiv für alles.
 - Ein großes Archiv braucht zum Öffnen einen Moment. {back} bricht das ab.
 - Ein `!` vor einem Namen markiert einen Eintrag, den das Archiv an einen unzulässigen Ort legt. Er lässt sich weder öffnen noch kopieren.
-- {openwith} auf dem Archiv selbst öffnet es in einem anderen Programm. Ein Pfad mit `/` am Ende, etwa `/srv/a.zip/`, öffnet das Archiv mit {folder.go}.
+- `open with` in den Befehlen öffnet das Archiv selbst in einem anderen Programm. Ein Pfad mit `/` am Ende, etwa `/srv/a.zip/`, öffnet das Archiv mit {folder.go}.
 
 # Prüfsummen
 
