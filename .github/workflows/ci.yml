@@ -93,18 +93,56 @@ jobs:
         if: ${{ matrix.goos == 'linux' }}
         run: file qfiles | grep -F 'statically linked'
 
+  # Known vulnerabilities that qfiles reaches. A finding fails only a pull request that changes go.mod or go.sum, any
+  # other one did not cause it. An unreachable database fails nothing.
+  vulnerabilities:
+    name: vulnerabilities
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          # The second commit is the base of the pull request.
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Known vulnerabilities
+        run: |
+          code=0
+          scripts/vuln-check "$RUNNER_TEMP/findings.md" || code=$?
+          case "$code" in
+            0) echo "No known vulnerabilities." | tee -a "$GITHUB_STEP_SUMMARY" ;;
+            3)
+              cat "$RUNNER_TEMP/findings.md" | tee -a "$GITHUB_STEP_SUMMARY"
+              if [ "$GITHUB_EVENT_NAME" = pull_request ] && ! git diff --quiet HEAD^1 HEAD -- go.mod go.sum; then
+                echo "::error title=Known vulnerabilities::go.mod or go.sum changed and qfiles reaches known vulnerabilities, see the summary of this run."
+                exit 1
+              fi
+              echo "::warning title=Known vulnerabilities::qfiles reaches known vulnerabilities, see the summary of this run."
+              ;;
+            4)
+              echo "Not checked: the vulnerability database is unreachable." >>"$GITHUB_STEP_SUMMARY"
+              echo "::warning title=Vulnerabilities not checked::The vulnerability database is unreachable."
+              ;;
+            *) exit "$code" ;;
+          esac
+
   # The one check that pull requests on main require: green only when every job is green.
   checks:
     name: checks
     if: ${{ always() }}
-    needs: [test, build]
+    needs: [test, build, vulnerabilities]
     runs-on: ubuntu-latest
     steps:
       - name: All jobs green
         env:
           TEST: ${{ needs.test.result }}
           BUILD: ${{ needs.build.result }}
-        run: test "$TEST" = success && test "$BUILD" = success
+          VULNERABILITIES: ${{ needs.vulnerabilities.result }}
+        run: test "$TEST" = success && test "$BUILD" = success && test "$VULNERABILITIES" = success
 
   # Targeted scenario sections for pull requests that change a path of e2e/paths.txt. Without a match the job
   # is skipped, which counts as green; it is not part of the required check.
