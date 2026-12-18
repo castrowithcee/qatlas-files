@@ -8,13 +8,14 @@
 ^(main\.go$|internal/fsys/|internal/tui/(sudo/|folder/|prompt\.go$)) sudo
 ^(e2e/(fakerelease/|hosts/|update\.sh$|section_update)|internal/(release|releasefake|transitions)/|internal/cli/update|go\.mod$) update update-hosts
 ^(e2e/section_git|internal/(git|projects)/|internal/tui/folder/project) git git-hosts
-^(e2e/section_project|main\.go$|internal/(git|projects|command|trash)/|internal/tui/(project|commands)/) project project-hosts
+^(e2e/section_project|main\.go$|internal/(git|projects|command|trash)/|internal/tui/(project|commands|diffview)/) project project-hosts
 ^(e2e/section_sync|main\.go$|internal/(git|projects|jobs|command)/|internal/tui/(project|jobs)/) sync sync-hosts
 ^(e2e/section_clone|internal/(git|projects|jobs)/|internal/tui/(form\.go$|folder/(clone|project))) clone clone-hosts
 ^(main\.go$|internal/(fileops|fsys|tui)/) files
 ^(e2e/section_shell|main\.go$|internal/(command|cli/shellinit|fsys/local/shell|tui/(commands|run|open)))|^internal/fsys/ssh/ shell shell-hosts
 ^(main\.go$|internal/(fileops|jobs|fsys)/|internal/tui/(folder|jobs)/) copy copy-hosts
 ^(main\.go$|internal/(excerpt|fsys|tui)/) viewer
+^(main\.go$|e2e/(hosts/|section_compare)|internal/(filediff|document|excerpt|fsys)/|internal/tui/(compare|diffview|folder|viewer)/) compare
 ^(main\.go$|e2e/(hosts/|section_trash)|internal/(trash|fileops|jobs|fsys)/|internal/tui/(folder|trash)/) trash trash-hosts
 ^(main\.go$|e2e/section_permissions|internal/(fileops|jobs|fsys)/|internal/tui/(folder/|guard/|form\.go$|choice\.go$|prompt\.go$)) permissions
 ^(main\.go$|internal/(search|fsys)/|internal/tui/search/) search search-hosts

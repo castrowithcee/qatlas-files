@@ -29,6 +29,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/commands"
+	"github.com/castrowithcee/qatlas-files/internal/tui/compare"
 	"github.com/castrowithcee/qatlas-files/internal/tui/editor"
 	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 	guardtab "github.com/castrowithcee/qatlas-files/internal/tui/guard"
@@ -150,13 +151,14 @@ func areas(p parts) []func(*tui.Shell) tui.Area {
 	places := quick.New(quick.Options{Files: p.files, History: p.visits, Hosts: p.hosts.Hosts})
 	system := guard.New()
 	reach := connect(p, system)
+	comparisons := compare.New(reach)
 	door := vaulttab.New(p.secrets, p.files.Keys, p.device)
 	p.hosts.AttachKeys(door.Keys())
 	pins := projects.Pins{Files: p.files}
 	return []func(*tui.Shell) tui.Area{
-		folder.Area(folder.Options{Connect: reach, View: p.files.FolderView, Projects: pins, Visit: places.Visit, Missing: places.Missing, Journal: &fileops.Journal{}, Jobs: p.background, Project: project.ActOpen}),
+		folder.Area(folder.Options{Connect: reach, View: p.files.FolderView, Projects: pins, Visit: places.Visit, Missing: places.Missing, Journal: &fileops.Journal{}, Jobs: p.background, Compare: comparisons.Files, Project: project.ActOpen}),
 		commands.Area(commands.Options{Connect: reach, Shell: shell(p.hosts)}),
-		places.Area, viewer.Area(viewer.Options{Connect: reach}),
+		places.Area, viewer.Area(viewer.Options{Connect: reach}), comparisons.Area,
 		project.Area(project.Options{Connect: reach, Jobs: p.background, Projects: pins, File: editor.Kind, Shell: commands.ActShell}),
 		searchtab.Area(searchtab.Options{Connect: reach, Folder: folder.Kind, File: editor.Kind}),
 		// From here on the order is that of the navigation.

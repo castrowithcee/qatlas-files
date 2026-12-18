@@ -47,6 +47,7 @@ var register = []section{
 	{name: "grep", run: sectionGrep},
 	{name: "grep-hosts", hosts: true, run: sectionGrepHosts},
 	{name: "viewer", run: sectionViewer},
+	{name: "compare", hosts: true, run: sectionCompare},
 	{name: "editor", run: sectionEditor},
 	{name: "editor-hosts", hosts: true, run: sectionEditorHosts},
 	{name: "external", run: sectionExternal},

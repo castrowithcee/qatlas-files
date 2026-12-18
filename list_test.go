@@ -129,6 +129,7 @@ func fileScreens() []screen {
 		window("editor/reload", open(editor.Kind), "'x", "f4", "/", "'load|laden", "enter", "enter"),
 		window("editor/openwith", program("exit 0"), "j"), window("editor/stillopen", program("exit 0"), "j", "end", "enter"),
 		window("editor/notsaved", program(`printf '\377' >> "$1"`), "j", "end", "enter"),
+		page("compare", nil, "space", "down", "space", "="), window("compare/search", nil, "space", "down", "space", "=", "/"),
 		page("viewer", nil, "W"), page("viewer/found", nil, "W", "/", "'line", "enter"),
 		window("viewer/search", open(viewer.Kind), "/"), window("viewer/go", open(viewer.Kind), "g"),
 		page("output", nil, "!", "'print", "enter"), page("output/running", nil, "!", "'wait", "enter"), window("output/run", nil, "!"),

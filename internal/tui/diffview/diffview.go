@@ -10,6 +10,7 @@ import (
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-files/internal/excerpt"
 	"github.com/castrowithcee/qatlas-files/internal/git"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/viewer"
@@ -33,6 +34,8 @@ type View struct {
 	// At is the row under the mark, and Picked are the lines marked with a star.
 	At     int
 	Picked git.Pick
+	// Needle, where not nil, is what a search looks for. Its matches show.
+	Needle *excerpt.Needle
 
 	colors [][][]kit.TextSpan
 	// rows are the lines on the screen for a width, with the sides beside each other where split is set.
@@ -41,6 +44,8 @@ type View struct {
 	fresh bool
 
 	top, left, height int
+	// room is how wide the text of a cell was drawn last.
+	room int
 }
 
 // row is a line of the comparison: text alone, or the cells of one or both sides.
@@ -317,7 +322,8 @@ func (v *View) drawCell(styles kit.Styles, one cell, width int) string {
 		sign = mark + styles.Render(kit.StyleOK, "+")
 	}
 	text := strings.TrimSuffix(one.line.Text, "\r")
-	out := sign + viewer.Row(styles, text, one.colors, v.left, max(width-2, 0))
+	v.room = max(width-2, 0)
+	out := sign + viewer.RowWith(styles, text, one.colors, v.Needle.All([]byte(text)), v.left, v.room)
 	if one.line.NoBreak && one.line.Sign != ' ' {
 		out += styles.Render(kit.StyleHint, " "+v.Text(textNoBreak))
 	}

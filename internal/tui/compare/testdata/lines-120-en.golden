@@ -1,0 +1,24 @@
+Qatlas Files                                                                                                            
+  [▱ Files]                                                                                                             
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   ▱ etc ×  [± app.conf ×]  ▾                                                                                           
+ - this device: /etc/app.conf  (725 B, 2026-05-17 09:30:00)                                                             
+ + web1: /etc/app.conf  (725 B, 2026-05-17 09:30:00)                                                                    
+                                                                                                                        
+ @@ -3,5 +3,6 @@                                                                                                        
+  3   key3 = 4                                               3   key3 = 4                                               
+  4   key4 = 9                                               4   key4 = 9                                               
+> 5  -key5 = 16                                              5  +key5 = 17                                              
+                                                             6  +extra = \x1b[31m                                       
+  6   key6 = 25                                              7   key6 = 25                                              
+  7   key7 = 36                                              8   key7 = 36                                              
+ @@ -38,5 +39,4 @@                                                                                                      
+ 38   key38 = 1369                                          39   key38 = 1369                                           
+ 39   key39 = 1444                                          40   key39 = 1444                                           
+ 40  -key40 = 1521                                                                                                      
+ 41   key41 = 1600                                          41   key41 = 1600                                           
+ 42   key42 = 1681                                          42   key42 = 1681                                           
+ @@ -58,3 +58,3 @@                                                                                                      
+ 58   key58 = 3249                                          58   key58 = 3249                                           
+ 59   key59 = 3364                                          59   key59 = 3364                                           
+] next difference  [ previous difference  / search  R reload  t new tab  m menu  k actions  : commands  ? help  q quit  
