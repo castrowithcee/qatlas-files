@@ -28,33 +28,58 @@ func (r *packing) onHost(ctx context.Context) (done bool, err error) {
 	if err != nil {
 		return false, err
 	}
-	temp := path.Join(r.spec.Dir, ".qfiles-"+rand.Text()+".tmp")
+	own := fsys.OwnRights(ctx)
+	// A folder of its own, since a program that is stopped may leave files of its own beside the archive.
+	folder := path.Join(r.spec.Dir, ".qfiles-"+rand.Text()+".tmp")
+	temp := path.Join(folder, "archive.tmp") // zip adds an ending to a name without one
 	p := tools.program(r.spec.Format, temp)
 	if p == nil {
 		return false, nil
 	}
 	// The programs have no more than the rights of the user, so more of them would only find too much.
-	found, err := r.scan(fsys.OwnRights(ctx))
+	found, err := r.scan(own)
 	if err != nil {
 		return false, err
 	}
 	if len(found.unread) > 0 || len(found.entries) == 0 || !p.takes(found.entries) {
 		return false, nil
 	}
+	if err := r.files.Mkdir(own, folder, 0o700); err != nil {
+		if errors.Is(err, fsys.ErrPermission) {
+			err = nil
+		}
+		return false, err
+	}
 	r.plan(found)
 	done, err = r.run(ctx, p, found.entries)
 	if done {
-		if err = r.files.Rename(ctx, temp, r.target); err == nil {
-			r.report(found.special)
-			return true, nil
-		}
+		err = r.files.Rename(own, temp, r.target)
 	}
-	clean, stop := context.WithTimeout(context.WithoutCancel(ctx), cleanupTime)
-	defer stop()
-	if left := r.files.Remove(clean, temp); err == nil && left != nil && !errors.Is(left, fsys.ErrNotExist) {
+	left := r.remove(own, folder)
+	if done && err == nil {
+		r.report(found.special)
+		return true, nil
+	}
+	if err == nil {
 		err = left
 	}
 	return false, err
+}
+
+// remove deletes the folder of a program with the files in it, also after a stop.
+func (r *packing) remove(ctx context.Context, folder string) error {
+	ctx, stop := context.WithTimeout(context.WithoutCancel(ctx), cleanupTime)
+	defer stop()
+	left, err := fsys.Entries(ctx, r.files, folder)
+	if err != nil {
+		return err
+	}
+	for name := range left {
+		if err := r.files.Remove(ctx, path.Join(folder, name)); err != nil {
+			return err
+		}
+	}
+	return r.files.Remove(ctx, folder)
 }
 
 // program is a call that packs the names it reads.

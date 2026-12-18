@@ -351,6 +351,26 @@ func TestStopped(t *testing.T) {
 	}
 }
 
+// TestLeftovers has a program that leaves a file of its own when it fails.
+func TestLeftovers(t *testing.T) {
+	files := memfs.New()
+	must(t, files.Create(t.Context(), "/home/user/a", 0o644, strings.NewReader("1")))
+	files.Command = func(ctx context.Context, cmd fsys.Command) (int, error) {
+		if cmd.Args[0] == "sh" {
+			_, err := io.WriteString(cmd.Stdout, "zip\n")
+			return 0, err
+		}
+		beside := filepath.Dir(cmd.Args[len(cmd.Args)-1]) + "/ziABCDEF"
+		return 15, files.Create(ctx, beside, 0o600, strings.NewReader("half"))
+	}
+	work := NewPack(PackSpec{Host: "web", Dir: "/home/user", Name: "out", Paths: []string{"/home/user/a"}, Format: Zip, Programs: &Programs{},
+		Journal: &fileops.Journal{}, Connect: func(context.Context, string) (fsys.FS, error) { return files, nil }})
+	must(t, work.Run(t.Context(), &jobs.Progress{}))
+	if found, err := fsys.Entries(t.Context(), files, "/home/user"); err != nil || len(found) != 2 || found["out"].Size == 0 {
+		t.Errorf("the folder holds %v, %v", found, err)
+	}
+}
+
 // TestFullAndLost end a packing without a second way that would fail just the same.
 func TestFullAndLost(t *testing.T) {
 	for name, want := range map[string]error{"tar: x: Wrote only 2 of 10 bytes: No space left on device": fsys.ErrNoSpace, "": fsys.ErrDisconnected} {
