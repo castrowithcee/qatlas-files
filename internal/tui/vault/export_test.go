@@ -1,6 +1,10 @@
 package vault
 
-import "github.com/castrowithcee/qatlas-files/internal/store"
+import (
+	tea "charm.land/bubbletea/v2"
+
+	"github.com/castrowithcee/qatlas-files/internal/store"
+)
 
 // Repeated is repeated.
 var Repeated = repeated
@@ -45,4 +49,9 @@ func (g *Given) Unlock(secret []byte) error { g.note(secret); return g.next.Unlo
 func (g *Given) SetPassphrase(secret, passphrase []byte) error {
 	g.note(secret, passphrase)
 	return g.next.SetPassphrase(secret, passphrase)
+}
+
+// AskToken asks for a token of account and hands it to keep.
+func (d *Door) AskToken(account store.Account, keep func([]byte) error) tea.Cmd {
+	return d.askToken(account, "", keep, nil, textAccountAdded)
 }

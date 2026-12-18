@@ -23,6 +23,8 @@ type page struct {
 	list    *kit.List
 	// keys tells more of the SSH keys among them, by ID.
 	keys map[string]store.Key
+	// accounts tells more of the tokens among them, by ID.
+	accounts map[string]store.Account
 	// failed is why the vault cannot be read, and broken why there is no list, which is a mistake in this package.
 	failed, broken error
 }
@@ -63,11 +65,15 @@ func (p *page) load() tea.Cmd {
 	var status vault.Status
 	var entries []vault.Entry
 	var keys []store.Key
+	var known []store.Account
 	var err error
 	return p.door.shell.Background(func() {
 		if status, err = p.door.vault.Status(); err == nil && status.State == vault.Open {
 			if entries, err = p.door.vault.List(); err == nil {
+				var failed error
 				keys, err = p.door.keys.List()
+				known, failed = p.door.accounts.List()
+				err = errors.Join(err, failed)
 			}
 		}
 	}, func() tea.Cmd {
@@ -75,8 +81,12 @@ func (p *page) load() tea.Cmd {
 			err = nil // locked between the two calls
 		}
 		p.status, p.failed, p.keys = status, err, map[string]store.Key{}
+		p.accounts = map[string]store.Account{}
 		for _, k := range keys {
 			p.keys[k.ID] = k
+		}
+		for _, a := range known {
+			p.accounts[a.ID] = a
 		}
 		p.show(entries)
 		// The vault may have been locked meanwhile.
@@ -92,7 +102,7 @@ func (p *page) show(entries []vault.Entry) {
 	}
 	items := make([]kit.ListItem, len(entries))
 	for i, e := range entries {
-		items[i] = kit.ListItem{ID: kit.ItemID(e.ID), Group: string(e.Kind), Cells: []string{e.Name, p.hostsOf(e), e.Changed.Local().Format(time.DateTime)}}
+		items[i] = kit.ListItem{ID: kit.ItemID(e.ID), Group: string(e.Kind), Cells: []string{e.Name, p.placeOf(e), e.Changed.Local().Format(time.DateTime)}}
 	}
 	if err := p.list.SetItems(items); err != nil {
 		p.broken = err
@@ -129,7 +139,11 @@ func (p *page) remove() tea.Cmd {
 	return d.shell.Confirm(tui.Prompt{
 		Screen: "vault/delete", Title: textName, Question: d.lookup(textDelete, e.Name), Consequence: d.lookup(textDeleteThen), Yes: kit.TextKeyDelete, Danger: true, While: d.open,
 	}, func() tea.Cmd {
-		return d.work(func() error { return d.keys.Delete(e.ID) }, func(err error) tea.Cmd { return d.result(err, textDeleted) })
+		remove := d.keys.Delete
+		if e.Kind == vault.GitToken {
+			remove = d.accounts.Delete
+		}
+		return d.work(func() error { return remove(e.ID) }, func(err error) tea.Cmd { return d.result(err, textDeleted, nil) })
 	})
 }
 

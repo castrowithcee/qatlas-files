@@ -1,0 +1,24 @@
+Qatlas Files                                                                    
+   ▱ Files  [■ Vault]                                                           
+────────────────────────────────────────────────────────────────────────────────
+  The vault is empty.                                                           
+                                                                                
+                                                                                
+                                                                                
+        ╔═ Git accounts ═══════════════════════════════════════════════╗        
+        ║ ⚠ The token may do more than read. Keep it all the same?     ║        
+        ║                                                              ║        
+        ║ qfiles only reads, but whoever gets the token can do more.   ║        
+        ║ repo                                                         ║        
+        ║                                                              ║        
+        ║ [ keep ]  [ cancel ]                                         ║        
+        ║ y keep  esc cancel                                           ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+[ ctrl+l lock or unlock vault ] [ n new SSH key ] [ I import SSH key ]          
+[ enter choose ] [ / search ] [ m menu ] [ k actions ] [ ? help ] [ q quit ]    

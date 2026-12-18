@@ -110,6 +110,7 @@ func (w *world) build(env kittest.Env, plain bool, prepare func(*world), later f
 	w.secrets, err = vault.New(vault.Options{Dir: filepath.Join(files.Local(), "vault"), Idle: func() time.Duration { return 0 }, WorkFactor: 2})
 	w.must(err)
 	w.unsaved, w.copies, w.background = recovery.New(filepath.Join(files.Local(), "unsaved"), w.secrets), &external.Copies{}, &jobs.Queue{}
+	w.web = gitHost{}
 	w.rights = sudo.New(func() time.Duration { return sudo.UntilClose })
 	later(func() {
 		w.background.Close(time.Minute)

@@ -6,6 +6,7 @@ import (
 	"context"
 	"embed"
 	"errors"
+	"slices"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -13,6 +14,7 @@ import (
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 	"github.com/castrowithcee/qatlas-kit/tui/icons"
 
+	"github.com/castrowithcee/qatlas-files/internal/accounts"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/sshkeys"
 	"github.com/castrowithcee/qatlas-files/internal/store"
@@ -37,9 +39,10 @@ const (
 type Door struct {
 	vault *vault.Vault
 	// secrets is the part of vault that takes secrets, and addKey that of keys.
-	secrets secretTaker
-	addKey  func(name string, hosts []string, text, passphrase []byte) (store.Key, error)
-	keys    *sshkeys.Keys
+	secrets  secretTaker
+	addKey   func(name string, hosts []string, text, passphrase []byte) (store.Key, error)
+	keys     *sshkeys.Keys
+	accounts *accounts.Accounts
 	// files reach this device.
 	files fsys.FS
 	shell *tui.Shell
@@ -56,10 +59,10 @@ type secretTaker interface {
 	SetPassphrase(secret, passphrase []byte) error
 }
 
-// New returns the Door for v, with the index of its SSH keys and the way to the files of this device. Its Area belongs
-// to one interface.
-func New(v *vault.Vault, index *store.File[store.Keys], files fsys.FS) *Door {
-	d := &Door{vault: v, secrets: v, files: files, turn: make(chan struct{}, 1)}
+// New returns the Door for v, with the index of its SSH keys, the accounts and the way to the files of this device. Its
+// Area belongs to one interface.
+func New(v *vault.Vault, index *store.File[store.Keys], git *accounts.Accounts, files fsys.FS) *Door {
+	d := &Door{vault: v, secrets: v, accounts: git, files: files, turn: make(chan struct{}, 1)}
 	d.keys = sshkeys.New(v, index, d.Need)
 	d.addKey = d.keys.Import
 	return d
@@ -77,7 +80,7 @@ func (d *Door) Area(s *tui.Shell) tui.Area {
 			d.page = newPage(d)
 			return d.page, d.page.load()
 		}}},
-		Actions: append(d.actions(), d.keyActions()...),
+		Actions: slices.Concat(d.actions(), d.keyActions(), d.accountActions()),
 		Texts:   texts(),
 		Help:    tui.HelpPages(helpFiles),
 	}
@@ -91,7 +94,7 @@ func (d *Door) actions() []tui.Action {
 			Ready: func(tui.Tab) kit.TextID { return ready() }, Run: func(tui.Tab) tea.Cmd { return run() },
 		}
 	}
-	create := here(ActCreate, "", "create vault", textCreate, textExplainCreate, d.needsNone, d.create)
+	create := here(ActCreate, "", "create vault", textCreate, textExplainCreate, d.needsNone, func() tea.Cmd { return d.create(nil) })
 	create.DefaultKeys = nil
 	lock := tui.Standard(kit.ActionLock)
 	lock.Help, lock.Explain = textLock, textExplainLock
@@ -148,14 +151,17 @@ func (d *Door) work(f func() error, then func(error) tea.Cmd) tea.Cmd {
 	return d.shell.Background(func() { err = f() }, func() tea.Cmd { return then(err) })
 }
 
-// result says how a piece of work ended.
-func (d *Door) result(err error, done kit.TextID) tea.Cmd {
+// result says how a piece of work ended. After a good end it runs then, where that is not nil.
+func (d *Door) result(err error, done kit.TextID, then func() tea.Cmd) tea.Cmd {
 	if err != nil {
 		d.shell.Notify(kit.MessageError, d.lookup(textFailed, err.Error()))
-	} else {
-		d.shell.Notify(kit.MessageResult, d.lookup(done))
+		return nil
 	}
-	return nil
+	d.shell.Notify(kit.MessageResult, d.lookup(done))
+	if then == nil {
+		return nil
+	}
+	return then()
 }
 
 // secret is the prompt for a hidden text. A problem with the text before stands in front of the question.
@@ -169,21 +175,34 @@ func (d *Door) secret(screen string, problem, question kit.TextID) tui.Prompt {
 
 func (d *Door) toggle() tea.Cmd {
 	if d.vault.State() == vault.Open {
-		return d.work(func() error { d.vault.Lock(); return nil }, func(error) tea.Cmd { return d.result(nil, textLocked) })
+		return d.work(func() error { d.vault.Lock(); return nil }, func(error) tea.Cmd { return d.result(nil, textLocked, nil) })
 	}
-	return d.unlock("")
+	return d.unlock("", nil)
 }
 
-func (d *Door) unlock(problem kit.TextID) tea.Cmd {
+// opened runs then with the open vault. Before that it offers to create the vault or asks for its passphrase.
+func (d *Door) opened(then func() tea.Cmd) tea.Cmd {
+	switch d.vault.State() {
+	case vault.Absent:
+		return d.shell.Confirm(tui.Prompt{Screen: "vault/need", Title: textName, Question: d.lookup(textNeed), Consequence: d.lookup(textAboutOpen), Yes: textCreate},
+			func() tea.Cmd { return d.create(then) })
+	case vault.Locked:
+		return d.unlock("", then)
+	}
+	return then()
+}
+
+// unlock asks for the passphrase. then, where not nil, runs with the open vault.
+func (d *Door) unlock(problem kit.TextID, then func() tea.Cmd) tea.Cmd {
 	return d.shell.TakeSecret(d.secret("vault/unlock", problem, textAskSecret), func(secret []byte, ok bool) tea.Cmd {
 		if !ok {
 			return nil
 		}
 		return d.work(func() error { return d.unlockWith(secret) }, func(err error) tea.Cmd {
 			if errors.Is(err, vault.ErrWrong) {
-				return d.unlock(textWrong)
+				return d.unlock(textWrong, then)
 			}
-			return d.result(err, textOpened)
+			return d.result(err, textOpened, then)
 		})
 	})
 }
@@ -258,30 +277,31 @@ func repeated(first, again []byte) bool {
 	return false
 }
 
-func (d *Door) create() tea.Cmd {
+// create asks for a passphrase and makes the vault. then, where not nil, runs with the open vault.
+func (d *Door) create(then func() tea.Cmd) tea.Cmd {
 	return d.newPassphrase("", func(passphrase []byte) tea.Cmd {
 		return d.recoveryKey(textCreated, func() (string, error) {
 			defer clear(passphrase)
 			return d.secrets.Create(passphrase)
-		})
+		}, then)
 	})
 }
 
 func (d *Door) newRecoveryKey() tea.Cmd {
 	return d.shell.Confirm(tui.Prompt{Screen: "vault/renew", Title: textName, Question: d.lookup(textRenew), Consequence: d.lookup(textRenewThen)}, func() tea.Cmd {
-		return d.recoveryKey(textRenewed, d.vault.NewRecoveryKey)
+		return d.recoveryKey(textRenewed, d.vault.NewRecoveryKey, nil)
 	})
 }
 
 // recoveryKey shows the key make returns, once.
-func (d *Door) recoveryKey(done kit.TextID, make func() (string, error)) tea.Cmd {
+func (d *Door) recoveryKey(done kit.TextID, make func() (string, error), then func() tea.Cmd) tea.Cmd {
 	var key string
 	return d.work(func() (err error) { key, err = make(); return err }, func(err error) tea.Cmd {
 		if err == nil {
 			d.shell.Confirm(tui.Prompt{Screen: "vault/recovery", Title: textRecoveryKey, Question: d.lookup(textKeyOnce), Consequence: d.lookup(textKeyUse),
 				Notice: true, Details: []string{grouped(key)}, While: d.open}, nil)
 		}
-		return d.result(err, done)
+		return d.result(err, done, then)
 	})
 }
 
@@ -316,7 +336,7 @@ func (d *Door) replacePassphrase(problem kit.TextID, passphrase []byte) tea.Cmd 
 				return d.replacePassphrase(textWrong, passphrase)
 			}
 			clear(passphrase)
-			return d.result(err, textPassphraseSet)
+			return d.result(err, textPassphraseSet, nil)
 		})
 	})
 }
