@@ -90,6 +90,19 @@ func TestOutput(t *testing.T) {
 	s.Has("a hook said no")
 }
 
+// TestFailedLogin names the words of git and what helps.
+func TestFailedLogin(t *testing.T) {
+	var q jobs.Queue
+	s := start(t, &q, 120)
+	q.Add(jobs.Spec{Title: title("clone tool"), Run: func(context.Context, *jobs.Progress) error {
+		return &git.Error{Text: "git@example.com: Permission denied (publickey).", Kind: git.ErrLogin}
+	}})
+	s.WaitFor("Not complete: clone tool")
+	s.Command("jobs")
+	s.Press("home", "enter")
+	s.Has("Permission denied (publickey).", "ssh-keygen")
+}
+
 func TestActions(t *testing.T) {
 	var q jobs.Queue
 	s := start(t, &q, 100)

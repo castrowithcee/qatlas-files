@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"path"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -35,11 +36,19 @@ func (e *LeftoverError) Error() string {
 }
 func (e *LeftoverError) Unwrap() []error { return []error{e.Cause, e.Err} }
 
+// ErrLogin means that the Git host refused who the host logs in as, or that it does not know the Git host yet.
+var ErrLogin = errors.New("the login at the Git host failed")
+
+// noLogin finds the words of git and ssh for that.
+var noLogin = regexp.MustCompile(`Permission denied \(|Host key verification failed|Too many authentication failures|could not read (Username|Password)|` +
+	`Authentication failed|returned error: 40[13]`)
+
 // removeTime is how long the removal of an unfinished clone may take after the end of its context.
 const removeTime = time.Minute
 
-// cloneEnvironment keeps git from asking where nobody can answer, and from transports that start a program.
-var cloneEnvironment = []string{"env", "-u", "GIT_DIR", "-u", "GIT_WORK_TREE", "-u", "GIT_INDEX_FILE", "GIT_TERMINAL_PROMPT=0",
+// cloneEnvironment keeps git from asking where nobody can answer, and from transports that start a program. noLogin reads
+// what it says in English.
+var cloneEnvironment = []string{"env", "-u", "GIT_DIR", "-u", "GIT_WORK_TREE", "-u", "GIT_INDEX_FILE", "LC_ALL=C", "GIT_TERMINAL_PROMPT=0",
 	"GIT_ALLOW_PROTOCOL=https:http:ssh:git:file"}
 
 // Clone brings the repository into the new folder Name in Dir. An entry that is there already is ErrExist and stays as
@@ -142,7 +151,11 @@ func fetch(ctx context.Context, files fsys.FS, spec CloneSpec, temp string) erro
 		if text == "" {
 			text = fmt.Sprintf("git ended with code %d", code)
 		}
-		return &Error{Text: text}
+		refused := &Error{Text: text}
+		if noLogin.MatchString(text) {
+			refused.Kind = ErrLogin
+		}
+		return refused
 	}
 	return nil
 }

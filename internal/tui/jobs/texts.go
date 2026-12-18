@@ -56,6 +56,7 @@ const (
 	textNotEmpty      kit.TextID = "jobs.why.notempty"
 	textExists        kit.TextID = "jobs.why.exists"
 	textNoGit         kit.TextID = "jobs.why.nogit"
+	textNoLogin       kit.TextID = "jobs.why.nologin"
 	textNoOrigin      kit.TextID = "jobs.why.noorigin"
 	textUndone        kit.TextID = "jobs.why.undone"
 	textBusy          kit.TextID = "jobs.why.busy"
@@ -123,6 +124,7 @@ func english() map[kit.TextID]string {
 		textNotEmpty:      "The folder got new entries meanwhile, so it stays.",
 		textExists:        "The name is taken.",
 		textNoGit:         "The host has no git.",
+		textNoLogin:       "This host logs in at the Git host by itself. Make an SSH key on it with ssh-keygen, add its public half at the Git host, and test that in a shell with ssh -T.",
 		textNoOrigin:      "The trash does not say where it was.",
 		textUndone:        "It was undone, so it cannot go on.",
 		textBusy:          "The operation still runs.",
@@ -179,6 +181,7 @@ func german() map[kit.TextID]string {
 		textNotEmpty:      "Der Ordner hat inzwischen neue Einträge und bleibt deshalb.",
 		textExists:        "Der Name ist belegt.",
 		textNoGit:         "Auf dem Host fehlt git.",
+		textNoLogin:       "Dieser Host meldet sich selbst beim Git-Host an. Erzeuge auf ihm mit ssh-keygen einen SSH-Schlüssel, hinterlege dessen öffentlichen Teil beim Git-Host und prüfe das in einer Shell mit ssh -T.",
 		textNoOrigin:      "Der Papierkorb nennt die Herkunft nicht.",
 		textUndone:        "Er wurde rückgängig gemacht und kann deshalb nicht weitergehen.",
 		textBusy:          "Die Operation läuft noch.",
