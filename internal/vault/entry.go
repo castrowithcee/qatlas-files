@@ -18,10 +18,12 @@ type Kind string
 const (
 	SSHKey        Kind = "ssh-key"
 	UnsavedChange Kind = "unsaved-change"
+	// GitToken is a token for the API of a Git host.
+	GitToken Kind = "git-token"
 )
 
 // Kinds are all kinds in the order the interface shows them.
-var Kinds = []Kind{SSHKey, UnsavedChange}
+var Kinds = []Kind{SSHKey, GitToken, UnsavedChange}
 
 // Entry is one secret in the vault.
 type Entry struct {

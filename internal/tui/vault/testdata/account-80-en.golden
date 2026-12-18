@@ -1,0 +1,24 @@
+Qatlas Files                                                                    
+   ▱ Files  [■ Vault]                                                           
+────────────────────────────────────────────────────────────────────────────────
+  The va╔═ add Git account ════════════════════════════════════════════╗        
+        ║            ╔═══════════════════════════════════════════════╗ ║        
+        ║ > Git host ║ GitHub                                      ▾ ║ ║        
+        ║            ╚═══════════════════════════════════════════════╝ ║        
+        ║            ⚠ Least rights: a fine-grained token with         ║        
+        ║            Metadata: read for your repositories.             ║        
+        ║            ╭───────────────────────────────────────────────╮ ║        
+        ║   Address  │ https://github.com                            │ ║        
+        ║            ╰───────────────────────────────────────────────╯ ║        
+        ║            ╭───────────────────────────────────────────────╮ ║        
+        ║   Name     │ empty                                         │ ║        
+        ║            ╰───────────────────────────────────────────────╯ ║        
+        ║                                                              ║        
+        ║ [ F2 go on ]  [ esc cancel ]                                 ║        
+        ║                                                              ║        
+        ║ enter choose  F2 save                         tab next field ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
+[ ctrl+l lock or unlock vault ] [ n new SSH key ] [ I import SSH key ]          
+[ enter choose ] [ / search ] [ m menu ] [ k actions ] [ ? help ] [ q quit ]    

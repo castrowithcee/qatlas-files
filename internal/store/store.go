@@ -45,7 +45,9 @@ type Store struct {
 	Suggested *File[Projects]
 	// Keys are the SSH keys in the vault of this device.
 	Keys *File[Keys]
-	dir  string
+	// Accounts are the accounts at Git hosts whose tokens are in the vault of this device.
+	Accounts *File[Accounts]
+	dir      string
 }
 
 // Open prepares the folder dir, private to the user. It reads none of the files.
@@ -57,7 +59,7 @@ func Open(dir string) (*Store, error) {
 		return nil, err
 	}
 	s := &Store{dir: dir}
-	var errs [8]error
+	var errs [9]error
 	s.Config, errs[0] = newFile(filepath.Join(dir, "config.yaml"), configFormat)
 	s.Favorites, errs[1] = newFile(filepath.Join(dir, "favorites.yaml"), favoritesFormat)
 	s.Projects, errs[2] = newFile(filepath.Join(dir, "projects.yaml"), projectsFormat)
@@ -65,7 +67,8 @@ func Open(dir string) (*Store, error) {
 	s.FolderView, errs[4] = newFile(filepath.Join(LocalDir(dir), "folders.yaml"), folderViewFormat)
 	s.Suggested, errs[5] = newFile(filepath.Join(LocalDir(dir), "suggested.yaml"), projectsFormat)
 	s.Keys, errs[6] = newFile(filepath.Join(LocalDir(dir), "keys.yaml"), keysFormat)
-	s.Tabs, errs[7] = newFile(filepath.Join(dir, "tabs.yaml"), tabsFormat)
+	s.Accounts, errs[7] = newFile(filepath.Join(LocalDir(dir), "accounts.yaml"), accountsFormat)
+	s.Tabs, errs[8] = newFile(filepath.Join(dir, "tabs.yaml"), tabsFormat)
 	return s, errors.Join(errs[:]...)
 }
 
@@ -92,6 +95,8 @@ func (s *Store) Check() []error {
 	_, _, err = s.Suggested.Load()
 	add(err)
 	_, _, err = s.Keys.Load()
+	add(err)
+	_, _, err = s.Accounts.Load()
 	add(err)
 	return out
 }

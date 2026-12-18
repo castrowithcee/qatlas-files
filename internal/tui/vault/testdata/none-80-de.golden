@@ -3,8 +3,8 @@ Qatlas Files
 ────────────────────────────────────────────────────────────────────────────────
                                                                                 
 Es gibt keinen Tresor, und qfiles funktioniert auch ohne. Er bewahrt SSH-       
-Schlüssel und ungespeicherte Änderungen an geschützten Dateien verschlüsselt auf
-diesem Gerät auf.                                                               
+Schlüssel, Tokens für Git-Hosts und ungespeicherte Änderungen an geschützten    
+Dateien verschlüsselt auf diesem Gerät auf.                                     
                                                                                 
 Nur deine Passphrase und ein Wiederherstellungsschlüssel öffnen ihn, sudo nicht.
                                                                                 

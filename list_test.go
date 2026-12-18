@@ -5,12 +5,16 @@ import (
 	"crypto/ed25519"
 	"encoding/pem"
 	"errors"
+	"io"
+	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 
 	gossh "golang.org/x/crypto/ssh"
 
+	"github.com/castrowithcee/qatlas-files/internal/accounts"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
 	"github.com/castrowithcee/qatlas-files/internal/history"
@@ -196,6 +200,12 @@ func pageScreens() []screen {
 		window("vault/renew", on(vaulttab.Kind, unlocked), "g"), window("vault/recovery", on(vaulttab.Kind, unlocked), "g", "y"),
 		window("vault/delete", on(vaulttab.Kind, unlocked), "d"), window("vault/newkey", on(vaulttab.Kind, unlocked), "n"),
 		window("vault/import", on(vaulttab.Kind, unlocked), "I"), window("vault/keysecret", on(vaulttab.Kind, unlocked), "I", "'id", "enter"),
+		window("vault/need", nil, ":", "'add git account", "enter"), window("vault/account", on(vaulttab.Kind, unlocked), ":", "'add git account", "enter"),
+		window("vault/token", on(vaulttab.Kind, unlocked), ":", "'add git account", "enter", "f2"),
+		window("vault/asking", on(vaulttab.Kind, unlocked), ":", "'add git account", "enter", "f2", "'slow", "enter"),
+		window("vault/wide", on(vaulttab.Kind, unlocked), ":", "'add git account", "enter", "f2", "'wide", "enter"),
+		window("vault/accounts", on(vaulttab.Kind, unlocked), ":", "'check git account", "enter"),
+		window("vault/forget", on(vaulttab.Kind, unlocked), ":", "'remove git account", "enter", "enter"),
 		window("vault/public", on(vaulttab.Kind, unlocked), "i"), window("vault/hosts", on(vaulttab.Kind, unlocked), "h"),
 	}
 }
@@ -252,8 +262,21 @@ func unlocked(w *world) {
 	keys := sshkeys.New(w.secrets, w.files.Keys, func(context.Context) error { return nil })
 	_, err = keys.Import("laptop", []string{"web"}, sshKey().plain, nil)
 	w.must(err)
+	_, err = accounts.New(w.secrets, w.files.Accounts, nil).Add(store.Account{Service: string(accounts.GitHub), Address: accounts.GitHub.Address(), Name: "mine"}, []byte("invented"))
+	w.must(err)
 	w.folder(w.device, memfs.HomeDir+"/.ssh")
 	w.write(w.device, memfs.HomeDir+"/.ssh/id", string(sshKey().secret))
+}
+
+// gitHost is GitHub without a network. It never answers the token "slow", and any other one may write.
+type gitHost struct{}
+
+func (gitHost) RoundTrip(r *http.Request) (*http.Response, error) {
+	if strings.HasSuffix(r.Header.Get("Authorization"), "slow") {
+		<-r.Context().Done()
+		return nil, r.Context().Err()
+	}
+	return &http.Response{StatusCode: http.StatusOK, Header: http.Header{"X-Oauth-Scopes": {"repo"}}, Body: io.NopCloser(strings.NewReader(`{"login":"someone"}`)), Request: r}, nil
 }
 
 func locked(w *world) {
