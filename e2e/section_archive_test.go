@@ -3,6 +3,7 @@ package e2e
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -105,8 +106,18 @@ func sectionArchive(t *testing.T, s *scenario) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		want := want
+		if runtime.GOOS == "darwin" && strings.HasSuffix(name, ".zip") {
+			// The unzip of macOS makes no link that leads out of the folder it unpacks into.
+			unpack += " -x tree/broken"
+			want = strings.Replace(want, "./broken /nowhere\n", "", 1)
+		}
 		to.run(t, unpack)
-		if got := to.tree(t); got != want {
+		got := to.tree(t)
+		if runtime.GOOS == "darwin" {
+			got = strings.ReplaceAll(got, "o\u0308", "ö") // its tar takes accents apart
+		}
+		if got != want {
 			t.Errorf("%s holds\n%s\nwant\n%s", name, got, want)
 		}
 	})
