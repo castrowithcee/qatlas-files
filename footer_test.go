@@ -21,7 +21,7 @@ import (
 func names(t *testing.T, s *tuitest.Screen, view string, width int, keys []string) {
 	t.Helper()
 	lines := strings.Split(s.Text(), "\n")
-	footer := " " + lines[len(lines)-1] + " "
+	footer := " " + strings.Join(lines[len(lines)-2:], "  ") + " "
 	for _, key := range keys {
 		if !strings.Contains(footer, key) {
 			t.Errorf("%s at %d: the footer lacks %q: %q", view, width, key, footer)

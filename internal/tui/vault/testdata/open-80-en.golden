@@ -19,6 +19,6 @@ Qatlas Files
                                                                                 
                                                                                 
                                                                                 
-                                                                                
 The vault is open.                                                              
-ctrl+l lock or unlock vault  n new SSH key  d delete  m  k actions  ?  q        
+[ ctrl+l lock or unlock vault ] [ n new SSH key ] [ d delete ]                  
+[ I import SSH key ] [ m menu ] [ k actions ] [ ? help ] [ q quit ]             

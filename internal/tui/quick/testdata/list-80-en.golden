@@ -17,8 +17,8 @@ Qatlas Files
         ║       db.example                                             ║        
         ║                                                              ║        
         ║ [ F6 new tab ]  [ F7 edit ]  [ ctrl+x remove ]               ║        
-        ║                                                              ║        
-  0 sele║ enter choose  esc back                          ↑ up  ↓ down ║        
-  [x] fo╚══════════════════════════════════════════════════════════════╝        
-  rwxr-xr-x user:user                                                           
-n new  r rename  c copy  d delete  / search  m menu  k actions  ? help  q quit  
+  0 sele║                                                              ║        
+  [x] fo║ enter choose  esc back                          ↑ up  ↓ down ║        
+  rwxr-x╚══════════════════════════════════════════════════════════════╝        
+[ n new ] [ r rename ] [ c copy ] [ d delete ] [ / search ] [ N new folder ]    
+[ x cut ] [ C duplicate ] [ m menu ] [ k actions ] [ ? help ] [ q quit ]        

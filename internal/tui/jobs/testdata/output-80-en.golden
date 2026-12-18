@@ -9,7 +9,6 @@ Qatlas Files
   push main                                                                     
   ▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖                  
                                                                                 
-  line 19                                                                       
   line 20                                                                       
   line 21                                                                       
   line 22                                                                       
@@ -21,4 +20,5 @@ Qatlas Files
   line 28                                                                       
   line 29                                                                       
   a hook said no                                                                
-s start  E empty  enter choose  / search  m menu  k actions  ? help  q quit     
+[ s start ] [ E empty ] [ enter choose ] [ / search ] [ esc back ] [ m menu ]   
+[ k actions ] [ : commands ] [ ? help ] [ q quit ]                  ↑ up  ↓ down

@@ -65,7 +65,7 @@ func (h *home) start(name string) program {
 	opts := tui.Options{Start: at, Store: kept, Areas: []func(*tui.Shell) tui.Area{
 		folder.Area(folder.Options{Connect: connect, View: kept.FolderView}), viewer.Area(viewer.Options{Connect: connect}),
 		editor.Area(editor.Options{Connect: connect, Folder: folder.Kind, Unsaved: unsaved, Every: time.Millisecond,
-			Unlock: func(context.Context) error { return h.vault.Unlock(pass) }})}}
+			Unlock: func(context.Context) error { return h.vault.Unlock([]byte(pass)) }})}}
 	s := tuitest.New(h.t, tuitest.Plain, 100, 30, opts)
 	return program{Screen: s, home: h, store: unsaved}
 }
@@ -251,7 +251,7 @@ func TestProtectedFile(t *testing.T) {
 	p.breakOff()
 	h.left(0)
 
-	_, err := h.vault.Create(pass)
+	_, err := h.vault.Create([]byte(pass))
 	must(t, err)
 	h.vault.Lock()
 	p = h.start(conf)

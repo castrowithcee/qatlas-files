@@ -15,10 +15,10 @@ Qatlas Files
                                                             
                                                             
                                                             
-                                                            
   0 selected · range · clear selection · sort: name         
   ▲ ascending · [x] folders first · [ ] hidden entries      
   columns                                                   
   rwxr-xr-x user:user  Git: ignored                         
 data looks like a project. + pins it.                       
-n new  r rename  c copy  d delete  m menu  k actions  ?  q  
+[ n new ] [ r rename ] [ c copy ] [ d delete ] [ / search ] 
+[ m menu ] [ k actions ] [ ? help ] [ q quit ]              

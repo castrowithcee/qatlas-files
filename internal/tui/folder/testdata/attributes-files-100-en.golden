@@ -32,9 +32,9 @@ Qatlas Files
                   ║                                                              ║                  
                   ║ [ F2 apply ]  [ esc cancel ]                                 ║                  
                   ║                                                              ║                  
-                  ║ F2 save             tab next field  shift+tab previous field ║                  
-  2 selected · ran╚══════════════════════════════════════════════════════════════╝                  
-  ▲ ascending · [x] folders first · [ ] hidden entries     │                                        
+  2 selected · ran║ F2 save             tab next field  shift+tab previous field ║                  
+  ▲ ascending · [x╚══════════════════════════════════════════════════════════════╝                  
   columns                                                  │                                        
   2 selected, 1.5 KiB                                      │                                        
-n new  e edit  r rename  c copy  d delete  esc clear selection  m menu  k actions  ? help  q quit   
+[ n new ] [ e edit ] [ r rename ] [ c copy ] [ d delete ] [ esc clear selection ] [ / search ]      
+[ N new folder ] [ x cut ] [ C duplicate ] [ m menu ] [ k actions ] [ ? help ] [ q quit ]           

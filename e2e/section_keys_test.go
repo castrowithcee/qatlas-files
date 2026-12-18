@@ -56,7 +56,7 @@ func newVaultKeys(t *testing.T, dir string) *vaultKeys {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := v.vault.Create(vaultPassphrase); err != nil {
+	if _, err := v.vault.Create([]byte(vaultPassphrase)); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(v.vault.Lock)
@@ -65,7 +65,7 @@ func newVaultKeys(t *testing.T, dir string) *vaultKeys {
 			return nil
 		}
 		v.asked++
-		return v.vault.Unlock(vaultPassphrase)
+		return v.vault.Unlock([]byte(vaultPassphrase))
 	})
 	return v
 }
@@ -167,7 +167,7 @@ func checkOwnAgent(t *testing.T, c *client, h *host, v *vaultKeys) {
 
 func checkForwarded(t *testing.T, c *client, h *host, v *vaultKeys) {
 	c.configure(t, "ForwardAgent yes\n")
-	if err := v.vault.Unlock(vaultPassphrase); err != nil {
+	if err := v.vault.Unlock([]byte(vaultPassphrase)); err != nil {
 		t.Fatal(err)
 	}
 	known, err := v.keys.List()

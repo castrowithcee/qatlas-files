@@ -23,8 +23,8 @@ Qatlas Files
         ║       [x] Besitzer                                           ║        
         ║       [ ] Gruppe                                             ║        
         ║                                                              ║        
-        ║ enter Auswählen  esc Zurück                 ↑ Hoch  ↓ Runter ║        
-  0 ausg╚══════════════════════════════════════════════════════════════╝gend    
-  [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten                         
+  0 ausg║ enter Auswählen  esc Zurück                 ↑ Hoch  ↓ Runter ║gend    
+  [x] Or╚══════════════════════════════════════════════════════════════╝        
   rwxr-xr-x user:user                                                           
-n Neu  r Umbenennen  c Kopieren  d Löschen  m Menü  k Aktionen  ?  q Beenden    
+[ n Neu ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ] [ / Suchen ]            
+[ N Neuer Ordner ] [ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]          

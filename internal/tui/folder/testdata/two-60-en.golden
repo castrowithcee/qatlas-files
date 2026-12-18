@@ -13,7 +13,6 @@ Qatlas Files
                              │                              
                              │                              
                              │                              
-                             │                              
   0 selected · range         │                              
   clear selection            │  0 selected · range          
   sort: name · ▲ ascending   │  clear selection · sort: name
@@ -21,4 +20,5 @@ Qatlas Files
   [ ] hidden entries         │  [x] folders first           
   columns                    │  [ ] hidden entries · columns
   rwxr-xr-x user:user        │  Copies and moves go here    
-n new  r rename  c copy  d delete  m menu  k actions  ?  q  
+[ n new ] [ r rename ] [ c copy ] [ d delete ] [ m menu ]   
+[ k actions ] [ ? help ] [ q quit ]                         

@@ -16,9 +16,9 @@ Qatlas Files
   ║       web1                                           ║  
   ║       db.example                                     ║  
   ║                                                      ║  
-  ║ [ F6 Neuer Tab ]  [ F7 Ändern ]                      ║  
-  ║ [ ctrl+x Entfernen ]                                 ║me
+  ║ [ F6 Neuer Tab ]  [ F7 Ändern ]                      ║me
+  ║ [ ctrl+x Entfernen ]                                 ║  
   ║                                                      ║  
   ║ enter Auswählen  esc Zurück         ↑ Hoch  ↓ Runter ║  
-  ╚══════════════════════════════════════════════════════╝  
-n Neu  r Umbenennen  c Kopieren  m  k Aktionen  ?  q        
+[ ╚══════════════════════════════════════════════════════╝  
+[ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]         

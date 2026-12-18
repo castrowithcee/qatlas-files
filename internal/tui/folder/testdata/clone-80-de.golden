@@ -17,8 +17,8 @@ Qatlas Files
         ║             ╰──────────────────────────────────────────────╯ ║        
         ║                                                              ║        
         ║ [ F2 Klonen ]  [ esc Abbrechen ]                             ║        
-        ║                                                              ║        
-  0 ausg║ F2 Speichern       tab Nächstes Feld  shift+tab Voriges Feld ║gend    
-  [x] Or╚══════════════════════════════════════════════════════════════╝        
-  rwxr-xr-x user:user                                                           
-n Neu  r Umbenennen  c Kopieren  d Löschen  m Menü  k Aktionen  ?  q Beenden    
+  0 ausg║                                                              ║gend    
+  [x] Or║ F2 Speichern       tab Nächstes Feld  shift+tab Voriges Feld ║        
+  rwxr-x╚══════════════════════════════════════════════════════════════╝        
+[ n Neu ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ] [ / Suchen ]            
+[ N Neuer Ordner ] [ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]          
