@@ -1,0 +1,91 @@
+# Daily check of main for known vulnerabilities that qfiles reaches. Red on a finding and when the check could not run.
+name: Vulnerabilities
+
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vulnerabilities-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    name: scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      result: ${{ steps.scan.outputs.result }}
+      findings: ${{ steps.scan.outputs.findings }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Known vulnerabilities
+        id: scan
+        run: |
+          code=0
+          scripts/vuln-check "$RUNNER_TEMP/findings.md" || code=$?
+          case "$code" in
+            0)
+              echo "result=none" >>"$GITHUB_OUTPUT"
+              echo "No known vulnerabilities." | tee -a "$GITHUB_STEP_SUMMARY"
+              ;;
+            3)
+              {
+                echo "result=found"
+                echo "findings<<END_OF_FINDINGS"
+                cat "$RUNNER_TEMP/findings.md"
+                echo "END_OF_FINDINGS"
+              } >>"$GITHUB_OUTPUT"
+              cat "$RUNNER_TEMP/findings.md" | tee -a "$GITHUB_STEP_SUMMARY"
+              echo "::error title=Known vulnerabilities::qfiles reaches known vulnerabilities, see the summary of this run."
+              ;;
+            4)
+              echo "Not checked: the vulnerability database is unreachable." >>"$GITHUB_STEP_SUMMARY"
+              echo "::error title=Vulnerabilities not checked::The vulnerability database is unreachable."
+              ;;
+          esac
+          exit "$code"
+
+  # One open issue as long as there are findings; it always lists the current ones. A run that could not check leaves
+  # it alone, and runs on other branches report nothing.
+  report:
+    needs: scan
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.scan.outputs.result != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: Known vulnerabilities on main
+      RESULT: ${{ needs.scan.outputs.result }}
+      FINDINGS: ${{ needs.scan.outputs.findings }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Open, update or close the issue
+        run: |
+          set -euo pipefail
+          open=$(gh api "repos/$GH_REPO/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" \
+            --jq '[.[] | select(.pull_request == null and .title == env.TITLE)][0].number // ""')
+          if [ "$RESULT" = none ]; then
+            [ -z "$open" ] || gh issue close "$open" --reason completed \
+              --comment "The check found no known vulnerabilities. Run: $RUN_URL"
+            exit 0
+          fi
+          body=$(printf 'qfiles on main reaches these known vulnerabilities:\n\n%s\n\nRaise the named modules to a fixed version; for `stdlib` that is the Go version in `go.mod`. The daily check keeps this list current and closes the issue once nothing is left.\n' \
+            "$FINDINGS")
+          if [ -n "$open" ]; then
+            gh issue edit "$open" --body "$body"
+          else
+            gh issue create --title "$TITLE" --body "$body"
+          fi
