@@ -42,10 +42,10 @@ func newWorld(t *testing.T) *world {
 	w.ok(err)
 	w.vault, err = vault.New(vault.Options{Dir: filepath.Join(files.Local(), "vault"), Idle: func() time.Duration { return 0 }, WorkFactor: 2})
 	w.ok(err)
-	_, err = w.vault.Create(pass)
+	_, err = w.vault.Create([]byte(pass))
 	w.ok(err)
 	t.Cleanup(w.vault.Lock)
-	w.answer = func() error { return w.vault.Unlock(pass) }
+	w.answer = func() error { return w.vault.Unlock([]byte(pass)) }
 	w.keys = New(w.vault, files.Keys, func(context.Context) error {
 		if w.vault.State() == vault.Open {
 			return nil
@@ -183,7 +183,7 @@ func TestOfferedKeys(t *testing.T) {
 		{[]string{"cache", "db1"}, []string{"db", "own", "any"}, []string{"own", "db"}},
 		{[]string{"cache"}, []string{"own", "any"}, nil},
 	} {
-		w.ok(w.vault.Unlock(pass))
+		w.ok(w.vault.Unlock([]byte(pass)))
 		if got := w.names(w.login(socket, c.hosts...)); !slices.Equal(got, c.open) {
 			t.Errorf("%q with an open vault: %q, want %q", c.hosts, got, c.open)
 		}

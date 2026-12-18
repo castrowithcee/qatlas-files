@@ -33,7 +33,7 @@ func created(t *testing.T, idle time.Duration) (*Vault, string, string) {
 	t.Helper()
 	dir := filepath.Join(t.TempDir(), "vault")
 	v := open(t, dir, idle)
-	key, err := v.Create(pass)
+	key, err := v.Create([]byte(pass))
 	if err != nil || key == "" || v.State() != Open {
 		t.Fatalf("key %q, state %v, %v", key, v.State(), err)
 	}
@@ -78,10 +78,10 @@ func TestNothingExistsBeforeCreate(t *testing.T) {
 	v := open(t, dir, 0)
 	_, putErr := v.Put(Entry{Kind: SSHKey, Name: "a"})
 	_, listErr := v.List()
-	if v.State() != Absent || !errors.Is(putErr, ErrAbsent) || !errors.Is(listErr, ErrAbsent) || !errors.Is(v.Unlock(pass), ErrAbsent) {
+	if v.State() != Absent || !errors.Is(putErr, ErrAbsent) || !errors.Is(listErr, ErrAbsent) || !errors.Is(v.Unlock([]byte(pass)), ErrAbsent) {
 		t.Errorf("state %v, %v, %v", v.State(), putErr, listErr)
 	}
-	if _, err := v.Create(""); err == nil || v.State() != Absent {
+	if _, err := v.Create([]byte("")); err == nil || v.State() != Absent {
 		t.Errorf("an empty passphrase gives %v, state %v", err, v.State())
 	}
 	if _, err := os.Stat(filepath.Join(dir, "key.age")); !errors.Is(err, fs.ErrNotExist) {
@@ -94,12 +94,12 @@ func TestOpensWithPassphraseAndRecoveryKey(t *testing.T) {
 	id := put(t, v, "web", "secret data")
 	v.Lock()
 	for _, secret := range []string{"", "wrong", key[:len(key)-1], "correct  horse"} {
-		if err := v.Unlock(secret); !errors.Is(err, ErrWrong) || v.State() != Locked {
+		if err := v.Unlock([]byte(secret)); !errors.Is(err, ErrWrong) || v.State() != Locked {
 			t.Errorf("%q: %v, state %v", secret, err, v.State())
 		}
 	}
 	for _, secret := range []string{pass, key, " " + strings.ToLower(key[:20]) + "\n" + key[20:]} {
-		if err := v.Unlock(secret); err != nil {
+		if err := v.Unlock([]byte(secret)); err != nil {
 			t.Fatalf("%q: %v", secret, err)
 		}
 		e, err := open2(t, dir, pass).Get(id)
@@ -114,7 +114,7 @@ func TestOpensWithPassphraseAndRecoveryKey(t *testing.T) {
 func open2(t *testing.T, dir, secret string) *Vault {
 	t.Helper()
 	v := open(t, dir, 0)
-	if err := v.Unlock(secret); err != nil {
+	if err := v.Unlock([]byte(secret)); err != nil {
 		t.Fatal(err)
 	}
 	return v
@@ -123,18 +123,18 @@ func open2(t *testing.T, dir, secret string) *Vault {
 func TestSetPassphrase(t *testing.T) {
 	v, dir, key := created(t, 0)
 	put(t, v, "web", "x")
-	if err := v.SetPassphrase("wrong", "new"); !errors.Is(err, ErrWrong) {
+	if err := v.SetPassphrase([]byte("wrong"), []byte("new")); !errors.Is(err, ErrWrong) {
 		t.Errorf("got %v", err)
 	}
-	if err := v.SetPassphrase(pass, "second"); err != nil {
+	if err := v.SetPassphrase([]byte(pass), []byte("second")); err != nil {
 		t.Fatal(err)
 	}
 	v.Lock()
-	if err := v.Unlock(pass); !errors.Is(err, ErrWrong) {
+	if err := v.Unlock([]byte(pass)); !errors.Is(err, ErrWrong) {
 		t.Errorf("the old passphrase gives %v", err)
 	}
 	// The recovery key sets a new one without opening the vault.
-	if err := v.SetPassphrase(key, "third"); err != nil || v.State() != Locked {
+	if err := v.SetPassphrase([]byte(key), []byte("third")); err != nil || v.State() != Locked {
 		t.Fatalf("%v, state %v", err, v.State())
 	}
 	wantNames(t, open2(t, dir, "third"), "web")
@@ -142,7 +142,7 @@ func TestSetPassphrase(t *testing.T) {
 	if _, err := v.NewRecoveryKey(); !errors.Is(err, ErrLocked) {
 		t.Errorf("got %v", err)
 	}
-	if err := v.Unlock("third"); err != nil {
+	if err := v.Unlock([]byte("third")); err != nil {
 		t.Fatal(err)
 	}
 	next, err := v.NewRecoveryKey()
@@ -150,10 +150,10 @@ func TestSetPassphrase(t *testing.T) {
 		t.Fatal(err)
 	}
 	v.Lock()
-	if err := v.Unlock(key); !errors.Is(err, ErrWrong) {
+	if err := v.Unlock([]byte(key)); !errors.Is(err, ErrWrong) {
 		t.Errorf("the old recovery key gives %v", err)
 	}
-	if err := v.Unlock(next); err != nil {
+	if err := v.Unlock([]byte(next)); err != nil {
 		t.Error(err)
 	}
 }
@@ -179,7 +179,7 @@ func TestEntryOfLockedVaultIsThereAfterUnlock(t *testing.T) {
 	if _, err := v.List(); !errors.Is(err, ErrLocked) {
 		t.Errorf("got %v", err)
 	}
-	if err := v.Unlock(pass); err != nil {
+	if err := v.Unlock([]byte(pass)); err != nil {
 		t.Fatal(err)
 	}
 	wantNames(t, v, unsaved, sshKey)
@@ -234,7 +234,7 @@ func TestPasswordsAndUnknownKindsAreRefused(t *testing.T) {
 		t.Fatal(err)
 	}
 	v.Lock()
-	if err := v.Unlock(pass); err != nil {
+	if err := v.Unlock([]byte(pass)); err != nil {
 		t.Fatal(err)
 	}
 	wantNames(t, v)
@@ -246,10 +246,10 @@ func TestPasswordsAndUnknownKindsAreRefused(t *testing.T) {
 func TestTwoInstances(t *testing.T) {
 	v, dir, _ := created(t, 0)
 	other := open(t, dir, 0)
-	if _, err := other.Create("mine"); err == nil || other.State() != Locked {
+	if _, err := other.Create([]byte("mine")); err == nil || other.State() != Locked {
 		t.Errorf("a second vault: %v, state %v", err, other.State())
 	}
-	if err := other.Unlock(pass); err != nil {
+	if err := other.Unlock([]byte(pass)); err != nil {
 		t.Fatal(err)
 	}
 	var wg sync.WaitGroup
@@ -301,7 +301,7 @@ func TestInterruptedCreate(t *testing.T) {
 	if again.State() != Absent {
 		t.Fatalf("state %v", again.State())
 	}
-	if _, err := again.Create("again"); err != nil {
+	if _, err := again.Create([]byte("again")); err != nil {
 		t.Fatal(err)
 	}
 	wantNames(t, open2(t, dir, "again"))
@@ -329,7 +329,7 @@ func TestDamagedFileIsNamedAndLeftAlone(t *testing.T) {
 		if err := os.WriteFile(path, b, 0o600); err != nil {
 			t.Fatal(err)
 		}
-		err = v.Unlock(pass)
+		err = v.Unlock([]byte(pass))
 		if err == nil || errors.Is(err, ErrWrong) && name != "key.age" || v.State() != Locked {
 			t.Errorf("%s: %v, state %v", name, err, v.State())
 		}
@@ -392,7 +392,7 @@ func TestLocksWithoutUse(t *testing.T) {
 		if v.State() != Locked {
 			t.Error("still open")
 		}
-		if err := v.Unlock(pass); err != nil {
+		if err := v.Unlock([]byte(pass)); err != nil {
 			t.Fatal(err)
 		}
 		// After a sleep of the device the time is over before the timer fires.
@@ -432,7 +432,7 @@ func TestChangesOfLockedVault(t *testing.T) {
 	if s, err := v.Status(); err != nil || s.Waiting != 4 {
 		t.Errorf("got %+v, %v", s, err)
 	}
-	if err := v.Unlock(pass); err != nil {
+	if err := v.Unlock([]byte(pass)); err != nil {
 		t.Fatal(err)
 	}
 	wantNames(t, v, "kept")

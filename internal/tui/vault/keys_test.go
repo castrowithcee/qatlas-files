@@ -5,6 +5,7 @@ import (
 	"crypto/ed25519"
 	"crypto/rand"
 	"encoding/pem"
+	"slices"
 	"strings"
 	"testing"
 
@@ -18,7 +19,7 @@ import (
 func unlocked(t *testing.T, width int) (*tuitest.Screen, *world) {
 	t.Helper()
 	v, _ := created(t)
-	if err := v.Unlock(pass); err != nil {
+	if err := v.Unlock([]byte(pass)); err != nil {
 		t.Fatal(err)
 	}
 	s, w := startWorld(t, v, width)
@@ -106,10 +107,19 @@ func TestImportKey(t *testing.T) {
 	s.Has("There is no such file.")
 	file("id_web")
 	s.Has("Passphrase of the key:")
+	given := w.door.Watch()
 	answer(s, "wrong")
 	s.Has("That does not fit.")
 	answer(s, "secret")
 	s.WaitFor("handed to the clipboard")
+	if !slices.Equal(given.Texts, []string{"wrong", "secret"}) {
+		t.Errorf("got %q", given.Texts)
+	}
+	for i, b := range given.Bytes {
+		if strings.Trim(string(b), "\x00") != "" {
+			t.Errorf("%q stays in memory", given.Texts[i])
+		}
+	}
 	s.Press("esc")
 	s.WaitFor("every host")
 	if got := w.keys(t); len(got) != 1 || got[0].Name != "id_web" {

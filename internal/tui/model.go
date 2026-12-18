@@ -130,6 +130,12 @@ func (s *Shell) promptMsg(msg tea.Msg) tea.Cmd {
 		s.takeAsk(msg)
 	case withdrawMsg:
 		s.withdraw(msg.open.shown)
+		// The answer may have come just before, and nobody takes it any more.
+		select {
+		case a := <-msg.open.got:
+			clear(a.secret)
+		default:
+		}
 	case exteditor.UnchangedMsg, exteditor.ChangedMsg, exteditor.FailedMsg:
 		return s.handed(msg)
 	case formMsg:
