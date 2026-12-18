@@ -49,6 +49,8 @@ var helpFiles embed.FS
 type Options struct {
 	// Connect returns the access to a host, as folder.Options.Connect does.
 	Connect func(ctx context.Context, host string) (fsys.FS, error)
+	// Visit, where not nil, hears of every project that opens, and Missing of every one that is not there.
+	Visit, Missing func(fsys.Location) tea.Cmd
 	// Projects are the pinned projects.
 	Projects projects.Pins
 	// Jobs takes what goes to a remote.

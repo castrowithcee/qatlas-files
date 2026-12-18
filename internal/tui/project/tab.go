@@ -32,6 +32,8 @@ type Tab struct {
 	files   fsys.FS
 	repos   []repo
 	err     error
+	// visited says that Visit has heard of the project.
+	visited bool
 
 	pair
 	entries map[kit.ItemID]entry
@@ -325,6 +327,8 @@ func (t *Tab) take(msg looked) tea.Cmd {
 	if msg.err != nil {
 		if len(t.repos) > 0 {
 			t.complain(msg.err)
+		} else if errors.Is(msg.err, fsys.ErrNotExist) && t.area.Missing != nil {
+			return t.area.Missing(fsys.Location{Host: t.at.Host, Path: t.at.Path})
 		}
 		return nil
 	}
@@ -339,7 +343,11 @@ func (t *Tab) take(msg looked) tea.Cmd {
 	}
 	// The content may differ under the same mark.
 	t.side.stale = true
-	return nil
+	if t.visited || t.area.Visit == nil {
+		return nil
+	}
+	t.visited = true
+	return t.area.Visit(fsys.Location{Host: t.at.Host, Path: t.at.Path})
 }
 
 // input takes keys, clicks and pasted text.

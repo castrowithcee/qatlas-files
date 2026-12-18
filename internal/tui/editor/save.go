@@ -172,7 +172,7 @@ func (t *Tab) settle(msg saved) tea.Cmd {
 	t.doc, t.broken, t.at.Path = msg.doc, false, msg.doc.Path
 	t.name.Store(t.at.Path)
 	t.shell.Notify(kit.MessageStatus, t.say(textSaved, kit.Escape(path.Base(t.at.Path))))
-	return t.shell.Tell(tui.FoldersChanged{Places: map[fsys.Location]bool{{Host: t.at.Host, Path: path.Dir(t.at.Path)}: true}})
+	return tea.Batch(t.visit(), t.shell.Tell(tui.FoldersChanged{Places: map[fsys.Location]bool{{Host: t.at.Host, Path: path.Dir(t.at.Path)}: true}}))
 }
 
 // explain says why a save failed and what that means for the file.

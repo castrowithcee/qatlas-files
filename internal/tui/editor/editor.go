@@ -33,6 +33,8 @@ var helpFiles embed.FS
 type Options struct {
 	// Connect returns the access to a host, as folder.Options.Connect does.
 	Connect func(ctx context.Context, host string) (fsys.FS, error)
+	// Visit, where not nil, hears of every file that opens, and Missing of every one that is not there.
+	Visit, Missing func(fsys.Location) tea.Cmd
 	// Folder is the kind of tab that shows a folder, in which a new file can begin.
 	Folder tui.Kind
 	// Unsaved keeps unsaved changes until they are saved. Nil keeps none.

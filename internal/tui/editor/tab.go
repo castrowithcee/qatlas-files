@@ -36,6 +36,8 @@ type Tab struct {
 	text *kit.Editor
 	err  error
 	home string
+	// visited is the file Visit heard of last.
+	visited fsys.Location
 	// name is the path for the colours, which come from another goroutine.
 	name atomic.Value
 
@@ -183,7 +185,7 @@ func (t *Tab) show(msg opened) tea.Cmd {
 		return cmd
 	}
 	t.at, t.home, t.err = at, msg.home, msg.err
-	refused := refusal(msg.err)
+	refused, gone := refusal(msg.err), msg.err == nil && !msg.doc.Exists
 	if refused != "" && t.waiting != nil {
 		// The text that was left can still be saved elsewhere.
 		msg.doc, msg.err, t.err, refused = document.Unread(msg.files, at.Path), nil, nil, ""
@@ -202,7 +204,20 @@ func (t *Tab) show(msg opened) tea.Cmd {
 	t.text = text
 	t.protected = msg.protected
 	t.take(msg.doc)
-	return t.restorePending()
+	if gone && t.opts.Missing != nil {
+		return tea.Batch(t.restorePending(), t.opts.Missing(fsys.Location{Host: at.Host, Path: at.Path}))
+	}
+	return tea.Batch(t.restorePending(), t.visit())
+}
+
+// visit tells of a file that is there, once for each name.
+func (t *Tab) visit() tea.Cmd {
+	now := fsys.Location{Host: t.at.Host, Path: t.at.Path}
+	if now == t.visited || t.opts.Visit == nil {
+		return nil
+	}
+	t.visited = now
+	return t.opts.Visit(now)
 }
 
 // refusal says why a file cannot be edited whatever the person does, or "".
