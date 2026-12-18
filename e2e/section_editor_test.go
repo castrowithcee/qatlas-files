@@ -23,6 +23,7 @@ func sectionEditorHosts(t *testing.T, s *scenario) {
 		t.Run(h.name, func(t *testing.T) {
 			p := hostPlace(t, h, "/home/"+userPassword)
 			editIn(t, c, s, p)
+			reopen(t, c, s, p)
 			h.editHosts(t, c, s)
 			h.editSecret(t, c, s)
 			h.loseEditor(t, c, s, p)
@@ -89,6 +90,19 @@ func editIn(t *testing.T, c *client, s *scenario, p place) {
 		t.Errorf("the file holds %q", got)
 	}
 	// Everything is saved, so quitting asks nothing.
+	term.send("\x03")
+	term.exit(0)
+}
+
+// reopen finds the file an earlier qfiles has edited in the quick access.
+func reopen(t *testing.T, c *client, s *scenario, p place) {
+	t.Helper()
+	term := c.start(t, s.qfiles, t.TempDir())
+	term.waitNext("This folder is empty.")
+	term.send("o")
+	term.waitNext("Type to search")
+	term.send(p.at + "/notes\r")
+	term.waitNext(atStart)
 	term.send("\x03")
 	term.exit(0)
 }
