@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
@@ -139,8 +140,10 @@ func (l *listing) line(line string) {
 	}
 	name, plain := unescape(e.name)
 	to, plainTo := unescape(linked)
-	// The tar of macOS puts an entry of such a name into the attributes of another file.
-	apple := !l.gnu && strings.HasPrefix(path.Base(name), "._")
+	// The tar of macOS puts an entry of such a name into the attributes of another file, writes accents in its own way,
+	// and gives a link rights that can keep everybody from reading it.
+	apple := !l.gnu && (strings.HasPrefix(path.Base(name), "._") || strings.ContainsFunc(name, func(r rune) bool { return r >= utf8.RuneSelf }) ||
+		m[1] == "l" && line[1] != 'r')
 	if !ok || !plain || !plainTo || apple {
 		l.odd = true
 		return

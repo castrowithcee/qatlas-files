@@ -14,6 +14,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -71,7 +72,7 @@ func archiveOf(t *testing.T, f Format, members ...member) []byte {
 		case m.kind != 0:
 			h.Typeflag = m.kind
 		case m.link != "":
-			h.Typeflag, h.Linkname = tar.TypeSymlink, m.link
+			h.Typeflag, h.Linkname, h.Mode = tar.TypeSymlink, m.link, 0o777
 		case m.hard != "":
 			h.Typeflag, h.Linkname = tar.TypeLink, m.hard
 		case strings.HasSuffix(m.name, "/"):
@@ -132,6 +133,14 @@ func (p *place) unpacked() bool {
 	})
 }
 
+// accent is a letter that the program for f leaves as it is.
+func accent(f Format) string {
+	if runtime.GOOS == "darwin" && f != Zip {
+		return "e"
+	}
+	return "é"
+}
+
 // TestUnpackBothWays unpacks the same archives with the programs and with qfiles.
 func TestUnpackBothWays(t *testing.T) {
 	for _, f := range kinds {
@@ -139,7 +148,7 @@ func TestUnpackBothWays(t *testing.T) {
 			needUnpacker(t, f)
 			p := newPlace(t)
 			name := "some [a-z]: things." + string(f)
-			members := []member{{name: "a b/", mode: 0o750}, {name: "a b/é.txt", content: "one", mode: 0o640}, {name: "run.sh", content: "#!", mode: 0o4755},
+			members := []member{{name: "a b/", mode: 0o750}, {name: "a b/" + accent(f) + ".txt", content: "one", mode: 0o640}, {name: "run.sh", content: "#!", mode: 0o4755},
 				{name: "-x", content: "option", mode: 0o600}, {name: "closed/", mode: 0o555}, {name: "closed/in", content: "x", mode: 0o400},
 				{name: "implied/deep/file", content: "deep", mode: 0o644}, {name: "link", link: "../run.sh"}, {name: "far", link: "/nowhere/at/all"},
 				{name: "nothing", mode: 0o644}, {name: "large", content: strings.Repeat("0123456789", 300_000), mode: 0o644}, {name: " lead ", content: "space", mode: 0o644}}
@@ -193,10 +202,11 @@ func TestUnpackPacked(t *testing.T) {
 		needUnpacker(t, f)
 		need(t, f)
 		p := newPlace(t)
-		p.write(map[string]string{"in/é": "1", "in/b/c": "2", "in/b/empty/": ""})
+		e := accent(f)
+		p.write(map[string]string{"in/" + e: "1", "in/b/c": "2", "in/b/empty/": ""})
 		for _, packer := range []string{"", "web"} {
 			name := "x" + packer + "." + string(f)
-			_, err := p.pack(t.Context(), packer, name, f, "in/é", "in/b")
+			_, err := p.pack(t.Context(), packer, name, f, "in/"+e, "in/b")
 			must(t, err)
 			for _, host := range []string{"", "web"} {
 				p.calls = nil
@@ -375,19 +385,22 @@ func TestUnpackStopped(t *testing.T) {
 
 func TestListingLines(t *testing.T) {
 	for line, want := range map[string]string{
-		"-rw-r--r-- 1234567/0         2 2023-11-14 23:13  a b":      " a b",
-		`-rw-r--r-- 0/0 2 2023-11-14 23:13 \303\251\n\\n`:           "é\n\\n",
-		"lrwxrwxrwx 0/0 0 2023-11-14 23:13 l -> x":                  "l",
-		"lrwxrwxrwx 0/0 0 2023-11-14 23:13 l -> x -> y":             "",
-		"hrw-r--r-- 0/0 0 2023-11-14 23:13 h link to /etc/passwd":   "",
-		"-rw-r--r-- 0/0 2 2023-11-14 23:13 /a":                      "",
-		"-rw-r--r-- 0/0 2 2023-11-14 23:13 a/..":                    "",
-		"crw-r--r-- 0/0 1,3 2023-11-14 23:13 null":                  "",
-		"V--------- 0/0 0 2023-11-14 23:13 vol--Volume Header--":    "",
-		"bsd -rw-r--r--  0 501    20          2 Nov 14  2023  a b":  " a b",
-		"bsd -rw-r--r--  0 501    20          2 Nov  4 12:13 a":     "a",
-		"bsd -rw-r--r--  0 501    20          2 Nov  4 12:13 a/._b": "",
-		"bsd prw-r--r--  0 501    20          0 Nov  4 12:13 pipe":  "",
+		"-rw-r--r-- 1234567/0         2 2023-11-14 23:13  a b":         " a b",
+		`-rw-r--r-- 0/0 2 2023-11-14 23:13 \303\251\n\\n`:              "é\n\\n",
+		"lrwxrwxrwx 0/0 0 2023-11-14 23:13 l -> x":                     "l",
+		"lrwxrwxrwx 0/0 0 2023-11-14 23:13 l -> x -> y":                "",
+		"hrw-r--r-- 0/0 0 2023-11-14 23:13 h link to /etc/passwd":      "",
+		"-rw-r--r-- 0/0 2 2023-11-14 23:13 /a":                         "",
+		"-rw-r--r-- 0/0 2 2023-11-14 23:13 a/..":                       "",
+		"crw-r--r-- 0/0 1,3 2023-11-14 23:13 null":                     "",
+		"V--------- 0/0 0 2023-11-14 23:13 vol--Volume Header--":       "",
+		"bsd -rw-r--r--  0 501    20          2 Nov 14  2023  a b":     " a b",
+		"bsd -rw-r--r--  0 501    20          2 Nov  4 12:13 a":        "a",
+		"bsd -rw-r--r--  0 501    20          2 Nov  4 12:13 a/._b":    "",
+		"bsd prw-r--r--  0 501    20          0 Nov  4 12:13 pipe":     "",
+		`bsd -rw-r--r--  0 501    20          2 Nov  4 12:13 \303\251`: "",
+		"bsd lrwxr-xr-x  0 501    20          0 Nov  4 12:13 l -> x":   "l",
+		"bsd l---------  0 501    20          0 Nov  4 12:13 l -> x":   "",
 	} {
 		l := newListing("/a.tar")
 		line, bsd := strings.CutPrefix(line, "bsd ")
