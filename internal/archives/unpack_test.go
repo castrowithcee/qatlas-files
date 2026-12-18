@@ -169,6 +169,13 @@ func TestUnpackBothWays(t *testing.T) {
 				t.Errorf("the host unpacked\n%.2000q, qfiles\n%.2000q", fmt.Sprint(got), fmt.Sprint(want))
 			}
 			p.checkUnpacked(f, want)
+			if f == Zip {
+				return
+			}
+			p.put("closed."+string(f), archiveOf(t, f, member{name: "a", content: "1"}, member{name: "b", hard: "a"}))
+			if made, s := p.unpack("", "closed."+string(f)); len(made) != 1 || s.State != jobs.Done {
+				t.Errorf("a file nobody may read: %+v", s)
+			}
 		})
 	}
 }

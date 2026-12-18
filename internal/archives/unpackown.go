@@ -46,7 +46,7 @@ func (r *unpacking) sort(found []archive.Entry) (sorted, error) {
 			list = &s.folders
 		case kind == fs.ModeSymlink:
 			list = &s.links
-		case e.Same != "":
+		case e.Same != "" && e.Info.Mode&0o400 != 0: // or nobody can read it there
 			list = &s.again
 		}
 		*list = append(*list, e)
