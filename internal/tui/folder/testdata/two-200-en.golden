@@ -17,8 +17,8 @@ Qatlas Files
                                                                           │                                                                          │ app.conf                                         
                                                                           │                                                                          │ backup.sh                                        
                                                                           │                                                                          │ locked.txt                                       
-                                                                          │                                                                          │ logs                                             
-  0 selected · range · clear selection · sort: name · ▲ ascending         │  0 selected · range · clear selection · sort: name · ▲ ascending         │ report 2026.csv                                  
-  [x] folders first · [ ] hidden entries · columns                        │  [x] folders first · [ ] hidden entries · columns                        │                                                  
+  0 selected · range · clear selection · sort: name · ▲ ascending         │  0 selected · range · clear selection · sort: name · ▲ ascending         │ logs                                             
+  [x] folders first · [ ] hidden entries · columns                        │  [x] folders first · [ ] hidden entries · columns                        │ report 2026.csv                                  
   rwxr-xr-x user:user                                                     │  Copies and moves go here                                                │                                                  
-n new  r rename  c copy  d delete  > copy over  / search  N new folder  F6 move over  x cut  C duplicate  a attributes  g go to path  i info  m menu  k actions  : commands  ? help  q quit             
+[ n new ] [ r rename ] [ c copy ] [ d delete ] [ > copy over ] [ / search ] [ N new folder ] [ F6 move over ] [ x cut ] [ C duplicate ] [ a attributes ] [ g go to path ] [ i info ] [ V view options ] 
+[ u up ] [ D dual ] [ t new tab ] [ ctrl+] close tab ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]                tab other folder  ↑ up  ↓ down  enter choose  space toggle  esc back

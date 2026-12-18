@@ -26,5 +26,5 @@ Qatlas Files
                                                 │                                                                       
                                                 │                                                                       
                                                 │                                                                       
-                                                │                                                                       
-P push  p pull  enter choose  F fetch  space toggle  / search  B branches  h history  m menu  k actions  ? help  q quit 
+[ P push ] [ p pull ] [ enter choose ] [ F fetch ] [ space toggle ] [ / search ] [ B branches ] [ h history ]           
+[ esc back ] [ A amend ] [ R reload ] [ n new branch ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]    

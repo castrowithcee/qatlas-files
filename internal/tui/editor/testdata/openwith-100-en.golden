@@ -22,9 +22,9 @@ Qatlas Files
                   ║ enter choose  esc back                          ↑ up  ↓ down ║                  
                   ╚══════════════════════════════════════════════════════════════╝                  
                                                            │                                        
-                                                           │                                        
   0 selected · range · clear selection · sort: name        │                                        
   ▲ ascending · [x] folders first · [ ] hidden entries     │                                        
   columns                                                  │                                        
   rw-r--r-- user:user  5 B                                 │                                        
-n new  e edit  r rename  c copy  d delete  / search  N new folder  m menu  k actions  ? help  q quit
+[ n new ] [ e edit ] [ r rename ] [ c copy ] [ d delete ] [ / search ] [ N new folder ] [ x cut ]   
+[ C duplicate ] [ a attributes ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]      

@@ -17,8 +17,8 @@ Qatlas Files
         ║                                                              ║        
         ║ [ F2 clone ]  [ esc cancel ]                                 ║        
         ║                                                              ║        
-        ║ F2 save             tab next field  shift+tab previous field ║        
-  0 sele╚══════════════════════════════════════════════════════════════╝        
-  [x] folders first · [ ] hidden entries · columns                              
+  0 sele║ F2 save             tab next field  shift+tab previous field ║        
+  [x] fo╚══════════════════════════════════════════════════════════════╝        
   rwxr-xr-x user:user                                                           
-n new  r rename  c copy  d delete  / search  m menu  k actions  ? help  q quit  
+[ n new ] [ r rename ] [ c copy ] [ d delete ] [ / search ] [ N new folder ]    
+[ x cut ] [ C duplicate ] [ m menu ] [ k actions ] [ ? help ] [ q quit ]        

@@ -54,9 +54,11 @@ type historyTab struct {
 // logged brings commits. With skip they follow those that are there.
 type logged struct {
 	read, skip, asked int
-	files             fsys.FS
-	all               []git.LogEntry
-	err               error
+	// path is the absolute one of the repository, "" where the host cannot be reached.
+	path  string
+	files fsys.FS
+	all   []git.LogEntry
+	err   error
 }
 
 func (a *area) historyActions() []tui.Action {
@@ -145,26 +147,38 @@ func (t *historyTab) load(skip, n int) tea.Cmd {
 	return t.area.shell.For(t, func() tea.Msg {
 		ctx, stop := context.WithTimeout(t.ctx, readTime)
 		defer stop()
-		if out.files, out.err = connect(ctx, at.Host); out.err == nil {
-			out.all, out.err = git.Log(ctx, out.files, at.Path, from, skip, n)
+		if out.files, out.err = connect(ctx, at.Host); out.err != nil {
+			return out
+		}
+		if out.path, out.err = fsys.Absolute(ctx, out.files, at.Path); out.err == nil {
+			out.all, out.err = git.Log(ctx, out.files, out.path, from, skip, n)
 		}
 		return out
 	})
 }
 
-func (t *historyTab) take(msg logged) {
+func (t *historyTab) take(msg logged) tea.Cmd {
 	if msg.read != t.reads {
-		return
+		return nil
+	}
+	if msg.path != "" {
+		at := t.at
+		at.Path = msg.path
+		if cmd, gone := t.area.shell.Settle(t, at); gone {
+			return cmd
+		}
+		t.at = at
 	}
 	t.loading, t.err = false, msg.err
 	if msg.err != nil {
 		if len(t.all) > 0 {
 			t.area.shell.Notify(kit.MessageError, strings.Join(strings.Fields(t.area.reason(msg.err)), " "))
 		}
-		return
+		return nil
 	}
 	t.files, t.all, t.more = msg.files, append(t.all[:msg.skip:msg.skip], msg.all...), len(msg.all) == msg.asked
 	t.fill()
+	return nil
 }
 
 // ahead loads older commits once the mark comes near the last one. Only an input calls it, so a filter that lets few
@@ -227,7 +241,7 @@ func (t *historyTab) Update(msg tea.Msg) tea.Cmd {
 func (t *historyTab) handle(msg tea.Msg) tea.Cmd {
 	switch msg := msg.(type) {
 	case logged:
-		t.take(msg)
+		return t.take(msg)
 	case touched:
 		if t.open != nil && t.open.entry.ID == msg.id {
 			t.open.take(msg)

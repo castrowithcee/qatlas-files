@@ -42,6 +42,8 @@ qfiles          # open the current folder
 qfiles --help   # all commands
 ```
 
+Pin the tabs you need every day with the command `pin tab`, which `:` finds. They open with every start.
+
 To let your shell go to the last open folder when you quit, add one line to its configuration. For bash this is
 `~/.bashrc`:
 

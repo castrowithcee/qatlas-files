@@ -57,6 +57,10 @@ func TestDefaultsAndPrivateFiles(t *testing.T) {
 			p.Projects = append(p.Projects, Project{Location: Location{Host: "web1", Path: "~"}})
 			return nil
 		}),
+		s.Tabs.Update(func(all *Tabs) error {
+			all.Tabs = append(all.Tabs, Tab{Location: Location{Host: "web1", Path: "~"}, Kind: "project"})
+			return nil
+		}),
 		s.Appearance.Update(func(a *Appearance) error { a.Theme = "x"; return nil }),
 		s.FolderView.Update(func(v *FolderView) error { v.Sort, v.Columns = "size", []string{"owner"}; return nil }),
 	); err != nil {
@@ -87,7 +91,7 @@ func TestDefaultsAndPrivateFiles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for path, local := range map[string]bool{s.Config.Path(): false, s.Favorites.Path(): false, s.Projects.Path(): false, s.Appearance.Path(): true, s.FolderView.Path(): true, s.Suggested.Path(): true} {
+	for path, local := range map[string]bool{s.Config.Path(): false, s.Favorites.Path(): false, s.Projects.Path(): false, s.Tabs.Path(): false, s.Appearance.Path(): true, s.FolderView.Path(): true, s.Suggested.Path(): true} {
 		if strings.HasPrefix(path, s.Local()+string(filepath.Separator)) != local {
 			t.Errorf("%s: below local is not %v", path, local)
 		}
@@ -443,5 +447,25 @@ func TestIgnoreFileIsWrittenOnce(t *testing.T) {
 	write(t, path, "mine\n")
 	if _, err := Open(s.dir); err != nil || read(t, path) != "mine\n" {
 		t.Errorf("got %q, %v", read(t, path), err)
+	}
+}
+
+func TestPinnedTabs(t *testing.T) {
+	s := open(t)
+	write(t, s.Tabs.Path(), "tabs:\n  # at home\n  - path: ~\n  - {host: web1, path: /etc, kind: viewer}\n")
+	all, _, err := s.Tabs.Load()
+	want := []Tab{{Location: Location{Path: "~"}, Kind: "folder"}, {Location: Location{Host: "web1", Path: "/etc"}, Kind: "viewer"}}
+	if err != nil || !slices.Equal(all.Tabs, want) {
+		t.Fatalf("got %+v, %v", all, err)
+	}
+	if err := s.Tabs.Update(func(all *Tabs) error { slices.Reverse(all.Tabs); return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if got := read(t, s.Tabs.Path()); !strings.Contains(got, "# at home\n  - path:") {
+		t.Errorf("the comment left its entry:\n%s", got)
+	}
+	write(t, s.Tabs.Path(), "tabs:\n  - kind: folder\n")
+	if _, _, err := s.Tabs.Load(); err == nil {
+		t.Error("a tab without a path is accepted")
 	}
 }

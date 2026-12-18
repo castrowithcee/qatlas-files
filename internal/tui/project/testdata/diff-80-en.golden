@@ -20,5 +20,5 @@ Qatlas Files
                                                                                 
                                                                                 
                                                                                 
-                                                                                
-space pick line  s stage  m menu  k actions  : commands  ? help  q quit         
+[ space pick line ] [ s stage ] [ R reload ] [ t new tab ] [ ctrl+] close tab ] 
+[ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]       ↑ up  ↓ down

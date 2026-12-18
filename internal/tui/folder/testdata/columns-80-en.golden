@@ -18,7 +18,7 @@ Qatlas Files
                                                                                 
                                                                                 
                                                                                 
-                                                                                
   done                                                                          
   rwxr-xr-x user:user                                                           
-n new  r rename  c copy  d delete  m menu  k actions  ? help  q quit            
+[ n new ] [ r rename ] [ c copy ] [ d delete ] [ N new folder ] [ x cut ]       
+[ C duplicate ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]   

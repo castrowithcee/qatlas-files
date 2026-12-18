@@ -20,5 +20,5 @@ note /etc/nginx/nginx.conf
                                                                                 
                                                                                 
                                                                                 
-                                                                                
-[1;34me[m [90medit[m  [1;34mt[m [90mnew tab[m  [1;34mm[m [90mmenu[m  [1;34mk[m [90mactions[m  [1;34m:[m [90mcommands[m  [1;34m?[m [90mhelp[m  [1;34mq[m [90mquit[m                
+[1;34m e [m[7m edit [m  [1;34m t [m[7m new tab [m  [1;34m ctrl+] [m[7m close tab [m  [1;34m m [m[7m menu [m  [1;34m k [m[7m actions [m           
+[1;34m : [m[7m commands [m  [1;34m ? [m[7m help [m  [1;34m q [m[7m quit [m                                     [90m↑[m[90m/[m[90m↓[m [90mmove[m

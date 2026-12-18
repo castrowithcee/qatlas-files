@@ -21,4 +21,4 @@ note /etc/nginx/nginx.conf
                                                                                                                                                                 
                                                                                                                                                                 
                                                                                                                                                                 
-e edit  t new tab  ctrl+] close tab  m menu  k actions  : commands  ? help  q quit                                                                      ↑/↓ move
+[ e edit ] [ t new tab ] [ ctrl+] close tab ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]                                             ↑/↓ move

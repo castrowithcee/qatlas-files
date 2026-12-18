@@ -115,6 +115,7 @@ type Shell struct {
 
 	hosts Hosts
 	repos Repos
+	home  func(context.Context, string) (string, error)
 	now   func() time.Time
 	// handed waits for the external editor that has the terminal.
 	handed func(tea.Msg) tea.Cmd
@@ -156,7 +157,7 @@ func newShell(opts Options, term Terminal) (*Shell, error) {
 
 // register takes what the areas bring, the frame first.
 func (s *Shell) register() error {
-	areas := []Area{s.frameArea(), s.updateArea(), {Texts: keyTexts()}}
+	areas := []Area{s.frameArea(), s.updateArea(), {Texts: keyTexts()}, {Texts: pinTexts()}}
 	for _, build := range s.opts.Areas {
 		areas = append(areas, build(s))
 	}
@@ -169,6 +170,9 @@ func (s *Shell) register() error {
 		}
 		table = addKeys(table, area.Keys)
 		s.hosts, s.repos = cmp.Or(s.hosts, area.Hosts), cmp.Or(s.repos, area.Repos)
+		if area.Home != nil {
+			s.home = area.Home
+		}
 		if area.Help != nil {
 			s.help = append(s.help, area.Help)
 		}

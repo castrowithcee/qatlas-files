@@ -47,7 +47,7 @@ func (m Model) Close() {
 }
 
 func (m Model) Init() tea.Cmd {
-	cmds := []tea.Cmd{m.s.askColors(), m.s.askNewer(), m.s.Open(m.s.opts.Start, InNewTab)}
+	cmds := []tea.Cmd{m.s.askColors(), m.s.askNewer(), m.s.openStart()}
 	for _, start := range m.s.starts {
 		cmds = append(cmds, start())
 	}
@@ -77,7 +77,13 @@ func (m Model) View() tea.View {
 	return v
 }
 
+// handle takes msg. An action expects the real tab, so a parked one that is active now opens before the next message.
 func (s *Shell) handle(msg tea.Msg) tea.Cmd {
+	cmd := s.dispatch(msg)
+	return tea.Batch(cmd, s.wake())
+}
+
+func (s *Shell) dispatch(msg tea.Msg) tea.Cmd {
 	switch msg := msg.(type) {
 	case kit.InputBatch:
 		var cmds []tea.Cmd
@@ -130,6 +136,12 @@ func (s *Shell) promptMsg(msg tea.Msg) tea.Cmd {
 		s.takeAsk(msg)
 	case withdrawMsg:
 		s.withdraw(msg.open.shown)
+		// The answer may have come just before, and nobody takes it any more.
+		select {
+		case a := <-msg.open.got:
+			clear(a.secret)
+		default:
+		}
 	case exteditor.UnchangedMsg, exteditor.ChangedMsg, exteditor.FailedMsg:
 		return s.handed(msg)
 	case formMsg:

@@ -2,6 +2,7 @@
 package vault
 
 import (
+	"bytes"
 	"context"
 	"embed"
 	"errors"
@@ -35,7 +36,10 @@ const (
 // Door opens and locks the vault for the whole interface. An area that needs the vault open calls Need.
 type Door struct {
 	vault *vault.Vault
-	keys  *sshkeys.Keys
+	// secrets is the part of vault that takes secrets, and addKey that of keys.
+	secrets secretTaker
+	addKey  func(name string, hosts []string, text, passphrase []byte) (store.Key, error)
+	keys    *sshkeys.Keys
 	// files reach this device.
 	files fsys.FS
 	shell *tui.Shell
@@ -45,11 +49,19 @@ type Door struct {
 	turn chan struct{}
 }
 
+// secretTaker takes typed secrets and keeps no copy of them.
+type secretTaker interface {
+	Create(passphrase []byte) (recoveryKey string, err error)
+	Unlock(secret []byte) error
+	SetPassphrase(secret, passphrase []byte) error
+}
+
 // New returns the Door for v, with the index of its SSH keys and the way to the files of this device. Its Area belongs
 // to one interface.
 func New(v *vault.Vault, index *store.File[store.Keys], files fsys.FS) *Door {
-	d := &Door{vault: v, files: files, turn: make(chan struct{}, 1)}
+	d := &Door{vault: v, secrets: v, files: files, turn: make(chan struct{}, 1)}
 	d.keys = sshkeys.New(v, index, d.Need)
+	d.addKey = d.keys.Import
 	return d
 }
 
@@ -163,14 +175,23 @@ func (d *Door) toggle() tea.Cmd {
 }
 
 func (d *Door) unlock(problem kit.TextID) tea.Cmd {
-	return d.shell.AskText(d.secret("vault/unlock", problem, textAskSecret), func(secret string) tea.Cmd {
-		return d.work(func() error { return d.vault.Unlock(secret) }, func(err error) tea.Cmd {
+	return d.shell.TakeSecret(d.secret("vault/unlock", problem, textAskSecret), func(secret []byte, ok bool) tea.Cmd {
+		if !ok {
+			return nil
+		}
+		return d.work(func() error { return d.unlockWith(secret) }, func(err error) tea.Cmd {
 			if errors.Is(err, vault.ErrWrong) {
 				return d.unlock(textWrong)
 			}
 			return d.result(err, textOpened)
 		})
 	})
+}
+
+// unlockWith opens the vault and overwrites secret.
+func (d *Door) unlockWith(secret []byte) error {
+	defer clear(secret)
+	return d.secrets.Unlock(secret)
 }
 
 // Need returns once the vault is open and asks the person for that where it is locked. Without a vault it returns
@@ -194,25 +215,32 @@ func (d *Door) Need(ctx context.Context) error {
 		case vault.Absent:
 			return vault.ErrAbsent
 		}
-		secret, err := d.shell.Ask(ctx, d.secret("vault/unlock", problem, textAskSecret))
+		secret, err := d.shell.AskSecret(ctx, d.secret("vault/unlock", problem, textAskSecret))
 		if err != nil {
 			return err
 		}
-		if err = d.vault.Unlock(secret); !errors.Is(err, vault.ErrWrong) {
+		if err = d.unlockWith(secret); !errors.Is(err, vault.ErrWrong) {
 			return err
 		}
 		problem = textWrong
 	}
 }
 
-// newPassphrase asks for a passphrase twice.
-func (d *Door) newPassphrase(problem kit.TextID, then func(string) tea.Cmd) tea.Cmd {
-	return d.shell.AskText(d.secret("vault/passphrase", problem, textAskNew), func(first string) tea.Cmd {
-		if first == "" {
+// newPassphrase asks for a passphrase twice. It belongs to then, which overwrites it after use.
+func (d *Door) newPassphrase(problem kit.TextID, then func([]byte) tea.Cmd) tea.Cmd {
+	return d.shell.TakeSecret(d.secret("vault/passphrase", problem, textAskNew), func(first []byte, ok bool) tea.Cmd {
+		if !ok {
+			return nil
+		}
+		if len(first) == 0 {
 			return d.newPassphrase(textEmpty, then)
 		}
-		return d.shell.AskText(d.secret("vault/again", "", textAskAgain), func(again string) tea.Cmd {
-			if again != first {
+		return d.shell.TakeSecret(d.secret("vault/again", "", textAskAgain), func(again []byte, ok bool) tea.Cmd {
+			same := repeated(first, again)
+			switch {
+			case !ok:
+				return nil
+			case !same:
 				return d.newPassphrase(textDiffers, then)
 			}
 			return then(first)
@@ -220,9 +248,22 @@ func (d *Door) newPassphrase(problem kit.TextID, then func(string) tea.Cmd) tea.
 	})
 }
 
+// repeated reports whether again is first. It overwrites again, and first as well where they differ.
+func repeated(first, again []byte) bool {
+	defer clear(again)
+	if bytes.Equal(first, again) {
+		return true
+	}
+	clear(first)
+	return false
+}
+
 func (d *Door) create() tea.Cmd {
-	return d.newPassphrase("", func(passphrase string) tea.Cmd {
-		return d.recoveryKey(textCreated, func() (string, error) { return d.vault.Create(passphrase) })
+	return d.newPassphrase("", func(passphrase []byte) tea.Cmd {
+		return d.recoveryKey(textCreated, func() (string, error) {
+			defer clear(passphrase)
+			return d.secrets.Create(passphrase)
+		})
 	})
 }
 
@@ -257,15 +298,24 @@ func grouped(key string) string {
 }
 
 func (d *Door) changePassphrase() tea.Cmd {
-	return d.newPassphrase("", func(passphrase string) tea.Cmd { return d.replacePassphrase("", passphrase) })
+	return d.newPassphrase("", func(passphrase []byte) tea.Cmd { return d.replacePassphrase("", passphrase) })
 }
 
-func (d *Door) replacePassphrase(problem kit.TextID, passphrase string) tea.Cmd {
-	return d.shell.AskText(d.secret("vault/current", problem, textAskOld), func(secret string) tea.Cmd {
-		return d.work(func() error { return d.vault.SetPassphrase(secret, passphrase) }, func(err error) tea.Cmd {
+// replacePassphrase asks for the old passphrase and overwrites the new one once it is set or given up.
+func (d *Door) replacePassphrase(problem kit.TextID, passphrase []byte) tea.Cmd {
+	return d.shell.TakeSecret(d.secret("vault/current", problem, textAskOld), func(secret []byte, ok bool) tea.Cmd {
+		if !ok {
+			clear(passphrase)
+			return nil
+		}
+		return d.work(func() error {
+			defer clear(secret)
+			return d.secrets.SetPassphrase(secret, passphrase)
+		}, func(err error) tea.Cmd {
 			if errors.Is(err, vault.ErrWrong) {
 				return d.replacePassphrase(textWrong, passphrase)
 			}
+			clear(passphrase)
 			return d.result(err, textPassphraseSet)
 		})
 	})

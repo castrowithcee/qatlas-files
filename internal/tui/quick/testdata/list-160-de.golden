@@ -17,8 +17,8 @@ Qatlas Files
                                                 ║       db.example                                             ║                                                
                                                 ║                                                              ║                                                
                                                 ║ [ F6 Neuer Tab ]  [ F7 Ändern ]  [ ctrl+x Entfernen ]        ║                                                
-                                                ║                                                              ║                                                
-  0 ausgewählt · Bereich · Auswahl aufheben · So║ enter Auswählen  esc Zurück                 ↑ Hoch  ↓ Runter ║                                                
-  [ ] Versteckte Einträge · Spalten             ╚══════════════════════════════════════════════════════════════╝                                                
-  rwxr-xr-x user:user                                                                              │                                                            
-n Neu  r Umbenennen  c Kopieren  d Löschen  / Suchen  N Neuer Ordner  x Ausschneiden  C Duplizieren  a Rechte  m Menü  k Aktionen  : Befehle  ? Hilfe  q Beenden
+  0 ausgewählt · Bereich · Auswahl aufheben · So║                                                              ║                                                
+  [ ] Versteckte Einträge · Spalten             ║ enter Auswählen  esc Zurück                 ↑ Hoch  ↓ Runter ║                                                
+  rwxr-xr-x user:user                           ╚══════════════════════════════════════════════════════════════╝                                                
+[ n Neu ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ] [ / Suchen ] [ N Neuer Ordner ] [ x Ausschneiden ] [ C Duplizieren ] [ a Rechte ] [ g Pfad öffnen ]     
+[ i Info ] [ V Ansicht ] [ u Hoch ] [ D Zwei Ordner ] [ * Favorit ] [ t Neuer Tab ] [ m Menü ] [ k Aktionen ] [ : Befehle ] [ ? Hilfe ] [ q Beenden ]           
