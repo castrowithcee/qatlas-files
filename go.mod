@@ -2,6 +2,8 @@ module github.com/castrowithcee/qatlas-files
 
 go 1.26.0
 
+toolchain go1.26.12
+
 require (
 	charm.land/bubbletea/v2 v2.3.0
 	github.com/castrowithcee/qatlas-kit v0.55.0

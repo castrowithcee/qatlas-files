@@ -75,9 +75,9 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 		a := &area{Options: o, shell: s, commits: map[*Tab]string{}, exchanges: map[fsys.Location]running{}}
 		return tui.Area{
 			Kinds: []tui.KindSpec{
-				{Kind: Kind, Icon: icons.Stack, Single: true, Open: a.open},
+				{Kind: Kind, Icon: icons.Stack, Single: true, Pin: tui.PinPlace, Open: a.open},
 				{Kind: KindDiff, Icon: icons.FileDiff, Open: a.openDiff},
-				{Kind: KindHistory, Icon: icons.Clock, Single: true, Open: a.openHistory},
+				{Kind: KindHistory, Icon: icons.Clock, Single: true, Pin: tui.PinPlace, Open: a.openHistory},
 			},
 			Actions: a.actions(),
 			Keys:    editorKeys(),

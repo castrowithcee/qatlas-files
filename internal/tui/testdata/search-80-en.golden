@@ -4,6 +4,7 @@ Qatlas F╔═ Commands ══════════════════�
    ◊ one║ > go all tabs        Lists all open tabs to…              F3 ║        
 note /et║   do new tab         Opens the marked entry…               t ║        
         ║   do close tab       Closes the tab and ask…          ctrl+] ║        
+        ║   do pin tab         Opens this tab with ev…                 ║        
         ║   do previous tab    Switches to the tab on…       ctrl+pgup ║        
         ║   do next tab        Switches to the tab on…     ctrl+pgdown ║        
         ║   do move tab left   Moves the tab one plac…  alt+shift+left ║        
@@ -11,7 +12,6 @@ note /et║   do new tab         Opens the marked entry…               t ║
         ║                                                              ║        
         ║ enter open or confirm  esc back                              ║        
         ╚══════════════════════════════════════════════════════════════╝        
-                                                                                
                                                                                 
                                                                                 
                                                                                 

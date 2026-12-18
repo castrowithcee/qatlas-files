@@ -20,7 +20,8 @@ type Target struct {
 	Kind Kind
 	// Host is empty for this device.
 	Host string
-	// Path is absolute, or on a remote host relative to the home of the user there; empty is that home.
+	// Path is absolute, or relative to the home of the user on the host, with or without "~"; empty is that home. Tabs
+	// show the absolute one as soon as they know it.
 	Path string
 }
 
@@ -182,6 +183,7 @@ type KindSpec struct {
 	Icon kit.IconName
 	// Single keeps one tab per target: opening the target again shows the tab it already has.
 	Single bool
+	Pin    Pinning
 	// Open returns the tab and its first command. A target that cannot be read is a state of the tab.
 	Open func(Target) (Tab, tea.Cmd)
 	// Page, where not nil, makes it an area of the navigation instead of a kind of tab.

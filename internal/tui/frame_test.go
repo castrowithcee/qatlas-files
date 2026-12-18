@@ -121,7 +121,7 @@ func open(s *tuitest.Screen, w *world, host, path string, where tui.Where) {
 
 func TestEveryActionIsInTheSearchAndRunsByClick(t *testing.T) {
 	names := []string{"actions", "help", "theme", "language", "update", "quit", "stay and quit", "new tab", "close tab", "all tabs", "previous tab",
-		"next tab", "move tab left", "move tab right", "edit note", "never", "menu"}
+		"next tab", "move tab left", "move tab right", "pin tab", "edit note", "never", "menu"}
 	// The command "files" shares its name with the product above.
 	if got := len(tui.Commands(func() *tui.Shell { _, w := plain(t); return w.shell }())); got != len(names)+1 {
 		t.Fatalf("%d commands, the test knows %d", got, len(names)+1)
