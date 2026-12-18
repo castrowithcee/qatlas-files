@@ -77,6 +77,8 @@ const (
 
 type opened struct {
 	asked int
+	// path is the absolute one, "" where the host cannot be reached.
+	path  string
 	files fsys.FS
 	info  fsys.Info
 	ex    *excerpt.Excerpt
@@ -165,10 +167,13 @@ func (t *Tab) open() tea.Cmd {
 		if out.files, out.err = connect(ctx, at.Host); out.err != nil {
 			return out
 		}
-		if out.info, out.err = describe(ctx, out.files, at.Path); out.err != nil || !out.info.Mode.IsRegular() {
+		if out.path, out.err = fsys.Absolute(ctx, out.files, at.Path); out.err != nil {
 			return out
 		}
-		out.ex, out.err = excerpt.Source{Files: out.files, Path: at.Path}.Around(ctx, 0)
+		if out.info, out.err = describe(ctx, out.files, out.path); out.err != nil || !out.info.Mode.IsRegular() {
+			return out
+		}
+		out.ex, out.err = excerpt.Source{Files: out.files, Path: out.path}.Around(ctx, 0)
 		return out
 	})
 }
@@ -286,6 +291,14 @@ func (t *Tab) receiveFile(msg opened) tea.Cmd {
 		return nil
 	}
 	t.stopLoading()
+	if msg.path != "" {
+		at := t.at
+		at.Path = msg.path
+		if cmd, gone := t.shell.Settle(t, at); gone {
+			return cmd
+		}
+		t.at = at
+	}
 	t.files, t.err = msg.files, msg.err
 	if t.err != nil {
 		return nil

@@ -1,6 +1,6 @@
 ---
 title: Tabs
-keywords: [Tabs, schließen, ungespeichert, verwerfen, beenden, Aufträge, Liste]
+keywords: [Tabs, anheften, lösen, Start, schließen, ungespeichert, verwerfen, beenden, Aufträge, Liste]
 ---
 # Tabs
 
@@ -31,3 +31,14 @@ Eine Frage erscheint, wenn das Schließen eines Tabs oder das Verlassen der Eins
 
 - {confirm} verwirft die Änderungen oder bricht die Aufträge ab und beendet qfiles. Was ein Auftrag bis dahin fertig hat, bleibt, den Rest erledigt er nicht.
 - {back} beendet nichts und lässt alles weiterlaufen.
+
+# Angeheftete Tabs
+
+Ein angehefteter Tab öffnet sich bei jedem Start von qfiles, in jedem Fenster. Er steht links von den anderen Tabs und beginnt mit `■` (`#` in einem einfachen Terminal). Alle anderen Tabs gelten bis zum Beenden.
+
+- Suche nach `pin tab` unter {command}, um den aktiven Tab anzuheften, und noch einmal, um ihn zu lösen. Das geht mit Ordnern, Dateien in Ansicht oder Editor, Projekten und ihrem Verlauf.
+- {tab.move.left} und {tab.move.right} ändern die Reihenfolge der angehefteten Tabs dauerhaft.
+- Einen angehefteten Tab zu schließen oder darin woandershin zu gehen, gilt nur für dieses Fenster. Der nächste Start öffnet wieder den angehefteten Ort.
+- Beim Start steht der aktuelle Ordner, oder der genannte Ort, hinter den angehefteten Tabs. Ist dieser Ort angeheftet, öffnet sich stattdessen sein Tab.
+- Ein angehefteter Tab liest seinen Ort erst, wenn du zu ihm wechselst. Bis dahin verbindet sich qfiles nicht mit seinem Host.
+- Andere Fenster übernehmen eine Änderung beim nächsten Start. Die Liste steht in `~/.qatlas/files/tabs.yaml` und lässt sich bearbeiten.

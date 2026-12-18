@@ -74,7 +74,7 @@ func suggest(ctx context.Context, known map[string]fsys.FS, from fsys.Location, 
 	if files == nil {
 		return nil
 	}
-	dir, err := absolute(ctx, files, at.Path)
+	dir, err := fsys.Absolute(ctx, files, at.Path)
 	if err != nil {
 		return nil
 	}

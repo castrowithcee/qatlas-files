@@ -6,7 +6,6 @@ import (
 	"io"
 	"io/fs"
 	"path"
-	"strings"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -49,7 +48,7 @@ func resolve(ctx context.Context, connect func(context.Context, string) (fsys.FS
 	if err != nil {
 		return place{}, nil, user{}, err
 	}
-	dir, err := absolute(ctx, files, loc.Path)
+	dir, err := fsys.Absolute(ctx, files, loc.Path)
 	if err != nil {
 		return place{}, nil, user{}, err
 	}
@@ -63,18 +62,6 @@ func resolve(ctx context.Context, connect func(context.Context, string) (fsys.FS
 		at.dir = path.Clean(at.dir)
 	}
 	return at, files, whoami(ctx, files), nil
-}
-
-// absolute reads a path relative to the home of the user, with or without "~".
-func absolute(ctx context.Context, files fsys.FS, name string) (string, error) {
-	if strings.HasPrefix(name, "/") {
-		return path.Clean(name), nil
-	}
-	home, err := files.Home(ctx)
-	if err != nil {
-		return "", err
-	}
-	return fsys.ExpandHome(home, name), nil
 }
 
 // part is some entries of a folder, the last one with done or err.
