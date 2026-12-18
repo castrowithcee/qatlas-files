@@ -6,7 +6,7 @@ screens: [vault/need, vault/account, vault/token, vault/asking, vault/wide, vaul
 ---
 # What they are for
 
-An account lets qfiles ask a Git host such as GitHub for your repositories. The host knows you by a token, which you create on its web pages. The token is in the vault of this device alone. It goes to the address of its account and nowhere else, never to a server you work on.
+An account lets qfiles ask a Git host such as GitHub for your repositories, which `clone repository` then lists. The host knows you by a token, which you create on its web pages. The token is in the vault of this device alone. It goes to the address of its account and nowhere else, never to a server you work on.
 
 # Add an account
 

@@ -148,6 +148,17 @@ func TestCloneOverSSH(t *testing.T) {
 	holds(t, filepath.Join(home, "all"), "long", "short")
 }
 
+func TestCloneWithoutALoginOverSSH(t *testing.T) {
+	home := remote(t)
+	for said, login := range map[string]bool{"git@example.com: Permission denied (publickey).": true, "Host key verification failed.": true, "ssh: Could not resolve hostname": false} {
+		fakeSSH(t, home, "echo '"+said+"' >&2; exit 255")
+		err := git.Clone(t.Context(), local.New(), git.CloneSpec{From: source(t, "git@example.com:tool"), Dir: home, Name: "new"})
+		if err == nil || !strings.Contains(err.Error(), said) || errors.Is(err, git.ErrLogin) != login {
+			t.Errorf("%s: got %v", said, err)
+		}
+	}
+}
+
 // TestCloneStops stops a clone whose remote never answers.
 func TestCloneStops(t *testing.T) {
 	home := remote(t)
@@ -203,10 +214,10 @@ func TestCloneForgetsThePassword(t *testing.T) {
 	if text, err := os.ReadFile(kept); err == nil {
 		t.Errorf("the helper of the user kept %s", text)
 	}
-	if err := clone("me:wrongpassword", "bad"); err == nil || strings.Contains(err.Error(), "wrongpassword") {
+	if err := clone("me:wrongpassword", "bad"); !errors.Is(err, git.ErrLogin) || strings.Contains(err.Error(), "wrongpassword") {
 		t.Errorf("got %v", err)
 	}
-	if err := clone("me", "bad"); err == nil {
+	if err := clone("me", "bad"); !errors.Is(err, git.ErrLogin) {
 		t.Error("a name alone is enough")
 	}
 }

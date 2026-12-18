@@ -2,6 +2,7 @@ package accounts
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/tls"
 	"crypto/x509"
@@ -11,7 +12,9 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"strconv"
 	"strings"
+	"time"
 	"unicode"
 
 	"github.com/castrowithcee/qatlas-kit/httpx"
@@ -63,7 +66,7 @@ func (a *Accounts) Try(ctx context.Context, account store.Account, token []byte)
 	}
 	s := Service(account.Service)
 	var user struct{ Login, Username string }
-	header, err := a.get(ctx, account, token, "/user", &user)
+	header, err := a.get(ctx, account, token, "/user", maxAnswer, &user)
 	if err != nil {
 		return Found{}, err
 	}
@@ -88,16 +91,26 @@ func (a *Accounts) Try(ctx context.Context, account store.Account, token []byte)
 
 // Check is Try with the token in the vault, which has to be open.
 func (a *Accounts) Check(ctx context.Context, account store.Account) (Found, error) {
-	e, err := a.vault.Get(account.ID)
+	token, err := a.token(account)
 	if err != nil {
 		return Found{}, err
 	}
-	defer clear(e.Data)
+	defer clear(token)
+	return a.Try(ctx, account, token)
+}
+
+// token is that of account in the vault. The caller overwrites it.
+func (a *Accounts) token(account store.Account) ([]byte, error) {
+	e, err := a.vault.Get(account.ID)
+	if err != nil {
+		return nil, err
+	}
 	// The ID comes from a file that can be edited, and nothing but a token may go to a Git host.
 	if e.Kind != vault.GitToken {
-		return Found{}, vault.ErrNotFound
+		clear(e.Data)
+		return nil, vault.ErrNotFound
 	}
-	return a.Try(ctx, account, e.Data)
+	return e.Data, nil
 }
 
 // rights returns what the Git host tells about the rights of the token, nil where it tells nothing. header is that of
@@ -109,13 +122,13 @@ func (a *Accounts) rights(ctx context.Context, account store.Account, token []by
 		return strings.Split(header.Get("X-OAuth-Scopes"), ","), nil
 	case GitLab:
 		var self struct{ Scopes []string }
-		_, err := a.get(ctx, account, token, "/personal_access_tokens/self", &self)
+		_, err := a.get(ctx, account, token, "/personal_access_tokens/self", maxAnswer, &self)
 		return self.Scopes, unlessSilent(err)
 	}
 	// Gitea and Forgejo list no rights. A right qfiles does not ask for shows in an answer it needs, and newer versions
 	// name all rights of the token where they refuse.
 	var answer json.RawMessage
-	_, err := a.get(ctx, account, token, "/notifications/new", &answer)
+	_, err := a.get(ctx, account, token, "/notifications/new", maxAnswer, &answer)
 	var no *refusal
 	switch {
 	case err == nil:
@@ -141,8 +154,8 @@ type refusal struct{ said string }
 func (*refusal) Error() string        { return ErrRights.Error() }
 func (*refusal) Is(target error) bool { return target == ErrRights }
 
-// get reads path of the API of account into out.
-func (a *Accounts) get(ctx context.Context, account store.Account, token []byte, path string, out any) (http.Header, error) {
+// get reads path of the API of account into out, limit bytes at most.
+func (a *Accounts) get(ctx context.Context, account store.Account, token []byte, path string, limit int64, out any) (http.Header, error) {
 	s := Service(account.Service)
 	// The file with the accounts can be edited, so its addresses are checked again.
 	address, err := ParseAddress(account.Address)
@@ -166,7 +179,7 @@ func (a *Accounts) get(ctx context.Context, account store.Account, token []byte,
 	if res.StatusCode == http.StatusNoContent {
 		return res.Header, nil
 	}
-	if err := httpx.ReadJSON("ask", "the Git host", res.Body, maxAnswer, out); err != nil {
+	if err := httpx.ReadJSON("ask", "the Git host", res.Body, limit, out); err != nil {
 		if ctx.Err() != nil {
 			return nil, context.Cause(ctx)
 		}
@@ -199,8 +212,8 @@ func refused(res *http.Response) error {
 	switch code := res.StatusCode; {
 	case code == http.StatusUnauthorized:
 		return ErrToken
-	case code == http.StatusTooManyRequests || code == http.StatusForbidden && res.Header.Get("X-RateLimit-Remaining") == "0":
-		return ErrBusy
+	case code == http.StatusTooManyRequests || code == http.StatusForbidden && (res.Header.Get("X-RateLimit-Remaining") == "0" || res.Header.Get("Retry-After") != ""):
+		return &busy{pause(res.Header, time.Now())}
 	case code == http.StatusForbidden:
 		var said struct{ Message string }
 		body, _ := io.ReadAll(io.LimitReader(res.Body, httpx.ErrorBodyLimit))
@@ -212,16 +225,45 @@ func refused(res *http.Response) error {
 	return ErrAddress
 }
 
+// busy is ErrBusy with the time the Git host asks to wait, 0 where it names none.
+type busy struct{ wait time.Duration }
+
+func (*busy) Error() string        { return ErrBusy.Error() }
+func (*busy) Is(target error) bool { return target == ErrBusy }
+
+// Wait is how long the Git host asks to wait after err, 0 where it says nothing.
+func Wait(err error) time.Duration {
+	var b *busy
+	if errors.As(err, &b) {
+		return b.wait
+	}
+	return 0
+}
+
+// pause reads how long to wait: as seconds, or as the time of day GitHub and GitLab name.
+func pause(h http.Header, now time.Time) time.Duration {
+	if seconds, err := strconv.ParseInt(h.Get("Retry-After"), 10, 32); err == nil {
+		return max(time.Duration(seconds)*time.Second, 0)
+	}
+	reset, err := strconv.ParseInt(cmp.Or(h.Get("X-RateLimit-Reset"), h.Get("RateLimit-Reset")), 10, 64)
+	if err != nil {
+		return 0
+	}
+	return max(time.Unix(reset, 0).Sub(now), 0)
+}
+
 // plain makes a short line of foreign text.
-func plain(text string) string {
+func plain(text string) string { return short(text, maxWord) }
+
+func short(text string, limit int) string {
 	text = strings.TrimSpace(strings.Map(func(r rune) rune {
 		if !unicode.IsPrint(r) {
 			return -1
 		}
 		return r
 	}, text))
-	if r := []rune(text); len(r) > maxWord {
-		return string(r[:maxWord]) + "…"
+	if r := []rune(text); len(r) > limit {
+		return string(r[:limit]) + "…"
 	}
 	return text
 }
