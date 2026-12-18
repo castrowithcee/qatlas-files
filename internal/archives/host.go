@@ -51,7 +51,7 @@ func (r *packing) onHost(ctx context.Context) (done bool, err error) {
 		return false, err
 	}
 	r.plan(found)
-	done, err = r.run(ctx, p, found.entries)
+	done, err = p.run(ctx, r.files, r.progress, fsys.Command{Dir: r.base, Stdin: p.list(found.entries)}, found.entries, r.target)
 	if done {
 		err = r.files.Rename(own, temp, r.target)
 	}
@@ -82,7 +82,7 @@ func (r *packing) remove(ctx context.Context, folder string) error {
 	return r.files.Remove(ctx, folder)
 }
 
-// program is a call that packs the names it reads.
+// program is a call that packs the names it reads, or that unpacks.
 type program struct {
 	args []string
 	// end stands behind each name, and lead is what a name needs in front.
@@ -92,6 +92,8 @@ type program struct {
 	count, harmless func(line string) bool
 	// partial is an exit code that is fine when every complaint is harmless.
 	partial int
+	// mark begins the lines about entries where the program writes them beside its complaints.
+	mark string
 }
 
 // program returns the call for a format that writes to the file at, or nil.
@@ -119,13 +121,13 @@ func (t tools) program(f Format, at string) *program {
 			}
 			return ""
 		},
-		count:    func(line string) bool { return strings.HasPrefix(line, "a ") },
+		mark:     "a ",
+		count:    func(string) bool { return true },
 		harmless: func(string) bool { return true },
 	}
 	if t.gnu {
 		p.args = append(p.args, "--no-unquote")
-		p.partial = 1
-		p.count = func(string) bool { return true }
+		p.partial, p.mark = 1, ""
 		p.harmless = func(line string) bool {
 			return !strings.HasPrefix(line, "tar: ") || strings.HasSuffix(line, ": file changed as we read it")
 		}
@@ -146,20 +148,22 @@ func (p *program) takes(entries []entry) bool {
 
 var errDenied = errors.New("the user may not read everything")
 
-// run starts the program. It is not ok without an error where qfiles should try it itself.
-func (r *packing) run(ctx context.Context, p *program, entries []entry) (ok bool, err error) {
+// run starts the program with the rest of cmd. It is not ok without an error where qfiles should try it itself. target
+// is what a full disk keeps from being there.
+func (p *program) run(ctx context.Context, files fsys.FS, progress *jobs.Progress, cmd fsys.Command, entries []entry, target string) (ok bool, err error) {
 	inner, stop := context.WithCancelCause(ctx)
 	defer stop(nil)
-	w := &watch{program: p, progress: r.progress, entries: entries, stop: stop}
+	w := &watch{program: p, progress: progress, entries: entries, stop: stop}
 	out, complaints := &lines{take: w.line}, &lines{take: w.complaint}
-	code, err := r.files.Run(inner, fsys.Command{Args: p.args, Dir: r.base, Stdin: p.list(entries), Stdout: out, Stderr: complaints})
+	cmd.Args, cmd.Stdout, cmd.Stderr = p.args, out, complaints
+	code, err := files.Run(inner, cmd)
 	out.end()
 	complaints.end()
 	switch {
 	case ctx.Err() != nil:
 		return false, context.Cause(ctx)
 	case w.full:
-		return false, &fsys.Error{Op: fsys.OpCreate, Path: r.target, Kind: fsys.ErrNoSpace}
+		return false, &fsys.Error{Op: fsys.OpCreate, Path: target, Kind: fsys.ErrNoSpace}
 	case errors.Is(context.Cause(inner), errDenied), err != nil && noProgram(err):
 		return false, nil
 	case err != nil:
@@ -233,16 +237,17 @@ func (w *watch) done(e entry) {
 }
 
 func (w *watch) complaint(line string) {
+	if w.program.mark != "" && strings.HasPrefix(line, w.program.mark) {
+		w.line(line)
+		return
+	}
 	w.mu.Lock()
-	full := strings.Contains(line, "No space left") || strings.Contains(line, "Disk quota exceeded")
+	full := strings.Contains(line, "No space left") || strings.Contains(line, "Disk quota exceeded") || strings.Contains(line, "disk full")
 	w.full = w.full || full
 	w.bad = w.bad || !w.program.harmless(line)
 	w.mu.Unlock()
-	switch {
-	case strings.Contains(line, "Permission denied") && !full:
+	if strings.Contains(line, "Permission denied") && !full {
 		w.stop(errDenied) // the rest would only take time
-	case w.program.end == 0 && strings.HasPrefix(line, "a "):
-		w.line(line) // the tar of macOS names its entries here
 	}
 }
 

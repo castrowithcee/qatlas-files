@@ -12,6 +12,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/archives"
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/archive"
 	"github.com/castrowithcee/qatlas-files/internal/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
@@ -19,20 +20,68 @@ import (
 
 const (
 	actArchive kit.ActionID = "folder.archive"
+	actExtract kit.ActionID = "folder.extract"
 
 	fieldFormat kit.FieldID = "format"
 )
 
 func archiveActions() []tui.Action {
 	pack := kit.Action{ID: actArchive, Level: kit.LevelLetter, DefaultKeys: []string{"M"}, Help: textArchive, Explain: textExplainArchive, Pages: []string{string(Kind)}}
-	return []tui.Action{{Action: pack, Command: "make archive", Aliases: []string{"pack", "zip", "tar"}, Does: kit.CommandDo,
-		Ready: func(t tui.Tab) kit.TextID {
-			if p := t.(*Tab).here(); len(p.chosen()) == 0 {
-				return p.unmarkedText(textNoEntry)
+	unpack := kit.Action{ID: actExtract, Level: kit.LevelLetter, DefaultKeys: []string{"X"}, Help: textExtract, Explain: textExplainExtract, Pages: []string{string(Kind)}}
+	chosen := func(t tui.Tab) kit.TextID {
+		if p := t.(*Tab).here(); len(p.chosen()) == 0 {
+			return p.unmarkedText(textNoEntry)
+		}
+		return ""
+	}
+	return []tui.Action{
+		{Action: pack, Command: "make archive", Aliases: []string{"pack", "zip", "tar"}, Does: kit.CommandDo, Ready: chosen,
+			Run: func(t tui.Tab) tea.Cmd { return t.(*Tab).askArchive() }},
+		{Action: unpack, Command: "extract", Aliases: []string{"unpack", "unzip", "untar"}, Does: kit.CommandDo,
+			Ready: func(t tui.Tab) kit.TextID {
+				if reason := chosen(t); reason != "" {
+					return reason
+				}
+				if !t.(*Tab).here().archives() {
+					return textNoArchive
+				}
+				return ""
+			},
+			Run: func(t tui.Tab) tea.Cmd { return t.(*Tab).extract() }},
+	}
+}
+
+// archives reports whether all chosen entries are archives by their names.
+func (p *pane) archives() bool {
+	return !slices.ContainsFunc(p.chosen(), func(at string) bool {
+		name := path.Base(at)
+		_, ok := archive.Stem(name)
+		return !ok || p.infos[nameShown.Replace(name)].Mode.IsDir()
+	})
+}
+
+// extract unpacks each chosen archive into a new folder beside it and marks the last one in the shown folder.
+func (t *Tab) extract() tea.Cmd {
+	p, shell := t.here(), t.shell
+	host, dir, paths := p.at.host, p.at.dir, p.chosen()
+	work := archives.NewUnpack(archives.UnpackSpec{Host: host, Paths: paths, Connect: t.opts.Connect, Programs: t.opts.Programs, Journal: t.opts.Journal})
+	places := map[fsys.Location]bool{}
+	for _, one := range paths {
+		places[fsys.Location{Host: host, Path: path.Dir(one)}] = true
+	}
+	what := namer(shell, paths)
+	t.start(jobs.Spec{Title: func() string { return shell.Text().Lookup(textExtractJob, what()) }, Hosts: []string{host}, Run: work.Run,
+		Ended: func(jobs.Status) {
+			for _, at := range slices.Backward(work.Made()) {
+				if path.Dir(at) == dir {
+					shell.Post(func() tea.Cmd {
+						return shell.For(t, func() tea.Msg { return changed{host: host, dir: dir, at: at} })
+					})
+					return
+				}
 			}
-			return ""
-		},
-		Run: func(t tui.Tab) tea.Cmd { return t.(*Tab).askArchive() }}}
+		}}, places)
+	return p.unselect()
 }
 
 // askArchive asks for the name and format of an archive of the chosen entries, which goes into the shown folder.
@@ -124,6 +173,10 @@ const (
 	textArchiveFormat  kit.TextID = "folder.archive.format"
 	textArchiveTaken   kit.TextID = "folder.archive.taken"
 	textArchiveJob     kit.TextID = "folder.job.archive"
+	textExtract        kit.TextID = "folder.extract"
+	textExplainExtract kit.TextID = "folder.explain.extract"
+	textNoArchive      kit.TextID = "folder.extract.none"
+	textExtractJob     kit.TextID = "folder.job.extract"
 )
 
 func archiveEnglish() map[kit.TextID]string {
@@ -136,6 +189,10 @@ func archiveEnglish() map[kit.TextID]string {
 		textArchiveFormat:  "Format",
 		textArchiveTaken:   "%s is there already.",
 		textArchiveJob:     "pack %s into %s",
+		textExtract:        "extract",
+		textExplainExtract: "Unpacks each selected archive into a new folder beside it.",
+		textNoArchive:      "Only archives can be extracted, such as .zip or .tar.gz.",
+		textExtractJob:     "extract %s",
 	}
 }
 
@@ -149,5 +206,9 @@ func archiveGerman() map[kit.TextID]string {
 		textArchiveFormat:  "Format",
 		textArchiveTaken:   "%s gibt es schon.",
 		textArchiveJob:     "Packe %s in %s",
+		textExtract:        "Entpacken",
+		textExplainExtract: "Entpackt jedes ausgewählte Archiv in einen neuen Ordner daneben.",
+		textNoArchive:      "Entpacken lassen sich nur Archive, etwa .zip oder .tar.gz.",
+		textExtractJob:     "Entpacke %s",
 	}
 }

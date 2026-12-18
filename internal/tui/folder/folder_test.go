@@ -50,7 +50,9 @@ func host(t *testing.T) *memfs.FS {
 	t.Helper()
 	f, ctx := memfs.New(), t.Context()
 	f.Command = func(_ context.Context, cmd fsys.Command) (int, error) {
-		fmt.Fprintf(cmd.Stdout, "%d\n%d 4\n", memfs.UID, memfs.GID)
+		if cmd.Stdout != nil {
+			fmt.Fprintf(cmd.Stdout, "%d\n%d 4\n", memfs.UID, memfs.GID)
+		}
 		return 0, nil
 	}
 	for _, dir := range []string{"/srv", "/srv/data", "/srv/data/archive", "/srv/data/.cache", "/srv/logs"} {
@@ -225,7 +227,7 @@ func TestSelectionAcrossFolders(t *testing.T) {
 	s.Command("language")
 	s.Press("u", "space")
 	s.Has("3 selected, 6.2 KiB without the content of folders (1)", "[x]   app.conf")
-	s.Press("home", "-", "down", "-", "X")
+	s.Press("home", "-", "down", "-")
 	s.Has("selected, ", "esc clear selection")
 	s.Press("esc")
 	s.Lacks("selected, ", "esc clear selection")

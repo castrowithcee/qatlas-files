@@ -59,7 +59,7 @@ func TestViewOptionsApplyAtOnce(t *testing.T) {
 	s.Press("esc")
 	s.Has(".env", "sort: size", "descending")
 	s.Lacks("OWNER")
-	for _, key := range []string{"s", "F", "X"} {
+	for _, key := range []string{"s", "F"} {
 		before := s.Text()
 		if s.Press(key); s.Text() != before {
 			t.Errorf("%q does something:\n%s", key, s.Text())
