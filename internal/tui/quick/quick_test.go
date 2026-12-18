@@ -65,7 +65,7 @@ func start(t *testing.T, width int, prepare func(*store.Store, *history.History)
 	q := quick.New(quick.Options{Files: files, History: h, Hosts: func() ([]string, error) { return []string{"web1", "db.example"}, nil }})
 	s.Screen = tuitest.New(t, tuitest.Plain, width, 24, tui.Options{Store: files, Start: tui.Target{Path: "/srv"},
 		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: connect, View: files.FolderView,
-			Projects: projects.Pins{Files: files}, Visit: q.Visit, Missing: q.Missing}), q.Area}})
+			Projects: projects.Pins{Files: files}, Visit: q.Visits(history.Folder, ""), Missing: q.Missing}), q.Area}})
 	return s
 }
 
@@ -84,7 +84,7 @@ func fill(t *testing.T) func(*store.Store, *history.History) {
 			return nil
 		}))
 		for range 3 {
-			must(t, h.Visit(t.Context(), fsys.Location{Host: "web1", Path: "/etc"}, time.Now()))
+			must(t, h.Visit(t.Context(), history.Place{Location: fsys.Location{Host: "web1", Path: "/etc"}, Kind: history.Folder}, time.Now()))
 		}
 	}
 }
@@ -166,7 +166,7 @@ func TestVisitedFoldersAreForgotten(t *testing.T) {
 	s := start(t, 100, nil)
 	s.Press("enter", "R", "R", "o")
 	s.Has("Visited", "/srv/www")
-	seen, err := s.history.Recent(t.Context(), 9)
+	seen, err := s.history.Recent(t.Context(), history.Folder, 9)
 	must(t, err)
 	if len(seen) != 2 || seen[0].Count != 1 {
 		t.Errorf("reading a folder again counts: %+v", seen)
@@ -176,7 +176,7 @@ func TestVisitedFoldersAreForgotten(t *testing.T) {
 	s.Has("Remove www from this list?")
 	s.Press("y")
 	s.Lacks("/srv/www")
-	if seen, _ = s.history.Recent(t.Context(), 9); len(seen) != 1 || seen[0].Path != "/srv" {
+	if seen, _ = s.history.Recent(t.Context(), history.Folder, 9); len(seen) != 1 || seen[0].Path != "/srv" {
 		t.Errorf("got %+v", seen)
 	}
 }
