@@ -170,7 +170,14 @@ func (a *area) run(at tui.Target, p program) tea.Cmd {
 		if err != nil {
 			return r.refuse(err)
 		}
-		return r.start()
+		tell := a.opts.Visit
+		if !r.doc.Exists {
+			tell = a.opts.Missing
+		}
+		if tell == nil {
+			return r.start()
+		}
+		return tea.Batch(tell(fsys.Location{Host: r.at.Host, Path: r.at.Path}), r.start())
 	})
 }
 

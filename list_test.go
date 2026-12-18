@@ -96,7 +96,7 @@ func folderScreens() []screen {
 		window("folder/newfile", nil, "n"), window("folder/newfolder", nil, "N"), window("folder/link", nil, "l"), window("folder/rename", nil, "r"),
 		window("folder/go", nil, "g"), window("folder/view", nil, "V"), window("folder/clone", nil, "@"),
 		window("folder/pin", nil, "+"), window("folder/unpin", pinned, "+"),
-		window("folder/attributes", nil, "a"), window("folder/below", nil, "home", "a", "space", "tab", "'root", "f2"),
+		window("folder/attributes", nil, "a"), window("folder/checksum", nil, ":", "'checksum", "enter"), window("folder/below", nil, "home", "a", "space", "tab", "'root", "f2"),
 		window("folder/conflict", nil, "c", "u", "up", "enter", "v"),
 		window("folder/notrash", noTrash, "d"), window("folder/undo", nil, "d", "alt+z"),
 		window("quick", marked, "o"), window("quick/remove", marked, "o", "ctrl+x"), window("quick/edit", marked, "o", "f7"),

@@ -13,6 +13,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
+	"github.com/castrowithcee/qatlas-kit/tui/icons"
 
 	"github.com/castrowithcee/qatlas-files/internal/favorites"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
@@ -32,9 +33,15 @@ const (
 	fieldWhat kit.FieldID = "what"
 	fieldName kit.FieldID = "name"
 	fieldTags kit.FieldID = "tags"
+)
 
-	// maxVisited is how many visited places the list shows.
-	maxVisited = 30
+// maxVisited is how many visited places of each kind the list shows.
+var maxVisited = map[history.Kind]int{history.Folder: 30, history.File: 30, history.Project: 10}
+
+// visitedIcons tell the visited places apart, and visitedWords do in text.
+var (
+	visitedIcons = map[history.Kind]kit.IconName{history.Folder: icons.Folder, history.File: icons.FileText, history.Project: icons.Stack}
+	visitedWords = map[history.Kind]kit.TextID{history.File: textIsFile, history.Project: textIsProject}
 )
 
 //go:embed help
@@ -100,15 +107,17 @@ func needsPlace(t tui.Tab) kit.TextID {
 	return ""
 }
 
-// Visit counts a visit of loc.
-func (q *Quick) Visit(loc fsys.Location) tea.Cmd {
-	if q.History == nil {
-		return nil
-	}
-	return func() tea.Msg {
-		// A visit that is not counted is no reason to disturb anyone.
-		_ = q.History.Visit(context.Background(), loc, time.Now())
-		return nil
+// Visits returns what counts a visit of a place in a kind of tab, "" for the one qfiles starts with.
+func (q *Quick) Visits(kind history.Kind, tab tui.Kind) func(fsys.Location) tea.Cmd {
+	return func(loc fsys.Location) tea.Cmd {
+		if q.History == nil {
+			return nil
+		}
+		return func() tea.Msg {
+			// A visit that is not counted is no reason to disturb anyone.
+			_ = q.History.Visit(context.Background(), history.Place{Location: loc, Kind: kind, Tab: string(tab)}, time.Now())
+			return nil
+		}
 	}
 }
 
@@ -118,6 +127,9 @@ type entry struct {
 	loc   store.Location
 	name  string
 	tags  []string
+	// kind and tab are those of a visited place.
+	kind history.Kind
+	tab  tui.Kind
 }
 
 // The groups, which also begin the IDs of their entries.
@@ -132,11 +144,11 @@ const (
 func (q *Quick) gather() (all []entry, err error) {
 	marked, _, favErr := q.Files.Favorites.Load()
 	for _, f := range marked.Favorites {
-		all = append(all, entry{groupFavorites, f.Location, favorites.Name(f), f.Tags})
+		all = append(all, entry{group: groupFavorites, loc: f.Location, name: favorites.Name(f), tags: f.Tags})
 	}
 	pinned, _, pinErr := q.Files.Projects.Load()
 	for _, p := range pinned.Projects {
-		all = append(all, entry{groupProjects, p.Location, projects.Name(p), nil})
+		all = append(all, entry{group: groupProjects, loc: p.Location, name: projects.Name(p)})
 	}
 	names, hostErr := q.Hosts()
 	for _, name := range names {
@@ -147,7 +159,11 @@ func (q *Quick) gather() (all []entry, err error) {
 		var visited []history.Entry
 		visited, visitErr = q.History.Ranked(context.Background(), maxVisited, time.Now())
 		for _, v := range visited {
-			all = append(all, entry{group: groupVisited, loc: store.Location(v.Location), name: path.Base(v.Path)})
+			e := entry{group: groupVisited, loc: store.Location(v.Location), name: path.Base(v.Path), kind: v.Kind, tab: tui.Kind(v.Tab)}
+			if word := visitedWords[v.Kind]; word != "" {
+				e.tags = []string{q.text(word)}
+			}
+			all = append(all, e)
 		}
 	}
 	return all, errors.Join(favErr, pinErr, hostErr, visitErr)
@@ -177,7 +193,7 @@ func (q *Quick) open() tea.Cmd {
 
 // id names an entry by what it is, so the mark stays on it when the list is filled again.
 func (e entry) id() kit.ItemID {
-	return kit.ItemID(e.group + " " + strconv.Quote(fsys.Location(e.loc).String()))
+	return kit.ItemID(e.group + " " + string(e.kind) + " " + strconv.Quote(fsys.Location(e.loc).String()))
 }
 
 func find(all []entry, id kit.ItemID) entry {
@@ -204,13 +220,13 @@ func (q *Quick) rows(all []entry) ([]kit.ListGroup, []kit.ListItem) {
 		if e.group == groupHosts {
 			place = ""
 		}
-		items = append(items, kit.ListItem{ID: e.id(), Group: e.group, Cells: []string{e.name, place, strings.Join(e.tags, " ")}})
+		items = append(items, kit.ListItem{ID: e.id(), Group: e.group, IconName: visitedIcons[e.kind], Cells: []string{e.name, place, strings.Join(e.tags, " ")}})
 	}
 	return groups, items
 }
 
 func (q *Quick) show(e entry, where tui.Where) tea.Cmd {
-	return q.shell.Open(tui.Target{Host: e.loc.Host, Path: e.loc.Path}, where)
+	return q.shell.Open(tui.Target{Kind: e.tab, Host: e.loc.Host, Path: e.loc.Path}, where)
 }
 
 func (q *Quick) press(act kit.ActionID, e entry, p *tui.Picker, keep func([]entry)) tea.Cmd {
@@ -254,7 +270,7 @@ func (q *Quick) remove(e entry) error {
 	case groupProjects:
 		return projects.Pins{Files: q.Files}.Drop(e.loc)
 	case groupVisited:
-		return q.History.Forget(context.Background(), fsys.Location(e.loc))
+		return q.History.Forget(context.Background(), fsys.Location(e.loc), e.kind)
 	}
 	return nil
 }

@@ -158,15 +158,15 @@ func areas(p parts) []func(*tui.Shell) tui.Area {
 	p.hosts.AttachKeys(door.Keys())
 	pins := projects.Pins{Files: p.files}
 	return []func(*tui.Shell) tui.Area{
-		folder.Area(folder.Options{Connect: reach, View: p.files.FolderView, Projects: pins, Visit: places.Visit, Missing: places.Missing, Journal: &fileops.Journal{}, Jobs: p.background, Project: project.ActOpen}),
+		folder.Area(folder.Options{Connect: reach, View: p.files.FolderView, Projects: pins, Visit: places.Visits(history.Folder, ""), Missing: places.Missing, Journal: &fileops.Journal{}, Jobs: p.background, Project: project.ActOpen}),
 		commands.Area(commands.Options{Connect: reach, Shell: shell(p.hosts)}),
-		places.Area, viewer.Area(viewer.Options{Connect: reach}),
-		project.Area(project.Options{Connect: reach, Jobs: p.background, Projects: pins, File: editor.Kind, Shell: commands.ActShell}),
+		places.Area, viewer.Area(viewer.Options{Connect: reach, Visit: places.Visits(history.File, viewer.Kind), Missing: places.Missing}),
+		project.Area(project.Options{Connect: reach, Visit: places.Visits(history.Project, project.Kind), Missing: places.Missing, Jobs: p.background, Projects: pins, File: editor.Kind, Shell: commands.ActShell}),
 		searchtab.Area(searchtab.Options{Connect: reach, Folder: folder.Kind, File: editor.Kind}),
 		// From here on the order is that of the navigation.
 		remote.Area(p.hosts), jobstab.Area(p.background),
 		trashtab.Area(trashtab.Options{Connect: reach, Jobs: p.background, Root: func(host string) bool { return p.rights.State(host).Open }}),
-		editor.Area(editor.Options{Connect: reach, Folder: folder.Kind, Unsaved: p.unsaved, Unlock: door.Need, Copies: p.copies, Config: p.files.Config}),
+		editor.Area(editor.Options{Connect: reach, Visit: places.Visits(history.File, editor.Kind), Missing: places.Missing, Folder: folder.Kind, Unsaved: p.unsaved, Unlock: door.Need, Copies: p.copies, Config: p.files.Config}),
 		door.Area, settings.Area(p.files), sudotab.Area(p.rights), guardtab.Area(system),
 	}
 }
