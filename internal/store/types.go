@@ -84,6 +84,22 @@ type Keys struct {
 	Keys []Key `yaml:"keys"`
 }
 
+// Account is what can be told of an account at a Git host without opening the vault. Its token is never here.
+type Account struct {
+	// ID is that of the token in the vault.
+	ID string `yaml:"id"`
+	// Service is the kind of Git host, see accounts.Services.
+	Service string `yaml:"service"`
+	// Address is where the Git host is, without a slash at the end.
+	Address string `yaml:"address"`
+	Name    string `yaml:"name"`
+}
+
+// Accounts are the accounts at Git hosts in the order the person made them.
+type Accounts struct {
+	Accounts []Account `yaml:"accounts"`
+}
+
 // Config holds the settings of qfiles that a person may use on several devices.
 type Config struct {
 	// Sudo is how long sudo stays open on a host.
@@ -407,6 +423,18 @@ var (
 			for _, one := range k.Keys {
 				if one.ID == "" || one.Public == "" {
 					return errors.New("a key needs an id and its public half")
+				}
+			}
+			return nil
+		},
+		identity: []string{"id"},
+	}
+	accountsFormat = format[Accounts]{
+		defaults: func() Accounts { return Accounts{} },
+		check: func(a Accounts) error {
+			for _, one := range a.Accounts {
+				if one.ID == "" || one.Service == "" || one.Address == "" || one.Name == "" {
+					return errors.New("an account needs an id, a service, an address and a name")
 				}
 			}
 			return nil

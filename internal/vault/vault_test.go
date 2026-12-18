@@ -2,6 +2,7 @@ package vault
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"io/fs"
 	"os"
@@ -438,5 +439,42 @@ func TestChangesOfLockedVault(t *testing.T) {
 	wantNames(t, v, "kept")
 	if e, err := v.Get(kept); err != nil || string(e.Data) != "third" {
 		t.Errorf("got %+v, %v", e, err)
+	}
+}
+
+// TestEntryOfAnotherKindStays stands for an earlier qfiles that meets a kind it does not know.
+func TestEntryOfAnotherKindStays(t *testing.T) {
+	stranger := Entry{ID: "1", Kind: "from-tomorrow", Name: "stranger", Data: []byte("x")}
+	raw, err := document{Schema: schema, Entries: []Entry{stranger}}.encode()
+	if err != nil {
+		t.Fatal(err)
+	}
+	waiting, err := json.Marshal(stranger)
+	if err != nil {
+		t.Fatal(err)
+	}
+	d, done, err := read(raw, []kit.Pending{{Name: "waiting", Payload: waiting}})
+	if err != nil || len(done) != 0 {
+		t.Errorf("took %q, %v", done, err)
+	}
+	d.put(Entry{ID: "2", Kind: SSHKey, Name: "key"})
+	if raw, err = d.encode(); err != nil {
+		t.Fatal(err)
+	}
+	d, _, err = read(raw, nil)
+	if err != nil || len(d.Entries) != 2 || d.Entries[0].Name != "stranger" || string(d.Entries[0].Data) != "x" {
+		t.Errorf("got %+v, %v", d, err)
+	}
+}
+
+// TestVaultFromBeforeTokens reads a document as the first qfiles with a vault wrote it.
+func TestVaultFromBeforeTokens(t *testing.T) {
+	d, _, err := read([]byte(`{"schema":1,"entries":[{"id":"1","kind":"ssh-key","name":"web","changed":"2026-01-02T03:04:05Z","data":"eA=="}]}`), nil)
+	if err != nil || len(d.Entries) != 1 || string(d.Entries[0].Data) != "x" {
+		t.Fatalf("got %+v, %v", d, err)
+	}
+	d.put(Entry{ID: "2", Kind: GitToken, Name: "mine"})
+	if err := d.Entries[1].check(); err != nil || d.Schema != 1 {
+		t.Errorf("schema %d, %v", d.Schema, err)
 	}
 }

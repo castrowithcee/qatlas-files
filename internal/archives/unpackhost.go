@@ -88,8 +88,8 @@ func (t tools) untar(kind Format, do, at, to string) *program {
 			p.args = append(p.args, "--use-compress-program="+packer)
 		}
 	} else {
-		// It finds out the format itself, and cannot show every name without a language that has UTF-8.
-		p.args, p.mark = []string{"env", "LC_ALL=en_US.UTF-8", "TAR_OPTIONS=", "tar", do, "--verbose", "--numeric-owner"}, "x "
+		// It finds out the format itself.
+		p.args, p.mark = []string{"env", "LC_ALL=C", "TAR_OPTIONS=", "tar", do, "--verbose", "--numeric-owner"}, "x "
 	}
 	if to != "" {
 		p.args = append(p.args, "--no-same-owner", "--no-same-permissions", "-C", to)

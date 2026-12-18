@@ -6,7 +6,7 @@ screens: [vault, vault/locked, vault/open, vault/unlock, vault/passphrase, vault
 ---
 # What it is for
 
-The vault keeps SSH keys and unsaved changes to protected files encrypted on this device. It is voluntary: without one, qfiles works and never asks for it. It never holds passwords, and it is never copied to a host.
+The vault keeps SSH keys, tokens for Git hosts and unsaved changes to protected files encrypted on this device. It is voluntary: without one, qfiles works and never asks for it. It never holds passwords, and it is never copied to a host.
 
 # Open and lock
 
@@ -14,7 +14,7 @@ The vault keeps SSH keys and unsaved changes to protected files encrypted on thi
 - qfiles asks for the passphrase only when something needs the vault. {lock} opens or locks it at any time.
 - The vault locks by itself after some minutes without use, which the settings change, and when qfiles ends.
 - While it is locked, new entries wait encrypted and join the others once it opens.
-- The page is empty and says so until a vault exists. A locked vault shows no entries, an open one lists its keys and unsaved changes.
+- The page is empty and says so until a vault exists. A locked vault shows no entries, an open one lists its keys, tokens and unsaved changes.
 - `Passphrase or recovery key` is asked hidden. {enter} opens the vault, and after a wrong one it asks again. Where something else needs the vault, the same question comes up by itself, and {back} declines.
 
 # Passphrase and recovery key

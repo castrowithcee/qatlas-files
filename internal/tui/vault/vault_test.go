@@ -3,6 +3,7 @@ package vault_test
 import (
 	"context"
 	"errors"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -10,6 +11,7 @@ import (
 	"testing/synctest"
 	"time"
 
+	"github.com/castrowithcee/qatlas-files/internal/accounts"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/store"
@@ -46,10 +48,18 @@ func created(t *testing.T) (*vault.Vault, string) {
 
 // world is what the interface under test works with.
 type world struct {
+	vault  *vault.Vault
 	door   *vaulttab.Door
 	files  *store.Store
 	device *memfs.FS
+	// git answers requests to Git hosts.
+	git  func(*http.Request) (*http.Response, error)
+	opts tui.Options
 }
+
+type web struct{ *world }
+
+func (w web) RoundTrip(r *http.Request) (*http.Response, error) { return w.git(r) }
 
 func start(t *testing.T, v *vault.Vault, width int) (*tuitest.Screen, *vaulttab.Door) {
 	t.Helper()
@@ -59,11 +69,12 @@ func start(t *testing.T, v *vault.Vault, width int) (*tuitest.Screen, *vaulttab.
 
 func startWorld(t *testing.T, v *vault.Vault, width int) (*tuitest.Screen, *world) {
 	t.Helper()
-	w := &world{files: tuitest.Store(t, t.TempDir()), device: memfs.New()}
-	w.door = vaulttab.New(v, w.files.Keys, w.device)
+	w := &world{vault: v, files: tuitest.Store(t, t.TempDir()), device: memfs.New()}
+	w.door = vaulttab.New(v, w.files.Keys, accounts.New(v, w.files.Accounts, web{w}), w.device)
 	connect := func(context.Context, string) (fsys.FS, error) { return memfs.New(), nil }
-	return tuitest.New(t, tuitest.Plain, width, 24, tui.Options{Store: w.files, Start: tui.Target{Path: "/srv"},
-		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: connect, View: w.files.FolderView}), w.door.Area}}), w
+	w.opts = tui.Options{Store: w.files, Start: tui.Target{Path: "/srv"},
+		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: connect, View: w.files.FolderView}), w.door.Area}}
+	return tuitest.New(t, tuitest.Plain, width, 24, w.opts), w
 }
 
 func answer(s *tuitest.Screen, text string) {

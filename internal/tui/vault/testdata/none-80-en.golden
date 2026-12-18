@@ -2,8 +2,8 @@ Qatlas Files
    ▱ Files  [■ Vault]                                                           
 ────────────────────────────────────────────────────────────────────────────────
                                                                                 
-There is no vault, and qfiles works without one. It keeps SSH keys and unsaved  
-changes to protected files encrypted on this device.                            
+There is no vault, and qfiles works without one. It keeps SSH keys, tokens for  
+Git hosts and unsaved changes to protected files encrypted on this device.      
                                                                                 
 Only your passphrase and a recovery key open it, not sudo.                      
                                                                                 
