@@ -64,7 +64,7 @@ type changedMsg struct {
 func (a *area) open(at tui.Target) (tui.Tab, tea.Cmd) {
 	t := &Tab{area: a, at: at, drafts: map[string]string{}}
 	t.ctx, t.stop = context.WithCancel(context.Background())
-	t.side = compare{area: a, ctx: t.ctx}
+	t.side = a.newCompare(t.ctx)
 	t.build()
 	return t, t.Reload()
 }

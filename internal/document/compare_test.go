@@ -41,11 +41,11 @@ func TestCompare(t *testing.T) {
 		{file, strings.Replace(strings.Replace(file, "2\n", "", 1), "11\n", "11\n12", 1),
 			" 1 1\n-2 2\n 2 3\n 3 4\n...\n 9 10\n 10 11\n+11 12|\n"},
 	} {
-		if got := show(compare(c.theirs, c.mine, 50)); got != c.want {
+		if got := show(Compare(c.theirs, c.mine, 50)); got != c.want {
 			t.Errorf("%q and %q:\n%s\nwant\n%s", c.theirs, c.mine, got, c.want)
 		}
 	}
-	if got, want := show(compare(file, "x\n", 3)), "-1 1\n-2 2\n-3 3\nmore\n"; got != want {
+	if got, want := show(Compare(file, "x\n", 3)), "-1 1\n-2 2\n-3 3\nmore\n"; got != want {
 		t.Errorf("cut:\n%s", got)
 	}
 }
@@ -91,7 +91,7 @@ func TestCompareOfLargeTextsIsFast(t *testing.T) {
 		{number("a %d\n", maxLines), number("b %d\n", maxLines)},
 		{strings.Repeat("a\nb\n", maxLines/2), strings.Repeat("b\nb\na\n", maxLines/3)},
 	} {
-		if lines, _ := compare(c[0], c[1], 200); len(lines) == 0 || len(lines) > 200 || lines[0].Op != Theirs {
+		if lines, _ := Compare(c[0], c[1], 200); len(lines) == 0 || len(lines) > 200 || lines[0].Op != Theirs {
 			t.Errorf("%d lines", len(lines))
 		}
 	}

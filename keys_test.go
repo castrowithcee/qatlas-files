@@ -18,6 +18,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/recovery"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/commands"
+	"github.com/castrowithcee/qatlas-files/internal/tui/compare"
 	"github.com/castrowithcee/qatlas-files/internal/tui/editor"
 	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 	"github.com/castrowithcee/qatlas-files/internal/tui/project"
@@ -60,13 +61,13 @@ func startAll(t *testing.T, width, height int) (*tuitest.Screen, *tui.Shell) {
 
 // sameMeaning names the actions that mean the same in different tabs.
 var sameMeaning = [][]kit.ActionID{
-	{"folder.forward", "viewer.next", "output.next"}, {"viewer.prev", "output.prev"}, {"folder.go", "viewer.go"},
+	{"folder.forward", "viewer.next", "output.next", "compare.next"}, {"viewer.prev", "output.prev", "compare.prev"}, {"folder.go", "viewer.go"},
 	{"viewer.follow", "output.follow"}, {"viewer.wrap", "output.wrap"}, {"folder.hidden", "search.hidden"},
 }
 
 func TestOneMeaningForEachCharacter(t *testing.T) {
 	_, shell := startAll(t, 100, 30)
-	tabs := []tui.Kind{folder.Kind, viewer.Kind, editor.Kind, commands.Kind, searchtab.Kind, searchtab.ContentKind, project.Kind, project.KindDiff, project.KindHistory}
+	tabs := []tui.Kind{folder.Kind, viewer.Kind, editor.Kind, commands.Kind, searchtab.Kind, searchtab.ContentKind, project.Kind, project.KindDiff, project.KindHistory, compare.Kind}
 	meanings := map[string]map[kit.ActionID]bool{}
 	for _, a := range shell.Keys("").Actions() {
 		if a.Level == kit.LevelConfirm || a.Level == kit.LevelHelp ||

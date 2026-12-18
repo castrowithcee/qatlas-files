@@ -4,6 +4,8 @@ import (
 	"strings"
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
+
+	"github.com/castrowithcee/qatlas-files/internal/excerpt"
 )
 
 // Colors are the syntax colours of text by line, as the file name would show it.
@@ -12,7 +14,12 @@ func Colors(name, text string) [][]kit.TextSpan { return colors.Highlight(name, 
 // Row draws one line of a file from the column left on in at most room cells. Nothing of it reaches the terminal
 // unescaped.
 func Row(styles kit.Styles, text string, colors []kit.TextSpan, left, room int) string {
-	paint, run := painter{colors: colors}, segments{styles: styles}
+	return RowWith(styles, text, colors, nil, left, room)
+}
+
+// RowWith is Row with matches of a search, from left to right, which show above the colours.
+func RowWith(styles kit.Styles, text string, colors []kit.TextSpan, matches []excerpt.Span, left, room int) string {
+	paint, run := painter{colors: colors, matches: matches}, segments{styles: styles}
 	layout([]byte(text), 0, func(c cell) bool {
 		switch col := c.col - left; {
 		case col >= room:

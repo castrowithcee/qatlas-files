@@ -8,6 +8,7 @@ import (
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-files/internal/tui"
+	"github.com/castrowithcee/qatlas-files/internal/tui/diffview"
 )
 
 const (
@@ -87,9 +88,9 @@ func (p *pair) key(keys *kit.Keymap, msg tea.KeyPressMsg) kit.ItemID {
 }
 
 func (p *pair) mouse(r kit.MouseResult) kit.ItemID {
-	if strings.HasPrefix(r.Item, rowItem) {
+	if diffview.IsRow(r.Item) {
 		if r.WheelSteps != 0 {
-			p.side.scroll(r.WheelSteps * kit.WheelTextLines)
+			p.side.Scroll(r.WheelSteps * kit.WheelTextLines)
 		} else {
 			p.side.click(r.Item, !p.inSide)
 			p.inSide = true
