@@ -88,7 +88,7 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 			a.opts.Exec = tea.Exec
 		}
 		return tui.Area{
-			Kinds: []tui.KindSpec{{Kind: Kind, Icon: icons.Edit, Single: true, Outside: a.outside, Open: func(at tui.Target) (tui.Tab, tea.Cmd) {
+			Kinds: []tui.KindSpec{{Kind: Kind, Icon: icons.Edit, Single: true, Pin: tui.PinFile, Outside: a.outside, Open: func(at tui.Target) (tui.Tab, tea.Cmd) {
 				t := newTab(a, at)
 				return t, t.open()
 			}}, {Kind: UnsavedKind, Name: textUnsavedArea, Icon: icons.FileAlert, Page: &tui.Page{Key: "u", Command: "unsaved changes", Aliases: []string{"unsaved"}, Explain: textExplainUnsaved}, Open: func(tui.Target) (tui.Tab, tea.Cmd) {
