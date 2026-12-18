@@ -1,6 +1,7 @@
 package fsys
 
 import (
+	"context"
 	"fmt"
 	"path"
 	"strings"
@@ -84,6 +85,18 @@ func ExpandHome(home, name string) string {
 		name = rest
 	}
 	return path.Join(home, name)
+}
+
+// Absolute is ExpandHome for the home of the user of files, which it asks for only where name needs it.
+func Absolute(ctx context.Context, files FS, name string) (string, error) {
+	if strings.HasPrefix(name, "/") {
+		return path.Clean(name), nil
+	}
+	home, err := files.Home(ctx)
+	if err != nil {
+		return "", err
+	}
+	return ExpandHome(home, name), nil
 }
 
 // ShortenHome writes the absolute path name with "~" where it is home or lies in it.
