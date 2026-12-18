@@ -4,6 +4,7 @@
 [90m   ◊ one[m[34m│[m [1;7m>[m[1;7m [90mgo [m[1;7mall tabs        Lists all open tabs to… [90m             F3[m[1;7m[m [34m│[m[90m        [m
 [90mnote /et[m[34m│[m   [90mdo [mnew tab         Opens the marked entry… [90m              t[m [34m│[m[90m        [m
 [90m        [m[34m│[m   [90mdo [mclose tab       Closes the tab and ask… [90m         ctrl+][m [34m│[m[90m        [m
+[90m        [m[34m│[m   [90m[m[90mdo [m[90mpin tab         Opens this tab with ev…[m [90m               [m [34m│[m[90m        [m
 [90m        [m[34m│[m   [90mdo [mprevious tab    Switches to the tab on… [90m      ctrl+pgup[m [34m│[m[90m        [m
 [90m        [m[34m│[m   [90mdo [mnext tab        Switches to the tab on… [90m    ctrl+pgdown[m [34m│[m[90m        [m
 [90m        [m[34m│[m   [90mdo [mmove tab left   Moves the tab one plac… [90m alt+shift+left[m [34m│[m[90m        [m
@@ -11,7 +12,6 @@
 [90m        [m[34m│[m                                                              [34m│[m[90m        [m
 [90m        [m[34m│[m [1;34menter[m [90mopen or confirm[m  [1;34mesc[m [90mback[m                              [34m│[m[90m        [m
 [90m        [m[34m╰──────────────────────────────────────────────────────────────╯[m[90m        [m
-[90m                                                                                [m
 [90m                                                                                [m
 [90m                                                                                [m
 [90m                                                                                [m

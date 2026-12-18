@@ -37,7 +37,9 @@ type repo struct {
 
 // looked brings the repositories of the project.
 type looked struct {
-	read  int
+	read int
+	// path is the absolute one of the project, "" where the host cannot be reached.
+	path  string
 	files fsys.FS
 	repos []repo
 	err   error
@@ -55,8 +57,12 @@ func (t *Tab) Reload() tea.Cmd {
 		if err != nil {
 			return looked{read: read, err: err}
 		}
-		repos, err := lookAt(ctx, files, at.Path)
-		return looked{read: read, files: files, repos: repos, err: err}
+		root, err := fsys.Absolute(ctx, files, at.Path)
+		if err != nil {
+			return looked{read: read, err: err}
+		}
+		repos, err := lookAt(ctx, files, root)
+		return looked{read: read, path: root, files: files, repos: repos, err: err}
 	})
 }
 

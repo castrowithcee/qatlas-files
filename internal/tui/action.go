@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -47,6 +48,9 @@ type Area struct {
 	// leave it nil.
 	Hosts Hosts
 	Repos Repos
+	// Home, where not nil, returns the home directory of the user on a host. It runs outside the event loop, except for
+	// this device. One area brings it.
+	Home func(ctx context.Context, host string) (string, error)
 	// Mark, where not nil, stands in the header while it returns true. It is only for what the person has to react to.
 	Mark func() (kit.StatusMark, bool)
 	// Texts are English and German.

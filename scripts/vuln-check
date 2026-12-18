@@ -1,0 +1,33 @@
+#!/bin/sh
+# Known vulnerabilities in libraries and the standard library that qfiles reaches, on every released system.
+# Usage: scripts/vuln-check <report>; writes one Markdown line per vulnerability to <report>.
+# Exit: 0 none, 3 found, 4 vulnerability database unreachable, anything else is a failed check.
+set -eu
+
+version=v1.11.0
+report=$1
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+# A local copy of the database tells an unreachable database apart from a failed scan.
+if ! curl -fsSL --retry 5 --retry-all-errors --max-time 120 -o "$tmp/db.zip" \
+	"${VULN_DB_URL:-https://vuln.go.dev}/vulndb.zip"; then
+	exit 4
+fi
+unzip -q "$tmp/db.zip" -d "$tmp/db"
+
+GOBIN=$tmp go install "golang.org/x/vuln/cmd/govulncheck@$version"
+for os in linux darwin; do
+	GOOS=$os CGO_ENABLED=0 "$tmp/govulncheck" -db "file://$tmp/db" -format json ./... >>"$tmp/scan.json"
+done
+
+# Only findings with a function are reached by the code.
+jq -rs '
+	(map(select(.osv).osv | {key: .id, value: (.summary // .id)}) | from_entries) as $summary
+	| [.[] | select(.finding.trace[0].function).finding
+		| {id: .osv, module: .trace[0].module, version: .trace[0].version, fixed: (.fixed_version // "")}]
+	| unique[]
+	| "- [\(.id)](https://pkg.go.dev/vuln/\(.id)): \($summary[.id]). Module `\(.module)` \(.version), "
+		+ (if .fixed == "" then "no fixed version yet" else "fixed in \(.fixed)" end)
+' "$tmp/scan.json" >"$report"
+[ ! -s "$report" ] || exit 3

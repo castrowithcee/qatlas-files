@@ -10,12 +10,15 @@ import (
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/store"
 )
 
 // openTab is a tab with its ID in the tab line.
 type openTab struct {
 	id  kit.DocTabID
 	tab Tab
+	// pin is the entry of a pinned tab as the file holds it, else empty. The tab may show another place by now.
+	pin store.Tab
 	// branch is what git says about asked. stale says that it may have changed since.
 	branch Branch
 	asked  fsys.Location
@@ -56,6 +59,10 @@ func (s *Shell) index(id kit.DocTabID) int {
 	return slices.IndexFunc(s.tabs, func(t openTab) bool { return t.id == id })
 }
 
+func (s *Shell) indexOf(tab Tab) int {
+	return slices.IndexFunc(s.tabs, func(t openTab) bool { return t.tab == tab })
+}
+
 // Open shows t in the active tab or in a new one. Every list opens its entries with it. It asks before it
 // replaces a tab with unsaved changes or leaves a page with some.
 func (s *Shell) Open(t Target, where Where) tea.Cmd {
@@ -83,12 +90,12 @@ func (s *Shell) OpenTab(t Target, where Where) tea.Cmd {
 	if spec.Single {
 		if i := s.showing(t); i >= 0 {
 			s.active = s.tabs[i].id
-			return s.visit("")
+			return tea.Batch(s.unpark(i), s.visit(""))
 		}
 	}
 	// A page is no tab the target could take the place of.
 	if where == InNewTab || s.page.tab != nil || s.Active() == nil {
-		return tea.Batch(s.place(spec, t, s.index(s.active)+1), s.visit(""))
+		return tea.Batch(s.place(spec, t, s.index(s.active)+1, store.Tab{}), s.visit(""))
 	}
 	if g, ok := s.Active().(Goer); ok && s.activeKind() == t.Kind {
 		return s.For(s.Active(), g.Go(t))
@@ -97,10 +104,11 @@ func (s *Shell) OpenTab(t Target, where Where) tea.Cmd {
 	return s.leave(old, func() tea.Cmd {
 		i := s.index(old)
 		if i < 0 {
-			return s.place(spec, t, len(s.tabs))
+			return s.place(spec, t, len(s.tabs), store.Tab{})
 		}
+		pin := s.tabs[i].pin
 		s.remove(i)
-		return s.place(spec, t, i)
+		return s.place(spec, t, i, pin)
 	})
 }
 
@@ -120,7 +128,7 @@ func (s *Shell) Find(t Target) Tab {
 // Swap closes old, which holds nothing unsaved, and shows t at its place, or where t has a tab already. It returns that
 // tab, or nil without a change where no area brings the kind. Another tab that is active stays so.
 func (s *Shell) Swap(old Tab, t Target) (Tab, tea.Cmd) {
-	at := slices.IndexFunc(s.tabs, func(o openTab) bool { return o.tab == old })
+	at := s.indexOf(old)
 	spec, known := s.kinds[t.Kind]
 	if at < 0 || !known {
 		return nil, nil
@@ -130,7 +138,13 @@ func (s *Shell) Swap(old Tab, t Target) (Tab, tea.Cmd) {
 	there := s.showing(t)
 	if there < 0 {
 		there = at + 1
-		cmd = s.place(spec, t, there)
+		cmd = s.place(spec, t, there, s.tabs[at].pin)
+	} else {
+		cmd = s.unpark(there)
+		if pin := s.tabs[at].pin; s.tabs[at].isPinned() && !s.tabs[there].isPinned() {
+			s.tabs[at], s.tabs[there], at, there = s.tabs[there], s.tabs[at], there, at
+			s.tabs[there].pin, s.tabs[at].pin = pin, store.Tab{}
+		}
 	}
 	shown := s.tabs[there]
 	s.active = active
@@ -141,14 +155,31 @@ func (s *Shell) Swap(old Tab, t Target) (Tab, tea.Cmd) {
 	return shown.tab, cmd
 }
 
-// place opens t as the tab at index at and makes it active.
-func (s *Shell) place(spec KindSpec, t Target, at int) tea.Cmd {
+// Settle is for a tab that has learned the full path of its target, at. Where another tab shows that already, t gives way
+// to it, and gone is true.
+func (s *Shell) Settle(t Tab, at Target) (cmd tea.Cmd, gone bool) {
+	if there := s.Find(at); there == nil || there == t {
+		return nil, false
+	}
+	_, cmd = s.Swap(t, at)
+	return cmd, true
+}
+
+// place opens t as the tab at index at, behind the pinned ones where pin is empty, and makes it active.
+func (s *Shell) place(spec KindSpec, t Target, at int, pin store.Tab) tea.Cmd {
 	tab, cmd := spec.Open(t)
+	if pin == (store.Tab{}) {
+		at = max(at, s.pinned())
+	}
+	s.active = s.add(tab, at, pin)
+	return s.For(tab, cmd)
+}
+
+func (s *Shell) add(tab Tab, at int, pin store.Tab) kit.DocTabID {
 	s.lastID++
 	id := kit.DocTabID(strconv.Itoa(s.lastID))
-	s.tabs = slices.Insert(s.tabs, at, openTab{id: id, tab: tab})
-	s.active = id
-	return s.For(tab, cmd)
+	s.tabs = slices.Insert(s.tabs, at, openTab{id: id, tab: tab, pin: pin})
+	return id
 }
 
 func (s *Shell) remove(i int) {
@@ -206,8 +237,7 @@ func (s *Shell) tabRequest(req kit.DocTabRequest) tea.Cmd {
 	case kit.DocTabOpen:
 		s.active = req.ID
 	case kit.DocTabMove:
-		moved := s.tabs[i]
-		s.tabs = slices.Insert(slices.Delete(s.tabs, i, i+1), req.To, moved)
+		s.move(i, req.To)
 	case kit.DocTabClose:
 		back := s.active
 		return s.leave(req.ID, func() tea.Cmd {
@@ -288,7 +318,11 @@ func (s *Shell) syncTabs() {
 	docs := make([]kit.DocTab, len(s.tabs))
 	for i, t := range s.tabs {
 		info := t.tab.Info()
-		docs[i] = kit.DocTab{ID: t.id, Title: info.Title, Path: folders(info.Target.Path), Origin: info.Target.Host,
+		title := info.Title
+		if t.isPinned() {
+			title = s.styles.Glyph(kit.GlyphCategory) + " " + title
+		}
+		docs[i] = kit.DocTab{ID: t.id, Title: title, Path: folders(info.Target.Path), Origin: info.Target.Host,
 			Icon: s.glyph(s.kinds[info.Target.Kind].Icon), Changed: info.Changed}
 	}
 	if err := s.docs.Set(docs, s.active); err != nil {

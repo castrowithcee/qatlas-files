@@ -1,7 +1,7 @@
 ---
 title: Tabs
 order: 2
-keywords: [tabs, close, unsaved, discard, quit, jobs, list]
+keywords: [tabs, pin, start, close, unsaved, discard, quit, jobs, list]
 screens: [tabs, leave, quit]
 ---
 # Tabs
@@ -33,3 +33,14 @@ A question opens where closing a tab, or leaving the settings, would drop unsave
 
 - {confirm} discards the changes, or stops the jobs, and quits. What a job has completed by then stays, the rest is not done.
 - {back} does not quit and leaves everything running.
+
+# Pinned tabs
+
+A pinned tab opens with every start of qfiles, in every window. It stands left of the other tabs and begins with `■` (`#` in a plain terminal). All other tabs last until you quit.
+
+- Search for `pin tab` under {command} to pin the active tab, and once more to unpin it. This works for folders, files you view or edit, projects and their history.
+- {tab.move.left} and {tab.move.right} change the order of the pinned tabs for good.
+- Closing a pinned tab, or going elsewhere in it, counts for this window only. The next start opens the pinned place again.
+- A start shows the current folder, or the place you named, behind the pinned tabs. Where that place is pinned, its tab opens instead.
+- A pinned tab reads its place only when you switch to it. Until then qfiles does not connect to its host.
+- Other windows take over a change with their next start. The list is in `~/.qatlas/files/tabs.yaml`, which you may edit.

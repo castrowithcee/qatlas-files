@@ -2,7 +2,7 @@
 # One rule per line: <extended regex without spaces> <sections...>.
 ^(e2e/|scripts/test-run$|justfile$|\.github/workflows/ci\.yml$) basics hosts ssh keys sftp sudo
 ^(main\.go$|internal/cli/) basics
-^(main\.go$|internal/fsys/ssh/|internal/tui/(folder/|hosts/|prompt\.go$)) ssh
+^(main\.go$|internal/fsys/ssh/|internal/tui/(folder/|hosts/|(prompt|pinned)\.go$)) ssh
 ^(main\.go$|internal/(fsys/ssh|sshkeys|vault|tui/vault)/) keys
 ^(main\.go$|internal/(excerpt|fileops|fsys/(ssh|sftp|fsystest)|tui/viewer)/|internal/fsys/[a-z]*\.go$) sftp
 ^(main\.go$|internal/fsys/|internal/tui/(sudo/|folder/|prompt\.go$)) sudo

@@ -11,7 +11,7 @@ func All() []helptopics.Topic {
 		Text:  about,
 	}, {
 		Name:  "files",
-		Short: "Where qfiles keeps its settings, favorites and projects",
+		Short: "Where qfiles keeps its settings, favorites, projects and pinned tabs",
 		Text:  files,
 	}, {
 		Name:  "shell",
@@ -31,6 +31,9 @@ without sudo.
 A path named like a command needs a leading ./, and so does one with a colon
 before its first slash.
 
+Tabs you have pinned open with every start, left of the place you asked for. Pin
+the active tab with the command "pin tab", which : finds.
+
 The command line only starts qfiles and looks after the program itself. It has
 no commands for files: use the tools of your shell for those.
 
@@ -46,6 +49,8 @@ To edit and synchronise yourself:
 - config.yaml: settings, also on the settings page of qfiles
 - favorites.yaml: bookmarks with host, path, kind (folder or file), name, tags
 - projects.yaml: pinned projects with host, path, name
+- tabs.yaml: pinned tabs with host, path, kind (folder, viewer, editor, project
+  or history), from left to right
 
 For this device alone:
 - local/: theme and language, Git accounts without their tokens, history and
