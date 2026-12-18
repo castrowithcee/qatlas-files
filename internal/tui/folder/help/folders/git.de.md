@@ -26,7 +26,7 @@ keywords: [Git, Klonen, Projekt, Anheften, Repository, URL, Submodule, GitHub, G
 # Repositorys deiner Konten
 
 - Die Liste enthält die Repositorys aller deiner Konten bei GitHub, GitLab, Codeberg, Forgejo und Gitea, auch die deiner Organisationen und Gruppen, zuletzt geänderte zuerst. Tippen filtert, {enter} nimmt den markierten Eintrag, und {back} schließt die Liste.
-- Bei gesperrtem Tresor fehlen die Repositorys. Der Eintrag dafür öffnet ihn. Ohne Konto führt die Liste zu einem neuen.
+- Bei gesperrtem Tresor fehlen die Repositorys. Der Eintrag dafür öffnet ihn. Ohne Konto führt {folder.clone.repos} im Formular zum Anlegen eines Kontos.
 - Der Status nennt, was privat, ein Fork oder archiviert ist. `geklont` steht an einem Repository, das dieser Host schon hat: unter den dort angehefteten Projekten oder bis zu zwei Ebenen unter dem Ordner für Klone.
 - `URL eingeben` oder eine eingefügte URL führt zum Formular. Dort führt {folder.clone.repos} zurück zur Liste.
 - Das Formular ist ausgefüllt. `Über` wechselt zwischen SSH und HTTPS, und die letzte Wahl gilt weiter.

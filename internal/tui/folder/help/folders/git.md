@@ -28,7 +28,7 @@ screens: [folder/pin, folder/unpin, folder/clone, folder/repos]
 # Repositories of your accounts
 
 - The list holds the repositories of all your accounts at GitHub, GitLab, Codeberg, Forgejo and Gitea, also those of your organisations and groups, the last changed first. Type to filter it, {enter} takes the marked one and {back} closes the list.
-- A locked vault shows no repositories. The entry for that opens it. Without an account the list leads to a new one.
+- A locked vault shows no repositories. The entry for that opens it. Without an account, {folder.clone.repos} in the form leads to adding one.
 - The state names what is private, a fork or archived. `cloned` stands at a repository that this host has already: among the projects pinned there, or up to two levels below the folder for clones.
 - `Enter a URL` or a pasted URL leads to the form. There {folder.clone.repos} leads back to the list.
 - The form comes filled in. `Over` switches between SSH and HTTPS, and the last choice stays.
