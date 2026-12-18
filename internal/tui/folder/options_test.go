@@ -33,7 +33,7 @@ func TestViewOptions(t *testing.T) {
 			}
 			s.Has("view options", l.after+" "+l.text) // it stays open
 			s.Press("esc")
-			s.Lacks("view options")
+			s.Lacks(") descending")
 			again := startIn(t, h, files, 120, 40, data)
 			if line(s, 6) != line(again, 6) || line(s, 8) != line(again, 8) {
 				t.Errorf("%s by %s is another list after a restart:\n%s\n%s", l.text, way, s.Text(), again.Text())

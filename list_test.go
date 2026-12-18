@@ -246,7 +246,7 @@ var sshKey = sync.OnceValue(func() (text struct{ plain, secret []byte }) {
 })
 
 func unlocked(w *world) {
-	_, err := w.secrets.Create(passphrase)
+	_, err := w.secrets.Create([]byte(passphrase))
 	w.must(err)
 	keys := sshkeys.New(w.secrets, w.files.Keys, func(context.Context) error { return nil })
 	_, err = keys.Import("laptop", []string{"web"}, sshKey().plain, nil)

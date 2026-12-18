@@ -17,8 +17,8 @@ Qatlas Files
                             ║                                                              ║                            
                             ║ [ F2 Anheften ]  [ esc Abbrechen ]                           ║                            
                             ║                                                              ║                            
-                            ║ F2 Speichern       tab Nächstes Feld  shift+tab Voriges Feld ║                            
-  0 ausgewählt · Bereich · A╚══════════════════════════════════════════════════════════════╝                            
-  ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten│                                                
+  0 ausgewählt · Bereich · A║ F2 Speichern       tab Nächstes Feld  shift+tab Voriges Feld ║                            
+  ▲ Aufsteigend · [x] Ordner╚══════════════════════════════════════════════════════════════╝                            
   rwxr-xr-x user:user  Git: ignoriert                                  │                                                
-n Neu  r Umbenennen  c Kopieren  d Löschen  / Suchen  N Neuer Ordner  m Menü  k Aktionen  ? Hilfe  q Beenden            
+[ n Neu ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ] [ / Suchen ] [ N Neuer Ordner ] [ x Ausschneiden ]              
+[ C Duplizieren ] [ a Rechte ] [ g Pfad öffnen ] [ m Menü ] [ k Aktionen ] [ : Befehle ] [ ? Hilfe ] [ q Beenden ]      

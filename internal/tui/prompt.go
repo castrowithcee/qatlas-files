@@ -23,7 +23,7 @@ type Prompt struct {
 	// Consequence says what follows from a yes. A question without Input needs one.
 	Consequence string
 	Details     []string
-	// Input asks for a line of text, Secret for one that is never shown.
+	// Input asks for a line of text, Secret for one that is never shown and that only AskSecret and TakeSecret return.
 	Input, Secret bool
 	// Value is the text the input starts with; a secret starts empty.
 	Value string
@@ -49,6 +49,8 @@ type Prompt struct {
 type answer struct {
 	ok   bool
 	text string
+	// secret is the text of a Secret in place of text. Who takes it overwrites it after use.
+	secret []byte
 	// choice and all are for AskChoice.
 	choice kit.ActionID
 	all    bool
@@ -87,8 +89,7 @@ func (s *Shell) Confirm(p Prompt, yes func() tea.Cmd) tea.Cmd {
 	return nil
 }
 
-// AskText asks p, which has an Input or a Secret, and runs then with the text. It is for the event loop; a command
-// uses Ask.
+// AskText asks p, which has an Input, and runs then with the text. It is for the event loop; a command uses Ask.
 func (s *Shell) AskText(p Prompt, then func(text string) tea.Cmd) tea.Cmd {
 	s.ask(p, func(a answer) tea.Cmd {
 		if a.ok {
@@ -99,6 +100,13 @@ func (s *Shell) AskText(p Prompt, then func(text string) tea.Cmd) tea.Cmd {
 	return nil
 }
 
+// TakeSecret asks p, which has a Secret, and runs then also after a no, with ok false. The secret belongs to then, which
+// overwrites it after use. It is for the event loop; a command uses AskSecret.
+func (s *Shell) TakeSecret(p Prompt, then func(secret []byte, ok bool) tea.Cmd) tea.Cmd {
+	s.ask(p, func(a answer) tea.Cmd { return then(a.secret, a.ok) })
+	return nil
+}
+
 // Ask shows p and waits for the answer, the typed text for an input. Commands and background work such as an SSH
 // connection call it, never the event loop. Prompts of several callers show one after the other. While the person
 // types text or has something else open over the tab, the prompt waits for that to end or for ActAnswer. Ask returns ErrDeclined for a no
@@ -106,6 +114,13 @@ func (s *Shell) AskText(p Prompt, then func(text string) tea.Cmd) tea.Cmd {
 func (s *Shell) Ask(ctx context.Context, p Prompt) (string, error) {
 	a, err := s.await(ctx, p)
 	return a.text, err
+}
+
+// AskSecret is Ask for a prompt that may have a Secret. The caller overwrites what it returns after use; that is nil for
+// a prompt without a Secret.
+func (s *Shell) AskSecret(ctx context.Context, p Prompt) ([]byte, error) {
+	a, err := s.await(ctx, p)
+	return a.secret, err
 }
 
 func (s *Shell) await(ctx context.Context, p Prompt) (answer, error) {
@@ -197,6 +212,9 @@ func (s *Shell) dropAsks() tea.Cmd {
 }
 
 func (s *Shell) withdraw(a *ask) {
+	if a != nil {
+		a.dialog.Wipe()
+	}
 	s.asks = slices.DeleteFunc(s.asks, func(b *ask) bool { return a == b })
 }
 
@@ -293,6 +311,14 @@ func (o askOverlay) take(id kit.ActionID, _ bool) tea.Cmd {
 			return nil
 		}
 	}
+	got := answer{ok: id != kit.ActionBack, choice: id, all: o.a.all}
+	switch {
+	case !got.ok:
+	case o.a.prompt.Secret:
+		got.secret = o.ValueBytes()
+	default:
+		got.text = o.Value()
+	}
 	o.s.withdraw(o.a)
-	return o.a.done(answer{ok: id != kit.ActionBack, text: o.Value(), choice: id, all: o.a.all})
+	return o.a.done(got)
 }

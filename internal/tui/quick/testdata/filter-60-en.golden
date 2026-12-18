@@ -20,5 +20,5 @@ Qatlas Files
   ║                                                      ║  
   ║ enter choose  esc back                  ↑ up  ↓ down ║  
   ╚══════════════════════════════════════════════════════╝  
-  rwxr-xr-x user:user                                       
-n new  r rename  c copy  d delete  m menu  k actions  ?  q  
+[ n new ] [ r rename ] [ c copy ] [ d delete ] [ / search ] 
+[ m menu ] [ k actions ] [ ? help ] [ q quit ]              

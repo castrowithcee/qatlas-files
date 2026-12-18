@@ -20,5 +20,5 @@ no║ What qfiles is for                                                       �
   ║ lines 1-17 of 40                                                         ║  
   ║                                                                          ║  
   ║ o overview  / search  ←/→/tab/shift+tab topic  ↑/↓ scroll  esc/? close   ║  
-  ╚══════════════════════════════════════════════════════════════════════════╝  
-e edit  t new tab  m menu  k actions  : commands  ? help  q quit                
+[ ╚══════════════════════════════════════════════════════════════════════════╝  
+[ : commands ] [ ? help ] [ q quit ]                                    ↑/↓ move

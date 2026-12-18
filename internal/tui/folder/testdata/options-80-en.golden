@@ -23,8 +23,8 @@ Qatlas Files
         ║       [x] Owner                                              ║        
         ║       [ ] Group                                              ║        
         ║                                                              ║        
-        ║ enter choose  esc back                          ↑ up  ↓ down ║        
-  0 sele╚══════════════════════════════════════════════════════════════╝        
-  [x] folders first · [ ] hidden entries · columns                              
+  0 sele║ enter choose  esc back                          ↑ up  ↓ down ║        
+  [x] fo╚══════════════════════════════════════════════════════════════╝        
   rwxr-xr-x user:user                                                           
-n new  r rename  c copy  d delete  / search  m menu  k actions  ? help  q quit  
+[ n new ] [ r rename ] [ c copy ] [ d delete ] [ / search ] [ N new folder ]    
+[ x cut ] [ C duplicate ] [ m menu ] [ k actions ] [ ? help ] [ q quit ]        

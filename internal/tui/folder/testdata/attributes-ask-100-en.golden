@@ -31,10 +31,10 @@ Qatlas Files
                                                            │                                        
                                                            │                                        
                                                            │                                        
-                                                           │                                        
   0 selected · range · clear selection · sort: name        │                                        
   ▲ ascending · [x] folders first · [ ] hidden entries     │                                        
   columns                                                  │                                        
   rwxr-xr-x user:user                                      │                                        
 Counting the entries…                                                                               
-n new  r rename  c copy  d delete  / search  N new folder  x cut  m menu  k actions  ? help  q quit 
+[ n new ] [ r rename ] [ c copy ] [ d delete ] [ / search ] [ N new folder ] [ x cut ]              
+[ C duplicate ] [ a attributes ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]      

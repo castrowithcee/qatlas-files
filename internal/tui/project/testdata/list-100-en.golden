@@ -20,5 +20,5 @@ Qatlas Files
                                         │                                                           
                                         │                                                           
                                         │                                                           
-                                        │                                                           
-s stage  K commit  P push  enter choose  F fetch  space toggle  m menu  k actions  ? help  q quit   
+[ s stage ] [ K commit ] [ P push ] [ enter choose ] [ F fetch ] [ space toggle ] [ / search ]      
+[ e open ] [ d discard ] [ B branches ] [ h history ] [ m menu ] [ k actions ] [ ? help ] [ q quit ]

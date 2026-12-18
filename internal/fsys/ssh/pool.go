@@ -51,7 +51,7 @@ func NewPool() (*Pool, error) {
 		return nil, err
 	}
 	return &Pool{program: "ssh", helper: self, hosts: map[string]*host{}, changed: func(string) {},
-		ask: func(context.Context, Question) (string, error) { return "", ErrDeclined }}, nil
+		ask: func(context.Context, Question) ([]byte, error) { return nil, ErrDeclined }}, nil
 }
 
 // Attach names who answers the questions of ssh and who hears that the state of a host changed. Both run outside of

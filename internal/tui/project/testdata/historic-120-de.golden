@@ -20,5 +20,5 @@ Qatlas Files
                                                 │   4     -const answer = 41                                            
                                                 │      4  +const answer = 42                                            
                                                 │   5  5                                                                
-                                                │   6  6   func main() {                                                
-i Ganze Nachricht  enter Auswählen  / Suchen  esc Zurück  R Neu laden  m Menü  k Aktionen  : Befehle  ? Hilfe  q Beenden
+[ i Ganze Nachricht ] [ enter Auswählen ] [ / Suchen ] [ esc Zurück ] [ R Neu laden ] [ G Projekt ] [ $ Shell ]         
+[ ! Befehl ] [ t Neuer Tab ] [ ctrl+] Tab schließen ] [ m Menü ] [ k Aktionen ] [ : Befehle ] [ ? Hilfe ] [ q Beenden ] 

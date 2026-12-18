@@ -87,6 +87,7 @@ func (q *questions) serve(conn net.Conn) {
 	})
 	question := q.question(req)
 	text, err := q.ask(ctx, question)
+	defer func() { clear(text) }()
 	switch {
 	case ctx.Err() != nil:
 		return
@@ -99,11 +100,11 @@ func (q *questions) serve(conn net.Conn) {
 		q.decline(&Error{Host: q.host, Kind: ErrDeclined})
 		return
 	case err != nil:
-		text = "no"
+		text = []byte("no")
 	case question.Kind != Secret:
-		text = "yes"
+		text = []byte("yes")
 	}
-	_ = json.NewEncoder(conn).Encode(reply{Text: text})
+	_ = sendAnswer(conn, text)
 }
 
 func (q *questions) question(req request) Question {

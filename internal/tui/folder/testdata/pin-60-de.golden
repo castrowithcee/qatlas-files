@@ -16,9 +16,9 @@ Qatlas Files
   ║              ╰─────────────────────────────────────╯ ║  
   ║                                                      ║  
   ║ [ F2 Anheften ]  [ esc Abbrechen ]                   ║  
-  ║                                                      ║  
-  ║ F2 Speichern                       tab Nächstes Feld ║me
+  ║                                                      ║me
+  ║ F2 Speichern                       tab Nächstes Feld ║  
   ╚══════════════════════════════════════════════════════╝  
-  [ ] Versteckte Einträge · Spalten                         
   rwxr-xr-x user:user  Git: ignoriert                       
-n Neu  r Umbenennen  c Kopieren  m  k Aktionen  ?  q        
+[ n Neu ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ]     
+[ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]         
