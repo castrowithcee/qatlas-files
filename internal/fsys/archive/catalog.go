@@ -362,8 +362,8 @@ func readZip(src *source, b *builder) (*switchable, error) {
 	if err != nil && (r == nil || !errors.Is(err, zip.ErrInsecurePath)) {
 		return nil, err
 	}
-	for _, f := range r.File {
-		n := &node{info: zipInfo(f, b.archive), zip: f}
+	for i, f := range r.File {
+		n := &node{info: zipInfo(f, b.archive), zip: f, index: i}
 		if f.UncompressedSize64 > math.MaxInt64 || f.CompressedSize64 > math.MaxInt64 {
 			return nil, errors.New("impossible size")
 		}

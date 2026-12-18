@@ -1,6 +1,6 @@
 ---
 title: Anlegen, kopieren und verschieben
-keywords: [neu, Datei, Ordner, Link, umbenennen, kopieren, ausschneiden, einfügen, verschieben, duplizieren, Konflikt, ersetzen, zusammenführen, Archiv, packen, zip, tar]
+keywords: [neu, Datei, Ordner, Link, umbenennen, kopieren, ausschneiden, einfügen, verschieben, duplizieren, Konflikt, ersetzen, zusammenführen, Archiv, packen, entpacken, zip, tar]
 ---
 # Anlegen und umbenennen
 
@@ -29,6 +29,14 @@ keywords: [neu, Datei, Ordner, Link, umbenennen, kopieren, ausschneiden, einfüg
 - Das Archiv erscheint erst, wenn es vollständig ist. Lässt sich etwas nicht lesen, gibt es keines, und Aufträge nennt, was es war.
 - Ein anderer Host nutzt sein eigenes `zip` oder `tar`. Fehlen sie oder reichen deine Rechte nicht, packt qfiles selbst, auch mit sudo. Der Inhalt geht dann über die Verbindung.
 - {folder.undo} legt das Archiv in den Papierkorb.
+
+# Ein Archiv entpacken
+
+- {folder.extract} entpackt die ausgewählten Archive oder das markierte, jedes in einen neuen Ordner daneben mit seinem Namen. Ist der Name vergeben, bekommt der Ordner eine Nummer. Es geht mit `.zip`, `.tar`, `.tar.gz`, `.tgz`, `.tar.zst` und `.tzst`.
+- Der Ordner erscheint erst, wenn alles darin ist. Ein beschädigtes Archiv oder eines mit Passwort hinterlässt keinen, und Aufträge nennt den Grund.
+- Nichts landet außerhalb des neuen Ordners. Einträge, die woandershin wollen, bleiben draußen, ebenso Geräte, Pipes und Sockets, und Aufträge nennt sie. Keine Datei behält ihren alten Besitzer oder das Recht, als anderer Benutzer zu laufen.
+- Ein anderer Host nutzt sein eigenes `unzip` oder `tar`. Fehlen sie, reichen deine Rechte nicht oder ist ein Archiv ungewöhnlich, entpackt qfiles selbst. Der Inhalt geht dann über die Verbindung.
+- {folder.undo} legt den Ordner in den Papierkorb.
 
 # Wenn ein Name vergeben ist
 

@@ -1,4 +1,4 @@
-// Package archives packs files and folders of any host into an archive.
+// Package archives packs files and folders of any host into an archive, and unpacks one into a new folder.
 //
 // On this device qfiles does it itself. Another host uses its own programs, so that the content does not go over the
 // connection twice, and where it lacks one or the rights of the user do not do, qfiles does it through the file access.
@@ -22,9 +22,11 @@ const (
 	Zip    Format = "zip"
 	TarGz  Format = "tar.gz"
 	TarZst Format = "tar.zst"
+	// Tar is only for unpacking.
+	Tar Format = "tar"
 )
 
-// Formats are all formats, the usual one first.
+// Formats are those to pack in, the usual one first.
 var Formats = []Format{Zip, TarGz, TarZst}
 
 // Programs remembers which programs each remote host has, as long as its connection lasts. It is safe for concurrent
@@ -70,7 +72,7 @@ func (p *Programs) of(ctx context.Context, host string, files fsys.FS) (tools, e
 		}
 	}
 	var out strings.Builder
-	_, err := files.Run(ctx, fsys.Command{Args: []string{"sh", "-c", askTools, "sh", "tar", "gzip", "zstd", "zip"}, Stdout: &out})
+	_, err := files.Run(ctx, fsys.Command{Args: []string{"sh", "-c", askTools, "sh", "tar", "gzip", "zstd", "zip", "unzip"}, Stdout: &out})
 	if err != nil && !noProgram(err) {
 		return tools{}, err
 	}

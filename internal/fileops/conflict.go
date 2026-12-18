@@ -121,6 +121,27 @@ func freePath(ctx context.Context, files fsys.FS, at string, folder bool) (strin
 	}
 }
 
+// PutFolder gives the folder at from the path at, or where that is taken, one beside it with a number. It returns where
+// the folder is then.
+func PutFolder(ctx context.Context, files fsys.FS, from, at string) (string, error) {
+	for n := 1; ; n++ {
+		to := at
+		old, err := standing(ctx, files, at)
+		if err == nil && old != nil {
+			to, err = freePath(ctx, files, at, true)
+		}
+		if err == nil {
+			err = files.Rename(ctx, from, to)
+		}
+		if err == nil {
+			return to, nil
+		}
+		if !errors.Is(err, fsys.ErrExist) || n == tries {
+			return "", err
+		}
+	}
+}
+
 // standing is what has a path, nil for nothing.
 func standing(ctx context.Context, files fsys.FS, at string) (*fsys.Info, error) {
 	info, err := files.Lstat(ctx, at)

@@ -16,9 +16,11 @@ var formats = []struct{ ending, unpack string }{
 	{"tar.zst", `cd "$1" && zstd -dc <packed | tar -xf -`},
 }
 
-// packed packs the folder tree of p in each format with a new client, and hands each archive to check.
+// packed packs the folder tree of p in each format with a new client, unpacks it again beside it, and hands each archive
+// to check.
 func packed(t *testing.T, c *client, s *scenario, p place, check func(name, unpack string)) {
 	t.Helper()
+	want := p.tree(t)
 	for i, f := range formats {
 		name := "tree." + f.ending
 		term := c.start(t, s.qfiles, p.at)
@@ -30,9 +32,15 @@ func packed(t *testing.T, c *client, s *scenario, p place, check func(name, unpa
 		}
 		term.send(keyF2)
 		testwait.Until(t, 4*stepTimeout, name, func() bool { _, err := p.sh(`test -e "$1/`+name+`"`, p.dir); return err == nil })
-		term.waitFor("Done")
+		term.waitFor("Done: pack")
+		term.send("X")
+		term.waitFor("Done: extract " + name)
 		term.send("q")
 		term.exit(0)
+		if got, err := p.sh(listTree, p.dir+"/tree (2)/tree"); err != nil || got != want {
+			t.Errorf("%s became\n%s\nwant\n%s, %v", name, got, want, err)
+		}
+		p.run(t, `rm -r "$1/tree (2)"`)
 		check(name, f.unpack)
 		if left, err := p.sh(`find "$1" -name '.qfiles-*' -o -name 'zi??????'`, p.dir); err != nil || left != "" {
 			t.Errorf("beside %s there is %q, %v", name, left, err)
@@ -81,9 +89,9 @@ func sectionArchiveHosts(t *testing.T, s *scenario) {
 			}
 			t.Run(name, func(t *testing.T) {
 				if !programs {
-					h.asRoot(t, "sh", "-c", `for p in zip zstd gzip; do mv "/usr/bin/$p" "/usr/bin/$p.away"; done`)
+					h.asRoot(t, "sh", "-c", `for p in zip unzip zstd gzip; do mv "/usr/bin/$p" "/usr/bin/$p.away"; done`)
 					t.Cleanup(func() {
-						h.asRoot(t, "sh", "-c", `for p in zip zstd gzip; do mv "/usr/bin/$p.away" "/usr/bin/$p"; done`)
+						h.asRoot(t, "sh", "-c", `for p in zip unzip zstd gzip; do mv "/usr/bin/$p.away" "/usr/bin/$p"; done`)
 					})
 				}
 				p := hostPlace(t, h, home)
@@ -104,7 +112,7 @@ func sectionArchiveHosts(t *testing.T, s *scenario) {
 	}
 }
 
-// archiveWithSudo packs a file only root may read in a folder of root.
+// archiveWithSudo packs a file only root may read in a folder of root, and unpacks it there.
 func (h *host) archiveWithSudo(t *testing.T, c *client, s *scenario) {
 	t.Helper()
 	dir := strings.TrimSpace(h.asRoot(t, "sh", "-c", `d=$(mktemp -d /srv/qf.XXXXXX); chmod 755 "$d"; cd "$d"; mkdir box; echo "for root" >box/secret; chmod 600 box/secret; echo "$d"`))
@@ -117,7 +125,12 @@ func (h *host) archiveWithSudo(t *testing.T, c *client, s *scenario) {
 	term.answer("Your password for sudo on "+h.name, s.hosts.password+"\r")
 	see := `cd "$1" && test ! -e box.zip || unzip -p box.zip box/secret`
 	testwait.Until(t, 4*stepTimeout, "the archive", func() bool { return h.asRoot(t, "sh", "-c", see, "sh", dir) == "for root\n" })
-	term.waitFor("Done")
+	term.waitFor("Done: pack")
+	term.send("X")
+	term.waitFor("Done: extract")
 	term.send("q")
 	term.exit(0)
+	if got := h.asRoot(t, "sh", "-c", `cat "$1/box (2)/box/secret"; ls -A "$1"`, "sh", dir); got != "for root\nbox\nbox (2)\nbox.zip\n" {
+		t.Errorf("the host holds %q", got)
+	}
 }

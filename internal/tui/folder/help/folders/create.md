@@ -1,7 +1,7 @@
 ---
 title: Creating, copying and moving
 order: 3
-keywords: [new, file, folder, link, symlink, rename, copy, cut, paste, move, duplicate, conflict, replace, merge, archive, pack, zip, tar]
+keywords: [new, file, folder, link, symlink, rename, copy, cut, paste, move, duplicate, conflict, replace, merge, archive, pack, extract, unpack, unzip, zip, tar]
 screens: [folder/newfile, folder/newfolder, folder/link, folder/rename, folder/conflict, folder/archive]
 ---
 # Creating and renaming
@@ -31,6 +31,14 @@ screens: [folder/newfile, folder/newfolder, folder/link, folder/rename, folder/c
 - The archive appears only when it is complete. Where something cannot be read, there is none, and Jobs names what it was.
 - Another host uses its own `zip` or `tar`. Where they are missing or your rights do not do, qfiles packs itself, also with sudo. Then the content goes over the connection.
 - {folder.undo} puts the archive into the trash.
+
+# Extracting an archive
+
+- {folder.extract} unpacks the selected archives, or the marked one, each into a new folder beside it with its name. Where that name is taken, the folder gets a number. It knows `.zip`, `.tar`, `.tar.gz`, `.tgz`, `.tar.zst` and `.tzst`.
+- The folder appears only when everything is in it. A damaged archive or one with a password leaves none, and Jobs names the reason.
+- Nothing lands outside of the new folder. Entries that want to go elsewhere stay out, as do devices, pipes and sockets, and Jobs names them. No file keeps its old owner or the right to run as another user.
+- Another host uses its own `unzip` or `tar`. Where they are missing, your rights do not do or an archive is unusual, qfiles unpacks itself. Then the content goes over the connection.
+- {folder.undo} puts the folder into the trash.
 
 # When a name is taken
 
