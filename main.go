@@ -13,6 +13,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"golang.org/x/term"
 
+	"github.com/castrowithcee/qatlas-files/internal/archives"
 	"github.com/castrowithcee/qatlas-files/internal/cli"
 	"github.com/castrowithcee/qatlas-files/internal/external"
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
@@ -130,6 +131,8 @@ type pool interface {
 	Connect(ctx context.Context, host string) error
 	// Reach returns the way to the files of a connected host, and what starts sudo there.
 	Reach(host string) (fsys.FS, sudo.Starter)
+	// Session is another value after each new connection to host.
+	Session(host string) any
 	Shell(ctx context.Context, host, dir string) (tea.ExecCommand, error)
 }
 
@@ -154,7 +157,7 @@ func areas(p parts) []func(*tui.Shell) tui.Area {
 	p.hosts.AttachKeys(door.Keys())
 	pins := projects.Pins{Files: p.files}
 	return []func(*tui.Shell) tui.Area{
-		folder.Area(folder.Options{Connect: reach, View: p.files.FolderView, Projects: pins, Visit: places.Visits(history.Folder, ""), Missing: places.Missing, Journal: &fileops.Journal{}, Jobs: p.background, Project: project.ActOpen}),
+		folder.Area(folder.Options{Connect: reach, View: p.files.FolderView, Projects: pins, Visit: places.Visits(history.Folder, ""), Missing: places.Missing, Journal: &fileops.Journal{}, Jobs: p.background, Project: project.ActOpen, Programs: &archives.Programs{Session: p.hosts.Session}}),
 		commands.Area(commands.Options{Connect: reach, Shell: shell(p.hosts)}),
 		places.Area, viewer.Area(viewer.Options{Connect: reach, Visit: places.Visits(history.File, viewer.Kind), Missing: places.Missing}),
 		project.Area(project.Options{Connect: reach, Visit: places.Visits(history.Project, project.Kind), Missing: places.Missing, Jobs: p.background, Projects: pins, File: editor.Kind, Shell: commands.ActShell}),

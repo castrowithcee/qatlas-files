@@ -1,0 +1,24 @@
+Qatlas Files                                                                    
+  [▱ Dateien]  ⊡ Aufträge   ↺ Ungesichert   ✲ Einstellungen                     
+────────────────────────────────────────────────────────────────────────────────
+  [▱ data ×]  ▾                                                                 
+  dieses Gerät / srv / data                                                     
+        ╔═ Archiv packen ══════════════════════════════════════════════╗        
+        ║          ╔═════════════════════════════════════════════════╗ ║        
+  [ ]   ║ > Name   ║ app.conf_                                       ║ ║        
+> [ ]   ║          ╚═════════════════════════════════════════════════╝ ║        
+  [ ]   ║          Die Endung kommt vom Format.                        ║        
+  [ ] r ║          ╭─────────────────────────────────────────────────╮ ║        
+  [ ]   ║   Format │ .zip                                          ▾ │ ║        
+        ║          ╰─────────────────────────────────────────────────╯ ║        
+        ║                                                              ║        
+        ║ [ F2 Packen ]  [ esc Abbrechen ]                             ║        
+        ║                                                              ║        
+        ║ F2 Speichern       tab Nächstes Feld  shift+tab Voriges Feld ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name · ▲ Aufsteigend    
+  [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten                         
+  rw-r--r-- user:user  1.3 KiB                                                  
+[ n Neu ] [ e Bearbeiten ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ]        
+[ / Suchen ] [ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]                

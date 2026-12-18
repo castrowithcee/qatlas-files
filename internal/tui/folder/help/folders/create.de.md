@@ -1,6 +1,6 @@
 ---
 title: Anlegen, kopieren und verschieben
-keywords: [neu, Datei, Ordner, Link, umbenennen, kopieren, ausschneiden, einfügen, verschieben, duplizieren, Konflikt, ersetzen, zusammenführen]
+keywords: [neu, Datei, Ordner, Link, umbenennen, kopieren, ausschneiden, einfügen, verschieben, duplizieren, Konflikt, ersetzen, zusammenführen, Archiv, packen, zip, tar]
 ---
 # Anlegen und umbenennen
 
@@ -21,6 +21,14 @@ keywords: [neu, Datei, Ordner, Link, umbenennen, kopieren, ausschneiden, einfüg
 - Ist ein Name belegt, fragt qfiles, siehe unten.
 - Links bleiben Links. Rechte und Zeiten bleiben erhalten, der Besitzer nur, wo du ihn setzen darfst.
 - Alles läuft im Hintergrund. Der Bereich Aufträge zeigt, wie weit es ist.
+
+# Ein Archiv packen
+
+- {folder.archive} packt die ausgewählten Einträge oder den markierten in ein Archiv in diesem Ordner. Das Formular fragt nach Name und Format: `.zip`, `.tar.gz` oder `.tar.zst`. Das Format vom letzten Mal ist schon gewählt, und ist der Name vergeben, sagt das Formular es.
+- Links bleiben Links. Pipes, Sockets und Geräte bleiben draußen, und der Bereich Aufträge nennt sie.
+- Das Archiv erscheint erst, wenn es vollständig ist. Lässt sich etwas nicht lesen, gibt es keines, und Aufträge nennt, was es war.
+- Ein anderer Host nutzt sein eigenes `zip` oder `tar`. Fehlen sie oder reichen deine Rechte nicht, packt qfiles selbst, auch mit sudo. Der Inhalt geht dann über die Verbindung.
+- {folder.undo} legt das Archiv in den Papierkorb.
 
 # Wenn ein Name vergeben ist
 

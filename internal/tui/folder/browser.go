@@ -58,7 +58,7 @@ func (p *pane) translate() tea.Cmd {
 func viewOf(b *kit.FileBrowser, was store.FolderView) store.FolderView {
 	s, c := b.Sort(), b.Columns()
 	v := store.FolderView{Sort: store.FolderSorts[s.By-kit.FileSortName], Descending: s.Descending, FoldersFirst: s.DirsFirst,
-		Hidden: b.ShowsHidden(), Preview: was.Preview}
+		Hidden: b.ShowsHidden(), Preview: was.Preview, Archive: was.Archive}
 	for i, on := range []bool{c.Size, c.Modified, c.Rights, c.Owner, c.Group} {
 		if on {
 			v.Columns = append(v.Columns, store.FolderColumns[i])

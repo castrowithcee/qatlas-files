@@ -348,7 +348,7 @@ func (t *Tab) keepView(b *kit.FileBrowser) {
 
 func (t *Tab) save() {
 	v := t.view
-	if err := t.opts.View.Update(func(kept *store.FolderView) error { *kept = v; return nil }); err != nil {
+	if err := t.opts.View.Update(func(kept *store.FolderView) error { v.Archive = kept.Archive; *kept = v; return nil }); err != nil {
 		t.shell.Notify(kit.MessageError, err.Error())
 	}
 }
