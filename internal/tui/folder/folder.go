@@ -43,6 +43,8 @@ type Options struct {
 	Journal *fileops.Journal
 	// Jobs runs what copies, moves and deletes.
 	Jobs *jobs.Queue
+	// Compare shows how two files differ.
+	Compare func(old, now fsys.Location) tea.Cmd
 	// Programs knows what the hosts can pack with. Without it qfiles packs everything itself.
 	Programs *archives.Programs
 	// Project is the action that shows the changes of a project. A click on the branch runs it.
@@ -78,7 +80,7 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 			Kinds: []tui.KindSpec{{Kind: Kind, Icon: icons.Folder, Pin: tui.PinPlace, Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
 				return newTab(s, o, shared, told, fsys.Location{Host: t.Host, Path: t.Path})
 			}}},
-			Actions: slices.Concat(actions(), listActions(), changeActions(), transferActions(), deleteActions(o.Journal), cloneActions(), archiveActions(), attributeActions(), checksumActions()),
+			Actions: slices.Concat(actions(), listActions(), changeActions(), transferActions(), deleteActions(o.Journal), cloneActions(), archiveActions(), attributeActions(), checksumActions(), compareActions()),
 			Keys: append(append(transferKeys(), deleteKeys()...), secondWay(actParent2, actParent, textParent, textExplainParent, "backspace"), secondWay(actBack2, actBack, textBack, textExplainBack, "alt+left"),
 				secondWay(actForward2, actForward, textForward, textExplainForward, "alt+right")),
 			Home: func(ctx context.Context, host string) (string, error) {

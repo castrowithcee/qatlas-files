@@ -39,15 +39,16 @@ type Line struct {
 // Compare holds what differs between the file of c and the text that was to be saved, at most the first most lines. more
 // says that there is more.
 func (c *Conflict) Compare(most int) (lines []Line, more bool) {
-	return compare(c.now.raw, c.mine, most)
+	return Compare(c.now.raw, c.mine, most)
 }
 
 // Differences compares the document with a text in place of its own, as Conflict.Compare does.
 func (d *Document) Differences(text string, most int) (lines []Line, more bool) {
-	return compare(d.Text, text, most)
+	return Compare(d.Text, text, most)
 }
 
-func compare(theirs, mine string, most int) (lines []Line, more bool) {
+// Compare returns what differs between two texts, as Conflict.Compare does.
+func Compare(theirs, mine string, most int) (lines []Line, more bool) {
 	start, end := frame(theirs, mine)
 	number := strings.Count(theirs[:start], "\n")
 	a, b := theirs[start:len(theirs)-end], mine[start:len(mine)-end]
