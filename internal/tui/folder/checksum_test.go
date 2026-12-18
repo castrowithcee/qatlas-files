@@ -30,6 +30,7 @@ func TestChecksums(t *testing.T) {
 	s.Command("checksum")
 	s.WaitFor(sum(1300)[:32])
 	s.Has("app.conf", sum(1300)[32:], "Files: 1, on web1")
+	s.WaitFor("Done: checksum of app.conf") // it comes before or after the dialog
 	s.Golden("checksum-80-en")
 	s.Wait(time.Second)
 	s.Press("y")
