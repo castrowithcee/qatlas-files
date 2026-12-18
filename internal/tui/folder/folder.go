@@ -12,6 +12,7 @@ import (
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 	"github.com/castrowithcee/qatlas-kit/tui/icons"
 
+	"github.com/castrowithcee/qatlas-files/internal/archives"
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/jobs"
@@ -42,6 +43,8 @@ type Options struct {
 	Journal *fileops.Journal
 	// Jobs runs what copies, moves and deletes.
 	Jobs *jobs.Queue
+	// Programs knows what the hosts can pack with. Without it qfiles packs everything itself.
+	Programs *archives.Programs
 	// Project is the action that shows the changes of a project. A click on the branch runs it.
 	Project kit.ActionID
 }
@@ -75,7 +78,7 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 			Kinds: []tui.KindSpec{{Kind: Kind, Icon: icons.Folder, Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
 				return newTab(s, o, shared, told, fsys.Location{Host: t.Host, Path: t.Path})
 			}}},
-			Actions: slices.Concat(actions(), listActions(), changeActions(), transferActions(), deleteActions(o.Journal), cloneActions(), attributeActions()),
+			Actions: slices.Concat(actions(), listActions(), changeActions(), transferActions(), deleteActions(o.Journal), cloneActions(), archiveActions(), attributeActions()),
 			Keys: append(append(transferKeys(), deleteKeys()...), secondWay(actParent2, actParent, textParent, textExplainParent, "backspace"), secondWay(actBack2, actBack, textBack, textExplainBack, "alt+left"),
 				secondWay(actForward2, actForward, textForward, textExplainForward, "alt+right")),
 			Texts: texts(),

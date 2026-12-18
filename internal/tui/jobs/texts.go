@@ -48,18 +48,20 @@ const (
 	textExplainRetry kit.TextID = "jobs.explain.retry"
 	textExplainClear kit.TextID = "jobs.explain.clear"
 
-	textIntoItself kit.TextID = "jobs.why.intoitself"
-	textSameFile   kit.TextID = "jobs.why.samefile"
-	textSpecial    kit.TextID = "jobs.why.special"
-	textChanged    kit.TextID = "jobs.why.changed"
-	textNoSpace    kit.TextID = "jobs.why.nospace"
-	textNotEmpty   kit.TextID = "jobs.why.notempty"
-	textExists     kit.TextID = "jobs.why.exists"
-	textNoGit      kit.TextID = "jobs.why.nogit"
-	textNoOrigin   kit.TextID = "jobs.why.noorigin"
-	textUndone     kit.TextID = "jobs.why.undone"
-	textBusy       kit.TextID = "jobs.why.busy"
-	textGone       kit.TextID = "jobs.why.gone"
+	textIntoItself    kit.TextID = "jobs.why.intoitself"
+	textSameFile      kit.TextID = "jobs.why.samefile"
+	textSpecial       kit.TextID = "jobs.why.special"
+	textChanged       kit.TextID = "jobs.why.changed"
+	textNoSpace       kit.TextID = "jobs.why.nospace"
+	textNotEmpty      kit.TextID = "jobs.why.notempty"
+	textExists        kit.TextID = "jobs.why.exists"
+	textNoGit         kit.TextID = "jobs.why.nogit"
+	textNoOrigin      kit.TextID = "jobs.why.noorigin"
+	textUndone        kit.TextID = "jobs.why.undone"
+	textBusy          kit.TextID = "jobs.why.busy"
+	textGone          kit.TextID = "jobs.why.gone"
+	textNoArchive     kit.TextID = "jobs.why.noarchive"
+	textNothingToPack kit.TextID = "jobs.why.nothingtopack"
 )
 
 var stateTexts = map[jobs.State]kit.TextID{
@@ -113,18 +115,20 @@ func english() map[kit.TextID]string {
 		textExplainRetry: "Lets the marked job do what is left.",
 		textExplainClear: "Takes all jobs that have ended off the list.",
 
-		textIntoItself: "A folder cannot go into itself.",
-		textSameFile:   "Source and destination are the same file.",
-		textSpecial:    "Devices, pipes and sockets cannot be copied.",
-		textChanged:    "Something else changed it meanwhile.",
-		textNoSpace:    "There is no space left at the destination.",
-		textNotEmpty:   "The folder got new entries meanwhile, so it stays.",
-		textExists:     "The name is taken.",
-		textNoGit:      "The host has no git.",
-		textNoOrigin:   "The trash does not say where it was.",
-		textUndone:     "It was undone, so it cannot go on.",
-		textBusy:       "The operation still runs.",
-		textGone:       "It was deleted for good.",
+		textIntoItself:    "A folder cannot go into itself.",
+		textSameFile:      "Source and destination are the same file.",
+		textSpecial:       "Devices, pipes and sockets cannot be copied.",
+		textChanged:       "Something else changed it meanwhile.",
+		textNoSpace:       "There is no space left at the destination.",
+		textNotEmpty:      "The folder got new entries meanwhile, so it stays.",
+		textExists:        "The name is taken.",
+		textNoGit:         "The host has no git.",
+		textNoOrigin:      "The trash does not say where it was.",
+		textUndone:        "It was undone, so it cannot go on.",
+		textBusy:          "The operation still runs.",
+		textGone:          "It was deleted for good.",
+		textNoArchive:     "There is no archive, because something could not be read.",
+		textNothingToPack: "Nothing here can go into an archive.",
 	}
 }
 
@@ -167,17 +171,19 @@ func german() map[kit.TextID]string {
 		textExplainRetry: "Lässt den markierten Auftrag den Rest erledigen.",
 		textExplainClear: "Nimmt alle beendeten Aufträge aus der Liste.",
 
-		textIntoItself: "Ein Ordner kann nicht in sich selbst.",
-		textSameFile:   "Quelle und Ziel sind dieselbe Datei.",
-		textSpecial:    "Geräte, Pipes und Sockets lassen sich nicht kopieren.",
-		textChanged:    "Etwas anderes hat den Inhalt inzwischen geändert.",
-		textNoSpace:    "Am Ziel ist kein Platz mehr frei.",
-		textNotEmpty:   "Der Ordner hat inzwischen neue Einträge und bleibt deshalb.",
-		textExists:     "Der Name ist belegt.",
-		textNoGit:      "Auf dem Host fehlt git.",
-		textNoOrigin:   "Der Papierkorb nennt die Herkunft nicht.",
-		textUndone:     "Er wurde rückgängig gemacht und kann deshalb nicht weitergehen.",
-		textBusy:       "Die Operation läuft noch.",
-		textGone:       "Es wurde endgültig gelöscht.",
+		textIntoItself:    "Ein Ordner kann nicht in sich selbst.",
+		textSameFile:      "Quelle und Ziel sind dieselbe Datei.",
+		textSpecial:       "Geräte, Pipes und Sockets lassen sich nicht kopieren.",
+		textChanged:       "Etwas anderes hat den Inhalt inzwischen geändert.",
+		textNoSpace:       "Am Ziel ist kein Platz mehr frei.",
+		textNotEmpty:      "Der Ordner hat inzwischen neue Einträge und bleibt deshalb.",
+		textExists:        "Der Name ist belegt.",
+		textNoGit:         "Auf dem Host fehlt git.",
+		textNoOrigin:      "Der Papierkorb nennt die Herkunft nicht.",
+		textUndone:        "Er wurde rückgängig gemacht und kann deshalb nicht weitergehen.",
+		textBusy:          "Die Operation läuft noch.",
+		textGone:          "Es wurde endgültig gelöscht.",
+		textNoArchive:     "Es gibt kein Archiv, weil sich etwas nicht lesen ließ.",
+		textNothingToPack: "Hier kann nichts in ein Archiv.",
 	}
 }

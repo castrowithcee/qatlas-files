@@ -104,13 +104,16 @@ func TestFileOfAnEarlierReleaseHasTheTimeOfTheVault(t *testing.T) {
 
 func TestFolderView(t *testing.T) {
 	s := open(t)
-	if err := s.FolderView.Update(func(v *FolderView) error { v.Sort, v.Columns = "size", []string{"owner"}; return nil }); err != nil {
+	if err := s.FolderView.Update(func(v *FolderView) error {
+		v.Sort, v.Columns, v.Archive = "size", []string{"owner"}, "tar.gz"
+		return nil
+	}); err != nil {
 		t.Fatal(err)
 	}
-	if view, _, err := s.FolderView.Load(); err != nil || view.Sort != "size" || !slices.Equal(view.Columns, []string{"owner"}) || !view.Preview {
+	if view, _, err := s.FolderView.Load(); err != nil || view.Sort != "size" || view.Archive != "tar.gz" || !slices.Equal(view.Columns, []string{"owner"}) || !view.Preview {
 		t.Errorf("got %+v, %v", view, err)
 	}
-	for _, wrong := range []FolderView{{Sort: "colour"}, {Sort: "name", Columns: []string{"colour"}}} {
+	for _, wrong := range []FolderView{{Sort: "colour"}, {Sort: "name", Columns: []string{"colour"}}, {Sort: "name", Archive: "rar"}} {
 		if err := s.FolderView.Update(func(v *FolderView) error { *v = wrong; return nil }); err == nil {
 			t.Errorf("%+v is accepted", wrong)
 		}

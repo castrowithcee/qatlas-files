@@ -1,0 +1,24 @@
+Qatlas Files                                                                    
+  [▱ Files]  ⊡ Jobs   ↺ Unsaved   ✲ Settings                                    
+────────────────────────────────────────────────────────────────────────────────
+  [▱ data ×]  ▾                                                                 
+  this device / srv / data                                                      
+        ╔═ Make an archive ════════════════════════════════════════════╗        
+        ║          ╔═════════════════════════════════════════════════╗ ║        
+  [ ]   ║ > Name   ║ app.conf_                                       ║ ║        
+> [ ]   ║          ╚═════════════════════════════════════════════════╝ ║        
+  [ ]   ║          The format adds the ending.                         ║        
+  [ ] r ║          ╭─────────────────────────────────────────────────╮ ║        
+  [ ]   ║   Format │ .zip                                          ▾ │ ║        
+        ║          ╰─────────────────────────────────────────────────╯ ║        
+        ║                                                              ║        
+        ║ [ F2 pack ]  [ esc cancel ]                                  ║        
+        ║                                                              ║        
+        ║ F2 save             tab next field  shift+tab previous field ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
+  0 selected · range · clear selection · sort: name · ▲ ascending               
+  [x] folders first · [ ] hidden entries · columns                              
+  rw-r--r-- user:user  1.3 KiB                                                  
+n new  e edit  r rename  c copy  d delete  m menu  k actions  ? help  q quit    

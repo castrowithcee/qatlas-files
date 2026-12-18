@@ -1,0 +1,124 @@
+package e2e
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
+)
+
+// formats are the endings in the order of the form, with what unpacks the file packed in the folder $1.
+var formats = []struct{ ending, unpack string }{
+	{"zip", `cd "$1" && LC_ALL=C.UTF-8 unzip -q packed`},
+	{"tar.gz", `cd "$1" && gzip -dc packed | tar -xf -`},
+	{"tar.zst", `cd "$1" && zstd -dc <packed | tar -xf -`},
+}
+
+// packed packs the folder tree of p in each format with a new client, and hands each archive to check.
+func packed(t *testing.T, c *client, s *scenario, p place, check func(name, unpack string)) {
+	t.Helper()
+	for i, f := range formats {
+		name := "tree." + f.ending
+		term := c.start(t, s.qfiles, p.at)
+		term.waitFor("tree/")
+		term.send("M")
+		term.waitFor("Make an archive")
+		if i > 0 {
+			term.send("\t\x1b[C") // the form begins with the format of the last time
+		}
+		term.waitFor("." + f.ending)
+		term.send(keyF2)
+		testwait.Until(t, 4*stepTimeout, name, func() bool { _, err := p.sh(`test -e "$1/`+name+`"`, p.dir); return err == nil })
+		term.waitFor("Done")
+		term.send("q")
+		term.exit(0)
+		check(name, f.unpack)
+		if left, err := p.sh(`find "$1" -name '.qfiles-*' -o -name 'zi??????'`, p.dir); err != nil || left != "" {
+			t.Errorf("beside %s there is %q, %v", name, left, err)
+		}
+		p.run(t, `rm "$1/`+name+`"`)
+	}
+}
+
+// sectionArchive packs on this device, where qfiles uses no program.
+func sectionArchive(t *testing.T, s *scenario) {
+	c := newClient(t, nil)
+	p := localPlace(t, c, c.home)
+	p.run(t, makeTree)
+	want := p.tree(t)
+	packed(t, c, s, p, func(name, unpack string) {
+		if strings.Contains(unpack, "zstd") {
+			if _, err := p.sh("command -v zstd", p.dir); err != nil {
+				t.Log("this device has no zstd")
+				return
+			}
+		}
+		to := localPlace(t, c, c.home)
+		data, err := os.ReadFile(filepath.Join(p.dir, name))
+		if err == nil {
+			err = os.WriteFile(filepath.Join(to.dir, "packed"), data, 0o600)
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		to.run(t, unpack)
+		if got := to.tree(t); got != want {
+			t.Errorf("%s holds\n%s\nwant\n%s", name, got, want)
+		}
+	})
+}
+
+// sectionArchiveHosts packs on every host with its programs and without them, and unpacks on the next one.
+func sectionArchiveHosts(t *testing.T, s *scenario) {
+	home := "/home/" + userPassword
+	for i, h := range s.hosts.all {
+		next := s.hosts.all[(i+1)%len(s.hosts.all)]
+		for _, programs := range []bool{true, false} {
+			name := h.name
+			if !programs {
+				name += " without programs"
+			}
+			t.Run(name, func(t *testing.T) {
+				if !programs {
+					h.asRoot(t, "sh", "-c", `for p in zip zstd gzip; do mv "/usr/bin/$p" "/usr/bin/$p.away"; done`)
+					t.Cleanup(func() {
+						h.asRoot(t, "sh", "-c", `for p in zip zstd gzip; do mv "/usr/bin/$p.away" "/usr/bin/$p"; done`)
+					})
+				}
+				p := hostPlace(t, h, home)
+				p.run(t, makeTree)
+				want := p.tree(t)
+				packed(t, newClient(t, s.hosts), s, p, func(name, unpack string) {
+					to := hostPlace(t, next, home)
+					mustRun(t, "", "/bin/sh", "-c", `docker exec "$1" cat "$2" | docker exec --interactive --user "$3" "$4" sh -c 'cat >"$1"' sh "$5"`, "sh",
+						h.container, p.dir+"/"+name, userPassword, next.container, to.dir+"/packed")
+					to.run(t, unpack)
+					if got := to.tree(t); got != want {
+						t.Errorf("%s holds\n%s\nwant\n%s", name, got, want)
+					}
+				})
+			})
+		}
+		t.Run(h.name+" with sudo", func(t *testing.T) { h.archiveWithSudo(t, newClient(t, s.hosts), s) })
+	}
+}
+
+// archiveWithSudo packs a file only root may read in a folder of root.
+func (h *host) archiveWithSudo(t *testing.T, c *client, s *scenario) {
+	t.Helper()
+	dir := strings.TrimSpace(h.asRoot(t, "sh", "-c", `d=$(mktemp -d /srv/qf.XXXXXX); chmod 755 "$d"; cd "$d"; mkdir box; echo "for root" >box/secret; chmod 600 box/secret; echo "$d"`))
+	t.Cleanup(func() { h.asRoot(t, "rm", "-r", dir) })
+	term := c.start(t, s.qfiles, h.name+":"+dir)
+	term.waitFor("box/")
+	term.send("M")
+	term.waitFor("Make an archive")
+	term.send("\r")
+	term.answer("Your password for sudo on "+h.name, s.hosts.password+"\r")
+	see := `cd "$1" && test ! -e box.zip || unzip -p box.zip box/secret`
+	testwait.Until(t, 4*stepTimeout, "the archive", func() bool { return h.asRoot(t, "sh", "-c", see, "sh", dir) == "for root\n" })
+	term.waitFor("Done")
+	term.send("q")
+	term.exit(0)
+}

@@ -1,8 +1,8 @@
 ---
 title: Creating, copying and moving
 order: 3
-keywords: [new, file, folder, link, symlink, rename, copy, cut, paste, move, duplicate, conflict, replace, merge]
-screens: [folder/newfile, folder/newfolder, folder/link, folder/rename, folder/conflict]
+keywords: [new, file, folder, link, symlink, rename, copy, cut, paste, move, duplicate, conflict, replace, merge, archive, pack, zip, tar]
+screens: [folder/newfile, folder/newfolder, folder/link, folder/rename, folder/conflict, folder/archive]
 ---
 # Creating and renaming
 
@@ -23,6 +23,14 @@ screens: [folder/newfile, folder/newfolder, folder/link, folder/rename, folder/c
 - Where a name is taken, qfiles asks, see below.
 - Links stay links. Rights and times stay as they are, the owner only where you may set it.
 - Everything runs in the background. The area Jobs shows how far it is.
+
+# Packing an archive
+
+- {folder.archive} packs the selected entries, or the marked one, into an archive in this folder. The form asks for a name and for the format: `.zip`, `.tar.gz` or `.tar.zst`. The format of the last time is chosen already, and the form says when the name is taken.
+- Links stay links. Pipes, sockets and devices stay out, and the area Jobs names them.
+- The archive appears only when it is complete. Where something cannot be read, there is none, and Jobs names what it was.
+- Another host uses its own `zip` or `tar`. Where they are missing or your rights do not do, qfiles packs itself, also with sudo. Then the content goes over the connection.
+- {folder.undo} puts the archive into the trash.
 
 # When a name is taken
 
