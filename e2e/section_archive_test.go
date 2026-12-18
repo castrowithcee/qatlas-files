@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
@@ -49,6 +50,18 @@ func packed(t *testing.T, c *client, s *scenario, p place, check func(name, unpa
 	}
 }
 
+// takeFirst remembers the first entry of a folder to copy once it shows. Its name may be on the screen from before.
+func (p *terminal) takeFirst() {
+	p.t.Helper()
+	for range 30 {
+		p.send("c")
+		if p.term.WaitForText(testwait.Scaled(time.Second), "copies it into another folder") == nil {
+			return
+		}
+	}
+	p.t.Fatalf("nothing to copy shows\n%q", p.term.Output())
+}
+
 // browsed opens the archive name of p as a folder and copies the tree in it to this device.
 func browsed(t *testing.T, c *client, s *scenario, p place, name, want string) {
 	t.Helper()
@@ -58,8 +71,8 @@ func browsed(t *testing.T, c *client, s *scenario, p place, name, want string) {
 	term.waitFor(name)
 	term.send("\x1b[F\r")
 	term.waitFor("archive, read-only")
-	term.waitFor("tree/")
-	term.send("cg\x15" + to.at + "\r")
+	term.takeFirst()
+	term.send("g\x15" + to.at + "\r")
 	term.waitFor("arrived")
 	term.send("v")
 	term.waitFor("Done: copy")
@@ -174,8 +187,8 @@ func (h *host) archiveForRoot(t *testing.T, c *client, s *scenario) {
 	term.send("\r")
 	term.answer("Your password for sudo on "+h.name, s.hosts.password+"\r")
 	term.waitFor("archive, read-only")
-	term.waitFor("secret")
-	term.send("cg\x15" + to.at + "\r")
+	term.takeFirst()
+	term.send("g\x15" + to.at + "\r")
 	term.waitFor("arrived")
 	term.send("v")
 	term.waitFor("Done: copy")
