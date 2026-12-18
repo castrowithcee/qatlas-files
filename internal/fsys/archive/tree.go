@@ -177,7 +177,7 @@ func (b *builder) lookup(name string) *node {
 func (b *builder) finish() *node {
 	for i, m := range b.misfits {
 		name := strings.NewReplacer("/", `\`, "\x00", `\0`).Replace(m.name)
-		if name == "" || name == "." || name == ".." {
+		if name == "" || name[0] == '.' { // which would hide it
 			name = "(" + name + ")"
 		}
 		for b.root.children[name] != nil {

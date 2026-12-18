@@ -24,7 +24,7 @@ func (r *run) list(it *item) error {
 		delete(found, name)
 	}
 	for name, info := range found {
-		it.kids = append(it.kids, &item{src: path.Join(it.src, name), info: info})
+		it.kids = append(it.kids, &item{src: path.Join(it.src, name), info: info, archive: it.archive})
 	}
 	slices.SortFunc(it.kids, func(a, b *item) int {
 		if a.src < b.src {
@@ -206,6 +206,7 @@ func (r *run) place(open []*item) {
 		}
 		r.walk(it, old, files)
 	}
+	r.unpack(files)
 	close(files)
 	workers.Wait()
 }
@@ -213,6 +214,9 @@ func (r *run) place(open []*item) {
 func (r *run) walk(it *item, old *fsys.Info, files chan<- found) {
 	switch {
 	case it.state != itemOpen || r.ctx.Err() != nil:
+		return
+	case !it.info.Mode.IsDir() && it.archive != "":
+		r.packed = append(r.packed, found{it, old})
 		return
 	case !it.info.Mode.IsDir():
 		files <- found{it, old}
@@ -249,6 +253,49 @@ func (r *run) walk(it *item, old *fsys.Info, files chan<- found) {
 		kid.dir = it.dst
 		r.walk(kid, lookup(taken, kid), files)
 	}
+}
+
+// unpack copies files from archives. Where an archive has to be read in its own order, small files are read one after
+// the other, which the way keeps for the Open that follows, and large ones go at once.
+func (r *run) unpack(files chan<- found) {
+	archives := map[string][]string{}
+	all := map[string]found{}
+	for _, f := range r.packed {
+		archives[f.archive] = append(archives[f.archive], f.src)
+		all[f.src] = f
+	}
+	r.packed = nil
+	for at, names := range archives {
+		ordered := fsys.Sequence(r.ctx, r.from, at, names)
+		for _, name := range ordered {
+			f := all[name]
+			switch {
+			case r.ctx.Err() != nil:
+				return
+			case f.info.Mode.IsRegular() && f.info.Size > blockSize:
+				r.placeFile(f.item, f.old)
+				continue
+			case f.info.Mode.IsRegular() && f.info.Size > 0:
+				r.readAhead(name)
+			}
+			files <- f
+		}
+		if ordered == nil {
+			for _, name := range names {
+				files <- all[name]
+			}
+		}
+	}
+}
+
+// readAhead leaves a failure to the one who copies the file.
+func (r *run) readAhead(name string) {
+	f, err := r.from.Open(r.ctx, name)
+	if err != nil {
+		return
+	}
+	defer func() { _ = f.Close() }()
+	_, _ = f.ReadAt(r.ctx, make([]byte, 1), 0)
 }
 
 func (r *run) placeFile(it *item, old *fsys.Info) {
@@ -321,7 +368,7 @@ func (r *run) finishFolders(open []*item) {
 			}
 			made, err := r.to.Lstat(ctx, it.dst)
 			if err == nil {
-				made, err = r.dress(ctx, it.dst, it.info, made)
+				made, err = r.dress(ctx, it.dst, it.info, made, it.archive != "")
 			}
 			if err != nil {
 				r.fail(it.src, err)

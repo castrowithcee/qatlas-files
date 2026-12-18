@@ -80,6 +80,8 @@ type item struct {
 	after fsys.Info
 	// copied is how much of it counts in the progress.
 	copied atomic.Int64
+	// archive is the one at the source that holds it, or "".
+	archive string
 	// whole says that a rename moved it with all it holds, and gone that the source is deleted.
 	whole, gone bool
 
@@ -152,6 +154,8 @@ type run struct {
 	// failed says that an entry was left out because of a failure.
 	failed bool
 	owners owners
+	// packed are files from archives, which go in the order of those.
+	packed []found
 	// commands limits the commands that run on a host at once, since an SSH server allows few sessions.
 	commands chan struct{}
 }
@@ -279,7 +283,7 @@ func (r *run) check() ([]*item, error) {
 		}
 		info, err := r.from.Lstat(r.ctx, it.src)
 		if err == nil {
-			it.info = info
+			it.info, it.archive = info, r.archiveOf(it.src)
 			err = r.checkPlace(it, dirs[it.dir])
 		}
 		if err != nil {
@@ -292,6 +296,17 @@ func (r *run) check() ([]*item, error) {
 		}
 	}
 	return open, r.allow(open)
+}
+
+// archiveOf looks once for each folder of the chosen entries.
+func (r *run) archiveOf(name string) string {
+	dir := path.Dir(name)
+	for _, it := range r.roots {
+		if it.src != name && it.info.Name != "" && path.Dir(it.src) == dir {
+			return it.archive
+		}
+	}
+	return fsys.ArchiveOf(r.ctx, r.from, name)
 }
 
 // allow asks what has to be asked before anything changes, also for the sources a move deletes at its end.

@@ -42,10 +42,17 @@ func (r *run) fill(it *item, temp string) (fsys.Info, error) {
 	switch {
 	case it.info.Mode&fs.ModeSymlink != 0:
 		return r.fillLink(it, temp)
+	case it.archive != "" && it.info.Mode&fs.ModeIrregular != 0:
+		f, err := r.from.Open(r.ctx, it.src) // which says why it is not allowed
+		if err == nil {
+			_ = f.Close()
+			err = &fsys.Error{Op: fsys.OpOpen, Path: it.src, Err: ErrSpecial}
+		}
+		return fsys.Info{}, err
 	case !it.info.Mode.IsRegular():
 		return fsys.Info{}, &fsys.Error{Op: fsys.OpOpen, Path: it.src, Err: ErrSpecial}
 	}
-	if r.owners.same && r.spec.ToHost != "" && it.info.Size >= byCommand && r.to.Can(fsys.CanRun) {
+	if it.archive == "" && r.owners.same && r.spec.ToHost != "" && it.info.Size >= byCommand && r.to.Can(fsys.CanRun) {
 		made, err := r.copyOnHost(it, temp)
 		if !errors.Is(err, errNoCommand) {
 			return made, err
@@ -129,7 +136,7 @@ func (r *run) copyThrough(it *item, temp string) (fsys.Info, error) {
 	if err != nil {
 		return fsys.Info{}, err
 	}
-	return r.dress(r.ctx, temp, src, made)
+	return r.dress(r.ctx, temp, src, made, it.archive != "")
 }
 
 // checkSource fails where the file changed while it was read. A copy takes one that only grew, such as a log, as it

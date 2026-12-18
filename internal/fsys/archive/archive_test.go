@@ -272,7 +272,7 @@ func TestUnsafeNames(t *testing.T) {
 				entry{name: "to", link: "/etc"}, entry{name: "to/passwd", content: "5"}, entry{name: "to", content: "6"},
 			))
 			h.want(map[string]string{
-				`/..\up`: "fine", `/..\up (1)`: "unsafe", `/\etc\passwd`: "unsafe", `/a\..\..\up`: "unsafe", `/\etc\passwd (4)`: "unsafe",
+				`/..\up`: "fine", `/(..\up)`: "unsafe", `/\etc\passwd`: "unsafe", `/a\..\..\up`: "unsafe", `/\etc\passwd (4)`: "unsafe",
 				"/(..)": "unsafe", "/to": "folder", "/to/passwd": "5", "/to (6)": "unsafe", "/to (7)": "unsafe",
 			})
 		})
@@ -287,15 +287,14 @@ func TestHardLinks(t *testing.T) {
 	}
 }
 
-// TestStored has entries without compression, whose content is read from the archive directly or checked.
 // TestEntries gives folders first, then the rest as it is in the archive.
 func TestEntries(t *testing.T) {
 	for ending, make := range formats {
 		entries := []entry{{name: "z", content: "1"}, {name: "d/", content: ""}, {name: "d/y", content: "2"}, {name: "c/x", content: "3"}, {name: "../up", content: "4"}, {name: "l", link: "z"}, {name: "z", content: "5"}}
-		want := "c+ d d/y c/x ..\\up! l z*"
+		want := "c+ d d/y c/x (..\\up)! l z*"
 		if ending != ".zip" {
 			entries = append(entries, entry{name: "h", hard: "d/y"})
-			want = "c+ d d/y h=d/y c/x ..\\up! l z*"
+			want = "c+ d d/y h=d/y c/x (..\\up)! l z*"
 		}
 		h := newHost(t, "a"+ending, make(t, entries...))
 		found, err := h.files.Entries(t.Context(), h.path)
@@ -323,6 +322,7 @@ func TestStem(t *testing.T) {
 	}
 }
 
+// TestStored has entries without compression, whose content is read from the archive directly or checked.
 func TestStored(t *testing.T) {
 	data := zipOf(t, zip.Store, entry{name: "a", content: "content"})
 	newHost(t, "a.zip", data).holds("/a", "content")
