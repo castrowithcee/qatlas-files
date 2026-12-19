@@ -1,6 +1,7 @@
 package trash_test
 
 import (
+	"context"
 	"errors"
 	"os"
 	"os/exec"
@@ -28,7 +29,7 @@ func recycled(t *testing.T) (fsys.FS, *trash.Trash, string) {
 	bin := open(t, f)
 	t.Cleanup(func() {
 		for _, item := range below(t, bin, dir) {
-			if err := trash.Delete(t.Context(), f, item); err != nil {
+			if err := trash.Delete(context.Background(), f, item); err != nil {
 				t.Error(err)
 			}
 		}
@@ -39,7 +40,7 @@ func recycled(t *testing.T) (fsys.FS, *trash.Trash, string) {
 // below are the items that come from dir.
 func below(t *testing.T, bin *trash.Trash, dir string) []trash.Item {
 	t.Helper()
-	items, err := bin.List(t.Context())
+	items, err := bin.List(context.Background()) // also after the end of the test
 	must(t, err)
 	var out []trash.Item
 	for _, item := range items {
@@ -65,8 +66,8 @@ func explorer(t *testing.T, script, at string) string {
 const (
 	// shellItems prints where each entry of the Recycle Bin lies and came from, as the Explorer knows it.
 	shellItems = `(New-Object -ComObject Shell.Application).Namespace(10).Items() | ForEach-Object { $_.Path + '|' + $_.ExtendedProperty('System.Recycle.DeletedFrom') }`
-	// shellRestore lets the Explorer restore the entry that lies at $args[0].
-	shellRestore = `(New-Object -ComObject Shell.Application).Namespace(10).Items() | Where-Object { $_.Path -eq $args[0] } | ForEach-Object { $_.InvokeVerb('undelete') }; Start-Sleep -Seconds 2`
+	// shellRestore lets the Explorer restore the entry that lies at a path.
+	shellRestore = `$at = $args[0]; (New-Object -ComObject Shell.Application).Namespace(10).Items() | Where-Object { $_.Path -eq $at } | ForEach-Object { $_.InvokeVerb('undelete') }; Start-Sleep -Seconds 2`
 	shellDelete  = `Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($args[0], 'OnlyErrorDialogs', 'SendToRecycleBin')`
 )
 

@@ -70,7 +70,26 @@ func TestRecycleAndRestore(t *testing.T) {
 			t.Errorf("%s: %v, %+v", name, err, item)
 		}
 	}
-	// The same name goes there as often as it is deleted.
+	items, err := bin.List(ctx)
+	must(t, err)
+	if len(items) != 2 {
+		t.Fatalf("got %+v", items)
+	}
+	for _, item := range items {
+		if ending := path.Ext(item.From); path.Ext(item.Path) != ending || time.Since(item.Deleted).Abs() > time.Minute {
+			t.Errorf("got %+v", item)
+		}
+		must(t, trash.Restore(ctx, f, item, item.From, false))
+	}
+	if got := content(t, f, "/C:/data/Grüße/a") + content(t, f, "/C:/mnt/disk/b.txt"); got != "12345b" {
+		t.Errorf("got %q", got)
+	}
+}
+
+// TestRecycleTakesANameTwice also deletes for good, which leaves nothing in the Recycle Bins.
+func TestRecycleTakesANameTwice(t *testing.T) {
+	f, bins := windows(t)
+	ctx, bin := t.Context(), trash.OpenBins(f, bins)
 	for _, text := range []string{"first", "second"} {
 		put(t, f, "/C:/data/same.txt", text)
 		_, err := bin.Put(ctx, "/C:/data/same.txt")
@@ -78,23 +97,9 @@ func TestRecycleAndRestore(t *testing.T) {
 	}
 	items, err := bin.List(ctx)
 	must(t, err)
-	if len(items) != 4 {
+	if len(items) != 2 {
 		t.Fatalf("got %+v", items)
 	}
-	for _, item := range items {
-		if ending := path.Ext(item.From); path.Ext(item.Path) != ending || time.Since(item.Deleted).Abs() > time.Minute {
-			t.Errorf("got %+v", item)
-		}
-		if item.From == "/C:/data/same.txt" {
-			continue
-		}
-		must(t, trash.Restore(ctx, f, item, item.From, false))
-	}
-	if got := content(t, f, "/C:/data/Grüße/a") + content(t, f, "/C:/mnt/disk/b.txt"); got != "12345b" {
-		t.Errorf("got %q", got)
-	}
-	items, err = bin.List(ctx)
-	must(t, err)
 	put(t, f, "/C:/data/same.txt", "new")
 	if err := trash.Restore(ctx, f, items[0], items[0].From, false); !errors.Is(err, fsys.ErrExist) {
 		t.Errorf("a taken name gives %v", err)
@@ -102,10 +107,8 @@ func TestRecycleAndRestore(t *testing.T) {
 	for _, item := range items {
 		must(t, trash.Delete(ctx, f, item))
 	}
-	for _, dir := range []string{binC, binE} {
-		if left, err := fsys.Entries(ctx, f, dir); err != nil || len(left) != 0 {
-			t.Errorf("%s holds %v, %v", dir, left, err)
-		}
+	if left, err := fsys.Entries(ctx, f, binC); err != nil || len(left) != 0 {
+		t.Errorf("left %v, %v", left, err)
 	}
 }
 
