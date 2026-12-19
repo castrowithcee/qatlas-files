@@ -14,6 +14,7 @@ keywords: [Git, Projekt, Änderungen, Diff, Vergleich, vormerken, Vormerkung zur
 - Auf einem breiten Bildschirm steht die markierte Datei neben der Liste. {next} wechselt hin und zurück.
 - {enter} oder ein zweiter Klick vergleicht die Datei in einem eigenen Tab. Reicht der Platz, stehen beide Seiten nebeneinander.
 - {edit} öffnet die Datei selbst.
+- `blame` zeigt neben jeder Zeile der markierten Datei den Commit, der sie zuletzt geändert hat. Siehe die Seite zu Blame.
 
 # Vormerken
 

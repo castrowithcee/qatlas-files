@@ -16,6 +16,7 @@ screens: [project, diff, project/discard, project/errors]
 - On a wide screen the marked file stands beside the list. {next} goes there and back.
 - {enter} or a second click compares the file in a tab of its own. Where the tab has room, the two sides stand side by side.
 - {edit} opens the file itself.
+- `blame` shows beside each line of the marked file the commit that last changed it. See the page on blame.
 
 # Staging
 

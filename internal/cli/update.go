@@ -17,6 +17,7 @@ import (
 	"github.com/castrowithcee/qatlas-kit/output"
 	"github.com/castrowithcee/qatlas-kit/selfupdate"
 
+	"github.com/castrowithcee/qatlas-files/internal/formats"
 	"github.com/castrowithcee/qatlas-files/internal/release"
 )
 
@@ -57,10 +58,8 @@ func newUpdateClient() (*selfupdate.Client, error) {
 		Companions:     manpageCompanions(exe),
 		Executable:     exe,
 		// The kit runs this step in the new program after every install, with the previous version appended.
-		TransitionArgs: []string{"update", migrateCommand},
-		// No release has changed stored state yet, so an older one is accepted as it is. Check here what the older
-		// program has to read once that changes.
-		ValidateRollback: func(context.Context, *selfupdate.Prepared) error { return nil },
+		TransitionArgs:   []string{"update", migrateCommand},
+		ValidateRollback: validateRollback,
 	}, nil
 }
 
@@ -87,7 +86,7 @@ func NewerRelease() func(context.Context) (string, error) {
 	}
 	return func(ctx context.Context) (string, error) {
 		latest, err := updater.Check(ctx)
-		if err != nil || !latest.UpdateAvailable {
+		if err != nil || !latest.UpdateAvailable || latest.Latest == skippedRelease() {
 			return "", err
 		}
 		return latest.Latest, nil
@@ -100,9 +99,17 @@ const updateLong = "update installs the newest stable release of qfiles, or the 
 	"installation unchanged. Then it replaces the program and its manpage, and the newly installed program runs the\n" +
 	"transitions of its release for the stored state, each once. If one fails, it is taken back and the previous\n" +
 	"program is put back. With --check it only reports the installed version and the release it would install.\n" +
+	"Before it installs an older release, it looks at the data stored on this device. What that release cannot read\n" +
+	"stays on the disk, and the question names it: the release runs without it. Where the change would lose data, it is\n" +
+	"refused and nothing changes.\n" +
+	"After a change to an older release, qfiles does not offer the release it left again, neither at the start nor with\n" +
+	"update, only a newer one. update says that the release is skipped; --version still installs it. A release of\n" +
+	"qfiles from before this does not know that and may offer it.\n" +
 	"The interface looks for a newer release when it starts and says so; a non-empty " + noUpdateCheck + "\n" +
 	"switches that off. There U looks for the newest stable release at any time and installs it in the same way after\n" +
-	"a question. A development build cannot update; install a release first."
+	"a question. The command 'change version' lists the releases to choose from, the ten newest stable ones, newer\n" +
+	"release candidates and the installed one, and installs the chosen one in the same way, also an older one.\n" +
+	"A development build cannot update; install a release first."
 
 func newUpdateCommand(program *cobracli.Program) *cobra.Command {
 	var tag string
@@ -125,7 +132,7 @@ func newUpdateCommand(program *cobracli.Program) *cobra.Command {
 }
 
 func runUpdate(c *cobra.Command, program *cobracli.Program, gate *cobracli.Gate, tag string, check bool) error {
-	updater, target, err := findRelease(c.Context(), tag)
+	updater, target, skipped, err := findRelease(c.Context(), tag)
 	if err != nil {
 		var te *selfupdate.TargetError
 		if errors.As(err, &te) {
@@ -135,36 +142,49 @@ func runUpdate(c *cobra.Command, program *cobracli.Program, gate *cobracli.Gate,
 		return updateFailure(err)
 	}
 	if target.Current {
-		return emitUpdate(c, program, updateReport{installed: version, target: version, checkOnly: check})
+		return emitUpdate(c, program, updateReport{installed: version, target: version, checkOnly: check, skipped: skipped})
+	}
+	report, err := planChange(target)
+	if err == nil {
+		err = lossError(target.Version, report.Lost)
+	}
+	if err != nil {
+		return updateFailure(err)
 	}
 	if check {
 		return emitUpdate(c, program, updateReport{installed: version, target: target.Version, available: true, checkOnly: true})
 	}
-	return gate.Run(cobracli.Request{Question: updateQuestion(updater.Consequences(target))}, func() error {
+	return gate.Run(cobracli.Request{Question: updateQuestion(updater.Consequences(target), report.Stays)}, func() error {
 		return installUpdate(c, program, updater, target)
 	})
 }
 
 // findRelease looks up the release tag, or the newest stable one without a tag. The target is Current where there is
-// nothing to install.
-func findRelease(ctx context.Context, tag string) (*selfupdate.Client, selfupdate.Target, error) {
-	updater, err := newUpdateClient()
+// nothing to install. skipped is the newest stable release where qfiles does not offer it, because it was left for an
+// older one; naming it with a tag installs it all the same.
+func findRelease(ctx context.Context, tag string) (updater *selfupdate.Client, target selfupdate.Target, skipped string, err error) {
+	updater, err = newUpdateClient()
 	if err != nil {
-		return nil, selfupdate.Target{}, err
+		return nil, selfupdate.Target{}, "", err
 	}
 	if tag == "" {
 		latest, err := updater.Check(ctx)
+		current := selfupdate.Target{Entry: selfupdate.Entry{Version: version, Current: true}}
 		if err != nil || !latest.UpdateAvailable {
-			return updater, selfupdate.Target{Entry: selfupdate.Entry{Version: version, Current: true}}, err
+			return updater, current, "", err
+		}
+		if latest.Latest == skippedRelease() {
+			return updater, current, latest.Latest, nil
 		}
 		tag = latest.Latest
 	}
-	target, err := updater.Target(ctx, tag)
-	return updater, target, err
+	target, err = updater.Target(ctx, tag)
+	return updater, target, "", err
 }
 
-// updateQuestion words the question from what installing does on this platform now.
-func updateQuestion(q selfupdate.Consequences) string {
+// updateQuestion words the question from what installing does on this platform now. unreadable is the data that the
+// release cannot read and leaves where it is.
+func updateQuestion(q selfupdate.Consequences, unreadable []formats.Finding) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "Update qfiles from %s to %s.", version, q.Version)
 	if q.Older {
@@ -172,6 +192,9 @@ func updateQuestion(q selfupdate.Consequences) string {
 	}
 	if q.Prerelease {
 		b.WriteString(" This is a pre-release.")
+	}
+	if len(unreadable) > 0 {
+		fmt.Fprintf(&b, " %s cannot read %s. That data stays on the disk and the release runs without it.", q.Version, holds(unreadable))
 	}
 	if q.OtherProcesses > 0 {
 		fmt.Fprintf(&b, " %d other qfiles processes keep running the old version until they restart.", q.OtherProcesses)
@@ -189,6 +212,9 @@ func installUpdate(c *cobra.Command, program *cobracli.Program, updater *selfupd
 	unfinished, err := installRelease(ctx, updater, prepared)
 	if err != nil {
 		return updateFailure(err)
+	}
+	if err := rememberLeft(version, prepared.Version()); err != nil {
+		_, _ = fmt.Fprintf(stderr, "warning: %v\n", err)
 	}
 	if unfinished != nil {
 		_, _ = fmt.Fprintf(stderr, "warning: the transitions of the new release did not all run: %v\n"+
@@ -223,12 +249,18 @@ func updateFailure(err error) error {
 type updateReport struct {
 	installed, target    string
 	available, checkOnly bool
+	// skipped is the newest stable release, which qfiles does not offer because it was left for an older one.
+	skipped string
 }
 
 func emitUpdate(c *cobra.Command, program *cobracli.Program, r updateReport) error {
 	w := c.OutOrStdout()
 	if program.Format() == output.FormatTable {
 		switch {
+		case !r.available && r.skipped != "":
+			_, err := fmt.Fprintf(w, "qfiles %s is up to date; %s is skipped because you left it for an older release.\n"+
+				"Install it with 'qfiles update --version %s'.\n", r.installed, r.skipped, r.skipped)
+			return err
 		case !r.available:
 			_, err := fmt.Fprintf(w, "qfiles %s is up to date\n", r.installed)
 			return err
@@ -239,10 +271,14 @@ func emitUpdate(c *cobra.Command, program *cobracli.Program, r updateReport) err
 		_, err := fmt.Fprintf(w, "qfiles updated from %s to %s\n", r.installed, r.target)
 		return err
 	}
-	return output.Encode(w, program.Format(), output.Object{Fields: []output.Field{
+	fields := []output.Field{
 		{Name: "installed", Value: r.installed},
 		{Name: "version", Value: r.target},
 		{Name: "update_available", Value: r.available && r.checkOnly},
 		{Name: "updated", Value: r.available && !r.checkOnly},
-	}})
+	}
+	if r.skipped != "" {
+		fields = append(fields, output.Field{Name: "skipped", Value: r.skipped})
+	}
+	return output.Encode(w, program.Format(), output.Object{Fields: fields})
 }

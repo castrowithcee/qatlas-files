@@ -32,6 +32,8 @@ type Pick struct {
 	Start func(*Picker) tea.Cmd
 	// Paste, where not nil, gets pasted text first and reports whether it took it. Else it goes to the filter.
 	Paste func(string, *Picker) (tea.Cmd, bool)
+	// Done, where not nil, runs when the list closes.
+	Done func()
 }
 
 // Picker is an open Pick.
@@ -76,6 +78,9 @@ func (o *Picker) Showing() bool { return o.s.over == overlay(o) }
 func (o *Picker) Close() {
 	if o.Showing() {
 		o.s.over = nil
+		if o.pick.Done != nil {
+			o.pick.Done()
+		}
 	}
 }
 

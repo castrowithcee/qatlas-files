@@ -53,7 +53,7 @@ func Open(dir string) (*History, error) {
 	if err != nil {
 		return nil, err
 	}
-	db, err := sqlite.Open(filepath.Join(dir, "history.db"), sqlite.Options{Migrations: migrations, Label: "history"})
+	db, err := sqlite.Open(filepath.Join(dir, DatabaseFile), sqlite.Options{Migrations: migrations, Label: "history"})
 	if err != nil {
 		return nil, err
 	}
