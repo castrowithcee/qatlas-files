@@ -141,6 +141,7 @@ func noTrashReason(s *tui.Shell, err error) string {
 		kind error
 		text kit.TextID
 	}{{fsys.ErrNotOnWindows, textTrashWindows}, {trash.ErrForeign, textTrashForeign}, {trash.ErrFileSystem, textTrashFileSystem}, {trash.ErrInTrash, textTrashItself},
+		{trash.ErrOff, textTrashOff}, {trash.ErrTooLarge, textTrashTooLarge},
 		{fsys.ErrNoSpace, textTrashFull}, {fsys.ErrPermission, textTrashDenied}} {
 		if errors.Is(err, known.kind) {
 			return s.Text().Lookup(known.text)
@@ -180,7 +181,7 @@ func (t *Tab) askUndo() tea.Cmd {
 }
 
 var kindTexts = map[fileops.Kind]kit.TextID{fileops.Create: textKindCreate, fileops.Rename: textKindRename, fileops.Copy: textKindCopy,
-	fileops.Move: textKindMove, fileops.Delete: textKindDelete}
+	fileops.Move: textKindMove, fileops.Delete: textKindDelete, fileops.SetRights: textKindRights}
 
 // describe asks whether to undo rec, and says what it was about.
 func (t *Tab) describe(rec fileops.Record, top []fileops.Entry) (p tui.Prompt, what func() string) {
@@ -214,6 +215,8 @@ func (t *Tab) describe(rec fileops.Record, top []fileops.Entry) (p tui.Prompt, w
 			old = []fileops.Entry{{Path: from[0]}}
 		}
 		p.Consequence = t.text(textUndoBack, at(rec.FromHost, old[0].Path))
+	case fileops.SetRights:
+		p.Consequence = t.text(textUndoRights)
 	default:
 		p.Consequence = t.text(textUndoAway, at(rec.Host, names[0]))
 	}

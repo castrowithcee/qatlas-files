@@ -109,8 +109,10 @@ func Texts() i18n.Catalogs[kit.TextID] {
 			textSudoFailed:     "Dir fehlt dafür das Recht, und sudo ist gescheitert: %s",
 		},
 	}
-	for lang, more := range windowsTexts() {
-		maps.Copy(all[lang], more)
+	for _, more := range []i18n.Catalogs[kit.TextID]{windowsTexts(), accessTexts()} {
+		for lang, texts := range more {
+			maps.Copy(all[lang], texts)
+		}
 	}
 	return all
 }
@@ -205,10 +207,18 @@ func Wrap(say string, width int) []string {
 
 // Draw lists what is known of an entry, with more behind its kind, in lines of at most width cells. A width under 12 has no room for it.
 func Draw(styles kit.Styles, text kit.Translator, info fsys.Info, readOnly bool, width int, more ...Fact) []string {
+	return DrawFacts(styles, text, facts(text, info, readOnly, more), width)
+}
+
+// DrawFacts writes facts as Draw does. A fact without a label goes under the one before.
+func DrawFacts(styles kit.Styles, text kit.Translator, list []Fact, width int) []string {
 	var lines []string
-	for _, f := range facts(text, info, readOnly, more) {
-		label := kit.Pad(text.Lookup(f.Label), 11)
-		lines = append(lines, styles.Render(kit.StyleHint, label)+" "+styles.Truncate(kit.Escape(f.Value), max(width-12, 0)))
+	for _, f := range list {
+		label := ""
+		if f.Label != "" {
+			label = text.Lookup(f.Label)
+		}
+		lines = append(lines, styles.Render(kit.StyleHint, kit.Pad(label, 11))+" "+styles.Truncate(kit.Escape(f.Value), max(width-12, 0)))
 	}
 	return lines
 }

@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"os/exec"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -36,11 +37,11 @@ func (p *Pool) Settings(ctx context.Context, host string) (Settings, error) {
 	if err != nil {
 		return Settings{}, err
 	}
-	return settings(ctx, program, host)
+	return settings(ctx, program, host, p.configured()...)
 }
 
-func settings(ctx context.Context, program, host string) (Settings, error) {
-	cmd := exec.CommandContext(ctx, program, append([]string{"-G"}, destination(host)...)...)
+func settings(ctx context.Context, program, host string, config ...string) (Settings, error) {
+	cmd := exec.CommandContext(ctx, program, slices.Concat([]string{"-G"}, config, destination(host))...)
 	// Without a terminal nothing the configuration runs can write into the interface.
 	cmd.SysProcAttr = ownSession()
 	cmd.WaitDelay = time.Second

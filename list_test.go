@@ -70,6 +70,18 @@ func frameScreens() []screen {
 			}
 		}
 	}
+	versions := func(loses []tui.Unreadable) func(*world) {
+		return func(w *world) {
+			w.opts.ChangeVersion = func(context.Context) (tui.VersionList, error) {
+				return tui.VersionList{Entries: []tui.VersionEntry{{Version: "v1.2.0-rc.1", Prerelease: true}, {Version: "v1.1.0", Installed: true}, {Version: "v1.0.0", Older: true}},
+					Choose: func(_ context.Context, version string) (tui.Change, error) {
+						return tui.Change{Installed: "v1.1.0", Version: version, Older: true, Others: 1, Loses: loses,
+							Unreadable: []tui.Unreadable{{Format: "tabs.yaml", Holds: "the pinned tabs"}},
+							Install:    func(context.Context) (error, error) { return nil, nil }}, nil
+					}}, nil
+			}
+		}
+	}
 	return []screen{
 		page("files", nil, "ctrl+]"),
 		window("menu", nil, "m"), window("help", nil, "?"), window("actions", nil, "k"), window("commands", nil, ":"),
@@ -77,7 +89,18 @@ func frameScreens() []screen {
 		window("leave", inEditor, "'x", "ctrl+]"), window("quit", inEditor, "'x", "ctrl+c"),
 		window("update", release(nil), "U"), window("update/done", release(nil), "U", "y"),
 		window("update/failed", release(errors.New("the invented server is away")), "U"),
+		window("update/versions", versions(nil), ":", "'change version", "enter"),
+		window("update/change", versions(nil), ":", "'change version", "enter", "down", "down", "enter"),
+		window("update/loses", versions([]tui.Unreadable{{Format: "tabs.yaml", Holds: "the pinned tabs"}}), ":", "'change version", "enter", "down", "down", "enter"),
 	}
+}
+
+// onWindows makes this device one with Windows, where the user has every right from the folder.
+func onWindows(w *world) {
+	w.device.Windows = true
+	w.folder(w.device, "/C:", "/C:/work", "/C:/work/docs")
+	w.write(w.device, "/C:/work/notes.txt", "notes\n")
+	w.at("", "/C:/work/notes.txt")
 }
 
 func folderScreens() []screen {
@@ -127,7 +150,8 @@ func folderScreens() []screen {
 		window("rename/preview", nil, "space", "down", "space", "r", "'x", "f2"), window("rename/failed", notRenamed, "space", "down", "space", "r", "'x", "f2", "y"),
 		window("folder/go", nil, "g"), window("folder/view", nil, "V"), window("folder/clone", nil, "@"), window("folder/repos", unlocked, "@"), window("folder/archive", nil, "M"),
 		window("folder/pin", nil, "+"), window("folder/unpin", pinned, "+"),
-		window("folder/attributes", nil, "a"), window("folder/checksum", nil, ":", "'checksum", "enter"), window("folder/below", nil, "home", "a", "space", "tab", "'root", "f2"),
+		window("folder/attributes", nil, "a"), window("folder/security", onWindows, "a"), window("folder/losing", onWindows, "a", "pgdown", "right", "right", "right", "f2"),
+		window("folder/checksum", nil, ":", "'checksum", "enter"), window("folder/below", nil, "home", "a", "space", "tab", "'root", "f2"),
 		window("folder/conflict", nil, "c", "u", "up", "enter", "v"),
 		window("folder/notrash", noTrash, "d"), window("folder/undo", nil, "d", "alt+z"),
 		window("quick", marked, "o"), window("quick/remove", marked, "o", "ctrl+x"), window("quick/edit", marked, "o", "f7"),

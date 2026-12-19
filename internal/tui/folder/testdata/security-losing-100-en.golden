@@ -1,0 +1,40 @@
+Qatlas Files                                                                                        
+  [▱ Files]  ⊡ Jobs   ↺ Unsaved   ✲ Settings                                                        
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  [▱ Users · pc ×]  ▾                                                                               
+  pc / C: / Users                                          │ me                                     
+        NAME ▲  SIZE  MODIFIED          RIGHTS    OWNER    │                                        
+        ───────────────────────────────────────────────────│ Kind        folder                     
+> [ ]   me/           2026-05-17 09:30  --- full  HOST\user│ Modified    2026-05-17 09:30:00        
+                                                           │ Attributes  -                          
+                                                           │ Owner       HOST\user                  
+                                                           │ Rights      full                       
+                                                           │ Inherits    yes, from the folder       
+                                                           │ Access      allow NT AUTHORITY\SYSTEM… 
+                                                           │             allow BUILTIN\Administrat… 
+                                                           │             allow HOST\user: full, in… 
+                  ╔═ Your own access ════════════════════════════════════════════╗                  
+                  ║ ⚠ Take rights away from yourself? Entries: 3                 ║                  
+                  ║                                                              ║                  
+                  ║ After that you may no longer read them, change them or give  ║                  
+                  ║ out their rights. Undo may then fail as well.                ║                  
+                  ║ The first one: pc:/C:/Users/me                               ║                  
+                  ║                                                              ║                  
+                  ║ [ take them away ]  [ cancel ]                               ║                  
+                  ║ y take them away  esc cancel                                 ║                  
+                  ╚══════════════════════════════════════════════════════════════╝                  
+                                                           │                                        
+                                                           │                                        
+                                                           │                                        
+                                                           │                                        
+                                                           │                                        
+                                                           │                                        
+                                                           │                                        
+                                                           │                                        
+                                                           │                                        
+  0 selected · range · clear selection · sort: name        │                                        
+  ▲ ascending · [x] folders first · [ ] hidden entries     │                                        
+  columns                                                  │                                        
+  --- full HOST\user                                       │                                        
+[ n new ] [ r rename ] [ c copy ] [ d delete ] [ / search ] [ N new folder ] [ x cut ]              
+[ C duplicate ] [ a attributes ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]      
