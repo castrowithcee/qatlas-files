@@ -40,6 +40,7 @@ fi
 if [ ! -e "$log/nopasswd" ] || [ -e "$log/liar" ]; then
 	echo 'We trust you have received the usual lecture.' >&2
 	tries=0
+	if [ -e "$log/busy" ]; then printf %s "$prompt" >&2; while : >"$log/late"; do :; done; fi
 	while printf %s "$prompt" >&2; read -r got; do
 		echo "$got" >>"$log/sent"
 		if [ "$got" = "$(cat "$log/password")" ]; then break; fi
@@ -454,12 +455,14 @@ func TestOneQuestionForEveryoneWaiting(t *testing.T) {
 }
 
 func TestQuestionGoesWithTheLastOneWaiting(t *testing.T) {
-	d := newDevice(t, time.Hour)
+	d := newDevice(t, time.Hour, "busy")
 	asking, gone := make(chan struct{}), make(chan struct{})
 	d.keeper.Attach(func(ctx context.Context, _ Question) ([]byte, error) {
 		close(asking)
 		<-ctx.Done()
 		close(gone)
+		// The busy program outlives the test for a moment, which the cleanup has to bear.
+		time.Sleep(30 * time.Millisecond)
 		return nil, ctx.Err()
 	}, func() {})
 	ctx, leave := context.WithCancel(t.Context())
