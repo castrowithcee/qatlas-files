@@ -105,6 +105,7 @@ type Keeper struct {
 }
 
 // New returns a Keeper. length is how long sudo stays open from the password on: a time, OneOperation or UntilClose.
+// It must not call the Keeper.
 func New(length func() time.Duration) *Keeper {
 	return &Keeper{length: length, doors: map[string]*door{}, changed: func() {},
 		ask: func(context.Context, Question) ([]byte, error) { return nil, ErrDeclined }}
