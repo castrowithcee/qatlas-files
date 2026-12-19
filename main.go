@@ -27,9 +27,11 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/sudo"
 	"github.com/castrowithcee/qatlas-files/internal/history"
+	"github.com/castrowithcee/qatlas-files/internal/hostinstall"
 	"github.com/castrowithcee/qatlas-files/internal/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/projects"
 	"github.com/castrowithcee/qatlas-files/internal/recovery"
+	"github.com/castrowithcee/qatlas-files/internal/release"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/commands"
@@ -46,6 +48,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
 	sudotab "github.com/castrowithcee/qatlas-files/internal/tui/sudo"
 	trashtab "github.com/castrowithcee/qatlas-files/internal/tui/trash"
+	"github.com/castrowithcee/qatlas-files/internal/tui/usage"
 	vaulttab "github.com/castrowithcee/qatlas-files/internal/tui/vault"
 	"github.com/castrowithcee/qatlas-files/internal/tui/viewer"
 	"github.com/castrowithcee/qatlas-files/internal/vault"
@@ -102,14 +105,16 @@ func openTUI(host, path string) error {
 	}
 	background := &jobs.Queue{}
 	defer background.Close(cleanupTime)
+	newer := cli.NewerRelease()
 	return tui.Run(os.Stdout, os.Environ(), tui.Options{
 		Store: files,
 		Root:  os.Geteuid() == 0,
-		Newer: cli.NewerRelease(), Update: update(),
+		Newer: newer, Update: update(),
 		Start: tui.Target{Host: host, Path: path},
 		Leave: leave(),
 		Areas: areas(parts{files: files, secrets: secrets, unsaved: unsaved, copies: copies, device: local.New(), root: sudo.Device{}, hosts: connections{hosts},
-			rights: rights, visits: visits, background: background}),
+			rights: rights, visits: visits, background: background, announce: newer != nil,
+			releases: hostinstall.Source{Version: cli.Version(), API: release.API(), Keys: release.TrustedKeys()}}),
 	})
 }
 
@@ -129,6 +134,9 @@ type parts struct {
 	// visits is nil where the history cannot be read.
 	visits     *history.History
 	background *jobs.Queue
+	// releases are what can be installed on a host. The list of hosts names a newer one by itself with announce.
+	releases hostinstall.Source
+	announce bool
 }
 
 // pool holds the connections to remote hosts.
@@ -141,6 +149,7 @@ type pool interface {
 	// Session is another value after each new connection to host.
 	Session(host string) any
 	Shell(ctx context.Context, host, dir string) (tea.ExecCommand, error)
+	Program(ctx context.Context, host, path string) (tea.ExecCommand, error)
 }
 
 // connections are the hosts ssh reaches.
@@ -155,14 +164,17 @@ func (c connections) Shell(ctx context.Context, host, dir string) (tea.ExecComma
 	return c.Host(host).Shell(ctx, dir)
 }
 
+func (c connections) Program(ctx context.Context, host, path string) (tea.ExecCommand, error) {
+	return c.Host(host).Program(ctx, path)
+}
+
 // areas are all areas of the interface, the first one with the kind of tab it starts with.
 func areas(p parts) []func(*tui.Shell) tui.Area {
 	places := quick.New(quick.Options{Files: p.files, History: p.visits, Hosts: p.hosts.Hosts})
 	system := guard.New()
 	reach := connect(p, system)
-	shelf := &folder.Shelf{}
+	shelf, journal := &folder.Shelf{}, &fileops.Journal{}
 	comparisons := compare.New(reach, shelf)
-	journal := &fileops.Journal{}
 	names := rename.New(rename.Options{Connect: reach, Journal: journal, Jobs: p.background})
 	door := vaulttab.New(p.secrets, p.files.Keys, accounts.New(p.secrets, p.files.Accounts, p.web), p.device)
 	p.hosts.AttachKeys(door.Keys())
@@ -171,10 +183,12 @@ func areas(p parts) []func(*tui.Shell) tui.Area {
 		folder.Area(folder.Options{Connect: reach, View: p.files.FolderView, Projects: pins, Visit: places.Visits(history.Folder, ""), Missing: places.Missing, Journal: journal, Jobs: p.background, Compare: comparisons.Files, CompareFolders: comparisons.Folders, Rename: names.Open, Shelf: shelf, Project: project.ActOpen, Programs: &archives.Programs{Session: p.hosts.Session}, Accounts: door}),
 		commands.Area(commands.Options{Connect: reach, Shell: shell(p.hosts)}),
 		places.Area, viewer.Area(viewer.Options{Connect: reach, Visit: places.Visits(history.File, viewer.Kind), Missing: places.Missing}), comparisons.Area, names.Area,
+		usage.Area(usage.Options{Connect: reach, Journal: journal, Jobs: p.background}),
 		project.Area(project.Options{Connect: reach, Visit: places.Visits(history.Project, project.Kind), Missing: places.Missing, Jobs: p.background, Projects: pins, File: editor.Kind, Shell: commands.ActShell}),
 		searchtab.Area(searchtab.Options{Connect: reach, Folder: folder.Kind, File: editor.Kind}),
 		// From here on the order is that of the navigation.
-		remote.Area(p.hosts), jobstab.Area(p.background),
+		remote.Area(remote.Options{Connections: p.hosts, Connect: reach, Releases: p.releases, Announce: p.announce, Jobs: p.background, Program: p.hosts.Program}),
+		jobstab.Area(p.background),
 		trashtab.Area(trashtab.Options{Connect: reach, Jobs: p.background, Root: func(host string) bool { return p.rights.State(host).Open }}),
 		editor.Area(editor.Options{Connect: reach, Visit: places.Visits(history.File, editor.Kind), Missing: places.Missing, Folder: folder.Kind, Unsaved: p.unsaved, Unlock: door.Need, Copies: p.copies, Config: p.files.Config}),
 		door.Area, settings.Area(p.files), sudotab.Area(p.rights), guardtab.Area(system),

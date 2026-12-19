@@ -379,6 +379,7 @@ func readZip(src *source, b *builder) (*switchable, error) {
 func zipInfo(f *zip.File, archive fsys.Info) fsys.Info {
 	info := archive
 	info.Name, info.Size, info.Mode, info.ModTime = "", int64(f.UncompressedSize64), f.Mode(), f.Modified
+	info.Disk = fsys.Disk{}
 	folder := strings.HasSuffix(f.Name, "/")
 	if folder {
 		info.Mode = info.Mode&^fs.ModeType | fs.ModeDir

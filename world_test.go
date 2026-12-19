@@ -16,6 +16,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/sudo"
+	"github.com/castrowithcee/qatlas-files/internal/hostinstall/hostinstalltest"
 	"github.com/castrowithcee/qatlas-files/internal/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/recovery"
 	"github.com/castrowithcee/qatlas-files/internal/store"
@@ -71,7 +72,12 @@ func (w *world) folder(files *memfs.FS, names ...string) {
 // host returns an invented host.
 func (w *world) host() *memfs.FS {
 	ctx, files := context.Background(), memfs.New()
-	files.Command = w.programs.run
+	files.Command = func(ctx context.Context, c fsys.Command) (int, error) {
+		if code, known := hostinstalltest.Run(ctx, files, c); known {
+			return code, nil
+		}
+		return w.programs.run(ctx, c)
+	}
 	files.Before = func(_ context.Context, op fsys.Op, name string) error {
 		if name == w.refused && name != "" && (op == fsys.OpReplace || op == fsys.OpCreate) {
 			return fsys.ErrNoSpace
@@ -110,7 +116,7 @@ func (w *world) build(env kittest.Env, plain bool, prepare func(*world), later f
 	w.secrets, err = vault.New(vault.Options{Dir: filepath.Join(files.Local(), "vault"), Idle: func() time.Duration { return 0 }, WorkFactor: 2})
 	w.must(err)
 	w.unsaved, w.copies, w.background = recovery.New(filepath.Join(files.Local(), "unsaved"), w.secrets), &external.Copies{}, &jobs.Queue{}
-	w.web = gitHost{}
+	w.web, w.releases = gitHost{}, hostinstalltest.Releases()
 	w.rights = sudo.New(func() time.Duration { return sudo.UntilClose })
 	later(func() {
 		w.background.Close(time.Minute)

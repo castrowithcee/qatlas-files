@@ -20,12 +20,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/release"
 )
 
-// minimumVersion is the oldest release that can be installed.
-const minimumVersion = "v0.1.0"
-
-// migrateCommand is the arguments' second word of the transition step. Every older installation calls the new
-// program with "update migrate <previous version>", so it never changes.
-const migrateCommand = "migrate"
+const migrateCommand = release.MigrateCommand
 
 // selfUpdateHost is everything the self-update takes from the machine. Production code never changes it; tests
 // replace it so that no real release server, key or installed file is involved.
@@ -52,7 +47,7 @@ func newUpdateClient() (*selfupdate.Client, error) {
 	return &selfupdate.Client{
 		RepositoryAPI:  strings.TrimRight(selfUpdateHost.api(), "/"),
 		CurrentVersion: version,
-		MinimumVersion: minimumVersion,
+		MinimumVersion: release.MinimumVersion,
 		ArchiveName:    release.ArchiveName,
 		UserAgent:      release.Program + "/" + version,
 		Namespace:      release.Namespace,

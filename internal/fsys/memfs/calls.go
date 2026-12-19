@@ -174,7 +174,7 @@ func (h *file) Stat(ctx context.Context) (fsys.Info, error) {
 	}
 	h.fs.mu.Lock()
 	defer h.fs.mu.Unlock()
-	return h.node.info(path.Base(h.path)), nil
+	return h.fs.info(h.node, path.Base(h.path)), nil
 }
 
 func (h *file) Close() error { return nil }

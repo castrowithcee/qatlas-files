@@ -21,6 +21,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
 	"github.com/castrowithcee/qatlas-files/internal/history"
+	"github.com/castrowithcee/qatlas-files/internal/hostinstall/hostinstalltest"
 	"github.com/castrowithcee/qatlas-files/internal/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/projects"
 	"github.com/castrowithcee/qatlas-files/internal/recovery"
@@ -173,6 +174,8 @@ func fileScreens() []screen {
 		page("compare", nil, "space", "down", "space", "="), window("compare/search", nil, "space", "down", "space", "=", "/"),
 		page("comparefolders", alike, "u", "space", "up", "space", "="),
 		window("comparefolders/side", alike, "u", "space", "up", "space", "=", "down", "down", "down", "down", "down", "c"),
+		page("usage", nil, "u", "end", "%"), page("usage/below", nil, "u", "end", "%", "down", "enter"),
+		page("usage/closed", func(w *world) { w.at("", "/") }, "%"),
 		page("viewer", nil, "W"), page("viewer/found", nil, "W", "/", "'line", "enter"),
 		window("viewer/search", open(viewer.Kind), "/"), window("viewer/go", open(viewer.Kind), "g"),
 		page("output", nil, "!", "'print", "enter"), page("output/running", nil, "!", "'wait", "enter"), window("output/run", nil, "!"),
@@ -228,8 +231,13 @@ func pageScreens() []screen {
 			w.must(os.WriteFile(w.files.Config.Path(), []byte("version: 1\nclone_dir: ~/other\n"), 0o600))
 		}
 	}
+	older := on(hosts.Kind, func(w *world) {
+		w.must(hostinstalltest.Put(context.Background(), w.network.files["web"], "v0.1.0"))
+	})
 	return []screen{
-		page("hosts", on(hosts.Kind, nil)), window("hosts/other", on(hosts.Kind, nil), "n"),
+		page("hosts", on(hosts.Kind, nil)), window("hosts/other", on(hosts.Kind, nil), "n"), page("hosts/installed", older, "I", "esc"),
+		window("hosts/install", on(hosts.Kind, nil), "I"), window("hosts/path", on(hosts.Kind, nil), "I", "y"),
+		window("hosts/remove", older, ":", "'remove qfiles", "enter"),
 		page("jobs", on(jobstab.Kind, ran), "home"), window("jobs/output", on(jobstab.Kind, ran), "end", "enter"),
 		page("trash", on(trashtab.Kind, thrown)), window("trash/delete", on(trashtab.Kind, thrown), "d"),
 		page("settings", on(settings.Kind, nil)), page("settings/edited", on(settings.Kind, nil), "right"), window("settings/changed", on(settings.Kind, changed), "right", outside, "f2"),

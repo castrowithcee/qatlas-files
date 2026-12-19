@@ -75,7 +75,7 @@ func (f *FS) Replace(ctx context.Context, name string, content fsys.Content, exp
 		if n, err = f.regular(name, mayRead|mayWrite); err != nil {
 			return err
 		}
-		if !expected.Same(n.info("").Version()) {
+		if !expected.Same(f.info(n, "").Version()) {
 			return fsys.ErrChanged
 		}
 		if f.used-int64(len(n.data))+content.Size() > f.total {
@@ -106,7 +106,7 @@ func (f *FS) Replace(ctx context.Context, name string, content fsys.Content, exp
 	f.used += content.Size() - int64(len(n.data))
 	n.data = n.data[:content.Size()]
 	n.mod = f.now()
-	return n.info(path.Base(name)), nil
+	return f.info(n, path.Base(name)), nil
 }
 
 func readBlock(content fsys.Content, p []byte, off int64) error {

@@ -15,6 +15,8 @@ import (
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
+	"github.com/castrowithcee/qatlas-files/internal/hostinstall"
+	"github.com/castrowithcee/qatlas-files/internal/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
 
@@ -34,21 +36,40 @@ type Connections interface {
 	State(host string) (ssh.State, error)
 }
 
-// Area returns the area for conns.
-func Area(conns Connections) func(*tui.Shell) tui.Area {
+// Options are what the area needs from the program.
+type Options struct {
+	Connections Connections
+	// Connect returns the access to a host. It runs outside the event loop and may wait for a login.
+	Connect func(ctx context.Context, host string) (fsys.FS, error)
+	// Releases are what can be installed on a host, and Announce says whether the list may look for a newer one by itself.
+	Releases hostinstall.Source
+	Announce bool
+	Jobs     *jobs.Queue
+	// Program returns the program at path on host for the terminal. It runs outside the event loop.
+	Program func(ctx context.Context, host, path string) (tea.ExecCommand, error)
+	// Exec hands the terminal to a program; nil is tea.Exec.
+	Exec func(tea.ExecCommand, tea.ExecCallback) tea.Cmd
+}
+
+// Area returns the area for o.
+func Area(o Options) func(*tui.Shell) tui.Area {
+	if o.Exec == nil {
+		o.Exec = tea.Exec
+	}
+	conns := o.Connections
 	return func(s *tui.Shell) tui.Area {
-		l := &link{shell: s, conns: conns}
-		conns.Attach(l.ask, func(string) { s.Post(func() tea.Cmd { return nil }) })
+		l := &link{shell: s, conns: conns, opts: o, known: map[string]*installed{}, busy: map[string]bool{}, sent: map[string]jobs.ID{}, newest: map[hostinstall.Platform]string{}}
+		conns.Attach(l.ask, func(string) { s.Post(l.learn) })
 		other := tui.Standard(kit.ActionNew, Kind)
 		other.Help, other.Explain = textKeyOther, textExplainOther
 		reload := tui.Standard(kit.ActionReload, Kind)
 		reload.Explain = textExplainReload
 		return tui.Area{
 			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: icons.Server, Open: l.open, Page: &tui.Page{Key: "h", Command: "hosts", Aliases: []string{"ssh"}, Explain: textExplainOpen}}},
-			Actions: []tui.Action{
+			Actions: append([]tui.Action{
 				{Action: other, Command: "other host", Does: kit.CommandDo, Priority: 4, Run: func(tui.Tab) tea.Cmd { return l.askHost() }},
-				{Action: reload, Command: "reload hosts", Does: kit.CommandDo, Priority: 5, Run: func(t tui.Tab) tea.Cmd { return s.For(t, t.(*page).load()) }},
-			},
+				{Action: reload, Command: "reload hosts", Does: kit.CommandDo, Priority: 5, Run: func(t tui.Tab) tea.Cmd { return s.For(t, l.reload(t.(*page))) }},
+			}, l.installActions()...),
 			Hosts: l,
 			Texts: texts(),
 			Help:  tui.HelpPages(helpFiles),
@@ -56,10 +77,28 @@ func Area(conns Connections) func(*tui.Shell) tui.Area {
 	}
 }
 
+// reload reads the configuration again and looks every connected host up anew.
+func (l *link) reload(p *page) tea.Cmd {
+	clear(l.known)
+	clear(l.newest)
+	return p.load()
+}
+
 // link is the tui.Hosts of the frame.
 type link struct {
 	shell *tui.Shell
 	conns Connections
+	opts  Options
+	// page is the open one, else nil.
+	page *page
+	// known is what each connected host has of qfiles, as far as that was looked up.
+	known map[string]*installed
+	// busy are the hosts an action works on until its question is answered.
+	busy map[string]bool
+	// sent are the last installations by host.
+	sent map[string]jobs.ID
+	// newest are the releases the list has looked up, "" where that failed.
+	newest map[hostinstall.Platform]string
 }
 
 // Mark leads to the page that says why there is no connection.

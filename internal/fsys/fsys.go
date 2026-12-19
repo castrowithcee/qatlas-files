@@ -160,6 +160,17 @@ type Info struct {
 	Hidden bool
 	// NameOnly marks an entry of a directory that lets the user see only Name and the type in Mode.
 	NameOnly bool
+	// Disk is what the file system keeps for the entry.
+	Disk Disk
+}
+
+// Disk is the room an entry takes and what tells it apart. A way that does not know leaves all of it zero.
+type Disk struct {
+	Known bool
+	// Used is the room in bytes, without what an entry holds. It can be less than Info.Size, as with holes.
+	Used int64
+	// Device and Inode tell entries apart whatever their names are, and Links counts the names.
+	Device, Inode, Links uint64
 }
 
 // Version is the state of the content the info describes.

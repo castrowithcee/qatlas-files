@@ -1,0 +1,24 @@
+Qatlas Files                                                
+  [▱ Dateien]                                               
+────────────────────────────────────────────────────────────
+   ▱ / ×  [◔ Belegung: srv ×]  ▾                            
+ dieses Gerät /srv                                          
+ ≥ 5.1 MiB in diesem Ordner · 1018.3 MiB frei von 1.0 GiB   
+ 6 Einträge sind gezählt. Nicht lesbar: 1, eine Summe mit ≥ 
+ ist also ein Mindestwert. y zählt noch einmal mit sudo.    
+       BELEGT  ANTEIL            NAME                       
+      ──────────────────────────────────────────────────    
+> [ ] 5.1 MiB  ██████████ 100 %  logs/                      
+  [ ] 4.0 KiB  ░░░░░░░░░░   0 %  app.conf                   
+  [ ]   ≥ 0 B  ░░░░░░░░░░   0 %  closed/  (nicht lesbar)    
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+[ d Löschen ] [ y Mit sudo zählen ] [ enter Öffnen ]        
+[ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]         

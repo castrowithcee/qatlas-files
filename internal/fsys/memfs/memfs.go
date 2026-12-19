@@ -29,6 +29,7 @@ const (
 	maxName   = 255
 	partSize  = 512
 	blockSize = 64 << 10
+	diskBlock = 4096
 )
 
 // FS is a host in memory. Set the fields before the first call; the methods are safe for concurrent use.
@@ -43,6 +44,8 @@ type FS struct {
 	// Windows makes it like one of Windows: fsys.WindowsNames, though it refuses no name by itself, and no
 	// fsys.CanRights, fsys.CanRun and owners.
 	Windows bool
+	// SizesOnly leaves fsys.Info.Disk empty, as a remote way does.
+	SizesOnly bool
 
 	mu   sync.Mutex
 	root *node
@@ -262,9 +265,12 @@ func (f *FS) parent(name string) (*node, error) {
 	return dir, dir.allows(mayWrite | mayEnter)
 }
 
-func (n *node) info(name string) fsys.Info {
+func (f *FS) info(n *node, name string) fsys.Info {
 	info := fsys.Info{
 		Name: name, Size: int64(len(n.data)), Mode: n.mode, ModTime: n.mod, UID: n.uid, GID: n.gid, Link: n.target,
+	}
+	if !f.SizesOnly {
+		info.Disk = fsys.Disk{Known: true, Used: (int64(len(n.data)) + diskBlock - 1) / diskBlock * diskBlock, Device: 1, Inode: n.id, Links: uint64(n.links)}
 	}
 	if n.uid == UID {
 		info.User = "user"
@@ -272,12 +278,6 @@ func (n *node) info(name string) fsys.Info {
 	if n.gid == GID {
 		info.Group = "user"
 	}
-	return info
-}
-
-// info is what f says about n.
-func (f *FS) info(n *node, name string) fsys.Info {
-	info := n.info(name)
 	if f.Windows {
 		info.UID, info.GID, info.User, info.Group = -1, -1, "", ""
 	}
