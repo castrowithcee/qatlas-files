@@ -2,12 +2,14 @@ package hosts
 
 import (
 	"context"
+	"errors"
 	"slices"
 
 	tea "charm.land/bubbletea/v2"
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
@@ -31,8 +33,8 @@ type page struct {
 type loaded struct {
 	names []string
 	err   error
-	// missing says that this device has no ssh.
-	missing bool
+	// missing says why this device reaches no host at all.
+	missing error
 }
 
 type valued struct{ host, text string }
@@ -56,7 +58,7 @@ func (p *page) load() tea.Cmd {
 	conns := p.link.conns
 	return func() tea.Msg {
 		names, err := conns.Hosts()
-		return loaded{names, err, conns.Available() != nil}
+		return loaded{names, err, conns.Available()}
 	}
 }
 
@@ -147,7 +149,9 @@ func (p *page) take(msg loaded) {
 	p.names, p.shown = msg.names, nil
 	clear(p.values)
 	switch {
-	case msg.missing:
+	case errors.Is(msg.missing, fsys.ErrNotOnWindows):
+		p.list.SetNote(text.Lookup(tui.TextNotOnWindows), true)
+	case msg.missing != nil:
 		p.list.SetNote(text.Lookup(textNoProgram), true)
 	case msg.err != nil:
 		p.list.SetNote(text.Lookup(textUnreadable, msg.err.Error()), true)

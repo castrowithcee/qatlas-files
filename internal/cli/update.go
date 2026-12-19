@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -34,7 +35,13 @@ var selfUpdateHost = struct {
 	executable func() (string, error)
 }{release.API, release.TrustedKeys, os.Executable}
 
+// errNoWindows stands in for an update until there are releases for Windows.
+var errNoWindows = errors.New("there are no releases of qfiles for Windows yet")
+
 func newUpdateClient() (*selfupdate.Client, error) {
+	if runtime.GOOS == "windows" && version != "dev" {
+		return nil, errNoWindows
+	}
 	exe, err := selfUpdateHost.executable()
 	if err != nil {
 		return nil, fmt.Errorf("cannot find the running program: %w", err)

@@ -155,7 +155,7 @@ func (w *world) build(env kittest.Env, plain bool, prepare func(*world), later f
 // emptyWorld keeps everything real away from the programs and folders qfiles looks for in the environment.
 func emptyWorld(t *testing.T) {
 	none := t.TempDir()
-	for _, name := range []string{"HOME", "PATH", "TMPDIR", "XDG_RUNTIME_DIR", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME"} {
+	for _, name := range []string{"HOME", "USERPROFILE", "PATH", "TMPDIR", "XDG_RUNTIME_DIR", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME"} {
 		t.Setenv(name, none)
 	}
 	for _, name := range []string{"SSH_AUTH_SOCK", "DISPLAY", "WAYLAND_DISPLAY", "TMUX", "VISUAL", "EDITOR"} {

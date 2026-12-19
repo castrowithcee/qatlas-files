@@ -17,6 +17,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/history"
 	"github.com/castrowithcee/qatlas-files/internal/store"
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/editor"
 	"github.com/castrowithcee/qatlas-files/internal/tui/project"
@@ -92,6 +93,9 @@ func TestWhatCountsAsAVisit(t *testing.T) {
 		{"a new file once it is saved", nil, []string{"f7", "'draft", "enter", "'x", "f2"}, []string{"file editor :" + work + "/draft 1"}},
 	} {
 		t.Run(c.name, func(t *testing.T) {
+			if c.name == "another program" {
+				testwait.NotOnWindows(t, testwait.NoCommands)
+			}
 			st, w := startVisited(t, c.prepare, c.keys...)
 			if got := seenPlaces(t, w); !slices.Equal(got, c.want) {
 				t.Errorf("got %q, want %q\n%s", got, c.want, ansi.Strip(st.view.Content))

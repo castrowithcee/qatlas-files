@@ -349,6 +349,7 @@ func TestHugeFile(t *testing.T) {
 	name := filepath.Join(t.TempDir(), "huge")
 	f, err := os.Create(name)
 	must(t, err)
+	testwait.Sparse(t, f)
 	must(t, f.Truncate(size))
 	for at, text := range map[int64]string{0: "the start", size / 2: "the middle", size - 7: "the end"} {
 		_, err := f.WriteAt([]byte(text), at)
@@ -356,7 +357,7 @@ func TestHugeFile(t *testing.T) {
 	}
 	must(t, f.Close())
 	began := time.Now()
-	s := show(t, local.New(), name, 100, 20)
+	s := show(t, local.New(), fsys.ParsePath(name), 100, 20)
 	s.Has("the start", "5.0 GiB", "0 %")
 	s.Press("end")
 	s.Has("the end", "100 %", "13ffffff0")

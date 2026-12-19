@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"strconv"
 	"strings"
 
@@ -35,6 +36,14 @@ const (
 	textDenied       kit.TextID = "file.denied"
 	textMissing      kit.TextID = "file.missing"
 	textDisconnected kit.TextID = "file.disconnected"
+	textInUse        kit.TextID = "file.inuse"
+	textOnlyDrives   kit.TextID = "file.onlydrives"
+
+	textNameDevice    kit.TextID = "file.name.device"
+	textNameEnd       kit.TextID = "file.name.end"
+	textNameCharacter kit.TextID = "file.name.character"
+	textNameLength    kit.TextID = "file.name.length"
+
 	// TextUnsafe is about an entry of an archive.
 	TextUnsafe    kit.TextID = "file.archive.unsafe"
 	textEncrypted kit.TextID = "file.archive.encrypted"
@@ -45,27 +54,27 @@ const (
 	textNoSudo         kit.TextID = "file.sudo.missing"
 	textNoServer       kit.TextID = "file.sudo.noserver"
 	textSudoFailed     kit.TextID = "file.sudo.failed"
+	textNoAdmin        kit.TextID = "file.sudo.windows"
 )
 
 // Texts belong to every area that uses this package.
 func Texts() i18n.Catalogs[kit.TextID] {
-	return i18n.Catalogs[kit.TextID]{
+	all := i18n.Catalogs[kit.TextID]{
 		i18n.English: {
-			TextReadOnly:     "read-only",
-			TextTarget:       "Leads to",
-			textKind:         "Kind",
-			TextFolder:       "folder",
-			textKindLink:     "link",
-			textKindFile:     "file",
-			textKindSpecial:  "device, pipe or socket",
-			textDenied:       "You have no permission for this.",
-			textMissing:      "It does not exist.",
-			textDisconnected: "The connection to the host is lost.",
-			textKindUnsafe:   "Entry with a place that is not allowed",
-			TextUnsafe:       "The archive puts it at a place that is not allowed.",
-			textEncrypted:    "The archive is protected by a password.",
-			textDamaged:      "The archive is damaged.",
-
+			TextReadOnly:       "read-only",
+			TextTarget:         "Leads to",
+			textKind:           "Kind",
+			TextFolder:         "folder",
+			textKindLink:       "link",
+			textKindFile:       "file",
+			textKindSpecial:    "device, pipe or socket",
+			textDenied:         "You have no permission for this.",
+			textMissing:        "It does not exist.",
+			textDisconnected:   "The connection to the host is lost.",
+			textKindUnsafe:     "Entry with a place that is not allowed",
+			TextUnsafe:         "The archive puts it at a place that is not allowed.",
+			textEncrypted:      "The archive is protected by a password.",
+			textDamaged:        "The archive is damaged.",
 			textSudoWrong:      "You have no permission for this, and sudo took none of the passwords.",
 			textSudoNotAllowed: "You have no permission for this, and the host does not let you use sudo for files. Some users may run only single commands with it.",
 			textNoSudo:         "You have no permission for this, and the host has no sudo.",
@@ -73,26 +82,53 @@ func Texts() i18n.Catalogs[kit.TextID] {
 			textSudoFailed:     "You have no permission for this, and sudo failed: %s",
 		},
 		i18n.German: {
-			TextReadOnly:     "schreibgeschützt",
-			TextTarget:       "Führt zu",
-			textKind:         "Art",
-			TextFolder:       "Ordner",
-			textKindLink:     "Link",
-			textKindFile:     "Datei",
-			textKindSpecial:  "Gerät, Pipe oder Socket",
-			textDenied:       "Dir fehlt dafür das Recht.",
-			textMissing:      "Das gibt es nicht.",
-			textDisconnected: "Die Verbindung zum Host ist unterbrochen.",
-			textKindUnsafe:   "Eintrag mit unzulässigem Ort",
-			TextUnsafe:       "Das Archiv legt es an einen Ort, der nicht erlaubt ist.",
-			textEncrypted:    "Das Archiv ist mit einem Passwort geschützt.",
-			textDamaged:      "Das Archiv ist beschädigt.",
-
+			TextReadOnly:       "schreibgeschützt",
+			TextTarget:         "Führt zu",
+			textKind:           "Art",
+			TextFolder:         "Ordner",
+			textKindLink:       "Link",
+			textKindFile:       "Datei",
+			textKindSpecial:    "Gerät, Pipe oder Socket",
+			textDenied:         "Dir fehlt dafür das Recht.",
+			textMissing:        "Das gibt es nicht.",
+			textDisconnected:   "Die Verbindung zum Host ist unterbrochen.",
+			textKindUnsafe:     "Eintrag mit unzulässigem Ort",
+			TextUnsafe:         "Das Archiv legt es an einen Ort, der nicht erlaubt ist.",
+			textEncrypted:      "Das Archiv ist mit einem Passwort geschützt.",
+			textDamaged:        "Das Archiv ist beschädigt.",
 			textSudoWrong:      "Dir fehlt dafür das Recht, und sudo hat keines der Passwörter angenommen.",
 			textSudoNotAllowed: "Dir fehlt dafür das Recht, und der Host lässt dich sudo nicht für Dateien nutzen. Manche Nutzer dürfen damit nur einzelne Befehle ausführen.",
 			textNoSudo:         "Dir fehlt dafür das Recht, und auf dem Host gibt es kein sudo.",
 			textNoServer:       "sudo geht, aber auf dem Host fehlt der Dateidienst von OpenSSH. Installiere openssh-sftp-server auf Debian und Ubuntu, openssh-server auf RHEL.",
 			textSudoFailed:     "Dir fehlt dafür das Recht, und sudo ist gescheitert: %s",
+		},
+	}
+	for lang, more := range windowsTexts() {
+		maps.Copy(all[lang], more)
+	}
+	return all
+}
+
+// windowsTexts are about what only Windows does.
+func windowsTexts() i18n.Catalogs[kit.TextID] {
+	return i18n.Catalogs[kit.TextID]{
+		i18n.English: {
+			textInUse:         "Another program has it open and keeps others away from it. Close it there and try again.",
+			textOnlyDrives:    "Only drives are here, and qfiles does not change them.",
+			textNameDevice:    "Windows keeps this name for a device.",
+			textNameEnd:       "On Windows a name must not end with a dot or a space.",
+			textNameCharacter: `On Windows a name must not hold < > : " / \ | ? * or control characters.`,
+			textNameLength:    "This name is too long for Windows.",
+			textNoAdmin:       "You have no permission for this, and qfiles cannot get the rights of an administrator on Windows yet.",
+		},
+		i18n.German: {
+			textInUse:         "Ein anderes Programm hat es offen und lässt sonst niemanden heran. Schließe es dort und versuche es noch einmal.",
+			textOnlyDrives:    "Hier stehen nur Laufwerke, und die ändert qfiles nicht.",
+			textNameDevice:    "Diesen Namen hält Windows für ein Gerät frei.",
+			textNameEnd:       "Unter Windows darf ein Name nicht mit einem Punkt oder Leerzeichen enden.",
+			textNameCharacter: `Unter Windows darf ein Name weder < > : " / \ | ? * noch Steuerzeichen enthalten.`,
+			textNameLength:    "Dieser Name ist für Windows zu lang.",
+			textNoAdmin:       "Dir fehlt dafür das Recht, und unter Windows kann qfiles noch keine Administratorrechte holen.",
 		},
 	}
 }
@@ -107,16 +143,31 @@ func Reason(text kit.Translator, hosts tui.Hosts, err error) string {
 	if why := sudoReason(text, err); why != "" {
 		return why
 	}
+	if id := NameText(err); id != "" {
+		return text.Lookup(id)
+	}
 	for _, known := range []struct {
 		kind error
 		text kit.TextID
 	}{{archive.ErrReadOnly, tui.TextArchive}, {archive.ErrUnsafe, TextUnsafe}, {archive.ErrEncrypted, textEncrypted}, {archive.ErrDamaged, textDamaged},
+		{fsys.ErrNotOnWindows, tui.TextNotOnWindows}, {fsys.ErrOnlyDrives, textOnlyDrives}, {fsys.ErrInUse, textInUse},
 		{fsys.ErrPermission, textDenied}, {fsys.ErrNotExist, textMissing}, {fs.ErrNotExist, textMissing}, {fsys.ErrDisconnected, textDisconnected}} {
 		if errors.Is(err, known.kind) {
 			return text.Lookup(known.text)
 		}
 	}
 	return err.Error()
+}
+
+// NameText says why Windows takes no such name, or "" for any other error.
+func NameText(err error) kit.TextID {
+	for kind, id := range map[error]kit.TextID{fsys.ErrNameDevice: textNameDevice, fsys.ErrNameEnd: textNameEnd,
+		fsys.ErrNameCharacter: textNameCharacter, fsys.ErrNameLength: textNameLength} {
+		if errors.Is(err, kind) {
+			return id
+		}
+	}
+	return ""
 }
 
 // sudoReason says why sudo did not help, or "" where it was not tried.
@@ -126,7 +177,7 @@ func sudoReason(text kit.Translator, err error) string {
 		return ""
 	}
 	for kind, id := range map[error]kit.TextID{sudo.ErrWrong: textSudoWrong, sudo.ErrNotAllowed: textSudoNotAllowed,
-		sudo.ErrNoSudo: textNoSudo, sudo.ErrNoServer: textNoServer} {
+		sudo.ErrNoSudo: textNoSudo, sudo.ErrNoServer: textNoServer, fsys.ErrNotOnWindows: textNoAdmin} {
 		if errors.Is(e, kind) {
 			return text.Lookup(id)
 		}
@@ -166,17 +217,28 @@ func facts(text kit.Translator, info fsys.Info, readOnly bool, more []Fact) []Fa
 	}
 	out = append(out, more...)
 	if info.Link != "" {
-		out = append(out, Fact{TextTarget, info.Link})
+		out = append(out, Fact{TextTarget, fsys.Native("", info.Link)})
 	}
 	if info.Mode.IsRegular() {
 		out = append(out, Fact{kit.TextFileColSize, Size(info.Size)})
 	}
-	access := Rights(info.Mode)
-	if readOnly {
-		access += ", " + text.Lookup(TextReadOnly)
+	if !info.ModTime.IsZero() {
+		out = append(out, Fact{kit.TextFileColModified, info.ModTime.Local().Format("2006-01-02 15:04:05")})
 	}
-	return append(out, Fact{kit.TextFileColModified, info.ModTime.Local().Format("2006-01-02 15:04:05")},
-		Fact{kit.TextFileColRights, access}, Fact{kit.TextFileColOwner, Owner(info)}, Fact{kit.TextFileColGroup, Group(info)})
+	var access []string
+	if HasRights(info) {
+		access = append(access, Rights(info.Mode))
+	}
+	if readOnly {
+		access = append(access, text.Lookup(TextReadOnly))
+	}
+	if len(access) > 0 {
+		out = append(out, Fact{kit.TextFileColRights, strings.Join(access, ", ")})
+	}
+	if HasRights(info) {
+		out = append(out, Fact{kit.TextFileColOwner, Owner(info)}, Fact{kit.TextFileColGroup, Group(info)})
+	}
+	return out
 }
 
 func kindText(info fsys.Info) kit.TextID {
@@ -205,6 +267,9 @@ func Kind(mode fs.FileMode) kit.FileKind {
 	}
 	return kit.FileRegular
 }
+
+// HasRights reports whether the permissions and owners of info mean something, see fsys.CanRights.
+func HasRights(info fsys.Info) bool { return info.UID >= 0 }
 
 // Rights writes the permissions as ls does.
 func Rights(mode fs.FileMode) string {

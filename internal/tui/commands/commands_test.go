@@ -17,6 +17,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/commands"
 	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
@@ -147,6 +148,7 @@ func TestQuotedPlaceholderIsRefused(t *testing.T) {
 
 // TestStop runs a real command that does not end by itself.
 func TestStop(t *testing.T) {
+	testwait.NotOnWindows(t, testwait.NoCommands)
 	dir := t.TempDir()
 	must(t, os.WriteFile(filepath.Join(dir, "entry.txt"), nil, 0o600))
 	s := start(t, local.New(), dir, nil, true)

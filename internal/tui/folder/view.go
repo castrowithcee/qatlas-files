@@ -10,6 +10,7 @@ import (
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/fileinfo"
 )
@@ -92,7 +93,7 @@ func fit(lines []string, width, height int) []string {
 
 func (p *pane) draw(styles kit.Styles, width, height int, active bool) ([]string, []kit.Target) {
 	if p.browser == nil {
-		where := p.wanted.Path
+		where := fsys.Native(p.wanted.Host, p.wanted.Path)
 		if where == "" {
 			where = "~"
 		}
@@ -147,13 +148,17 @@ func (p *pane) status(styles kit.Styles, width int, active bool) string {
 		if ok && info.Mode&fs.ModeIrregular != 0 {
 			text, style = p.tab.text(fileinfo.TextUnsafe), kit.StyleFail
 		} else if ok && !info.NameOnly {
-			text = fileinfo.Rights(info.Mode) + " " + fileinfo.Owner(info) + ":" + fileinfo.Group(info)
+			var say []string
+			if fileinfo.HasRights(info) {
+				say = append(say, fileinfo.Rights(info.Mode)+" "+fileinfo.Owner(info)+":"+fileinfo.Group(info))
+			}
 			if info.Mode.IsRegular() {
-				text += "  " + fileinfo.Size(info.Size)
+				say = append(say, fileinfo.Size(info.Size))
 			}
 			if p.at.archive == "" && p.me.readOnly(info) {
-				text += "  " + p.tab.text(fileinfo.TextReadOnly)
+				say = append(say, p.tab.text(fileinfo.TextReadOnly))
 			}
+			text = strings.Join(say, "  ")
 			if _, word := p.gitState(info.Name); word != "" {
 				text += "  Git: " + p.tab.text(word)
 			}

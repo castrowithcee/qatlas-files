@@ -149,7 +149,7 @@ func (d *Door) importKey() tea.Cmd {
 		Fields: []kit.FormField{{ID: fieldFile, Kind: kit.FieldText, Label: textFileField, Hint: textFileHint, Value: kit.FormValue{Text: "~/.ssh/"}}, d.hostsField(nil)},
 		Done: func(values map[kit.FieldID]kit.FormValue) tea.Cmd {
 			hosts, _ := sshkeys.ParseHosts(values[fieldHosts].Text)
-			file := strings.TrimSpace(values[fieldFile].Text)
+			file := fsys.Typed("", strings.TrimSpace(values[fieldFile].Text))
 			var text []byte
 			return d.work(func() (err error) { text, err = d.readKey(file); return err }, func(err error) tea.Cmd {
 				if err != nil {

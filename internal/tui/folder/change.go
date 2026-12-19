@@ -127,16 +127,17 @@ func (p *pane) askLink() tea.Cmd {
 		},
 		Complete: func(ctx context.Context, load kit.PathLoad) kit.PathResult {
 			// A link stores its target as it is, so neither a host nor "~" means anything here.
-			cut := strings.LastIndexByte(load.Typed, '/') + 1
+			cut := strings.LastIndexAny(load.Typed, fsys.Separators()) + 1
 			lead := load.Typed[:cut]
-			from := path.Join(dir, lead)
-			if strings.HasPrefix(lead, "/") {
-				from = path.Clean(lead)
+			from := fsys.Typed(host.Name, lead)
+			if !strings.HasPrefix(from, "/") {
+				from = path.Join(dir, from)
 			}
+			from = path.Clean(from)
 			return kit.PathResult{Token: load.Token, Entries: fileinfo.Matching(ctx, host.Files, from, lead, load.Typed[cut:])}
 		},
 		Done: func(values map[kit.FieldID]kit.FormValue) tea.Cmd {
-			name, to := values[fieldName].Text, values[fieldTarget].Text
+			name, to := values[fieldName].Text, fsys.Typed(host.Name, values[fieldTarget].Text)
 			if trimmed := strings.TrimRight(to, "/"); trimmed != "" {
 				to = trimmed
 			}
@@ -159,7 +160,7 @@ func (p *pane) askRename() tea.Cmd {
 		Fields: []kit.FormField{{ID: fieldName, Kind: kit.FieldText, Label: textNameField, Hint: textRenameHint, Value: kit.FormValue{Text: shown}}},
 		Check: func(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]string {
 			name := values[fieldName].Text
-			id := problemText(fileops.CheckName(name))
+			id := p.problem(fileops.CheckName, name)
 			if _, taken := p.infos[nameShown.Replace(name)]; id == "" && taken && name != old && p.at.dir == dir {
 				id = textTaken
 			}
@@ -179,7 +180,7 @@ func (p *pane) askRename() tea.Cmd {
 // are taken only while it still shows dir.
 func (p *pane) checkNew(dir string, values map[kit.FieldID]kit.FormValue) map[kit.FieldID]string {
 	name := values[fieldName].Text
-	id := problemText(fileops.CheckPath(name))
+	id := p.problem(fileops.CheckPath, name)
 	first, _, below := strings.Cut(name, "/")
 	if info, taken := p.infos[nameShown.Replace(first)]; id == "" && taken && p.at.dir == dir {
 		switch {
@@ -197,6 +198,19 @@ func (p *pane) wrongName(id kit.TextID) map[kit.FieldID]string {
 		return map[kit.FieldID]string{}
 	}
 	return map[kit.FieldID]string{fieldName: p.tab.text(id)}
+}
+
+// problem is what check or the system of the host has against name, which may name folders in between.
+func (p *pane) problem(check func(string) fileops.Problem, name string) kit.TextID {
+	if id := problemText(check(name)); id != "" || p.files == nil || !p.files.Can(fsys.WindowsNames) {
+		return id
+	}
+	for one := range strings.SplitSeq(name, "/") {
+		if err := fsys.WindowsName(one); err != nil {
+			return fileinfo.NameText(err)
+		}
+	}
+	return ""
 }
 
 func problemText(problem fileops.Problem) kit.TextID {

@@ -13,6 +13,7 @@ import (
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 	kittest "github.com/castrowithcee/qatlas-kit/tuitest"
 
+	"github.com/castrowithcee/qatlas-files/internal/external"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 
 	tea "charm.land/bubbletea/v2"
@@ -26,6 +27,8 @@ type screen struct {
 	window bool
 	// world, where not nil, changes the world before the start.
 	world func(*world)
+	// programs says that it takes a program of the person, which qfiles does not start on Windows yet.
+	programs bool
 	// keys lead there from the start, see stage.open.
 	keys []string
 }
@@ -124,6 +127,9 @@ func TestScreens(t *testing.T) {
 	percent := debug.SetGCPercent(800) // thousands of short-lived interfaces
 	app := kittest.App{Languages: []i18n.Lang{i18n.English, i18n.German}, Width: 40, Height: 10, Catalogs: anyModel(t).Texts()}
 	for _, s := range screens() {
+		if s.programs && external.Ready() != nil {
+			continue
+		}
 		app.Screens = append(app.Screens, kittest.Screen{ID: s.id, Window: s.window, Settings: s.id == "settings", Open: (&opener{screen: s}).open})
 	}
 	t.Cleanup(func() { debug.SetGCPercent(percent) })

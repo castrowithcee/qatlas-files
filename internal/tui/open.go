@@ -267,7 +267,7 @@ func (m Model) LastFolder() string {
 	if m.s.staying {
 		return ""
 	}
-	return m.s.lastFolder
+	return fsys.Native("", m.s.lastFolder)
 }
 
 // requestQuit ends qfiles, after one question for all tabs with unsaved changes and all work that still runs.

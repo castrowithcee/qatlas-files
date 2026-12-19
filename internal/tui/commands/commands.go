@@ -106,6 +106,14 @@ func needsEnd(t tui.Tab) kit.TextID {
 	return ""
 }
 
+// reason is what err says for a person.
+func (a *area) reason(err error) string {
+	if errors.Is(err, fsys.ErrNotOnWindows) {
+		return a.text(tui.TextNotOnWindows)
+	}
+	return err.Error()
+}
+
 func (a *area) text(id kit.TextID, args ...any) string { return a.shell.Text().Lookup(id, args...) }
 
 // startShell hands the terminal to a shell. After it the folder is read again, since anything may have changed.
@@ -115,13 +123,13 @@ func (a *area) startShell(t tui.Tab) tea.Cmd {
 	var err error
 	return a.shell.Background(func() { shell, err = a.Shell(context.Background(), at.Host, at.Dir) }, func() tea.Cmd {
 		if err != nil {
-			a.shell.Notify(kit.MessageError, a.text(textNoShell, err.Error()))
+			a.shell.Notify(kit.MessageError, a.text(textNoShell, a.reason(err)))
 			return nil
 		}
 		return a.Exec(shell, func(err error) tea.Msg {
 			return a.shell.Background(func() {}, func() tea.Cmd {
 				if err != nil {
-					a.shell.Notify(kit.MessageError, a.text(textNoShell, err.Error()))
+					a.shell.Notify(kit.MessageError, a.text(textNoShell, a.reason(err)))
 				}
 				return a.shell.For(t, t.(tui.Worker).Reload())
 			})()
@@ -132,9 +140,9 @@ func (a *area) startShell(t tui.Tab) tea.Cmd {
 // ask asks for a command line.
 func (a *area) ask(t tui.Tab) tea.Cmd {
 	at, _ := workplace(t)
-	question, names := a.text(textAskNone, at.Dir), []string(nil)
+	question, names := a.text(textAskNone, fsys.Native(at.Host, at.Dir)), []string(nil)
 	if n := len(at.Selected); n > 0 {
-		question = a.text(textAsk, at.Dir, n)
+		question = a.text(textAsk, fsys.Native(at.Host, at.Dir), n)
 		names = at.Selected[:min(n, maxNamed)]
 		if n > maxNamed {
 			names = append(append([]string(nil), names...), fmt.Sprintf("… +%d", n-maxNamed))

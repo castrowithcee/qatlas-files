@@ -11,6 +11,7 @@ import (
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-files/internal/external"
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/sudo"
@@ -32,6 +33,7 @@ func startAll(t *testing.T, width, height int) (*tuitest.Screen, *tui.Shell) {
 	t.Helper()
 	home := t.TempDir()
 	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
 	files := tuitest.Store(t, filepath.Join(home, "qfiles"))
 	secrets, err := openVault(files)
 	if err != nil {
@@ -56,7 +58,7 @@ func startAll(t *testing.T, width, height int) (*tuitest.Screen, *tui.Shell) {
 		hosts: connections{hosts}, rights: rights, background: background})
 	first := all[0]
 	all[0] = func(s *tui.Shell) tui.Area { shell = s; return first(s) }
-	return tuitest.New(t, tuitest.Plain, width, height, tui.Options{Store: files, Start: tui.Target{Path: t.TempDir()}, Areas: all}), shell
+	return tuitest.New(t, tuitest.Plain, width, height, tui.Options{Store: files, Start: tui.Target{Path: fsys.ParsePath(t.TempDir())}, Areas: all}), shell
 }
 
 // sameMeaning names the actions that mean the same in different tabs.

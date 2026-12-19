@@ -57,6 +57,7 @@ const code = "package main\n\n// answer is known.\nconst answer = 41\n\nfunc mai
 // shop makes a project of two repositories in a home of its own.
 func shop(t *testing.T) string {
 	t.Helper()
+	testwait.NotOnWindows(t, testwait.NoCommands)
 	home, err := filepath.EvalSymlinks(t.TempDir())
 	if err != nil {
 		t.Fatal(err)

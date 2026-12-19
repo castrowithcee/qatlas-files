@@ -65,7 +65,7 @@ func (l *list) show() {
 	}
 	items := make([]kit.ListItem, len(l.changes))
 	for i, c := range l.changes {
-		items[i] = kit.ListItem{ID: kit.ItemID(c.ID), Cells: []string{path.Base(c.Path), path.Dir(c.Path), l.shell.HostName(c.Host), c.Kept.Local().Format(time.DateTime)}}
+		items[i] = kit.ListItem{ID: kit.ItemID(c.ID), Cells: []string{path.Base(c.Path), fsys.Native(c.Host, path.Dir(c.Path)), l.shell.HostName(c.Host), c.Kept.Local().Format(time.DateTime)}}
 	}
 	l.broken = l.rows.SetItems(items)
 }

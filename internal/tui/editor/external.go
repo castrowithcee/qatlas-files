@@ -69,20 +69,34 @@ func (a *area) outside(at tui.Target) (tea.Cmd, bool) {
 	}
 	p, err := externalEditor(c)
 	if err != nil {
-		a.shell.Notify(kit.MessageWarning, a.say(textNoProgram, oneLine(err.Error())))
+		a.shell.Notify(kit.MessageWarning, a.say(textNoProgram, a.why(err)))
 		return nil, false
 	}
 	p.standard = true
 	return a.run(at, p), true
 }
 
+// why says in one line why a program does not start.
+func (a *area) why(err error) string {
+	if errors.Is(err, fsys.ErrNotOnWindows) {
+		return a.say(tui.TextNotOnWindows)
+	}
+	return oneLine(err.Error())
+}
+
 // externalEditor is the external editor of c.
 func externalEditor(c store.Config) (program, error) {
+	if err := external.Ready(); err != nil {
+		return program{}, err
+	}
 	e, err := exteditor.Resolve(c.Editor, nil)
 	return program{name: path.Base(e.Path), editor: e, terminal: true}, err
 }
 
 func configured(p store.Program) (program, error) {
+	if err := external.Ready(); err != nil {
+		return program{}, err
+	}
 	e, err := exteditor.Resolve(p.Command, func(string) string { return "" })
 	return program{name: p.Name, editor: e, terminal: p.Terminal, view: p.ViewOnly}, err
 }
@@ -136,7 +150,7 @@ func (a *area) openWith(t tui.Tab) tea.Cmd {
 				p, err = configured(c.Programs[i])
 			}
 			if err != nil {
-				a.shell.Notify(kit.MessageError, a.say(textNoProgram, oneLine(err.Error())))
+				a.shell.Notify(kit.MessageError, a.say(textNoProgram, a.why(err)))
 				return nil
 			}
 			return a.run(at, p)

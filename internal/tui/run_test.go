@@ -66,6 +66,9 @@ func TestInterfaceAtATerminal(t *testing.T) {
 		{"tmux before ssh", []string{"TERM=tmux-256color"}, true},
 	} {
 		t.Run(c.name, func(t *testing.T) {
+			if c.tmux {
+				testwait.NotOnWindows(t, "Windows has no tmux")
+			}
 			env := append(c.env, childEnv+"="+t.TempDir(), "HOME="+t.TempDir(), "LANG=C.UTF-8")
 			term, err := ptytest.Start(ptytest.Command{Path: self, Env: env})
 			if err != nil {

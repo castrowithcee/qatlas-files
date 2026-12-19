@@ -6,10 +6,13 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
 // TestShellInitChangesTheFolder runs the function of each shell with a stand-in for qfiles.
 func TestShellInitChangesTheFolder(t *testing.T) {
+	testwait.NotOnWindows(t, "the shells of shell-init are those of other systems")
 	for shell, load := range map[string]string{"bash": `eval "$(cat "$INIT")"`, "zsh": `eval "$(cat "$INIT")"`, "fish": `source $INIT`} {
 		t.Run(shell, func(t *testing.T) {
 			path, err := exec.LookPath(shell)

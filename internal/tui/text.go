@@ -20,8 +20,10 @@ const (
 	textNotHere kit.TextID = "files.refuse.here"
 	// TextArchive says why something does not work in an archive.
 	TextArchive kit.TextID = "files.refuse.archive"
-	textOneTab  kit.TextID = "files.refuse.onetab"
-	textNoKind  kit.TextID = "files.refuse.kind"
+	// TextNotOnWindows says so of what qfiles cannot do there yet.
+	TextNotOnWindows kit.TextID = "files.refuse.windows"
+	textOneTab       kit.TextID = "files.refuse.onetab"
+	textNoKind       kit.TextID = "files.refuse.kind"
 
 	textNoQuestion    kit.TextID = "files.refuse.noquestion"
 	textQuestionWaits kit.TextID = "files.question"
@@ -79,8 +81,10 @@ func frameEnglish() map[kit.TextID]string {
 		textFiles:      "Files", textExplainFiles: "Shows the open tabs.",
 		textNotHere: "This does not work here.",
 		TextArchive: "This does not work in an archive, which is open for reading only.",
-		textOneTab:  "Only one tab is open. Open another with {tab.new}.",
-		textNoKind:  "qfiles cannot open this here: %q",
+
+		TextNotOnWindows: "qfiles cannot do this on Windows yet.",
+		textOneTab:       "Only one tab is open. Open another with {tab.new}.",
+		textNoKind:       "qfiles cannot open this here: %q",
 
 		textNoQuestion:    "No question waits for an answer.",
 		textQuestionWaits: "question: {answer}",
@@ -135,8 +139,10 @@ func frameGerman() map[kit.TextID]string {
 		textFiles:      "Dateien", textExplainFiles: "Zeigt die offenen Tabs.",
 		textNotHere: "Das geht hier nicht.",
 		TextArchive: "Das geht nicht in einem Archiv, es ist nur zum Lesen offen.",
-		textOneTab:  "Nur ein Tab ist offen. Öffne einen weiteren mit {tab.new}.",
-		textNoKind:  "qfiles kann das hier nicht öffnen: %q",
+
+		TextNotOnWindows: "Das kann qfiles unter Windows noch nicht.",
+		textOneTab:       "Nur ein Tab ist offen. Öffne einen weiteren mit {tab.new}.",
+		textNoKind:       "qfiles kann das hier nicht öffnen: %q",
 
 		textNoQuestion:    "Keine Frage wartet auf eine Antwort.",
 		textQuestionWaits: "Frage: {answer}",

@@ -14,7 +14,7 @@ import (
 const maxSuggestions = 200
 
 // Matching are the entries of dir that start with begin, written behind lead, for a field that asks for a path. Hidden
-// ones need a typed dot.
+// ones need a typed dot, or a first letter where the system hides them by itself.
 func Matching(ctx context.Context, files fsys.FS, dir, lead, begin string) []kit.Suggestion {
 	listing, err := files.List(fsys.Quiet(ctx), dir)
 	if err != nil {
@@ -28,7 +28,7 @@ func Matching(ctx context.Context, files fsys.FS, dir, lead, begin string) []kit
 			break
 		}
 		for _, info := range infos {
-			if strings.HasPrefix(info.Name, begin) && (begin != "" || !strings.HasPrefix(info.Name, ".")) {
+			if strings.HasPrefix(info.Name, begin) && (begin != "" || !info.Hidden && !strings.HasPrefix(info.Name, ".")) {
 				out = append(out, kit.Suggestion{Text: lead + info.Name, Continues: info.Mode.IsDir()})
 			}
 		}
