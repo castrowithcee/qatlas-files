@@ -15,4 +15,4 @@ keywords: [Windows, Laufwerk, Freigabe, Netzwerk, versteckt, schreibgeschützt]
 - Einen Namen, den Windows nicht erlaubt, etwa `CON` oder einen mit `:`, lehnt qfiles mit dem Grund ab, auch beim Kopieren von einem anderen Host.
 - Eine Datei, die ein anderes Programm für sich behält, lässt sich erst öffnen und ändern, wenn dieses Programm sie schließt.
 - Reichen deine Rechte nicht, bietet qfiles an, mit Administratorrechten weiterzumachen. Worauf du im Fenster von Windows achten solltest, sagt die Seite darüber.
-- Manches kann qfiles unter Windows noch nicht: den Papierkorb, andere Hosts, die Shell, Befehle und Git. Das sagt es dann.
+- Manches kann qfiles unter Windows noch nicht: andere Hosts, die Shell, Befehle und Git. Das sagt es dann.

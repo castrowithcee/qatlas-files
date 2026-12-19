@@ -7,6 +7,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/tuitest"
 )
@@ -39,6 +40,11 @@ func TestWhatWindowsLacksSaysSo(t *testing.T) {
 	s.Has("r closed.txt")
 	s.Press("@")
 	s.Has("qfiles cannot do this on Windows yet.")
+}
+
+func TestOtherSystemsHaveNoRecycleBin(t *testing.T) {
+	testwait.NotOnWindows(t, "the test would reach the Recycle Bin of this device")
+	s := start(t, hosts{"": windowsHost(t)}, 120, 30, tui.Target{Path: "/C:/Users/me/notes.txt"})
 	s.Press("d")
 	s.WaitFor("Recycle Bin of Windows yet.")
 	s.Press("esc")
