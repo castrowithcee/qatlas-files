@@ -26,6 +26,8 @@
 //
 // # What this keeps out
 //
+// All of this holds for programs that do not control the qfiles that asks, see below.
+//
 //   - Other programs of the same user without more rights: they neither reach the channel of a running process, nor can they
 //     take its handles, read the secret or put themselves in the place of either end. They can keep the two from meeting,
 //     which only means that there are no more rights.

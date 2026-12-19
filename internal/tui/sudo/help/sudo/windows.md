@@ -30,7 +30,7 @@ Windows tells you there which program wants these rights. Look at it before you 
 
 A second process of qfiles without a window, which only reads and changes files for the qfiles that started it, and ends with it. No editor, no command and no search ever gets these rights.
 
-qfiles cannot keep these rights from a harmful program that already runs under your account and controls qfiles. The same goes for sudo on other systems.
+A harmful program that already runs under your account can control qfiles and so get at these rights once you have agreed. qfiles cannot keep it from that. The same goes for sudo on other systems.
 
 # When it does not work
 

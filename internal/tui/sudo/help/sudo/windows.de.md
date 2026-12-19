@@ -28,7 +28,7 @@ Windows sagt dir dort, welches Programm diese Rechte will. Sieh es dir an, bevor
 
 Ein zweiter Prozess von qfiles ohne Fenster, der nur Dateien für das qfiles liest und ändert, das ihn gestartet hat, und mit ihm endet. Kein Editor, kein Befehl und keine Suche bekommt diese Rechte.
 
-Vor einem schädlichen Programm, das schon unter deinem Konto läuft und qfiles steuert, kann qfiles diese Rechte nicht schützen. Bei sudo auf anderen Systemen ist es genauso.
+Ein schädliches Programm, das schon unter deinem Konto läuft, kann qfiles steuern und so an diese Rechte kommen, sobald du zugestimmt hast. Davor kann qfiles sie nicht schützen. Bei sudo auf anderen Systemen ist es genauso.
 
 # Wenn es nicht geht
 

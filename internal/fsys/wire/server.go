@@ -38,7 +38,8 @@ const (
 // returns which of these it was; io.EOF is the first one. What runs then ends as with its context. After its time the
 // server still lets calls finish that the client makes, until none has run for quietTime: the client takes no new work
 // then, and the server only makes sure that it ends even if the client does not close the connection. A call that waits for
-// peerTime for the client does not count, so a client that hangs does not hold it up.
+// peerTime for the client does not count, so a client that hangs does not hold it up. With an open file or directory the
+// server waits for peerTime in place of quietTime.
 //
 // Serve returns within endTime after any of these. What the system still holds up then is left behind: calls, files and
 // conn. The caller ends the process.
@@ -170,7 +171,11 @@ func (s *server) untilQuiet() time.Duration {
 			return quietTime
 		}
 	}
-	return quietTime - time.Since(s.quiet)
+	quiet := quietTime
+	if len(s.open) > 0 {
+		quiet = peerTime // Who reads a file may write it somewhere slow.
+	}
+	return quiet - time.Since(s.quiet)
 }
 
 // waitsForPeer notes that c goes on only with the client.

@@ -322,12 +322,16 @@ func TestTimeIsOver(t *testing.T) {
 	for name, c := range map[string]struct {
 		// busy is how long the system holds up a call that began at once, 0 for no call, and more how long after it
 		// another one begins.
-		busy, more, want time.Duration
+		busy, more time.Duration
+		// open keeps a file open from the beginning on.
+		open bool
+		want time.Duration
 	}{
-		"nothing runs":      {0, 0, time.Minute},
-		"it ended just now": {time.Minute - time.Second, 0, time.Minute - time.Second + quietTime},
-		"a call still runs": {time.Hour, 0, time.Hour + quietTime},
-		"one after another": {time.Hour, quietTime - time.Second, time.Hour + 2*quietTime - time.Second},
+		"nothing runs":      {0, 0, false, time.Minute},
+		"it ended just now": {time.Minute - time.Second, 0, false, time.Minute - time.Second + quietTime},
+		"a call still runs": {time.Hour, 0, false, time.Hour + quietTime},
+		"one after another": {time.Hour, quietTime - time.Second, false, time.Hour + 2*quietTime - time.Second},
+		"a slow copy":       {time.Hour, peerTime - time.Second, true, time.Hour + 2*peerTime - time.Second},
 	} {
 		t.Run(name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
@@ -338,6 +342,15 @@ func TestTimeIsOver(t *testing.T) {
 						time.Sleep(c.busy)
 					}
 					return nil
+				}
+				if c.open {
+					file := memfs.HomeDir + "/file"
+					if err := s.Create(t.Context(), file, 0o600, strings.NewReader("x")); err != nil {
+						t.Fatal(err)
+					}
+					if _, err := s.Open(t.Context(), file); err != nil {
+						t.Fatal(err)
+					}
 				}
 				if c.busy > 0 {
 					if _, err := s.Space(t.Context(), "/"); err != nil {
