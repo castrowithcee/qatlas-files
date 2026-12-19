@@ -198,6 +198,8 @@ func projectScreens() []screen {
 	refuses := func(command string) func(*world) { return with(func(p *programs) { p.refuses = command }) }
 	noTrash := func(w *world) { plain(w); w.write(w.device, memfs.HomeDir+"/.local", "") }
 	return []screen{
+		page("blame", nil, ":", "'blame", "enter"), page("blame/older", nil, ":", "'blame", "enter", "b"),
+		page("blame/found", nil, ":", "'blame", "enter", "/", "'line", "enter"), window("blame/search", nil, ":", "'blame", "enter", "/"),
 		page("project", nil, "G"), page("project/commit", nil, "G", "K", "'  a message that is far too long for a narrow terminal"), page("diff", nil, "G", "down", "down", "enter"),
 		page("history", nil, "G", "h"), page("history/commit", nil, "G", "h", "enter"), window("history/message", plain, "h", "enter", "i"),
 		window("project/branches", plain, "B"), window("project/branch", plain, "n"),
