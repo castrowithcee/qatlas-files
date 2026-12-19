@@ -13,7 +13,7 @@ import (
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 	kittest "github.com/castrowithcee/qatlas-kit/tuitest"
 
-	"github.com/castrowithcee/qatlas-files/internal/external"
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 
 	tea "charm.land/bubbletea/v2"
@@ -47,6 +47,9 @@ type opener struct {
 }
 
 func (o *opener) open(tb testing.TB, env kittest.Env) *kittest.Program {
+	if o.programs {
+		testwait.NotOnWindows(tb, testwait.NoCommands)
+	}
 	if o.dir == "" {
 		o.dir, o.options, o.opened, o.drawn = tb.TempDir(), o.screen.options(), map[string]*stage{}, map[string]bool{}
 		tb.Cleanup(o.end)
@@ -127,9 +130,6 @@ func TestScreens(t *testing.T) {
 	percent := debug.SetGCPercent(800) // thousands of short-lived interfaces
 	app := kittest.App{Languages: []i18n.Lang{i18n.English, i18n.German}, Width: 40, Height: 10, Catalogs: anyModel(t).Texts()}
 	for _, s := range screens() {
-		if s.programs && external.Ready() != nil {
-			continue
-		}
 		app.Screens = append(app.Screens, kittest.Screen{ID: s.id, Window: s.window, Settings: s.id == "settings", Open: (&opener{screen: s}).open})
 	}
 	t.Cleanup(func() { debug.SetGCPercent(percent) })

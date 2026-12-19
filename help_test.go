@@ -9,8 +9,6 @@ import (
 	"github.com/castrowithcee/qatlas-kit/helppages"
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	kittest "github.com/castrowithcee/qatlas-kit/tuitest"
-
-	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
 // TestHelpCoversTheScreens checks the pages of the frame and of every area, as main connects them, against the one
@@ -43,9 +41,6 @@ func TestEveryScreenOpensItsPage(t *testing.T) {
 			continue // f9 closes it
 		}
 		t.Run(s.id, func(t *testing.T) {
-			if s.programs {
-				testwait.NotOnWindows(t, testwait.NoCommands)
-			}
 			_, page, ok := set.Screen(s.id)
 			if !ok {
 				t.Fatal("no page")
