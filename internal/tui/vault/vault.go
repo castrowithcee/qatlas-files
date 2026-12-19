@@ -180,11 +180,15 @@ func (d *Door) toggle() tea.Cmd {
 	return d.unlock("", nil)
 }
 
+func (d *Door) whoOpens() string {
+	return d.lookup(tui.RightsText(d.files.Can(fsys.WindowsNames), textAboutOpen))
+}
+
 // Opened runs then with the open vault. Before that it offers to create the vault or asks for its passphrase.
 func (d *Door) Opened(then func() tea.Cmd) tea.Cmd {
 	switch d.vault.State() {
 	case vault.Absent:
-		return d.shell.Confirm(tui.Prompt{Screen: "vault/need", Title: textName, Question: d.lookup(textNeed), Consequence: d.lookup(textAboutOpen), Yes: textCreate},
+		return d.shell.Confirm(tui.Prompt{Screen: "vault/need", Title: textName, Question: d.lookup(textNeed), Consequence: d.whoOpens(), Yes: textCreate},
 			func() tea.Cmd { return d.create(then) })
 	case vault.Locked:
 		return d.unlock("", then)

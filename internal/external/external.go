@@ -1,5 +1,5 @@
 // Package external keeps the private copies on which programs of the user work outside of qfiles. No program runs with
-// the rights of sudo, and none sees the file itself.
+// the rights of sudo or of an administrator, and none sees the file itself.
 package external
 
 import (

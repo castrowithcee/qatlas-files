@@ -541,6 +541,14 @@ func TestGoldenScreens(t *testing.T) {
 	}
 }
 
+func TestRunningAsAdministrator(t *testing.T) {
+	s, _ := start(t, tuitest.Plain, 100, 24, tui.Options{Admin: true})
+	s.Has("You are administrator")
+	s.Lacks("root")
+	s.Command("language")
+	s.Has("Du bist Administrator")
+}
+
 func TestHelpOpensInBothLanguages(t *testing.T) {
 	s, _ := plain(t)
 	s.Press("?")

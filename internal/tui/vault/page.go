@@ -162,7 +162,7 @@ func (p *page) text() []string {
 	}
 	switch p.status.State {
 	case vault.Absent:
-		return []string{d.lookup(textAbout), d.lookup(textAboutOpen), d.lookup(textAboutCreate)}
+		return []string{d.lookup(textAbout), d.whoOpens(), d.lookup(textAboutCreate)}
 	case vault.Locked:
 		out := []string{d.lookup(textPageLocked), d.lookup(textForgotten)}
 		if p.status.Waiting > 0 {

@@ -23,7 +23,7 @@ The footer names the main actions for what is marked, and then the keys that wor
 
 # The top line
 
-It stays empty beside the name until something needs you: open sudo rights, a login as root, jobs that run or failed, a lost connection, a newer release or a question that came up while you were typing. A click leads to the page or the action for it, and {answer} shows the waiting question.
+It stays empty beside the name until something needs you: open rights of sudo or of an administrator, a login as root, jobs that run or failed, a lost connection, a newer release or a question that came up while you were typing. A click leads to the page or the action for it, and {answer} shows the waiting question.
 
 # Screen
 

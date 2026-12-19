@@ -147,6 +147,9 @@ func (w *world) build(env kittest.Env, plain bool, prepare func(*world), later f
 		prepare(w)
 	}
 	w.parts.device, w.hosts, w.root = w.device, w.network, w.sudo
+	if w.device.Windows {
+		w.root = refuses{w.sudo}
+	}
 	w.opts.Areas = areas(w.parts)
 	colors := env.ColorProfile()
 	if plain {

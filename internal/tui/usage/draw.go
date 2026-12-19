@@ -145,7 +145,7 @@ func (t *Tab) say() (kit.TextStyle, string) {
 	if t.status.Unreadable > 0 {
 		warn(t.text(textUnreadable, t.status.Unreadable))
 		if t.cannotSudo() == "" {
-			warn(t.text(textOfferSudo))
+			warn(t.text(t.rights(textOfferSudo)))
 		}
 	}
 	if t.status.Sizes {

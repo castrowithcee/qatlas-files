@@ -19,7 +19,7 @@ The vault keeps SSH keys, tokens for Git hosts and unsaved changes to protected 
 
 # Passphrase and recovery key
 
-Either of them opens the vault, and nothing else does, not even sudo. If you lose both, the content is lost.
+Either of them opens the vault, and nothing else does, not even sudo or administrator rights. If you lose both, the content is lost.
 
 - qfiles shows the recovery key once. Keep it away from this device.
 - {vault.passphrase} sets a new passphrase with the old one or with the recovery key.

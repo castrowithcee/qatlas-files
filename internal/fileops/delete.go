@@ -36,7 +36,7 @@ type DeleteSpec struct {
 }
 
 // Deletion puts entries with all they hold into the trash of their host. Those the user may not move go to the trash
-// of root. Nothing is deleted for good unless Ask says so.
+// of root, and on Windows to none. Nothing is deleted for good unless Ask says so.
 type Deletion struct {
 	spec DeleteSpec
 	id   int
@@ -202,7 +202,14 @@ type bins struct {
 // put moves an entry into the trash of the user, or into that of root where the user may not move it.
 func (b *bins) put(ctx context.Context, name string) (trash.Item, error) {
 	item, err := b.user.Put(ctx, name)
-	if errors.Is(err, trash.ErrNone) || !errors.Is(err, fsys.ErrPermission) || !b.files.Can(fsys.CanRoot) {
+	if errors.Is(err, trash.ErrNone) || !errors.Is(err, fsys.ErrPermission) {
+		return item, err
+	}
+	if !b.files.Can(fsys.CanRoot) {
+		// Only a call that wants more rights hears why there are none. This one changes nothing.
+		if _, why := b.files.Lstat(fsys.AsRoot(ctx), name); why != nil {
+			err = why
+		}
 		return item, err
 	}
 	b.once.Do(func() { b.root, b.rootErr = trash.OpenRoot(ctx, b.files, b.local) })

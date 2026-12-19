@@ -15,4 +15,5 @@ keywords: [Windows, drive, share, network, hidden, read-only]
 - The rights column shows the attributes as `R` (read-only), `H` (hidden) and `S` (system), with a `-` for each that is not set, then what you may do: read, modify, full or none. The owner column shows the owner by name. Both are read for the rows on the screen, so they fill in a moment. A `?` stands for rights that qfiles could not read. The preview adds the access list: who may or may not do what, and which entries come from the folder. {folder.attributes} changes all of it, as the page about permissions on Windows tells.
 - A name that Windows does not allow, such as `CON` or one with a `:`, is refused with the reason, also while copying from another host.
 - A file that another program keeps to itself cannot be opened or changed until that program closes it.
-- Some things qfiles cannot do on a Windows device yet, only on other hosts: the rights of an administrator, the shell, commands and Git. They say so.
+- Where your rights do not do, qfiles offers to go on with administrator rights. The page about them tells what to look at in the window of Windows.
+- Some things qfiles cannot do on a Windows device yet, only on other hosts: the shell, commands and Git. They say so.

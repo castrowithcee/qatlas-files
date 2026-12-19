@@ -1,8 +1,11 @@
-// Package sudo reaches files with the rights of root where those of the user do not do.
+// Package sudo reaches files with the rights of root, or of an administrator on Windows, where those of the user do not
+// do.
 //
-// Only the SFTP service of OpenSSH runs with these rights, on this device as on any other host, and never qfiles or a
-// command. Every call tries the rights of the user first. Where they do not do, the person is asked, and the service
-// then stays open for that host as long as the settings say. The password goes to sudo once and stays nowhere.
+// Every call tries the rights of the user first. Where they do not do, the person is asked, and a service then stays
+// open for that host as long as the settings say. Only this service has more rights, and never the interface, an editor
+// or a command. With sudo it is the SFTP service of OpenSSH, on this device as on any other host, and the password goes
+// to sudo once and stays nowhere. On this device with Windows it is a process of package admin, once the person has also
+// agreed in the window of Windows.
 package sudo
 
 import (
@@ -17,7 +20,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 )
 
-// The reasons why there are no more rights; test for them with errors.Is.
+// The reasons why there are no more rights; test for them with errors.Is. Window brings those of package admin as well.
 var (
 	// ErrDeclined means that the person does not want sudo.
 	ErrDeclined = errors.New("sudo declined")
@@ -32,17 +35,17 @@ var (
 	// ErrFailed is every other failure of sudo.
 	ErrFailed = errors.New("sudo failed")
 
-	// errRoot means that the user is root, so that sudo adds nothing.
-	errRoot = errors.New("already root")
+	// ErrRoot means that the user is root, or an administrator with all rights, so that there are no more.
+	ErrRoot = errors.New("already root")
 	// errQuiet means that nobody may be asked.
 	errQuiet = errors.New("nobody to ask")
 )
 
 // Error says why sudo gave no rights.
 type Error struct {
-	// Kind is one of the errors above, or fsys.ErrNotOnWindows on a host that has no sudo of its own.
+	// Kind is one of the errors above or of package admin, or fsys.ErrNotOnWindows on another host with Windows.
 	Kind error
-	// Detail is what sudo said last, empty where Kind says it all. It is untrusted text.
+	// Detail is what sudo or Windows said last, empty where Kind says it all. It is untrusted text.
 	Detail string
 }
 
@@ -55,7 +58,7 @@ func (e *Error) Error() string {
 
 func (e *Error) Unwrap() error { return e.Kind }
 
-// Question asks whether to go on with sudo.
+// Question asks whether to go on with more rights.
 type Question struct {
 	// Host is empty for this device.
 	Host string
@@ -65,7 +68,9 @@ type Question struct {
 	Password bool
 	// Again says that the last password was wrong.
 	Again bool
-	// Length is how long sudo then stays open, see New.
+	// Window says that these are the rights of an administrator, and that Windows asks in a window of its own after a yes.
+	Window bool
+	// Length is how long they then stay open, see New.
 	Length time.Duration
 }
 
@@ -119,12 +124,17 @@ func (k *Keeper) FS(host string, plain fsys.FS, start Starter) fsys.FS {
 	k.mu.Lock()
 	defer k.mu.Unlock()
 	d := &door{keeper: k, host: host, start: start, plain: plain, live: map[*session]bool{}, operations: map[*fsys.Operation]*session{}}
+	d.root = errors.Is(d.lacks(), ErrRoot)
 	k.doors[host] = d
 	return &files{plain: plain, door: d}
 }
 
-// State is how sudo stands on a host.
+// State is how the rights stand on a host.
 type State struct {
+	// Admin says that they are those of an administrator on Windows and come without sudo.
+	Admin bool
+	// Waiting says that the window of Windows is open, which may take minutes.
+	Waiting bool
 	// Open says that calls get the rights of root without a question.
 	Open bool
 	// Left is how long it stays open, 0 for until the Keeper closes.
@@ -141,7 +151,8 @@ func (k *Keeper) State(host string) State {
 	if d == nil {
 		return State{}
 	}
-	s := State{Open: d.current() != nil}
+	s := State{Open: d.current() != nil, Waiting: d.windows > 0}
+	_, s.Admin = d.start.(Opener)
 	if s.Open && !d.open.until.IsZero() {
 		s.Left = time.Until(d.open.until)
 	}

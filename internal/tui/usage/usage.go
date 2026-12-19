@@ -83,10 +83,13 @@ func actions() []tui.Action {
 			Ready: func(t tui.Tab) kit.TextID { return ready(t.(*Tab)) }}
 	}
 	always := func(*Tab) kit.TextID { return "" }
+	again := on(kit.Action{ID: actSudo, Level: kit.LevelLetter, DefaultKeys: []string{"y"}, Help: textSudo}, "count with more rights", 2, textExplainSudo, (*Tab).cannotSudo, func(t *Tab) tea.Cmd { return t.count(true) })
+	again.Aliases = []string{"try sudo"}
+	again.Label = func(t tui.Tab) kit.TextID { return t.(*Tab).rights(textSudo) }
 	return []tui.Action{
 		on(kit.Action{ID: actParent, Level: kit.LevelLetter, DefaultKeys: []string{"u"}, Help: textParent}, "counted folder above", 1, textExplainParent, (*Tab).cannotLeave, (*Tab).leave),
 		on(tui.Standard(kit.ActionDelete), "delete", 2, textExplainDelete, (*Tab).cannotDelete, (*Tab).delete),
-		on(kit.Action{ID: actSudo, Level: kit.LevelLetter, DefaultKeys: []string{"y"}, Help: textSudo}, "try sudo", 2, textExplainSudo, (*Tab).cannotSudo, func(t *Tab) tea.Cmd { return t.count(true) }),
+		again,
 		on(tui.Standard(kit.ActionReload), "count again", 6, textExplainReload, always, func(t *Tab) tea.Cmd { return t.count(t.sudo) }),
 	}
 }

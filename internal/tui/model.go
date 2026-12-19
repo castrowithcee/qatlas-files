@@ -403,6 +403,9 @@ func (s *Shell) marks() []kit.StatusMark {
 	if s.opts.Root {
 		out = append(out, kit.StatusMark{Kind: kit.StatusWarn, Text: s.text.Lookup(textRoot), Short: []string{"root"}, Rank: kit.MarkAlways})
 	}
+	if s.opts.Admin {
+		out = append(out, kit.StatusMark{Kind: kit.StatusWarn, Text: s.text.Lookup(textRoot + WindowsEnding), Short: []string{"admin"}, Rank: kit.MarkAlways})
+	}
 	return out
 }
 

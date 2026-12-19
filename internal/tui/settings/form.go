@@ -50,7 +50,7 @@ func (p *page) spec() (kit.FormSpec, error) {
 		suggest = suggestYes
 	}
 	fields := []kit.FormField{
-		{ID: fieldSudo, Section: general, Kind: kit.FieldChoice, Label: textSudo, Hint: textSudoHint, Value: kit.FormValue{Choice: mode},
+		{ID: fieldSudo, Section: general, Kind: kit.FieldChoice, Label: tui.RightsText(p.windows, textSudo), Hint: tui.RightsText(p.windows, textSudoHint), Value: kit.FormValue{Choice: mode},
 			Choices: []kit.Choice{{ID: everyOperation, Label: textSudoEvery}, {ID: someMinutes, Label: textSudoMinutes}, {ID: untilQuit, Label: textSudoQuit}}},
 		{ID: fieldMinutes, Section: general, Kind: kit.FieldText, Label: textMinutes, Hint: textMinutesHint, Value: kit.FormValue{Text: strconv.Itoa(minutes)}},
 		{ID: fieldStandard, Section: general, Kind: kit.FieldChoice, Label: textStandard, Hint: textStandardHint, Value: kit.FormValue{Choice: kit.ChoiceID(c.Standard)},
@@ -194,6 +194,7 @@ func texts() i18n.Catalogs[kit.TextID] {
 
 			textGeneral: "General", textDevice: "Only this device",
 			textSudo: "Keep sudo open", textSudoHint: "How long sudo stays open on a host after the password.",
+			textSudo + tui.WindowsEnding: "Administrator rights, sudo", textSudoHint + tui.WindowsEnding: "How long they stay open after you have agreed.",
 			textSudoEvery: "ask for every operation", textSudoMinutes: "for some minutes", textSudoQuit: "until qfiles ends",
 			textMinutes: "Minutes", textMinutesHint: "1 to 1440; counts only for some minutes.", textMinutesWrong: "This is no number of minutes.",
 			textStandard: "Standard editor", textStandardHint: "What a file opens in.", textStandardOwn: "editor of qfiles",
@@ -215,6 +216,7 @@ func texts() i18n.Catalogs[kit.TextID] {
 
 			textGeneral: "Allgemein", textDevice: "Nur dieses Gerät",
 			textSudo: "sudo offen halten", textSudoHint: "Wie lange sudo auf einem Host nach dem Passwort offen bleibt.",
+			textSudo + tui.WindowsEnding: "Administratorrechte, sudo", textSudoHint + tui.WindowsEnding: "Wie lange sie offen bleiben, nachdem du zugestimmt hast.",
 			textSudoEvery: "bei jeder Operation fragen", textSudoMinutes: "für einige Minuten", textSudoQuit: "bis qfiles endet",
 			textMinutes: "Minuten", textMinutesHint: "1 bis 1440, zählt nur bei „für einige Minuten“.", textMinutesWrong: "Das ist keine Zahl von Minuten.",
 			textStandard: "Standardeditor", textStandardHint: "Worin sich eine Datei öffnet.", textStandardOwn: "Editor von qfiles",

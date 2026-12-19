@@ -15,7 +15,7 @@ screens: [output, output/running, output/run]
 - `{}` stands for the selected entries, or for the marked one where none is selected. Write it without quotes: every entry arrives as one argument, whatever its name holds. `\{}` stays as it is.
 - The line runs through `sh`, so pipes and `&&` work. It cannot ask you anything, use {shell} for that.
 - While the command runs, {back} stops it. When it has ended, the last line shows the exit code and {command.again} runs it once more.
-- Commands run with the rights of the user who is logged in, never with those of sudo.
+- Commands run with the rights of the user who is logged in, never with those of sudo or of an administrator.
 
 # Going to the last folder
 

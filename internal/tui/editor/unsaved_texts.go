@@ -1,6 +1,10 @@
 package editor
 
-import kit "github.com/castrowithcee/qatlas-kit/tui"
+import (
+	kit "github.com/castrowithcee/qatlas-kit/tui"
+
+	"github.com/castrowithcee/qatlas-files/internal/tui"
+)
 
 const (
 	textUnsaved        kit.TextID = "unsaved.name"
@@ -63,6 +67,8 @@ func unsavedEnglish() map[kit.TextID]string {
 		textSavedAlready:   "%s holds this text already.",
 		textNoVault:        "Only root can read this file. Without a vault, unsaved changes are lost if qfiles breaks off.",
 		textNotKept:        "Unsaved changes are not kept for the next start: %s",
+
+		textNoVault + tui.WindowsEnding: "Only administrators can read this file. Without a vault, unsaved changes are lost if qfiles breaks off.",
 	}
 }
 
@@ -96,5 +102,7 @@ func unsavedGerman() map[kit.TextID]string {
 		textSavedAlready:   "%s enthält diesen Text schon.",
 		textNoVault:        "Nur root darf diese Datei lesen. Ohne Tresor sind ungespeicherte Änderungen weg, wenn qfiles abbricht.",
 		textNotKept:        "Ungespeicherte Änderungen sind nicht für den nächsten Start gesichert: %s",
+
+		textNoVault + tui.WindowsEnding: "Nur Administratoren dürfen diese Datei lesen. Ohne Tresor sind ungespeicherte Änderungen weg, wenn qfiles abbricht.",
 	}
 }
