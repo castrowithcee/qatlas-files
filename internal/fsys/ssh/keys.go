@@ -10,8 +10,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-
-	"github.com/castrowithcee/qatlas-kit/localipc"
 )
 
 // Keys offers keys for a login beside those ssh finds itself.
@@ -47,7 +45,7 @@ type agentSocket struct {
 // serveKeys starts the agent for a login, or returns nil where none is needed. The agent of a session on the host
 // stays the one of the person: ssh forwards that by its path and never the one here.
 func (p *Pool) serveKeys(ctx context.Context, program, host, base string, set *Settings) (*agentSocket, error) {
-	own, known := set.socketOf(set.identityAgent, os.Getenv("SSH_AUTH_SOCK"))
+	own, known := set.socketOf(set.identityAgent, ownAgent())
 	forward, alsoKnown := set.socketOf(set.forward, own)
 	if p.keys == nil || !known || !alsoKnown {
 		return nil, nil
@@ -59,8 +57,8 @@ func (p *Pool) serveKeys(ctx context.Context, program, host, base string, set *S
 		return nil, nil
 	}
 	a := &agentSocket{stop: stop}
-	path := base + ".k"
-	l, err := net.Listen("unix", path)
+	path := agentPath(base)
+	l, err := listenAgent(path)
 	if err != nil {
 		stop()
 		return nil, err
@@ -94,7 +92,7 @@ func (a *agentSocket) accept(ctx context.Context, login Login) {
 		if err != nil {
 			return
 		}
-		if !sameUser(conn, os.Getuid()) {
+		if !ours(conn) {
 			_ = conn.Close()
 			continue
 		}
@@ -104,13 +102,6 @@ func (a *agentSocket) accept(ctx context.Context, login Login) {
 			login.Serve(conn)
 		})
 	}
-}
-
-// sameUser reports whether the process at the other end runs as uid. The folder of the socket is private as well, but
-// that alone is no proof.
-func sameUser(conn net.Conn, uid int) bool {
-	peer, err := localipc.PeerUID(conn)
-	return err == nil && int64(peer) == int64(uid)
 }
 
 // nameKeys is for IdentitiesOnly, with which ssh uses only keys of the agent whose public half it has in a file.
@@ -143,8 +134,11 @@ func (a *agentSocket) close() {
 	a.serving.Wait()
 }
 
-// optionPath writes a path as the value of an option, where a percent sign begins something else.
-func optionPath(path string) string { return quoteOption(strings.ReplaceAll(path, "%", "%%")) }
+// optionPath writes a path as the value of an option, where a percent sign begins something else. So may a backslash,
+// and ssh on Windows takes a slash as well.
+func optionPath(path string) string {
+	return quoteOption(strings.ReplaceAll(filepath.ToSlash(path), "%", "%%"))
+}
 
 func quoteOption(value string) string { return `"` + value + `"` }
 

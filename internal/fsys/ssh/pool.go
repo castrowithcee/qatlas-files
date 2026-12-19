@@ -3,8 +3,8 @@ package ssh
 import (
 	"context"
 	"os"
-	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"sync"
 )
@@ -13,8 +13,12 @@ import (
 type Pool struct {
 	// program is the ssh to run, looked up in the PATH where it has no slash, and helper what ssh runs to ask.
 	program, helper string
-	ask             Asker
-	changed         func(host string)
+	// config is the configuration of ssh, empty for that of the person.
+	config string
+	// ownLogins makes every session log in itself instead of sharing a connection.
+	ownLogins bool
+	ask       Asker
+	changed   func(host string)
 	// keys offers more keys, nil for none.
 	keys Keys
 
@@ -29,9 +33,21 @@ type Pool struct {
 type host struct {
 	state State
 	// err is why the connection failed or ended last.
-	err    error
-	login  *login
-	master *master
+	err   error
+	login *login
+	// link is nil without a connection.
+	link connection
+}
+
+// connection is what holds the connection to a host.
+type connection interface {
+	// stop ends it and waits for that.
+	stop()
+	// alive turns false before gone closes, as soon as the connection takes nothing more.
+	alive() bool
+	// gone closes with the end of everything that belongs to it, and loss says then why it ended.
+	gone() <-chan struct{}
+	loss() error
 }
 
 // login is one attempt to connect that everyone who needs the host shares.
@@ -49,7 +65,7 @@ func NewPool() (*Pool, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Pool{program: "ssh", helper: self, hosts: map[string]*host{}, changed: func(string) {},
+	return &Pool{program: "ssh", helper: self, ownLogins: ownLogins, hosts: map[string]*host{}, changed: func(string) {},
 		ask: func(context.Context, Question) ([]byte, error) { return nil, ErrDeclined }}, nil
 }
 
@@ -69,8 +85,8 @@ func (p *Pool) State(name string) (State, error) {
 
 // Session is a value of its own for each connection to host, nil without one.
 func (p *Pool) Session(host string) any {
-	if m := p.master(host); m != nil {
-		return m
+	if c := p.link(host); c != nil {
+		return c
 	}
 	return nil
 }
@@ -114,12 +130,12 @@ func (p *Pool) join(name string) (l *login, joined bool, err error) {
 		p.hosts[name] = h
 	}
 	switch {
-	case h.state == Connected:
+	case h.state == Connected && h.link.alive():
 		return nil, false, nil
 	case h.login == nil:
 		ctx, cancel := context.WithCancelCause(context.Background())
 		h.login = &login{cancel: cancel, done: make(chan struct{})}
-		h.state, h.err = Connecting, nil
+		h.link, h.state, h.err = nil, Connecting, nil
 		p.running.Go(func() { p.keep(ctx, name, h) })
 	case h.login.waiting == 0:
 		return h.login, false, nil
@@ -139,11 +155,11 @@ func (p *Pool) leave(l *login, cause error) {
 // keep logs in to a host and stays until the connection ends.
 func (p *Pool) keep(ctx context.Context, name string, h *host) {
 	p.changed(name)
-	m, err := p.logIn(ctx, name, h.login.cancel)
+	c, err := p.logIn(ctx, name, h.login.cancel)
 	p.mu.Lock()
 	l := h.login
-	h.login, h.master, h.state, h.err = nil, m, Disconnected, err
-	if m != nil {
+	h.login, h.link, h.state, h.err = nil, c, Disconnected, err
+	if c != nil {
 		h.state = Connected
 	}
 	l.err = err
@@ -152,44 +168,48 @@ func (p *Pool) keep(ctx context.Context, name string, h *host) {
 	l.cancel(nil)
 	close(l.done)
 	p.changed(name)
-	if m == nil {
+	if c == nil {
 		return
 	}
 	if closed {
-		m.stop()
+		c.stop()
 	}
-	<-m.ended
+	<-c.gone()
 	p.mu.Lock()
-	h.master, h.state, h.err = nil, Disconnected, m.loss()
+	// Someone may have connected again in the meantime.
+	last := h.link == c
+	if last {
+		h.link, h.state, h.err = nil, Disconnected, c.loss()
+	}
 	p.mu.Unlock()
-	p.changed(name)
+	if last {
+		p.changed(name)
+	}
 }
 
-// logIn returns the running ssh once the host has accepted the login. decline ends ctx.
-func (p *Pool) logIn(ctx context.Context, name string, decline func(error)) (*master, error) {
+// logIn returns the connection once the host has accepted the login. decline ends ctx.
+func (p *Pool) logIn(ctx context.Context, name string, decline func(error)) (connection, error) {
 	program, err := p.lookUp(name)
 	if err != nil {
 		return nil, err
 	}
-	set, err := settings(ctx, program, name)
+	set, err := settings(ctx, program, name, p.configured()...)
 	if err != nil {
 		return nil, err
 	}
-	base, err := p.nextPath()
+	if p.ownLogins {
+		d, err := p.startDirect(ctx, program, name, set)
+		if err != nil {
+			return nil, err
+		}
+		return d, nil
+	}
+	g, err := p.equip(ctx, program, name, set, decline)
 	if err != nil {
 		return nil, &Error{Host: name, Kind: ErrConnect, Detail: err.Error()}
 	}
-	asks, err := newQuestions(base, name, p.ask, decline)
-	if err != nil {
-		return nil, &Error{Host: name, Kind: ErrConnect, Detail: err.Error()}
-	}
-	defer asks.close()
-	keys, err := p.serveKeys(ctx, program, name, base, &set)
-	if err != nil {
-		return nil, &Error{Host: name, Kind: ErrConnect, Detail: err.Error()}
-	}
-	defer keys.close()
-	m, err := startMaster(program, name, base, set, keys, environment(p.helper, asks.env))
+	defer g.close()
+	m, err := startMaster(program, name, g, p.configured()...)
 	if err != nil {
 		return nil, &Error{Host: name, Kind: ErrConnect, Detail: err.Error()}
 	}
@@ -199,23 +219,64 @@ func (p *Pool) logIn(ctx context.Context, name string, decline func(error)) (*ma
 	return m, nil
 }
 
-// Available returns ErrNoProgram where this device has no ssh, and fsys.ErrNotOnWindows there.
-func (p *Pool) Available() error {
-	if notYet != nil {
-		return notYet
+// configured names the configuration for ssh, nothing for that of the person.
+func (p *Pool) configured() []string {
+	if p.config == "" {
+		return nil
 	}
-	if _, err := exec.LookPath(p.program); err != nil {
-		return ErrNoProgram
-	}
-	return nil
+	return []string{"-F", p.config}
 }
 
-// master returns the ssh that holds the connection to a host, nil without one.
-func (p *Pool) master(name string) *master {
+// gear is what one ssh gets for its login.
+type gear struct {
+	// base is a name of its own in the private folder.
+	base         string
+	options, env []string
+	// agent says that the host may use the ssh-agent of this device.
+	agent bool
+	asks  *questions
+	keys  *agentSocket
+}
+
+// equip prepares a login, also its questions and keys. close comes once ssh has logged in or ended.
+func (p *Pool) equip(ctx context.Context, program, name string, set Settings, decline func(error)) (*gear, error) {
+	base, err := p.nextPath()
+	if err != nil {
+		return nil, err
+	}
+	asks, err := newQuestions(base, name, p.ask, decline)
+	if err != nil {
+		return nil, err
+	}
+	keys, err := p.serveKeys(ctx, program, name, base, &set)
+	if err != nil {
+		asks.close()
+		return nil, err
+	}
+	g := &gear{base: base, options: set.options(), env: environment(p.helper, asks.env), agent: set.agent, asks: asks, keys: keys}
+	if keys != nil {
+		g.options, g.env = append(g.options, keys.options...), withAgent(g.env, keys.env)
+	}
+	return g, nil
+}
+
+func (g *gear) close() {
+	g.keys.close()
+	g.asks.close()
+}
+
+// Available returns ErrNoProgram where this device has no ssh, and ErrOldProgram where it is too old.
+func (p *Pool) Available() error {
+	_, err := locate(p.program)
+	return err
+}
+
+// link returns the connection to a host, nil without one.
+func (p *Pool) link(name string) connection {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if h := p.hosts[name]; h != nil {
-		return h.master
+		return h.link
 	}
 	return nil
 }
@@ -224,12 +285,9 @@ func (p *Pool) lookUp(host string) (string, error) {
 	if err := CheckHost(host); err != nil {
 		return "", err
 	}
-	if notYet != nil {
-		return "", &Error{Host: host, Kind: notYet}
-	}
-	program, err := exec.LookPath(p.program)
+	program, err := locate(p.program)
 	if err != nil {
-		return "", &Error{Host: host, Kind: ErrNoProgram}
+		return "", &Error{Host: host, Kind: err}
 	}
 	return program, nil
 }
@@ -248,7 +306,8 @@ func (p *Pool) nextPath() (string, error) {
 	defer p.mu.Unlock()
 	if p.dir == "" {
 		dir, err := os.MkdirTemp("", "qf")
-		if err == nil && len(dir)+socketRoom > maxSocket {
+		// Windows has pipes in place of sockets, whose names do not depend on the folder.
+		if err == nil && len(dir)+socketRoom > maxSocket && runtime.GOOS != "windows" {
 			_ = os.Remove(dir)
 			dir, err = os.MkdirTemp("/tmp", "qf")
 		}
@@ -265,18 +324,18 @@ func (p *Pool) nextPath() (string, error) {
 func (p *Pool) Close() {
 	p.mu.Lock()
 	p.closed = true
-	var masters []*master
+	var links []connection
 	for name, h := range p.hosts {
 		if h.login != nil {
 			h.login.cancel(&Error{Host: name, Kind: ErrClosed})
 		}
-		if h.master != nil {
-			masters = append(masters, h.master)
+		if h.link != nil {
+			links = append(links, h.link)
 		}
 	}
 	p.mu.Unlock()
-	for _, m := range masters {
-		go m.stop()
+	for _, c := range links {
+		go c.stop()
 	}
 	p.running.Wait()
 	if p.dir != "" {

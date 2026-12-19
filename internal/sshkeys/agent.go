@@ -84,7 +84,7 @@ func (l *login) Public() []string {
 func (l *login) Serve(conn net.Conn) {
 	a := &served{login: l}
 	if l.own != "" {
-		if up, err := (&net.Dialer{}).DialContext(l.ctx, "unix", l.own); err == nil {
+		if up, err := files.DialAgent(l.ctx, l.own); err == nil {
 			defer up.Close()
 			defer context.AfterFunc(l.ctx, func() { _ = up.Close() })()
 			a.own = agent.NewClient(up)

@@ -15,6 +15,9 @@ func (h *Host) Shell(ctx context.Context, dir string) (*local.Terminal, error) {
 	if err != nil {
 		return nil, err
 	}
+	if h.pool.ownLogins {
+		return nil, fsys.NotOnWindows(fsys.OpRun, dir)
+	}
 	args, err := h.session(ctx, []string{"-t"}, line)
 	if err != nil {
 		return nil, err

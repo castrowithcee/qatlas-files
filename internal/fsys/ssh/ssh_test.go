@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"net"
 	"os"
 	"os/exec"
@@ -30,36 +31,24 @@ const (
 	secretFile = "password"
 	// settingsEnv holds more settings of the host "keys".
 	settingsEnv = "QFILES_TEST_SETTINGS"
-	// keepEnv makes the test binary connect and stay until it is killed.
-	keepEnv = "QFILES_TEST_KEEP"
 )
 
-const patience = 10 * time.Second
-
-func TestMain(m *testing.M) {
-	switch {
-	case filepath.Base(os.Args[0]) == "ssh":
-		if slices.Contains(os.Args, "ControlMaster=no") {
-			os.Exit(fakeSession(os.Args[1:]))
+func init() {
+	standIn = func() (int, bool) {
+		if filepath.Base(os.Args[0]) != "ssh" {
+			return 0, false
 		}
-		os.Exit(fakeSSH(os.Args[1:]))
-	case Helping():
-		os.Exit(Help(os.Args[1:], os.Stdout))
-	case os.Getenv(keepEnv) != "":
-		p, err := NewPool()
-		if err == nil {
-			err = p.Connect(context.Background(), "web1")
+		if slices.Contains(os.Args, "ControlMaster=no") && !slices.Contains(os.Args, "ControlPath=none") {
+			return fakeSession(os.Args[1:]), true
 		}
-		fmt.Println("connected", err, p.hosts["web1"].master.cmd.Process.Pid)
-		select {}
+		return fakeSSH(os.Args[1:]), true
 	}
-	os.Exit(m.Run())
 }
 
 // fakeSSH logs in to a host whose name says what happens there.
 func fakeSSH(args []string) int {
 	record(args)
-	name := args[len(args)-1]
+	name := args[slices.Index(args, "--")+1]
 	if args[0] == "-G" {
 		return fakeSettings(args)
 	}
@@ -140,6 +129,10 @@ func fakeSession(args []string) int {
 	if slices.Contains(args, "check") {
 		return 0
 	}
+	return runSession(args, os.Stdout, os.Stderr)
+}
+
+func runSession(args []string, out, said io.Writer) int {
 	cmd := exec.Command("/bin/sh", "-c", args[len(args)-1])
 	if slices.Contains(args, "-s") {
 		cmd = exec.Command(sftpServer())
@@ -148,22 +141,13 @@ func fakeSession(args []string) int {
 	if !slices.Contains(args, "-s") {
 		fmt.Println("Welcome to this host")
 	}
-	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, out, said
 	cmd.Dir, cmd.SysProcAttr = os.Getenv("HOME"), &syscall.SysProcAttr{Setsid: true}
 	_ = cmd.Run()
 	if cmd.ProcessState == nil {
 		return 255
 	}
 	return max(cmd.ProcessState.ExitCode(), 0) | map[bool]int{true: 255}[cmd.ProcessState.ExitCode() < 0]
-}
-
-func sftpServer() string {
-	for _, path := range []string{"/usr/lib/openssh/sftp-server", "/usr/libexec/openssh/sftp-server", "/usr/libexec/sftp-server", "/usr/lib/ssh/sftp-server"} {
-		if _, err := os.Stat(path); err == nil {
-			return path
-		}
-	}
-	return ""
 }
 
 func record(args []string) {
@@ -194,8 +178,18 @@ func askpass(prompt, hint string) (string, error) {
 	return strings.TrimSuffix(string(out), "\n"), err
 }
 
-// serveSessions listens at the socket as the master does, until the file "cut" ends the connection.
+// serveSessions listens at the socket as the master does, until the file "cut" ends the connection. With a login for
+// every session it is the session.
 func serveSessions(args []string) int {
+	if slices.Contains(args, "ControlPath=none") {
+		go func() {
+			waitForFile(filepath.Join(os.Getenv(logEnv), "cut"))
+			fmt.Fprintln(os.Stderr, "Timeout, server web1 not responding.")
+			os.Exit(255)
+		}()
+		// What the host says passes through ssh, so nothing comes after its end.
+		return runSession(args, struct{ io.Writer }{os.Stdout}, struct{ io.Writer }{os.Stderr})
+	}
 	path := args[slices.Index(args, "-S")+1]
 	l, err := net.Listen("unix", path)
 	if err != nil {
@@ -215,17 +209,6 @@ func serveSessions(args []string) int {
 	return 255
 }
 
-// client is a pool at the fake ssh.
-type client struct {
-	*testing.T
-	pool *Pool
-	log  string
-
-	mu     sync.Mutex
-	asked  []Question
-	states []State
-}
-
 // newClient answers every question with answer, or with errors.New("no") where it is nil.
 func newClient(t *testing.T, answer func(context.Context, Question) ([]byte, error)) *client {
 	t.Helper()
@@ -240,23 +223,11 @@ func newClient(t *testing.T, answer func(context.Context, Question) ([]byte, err
 	}
 	t.Setenv("PATH", bin+":"+os.Getenv("PATH"))
 	t.Setenv(logEnv, c.log)
-	if c.pool, err = NewPool(); err != nil {
+	pool, err := NewPool()
+	if err != nil {
 		t.Fatal(err)
 	}
-	c.pool.Attach(func(ctx context.Context, q Question) ([]byte, error) {
-		c.mu.Lock()
-		c.asked = append(c.asked, q)
-		c.mu.Unlock()
-		if answer == nil {
-			return nil, errors.New("no")
-		}
-		return answer(ctx, q)
-	}, func(host string) {
-		s, _ := c.pool.State(host)
-		c.mu.Lock()
-		defer c.mu.Unlock()
-		c.states = append(c.states, s)
-	})
+	c.attach(pool, answer)
 	t.Cleanup(c.pool.Close)
 	return c
 }
@@ -266,32 +237,6 @@ func (c *client) touch(name string) {
 	if err := os.WriteFile(filepath.Join(c.log, name), nil, 0o600); err != nil {
 		c.Fatal(err)
 	}
-}
-
-func (c *client) connect(host string) error {
-	ctx, cancel := context.WithTimeout(c.Context(), testwait.Scaled(patience))
-	defer cancel()
-	return c.pool.Connect(ctx, host)
-}
-
-func (c *client) questions() []Question {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return slices.Clone(c.asked)
-}
-
-// is checks the kind of an error.
-func (c *client) is(err, want error) {
-	c.Helper()
-	var e *Error
-	if !errors.Is(err, want) || !errors.As(err, &e) {
-		c.Errorf("error %v, want an *Error that is %v", err, want)
-	}
-}
-
-func (c *client) waitState(host string, want State) {
-	c.Helper()
-	testwait.Until(c, patience, "the state", func() bool { s, _ := c.pool.State(host); return s == want })
 }
 
 func TestOneLoginServesEveryone(t *testing.T) {
@@ -378,7 +323,7 @@ func TestDeclinedQuestionEndsTheLogin(t *testing.T) {
 func TestDeclinedCountsAfterTheEndOfSSH(t *testing.T) {
 	ctx, decline := context.WithCancelCause(t.Context())
 	decline(ErrDeclined)
-	m := &master{host: "new", ended: make(chan struct{})}
+	m := &master{process: &process{host: "new", ended: make(chan struct{})}}
 	close(m.ended)
 	// Which of two ready cases a select takes is random.
 	for range 100 {
@@ -511,7 +456,7 @@ func TestCloseEndsEverything(t *testing.T) {
 	if err := c.connect("web1"); err != nil {
 		t.Fatal(err)
 	}
-	pid := c.pool.hosts["web1"].master.cmd.Process.Pid
+	pid := pidOf(c.pool, "web1")
 	waiting := make(chan error, 1)
 	go func() { waiting <- c.connect("slow") }()
 	c.waitState("slow", Connecting)
@@ -536,7 +481,7 @@ func TestConnectionEndsWithAKilledProgram(t *testing.T) {
 		t.Fatal(err)
 	}
 	cmd := exec.Command(self)
-	cmd.Env = append(os.Environ(), keepEnv+"=1", "TMPDIR="+t.TempDir())
+	cmd.Env = append(os.Environ(), keepEnv+"=web1", ownEnv+"="+map[bool]string{true: "1"}[ownWay], "TMPDIR="+t.TempDir())
 	out, err := cmd.StdoutPipe()
 	if err != nil {
 		t.Fatal(err)
@@ -546,7 +491,7 @@ func TestConnectionEndsWithAKilledProgram(t *testing.T) {
 	}
 	var pid int
 	var result string
-	_, err = fmt.Fscan(out, new(string), &result, &pid)
+	_, err = fmt.Fscan(out, new(string), &pid, &result)
 	_ = cmd.Process.Kill()
 	_ = cmd.Wait()
 	if err != nil || result != "<nil>" {

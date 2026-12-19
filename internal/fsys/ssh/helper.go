@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 
 	"github.com/castrowithcee/qatlas-kit/localipc"
 )
@@ -103,6 +104,12 @@ func Help(args []string, out io.Writer) int {
 // channel is the endpoint for the questions of one login. Its path is the private folder of the Pool and the name of
 // the login.
 func channel(path string) localipc.Endpoint {
-	return localipc.Endpoint{RuntimeRoot: filepath.Dir(path), RuntimeDirName: "ask", SocketBase: filepath.Base(path),
+	dir, name := filepath.Split(path)
+	dir = filepath.Clean(dir)
+	if runtime.GOOS == "windows" {
+		// All pipes share one folder there.
+		name = filepath.Base(dir) + "-" + name
+	}
+	return localipc.Endpoint{RuntimeRoot: dir, RuntimeDirName: "ask", SocketBase: name,
 		PipePrefix: "qfiles-ask", ErrorName: "questions of ssh"}
 }

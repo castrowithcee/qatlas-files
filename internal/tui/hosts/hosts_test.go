@@ -192,6 +192,8 @@ func TestListSaysWhatIsMissing(t *testing.T) {
 	s := start(t, &fake{available: ssh.ErrNoProgram}, list, 80, 24)
 	s.WaitFor("This device has no ssh")
 	s.Has("Your SSH configuration names no host")
+	s = start(t, &fake{available: ssh.ErrOldProgram}, list, 80, 24)
+	s.WaitFor("The ssh of this device is too old")
 	s = start(t, &fake{names: []string{"web1"}, err: errors.New("conf.d/a: permission denied")}, list, 80, 24)
 	s.WaitFor("conf.d/a: permission denied")
 	s.Has("web1")

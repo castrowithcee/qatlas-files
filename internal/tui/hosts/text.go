@@ -20,13 +20,13 @@ const (
 	textConnecting   kit.TextID = "hosts.connecting"
 	textDisconnected kit.TextID = "hosts.disconnected"
 
-	textNoProgram    kit.TextID = "hosts.why.noprogram"
-	textNotOnWindows kit.TextID = "hosts.why.windows"
-	textKeyChanged   kit.TextID = "hosts.why.keychanged"
-	textDeclined     kit.TextID = "hosts.why.declined"
-	textLogin        kit.TextID = "hosts.why.login"
-	textLost         kit.TextID = "hosts.why.lost"
-	textFailed       kit.TextID = "hosts.why.failed"
+	textNoProgram  kit.TextID = "hosts.why.noprogram"
+	textOldProgram kit.TextID = "hosts.why.oldprogram"
+	textKeyChanged kit.TextID = "hosts.why.keychanged"
+	textDeclined   kit.TextID = "hosts.why.declined"
+	textLogin      kit.TextID = "hosts.why.login"
+	textLost       kit.TextID = "hosts.why.lost"
+	textFailed     kit.TextID = "hosts.why.failed"
 
 	textOtherTitle kit.TextID = "hosts.other.title"
 	textOtherAsk   kit.TextID = "hosts.other.ask"
@@ -70,8 +70,8 @@ func english() map[kit.TextID]string {
 		textConnecting:   "connecting",
 		textDisconnected: "not connected",
 
-		textNotOnWindows: "qfiles does not reach other hosts from Windows yet, so there is no way to %s. This device works.",
-		textNoProgram:    "This device has no ssh. Install the OpenSSH client to reach other hosts. This device works without it.",
+		textNoProgram:  "This device has no ssh. Install the OpenSSH client to reach other hosts. This device works without it.",
+		textOldProgram: "The ssh of this device is too old. Install OpenSSH 8.4 or later to reach other hosts. This device works without it.",
 		textKeyChanged: "%s shows another key than the one ssh knows, so qfiles does not connect. The host was set up again, or someone else answers in its place. " +
 			"Compare the new fingerprint below with whoever runs the host. Only if it is right, remove the known key from the file named below.",
 		textDeclined: "You cancelled the login to %s.",
@@ -114,8 +114,8 @@ func german() map[kit.TextID]string {
 		textConnecting:   "verbindet",
 		textDisconnected: "getrennt",
 
-		textNotOnWindows: "qfiles erreicht von Windows aus noch keine anderen Hosts, also auch %s nicht. Dieses Gerät geht.",
-		textNoProgram:    "Auf diesem Gerät fehlt ssh. Installiere den OpenSSH-Client, um andere Hosts zu erreichen. Dieses Gerät geht auch ohne.",
+		textNoProgram:  "Auf diesem Gerät fehlt ssh. Installiere den OpenSSH-Client, um andere Hosts zu erreichen. Dieses Gerät geht auch ohne.",
+		textOldProgram: "Das ssh dieses Geräts ist zu alt. Installiere OpenSSH 8.4 oder neuer, um andere Hosts zu erreichen. Dieses Gerät geht auch ohne.",
 		textKeyChanged: "%s zeigt einen anderen Schlüssel als den, den ssh kennt. Deshalb verbindet qfiles nicht. Der Host wurde neu eingerichtet, oder jemand anderes antwortet an seiner Stelle. " +
 			"Vergleiche den neuen Fingerprint unten mit dem Betreiber des Hosts. Nur wenn er stimmt, entferne den bekannten Schlüssel aus der unten genannten Datei.",
 		textDeclined: "Du hast die Anmeldung an %s abgebrochen.",

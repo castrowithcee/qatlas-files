@@ -125,7 +125,7 @@ func (l *link) Explain(err error) string {
 		kind error
 		id   kit.TextID
 	}{
-		{fsys.ErrNotOnWindows, textNotOnWindows}, {ssh.ErrNoProgram, textNoProgram}, {ssh.ErrKeyChanged, textKeyChanged}, {ssh.ErrDeclined, textDeclined},
+		{ssh.ErrNoProgram, textNoProgram}, {ssh.ErrOldProgram, textOldProgram}, {ssh.ErrKeyChanged, textKeyChanged}, {ssh.ErrDeclined, textDeclined},
 		{ssh.ErrLogin, textLogin}, {fsys.ErrDisconnected, textLost},
 	} {
 		if errors.Is(err, c.kind) {
