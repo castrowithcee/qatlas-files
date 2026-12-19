@@ -15,6 +15,7 @@ import (
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/archive"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/sudo"
@@ -44,6 +45,7 @@ const (
 	textNameCharacter kit.TextID = "file.name.character"
 	textNameLength    kit.TextID = "file.name.length"
 
+	textInterim kit.TextID = "file.interim"
 	// TextUnsafe is about an entry of an archive.
 	TextUnsafe    kit.TextID = "file.archive.unsafe"
 	textEncrypted kit.TextID = "file.archive.encrypted"
@@ -61,20 +63,22 @@ const (
 func Texts() i18n.Catalogs[kit.TextID] {
 	all := i18n.Catalogs[kit.TextID]{
 		i18n.English: {
-			TextReadOnly:       "read-only",
-			TextTarget:         "Leads to",
-			textKind:           "Kind",
-			TextFolder:         "folder",
-			textKindLink:       "link",
-			textKindFile:       "file",
-			textKindSpecial:    "device, pipe or socket",
-			textDenied:         "You have no permission for this.",
-			textMissing:        "It does not exist.",
-			textDisconnected:   "The connection to the host is lost.",
-			textKindUnsafe:     "Entry with a place that is not allowed",
-			TextUnsafe:         "The archive puts it at a place that is not allowed.",
-			textEncrypted:      "The archive is protected by a password.",
-			textDamaged:        "The archive is damaged.",
+			TextReadOnly:     "read-only",
+			TextTarget:       "Leads to",
+			textKind:         "Kind",
+			TextFolder:       "folder",
+			textKindLink:     "link",
+			textKindFile:     "file",
+			textKindSpecial:  "device, pipe or socket",
+			textDenied:       "You have no permission for this.",
+			textMissing:      "It does not exist.",
+			textDisconnected: "The connection to the host is lost.",
+			textInterim:      "Its name was %s. It may still have this interim name.",
+			textKindUnsafe:   "Entry with a place that is not allowed",
+			TextUnsafe:       "The archive puts it at a place that is not allowed.",
+			textEncrypted:    "The archive is protected by a password.",
+			textDamaged:      "The archive is damaged.",
+
 			textSudoWrong:      "You have no permission for this, and sudo took none of the passwords.",
 			textSudoNotAllowed: "You have no permission for this, and the host does not let you use sudo for files. Some users may run only single commands with it.",
 			textNoSudo:         "You have no permission for this, and the host has no sudo.",
@@ -82,20 +86,22 @@ func Texts() i18n.Catalogs[kit.TextID] {
 			textSudoFailed:     "You have no permission for this, and sudo failed: %s",
 		},
 		i18n.German: {
-			TextReadOnly:       "schreibgeschützt",
-			TextTarget:         "Führt zu",
-			textKind:           "Art",
-			TextFolder:         "Ordner",
-			textKindLink:       "Link",
-			textKindFile:       "Datei",
-			textKindSpecial:    "Gerät, Pipe oder Socket",
-			textDenied:         "Dir fehlt dafür das Recht.",
-			textMissing:        "Das gibt es nicht.",
-			textDisconnected:   "Die Verbindung zum Host ist unterbrochen.",
-			textKindUnsafe:     "Eintrag mit unzulässigem Ort",
-			TextUnsafe:         "Das Archiv legt es an einen Ort, der nicht erlaubt ist.",
-			textEncrypted:      "Das Archiv ist mit einem Passwort geschützt.",
-			textDamaged:        "Das Archiv ist beschädigt.",
+			TextReadOnly:     "schreibgeschützt",
+			TextTarget:       "Führt zu",
+			textKind:         "Art",
+			TextFolder:       "Ordner",
+			textKindLink:     "Link",
+			textKindFile:     "Datei",
+			textKindSpecial:  "Gerät, Pipe oder Socket",
+			textDenied:       "Dir fehlt dafür das Recht.",
+			textMissing:      "Das gibt es nicht.",
+			textDisconnected: "Die Verbindung zum Host ist unterbrochen.",
+			textInterim:      "Es hieß %s. Vielleicht trägt es noch diesen Zwischennamen.",
+			textKindUnsafe:   "Eintrag mit unzulässigem Ort",
+			TextUnsafe:       "Das Archiv legt es an einen Ort, der nicht erlaubt ist.",
+			textEncrypted:    "Das Archiv ist mit einem Passwort geschützt.",
+			textDamaged:      "Das Archiv ist beschädigt.",
+
 			textSudoWrong:      "Dir fehlt dafür das Recht, und sudo hat keines der Passwörter angenommen.",
 			textSudoNotAllowed: "Dir fehlt dafür das Recht, und der Host lässt dich sudo nicht für Dateien nutzen. Manche Nutzer dürfen damit nur einzelne Befehle ausführen.",
 			textNoSudo:         "Dir fehlt dafür das Recht, und auf dem Host gibt es kein sudo.",
@@ -145,6 +151,9 @@ func Reason(text kit.Translator, hosts tui.Hosts, err error) string {
 	}
 	if id := NameText(err); id != "" {
 		return text.Lookup(id)
+	}
+	if interim := (*fileops.InterimError)(nil); errors.As(err, &interim) {
+		return text.Lookup(textInterim, interim.Name)
 	}
 	for _, known := range []struct {
 		kind error

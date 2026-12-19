@@ -69,7 +69,7 @@ func checkNames(t *testing.T, host fileops.Host, dir string) {
 		must(t, host.Rename(ctx, path.Join(dir, name), name+"2"))
 		r, _ := host.Journal.Last()
 		to := path.Join(dir, name+"2")
-		if r.Kind != fileops.Rename || r.Host != host.Name || r.From != path.Join(dir, name) || len(r.Entries) != 1 || r.Entries[0].Path != to || r.Entries[0].State.Name != name+"2" {
+		if r.Kind != fileops.Rename || r.Host != host.Name || len(r.Entries) != 1 || r.Entries[0].From != path.Join(dir, name) || r.Entries[0].Path != to || r.Entries[0].State.Name != name+"2" {
 			t.Errorf("got %+v", r)
 		}
 		if err := host.CreateFolder(ctx, dir, name+"2"); !errors.Is(err, fsys.ErrExist) {

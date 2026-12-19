@@ -193,23 +193,9 @@ func folderOf(t tui.Tab) (fsys.Location, bool) {
 
 // keys are those of the editor of the kit and the answers to a conflict.
 func keys() []kit.Action {
-	out := kit.EditorActions()
-	for i := range out {
-		out[i].Pages = []string{string(Kind)}
-	}
 	answer := func(id kit.ActionID, key string, help, explain kit.TextID) kit.Action {
 		return kit.Action{ID: id, Level: kit.LevelConfirm, DefaultKeys: []string{key}, Help: help, Explain: explain}
 	}
-	return append(out, answer(ansOver, "e", textOver, textExplainOver), answer(ansLoad, "l", textLoad, textExplainLoad),
+	return append(tui.EditorActions(Kind), answer(ansOver, "e", textOver, textExplainOver), answer(ansLoad, "l", textLoad, textExplainLoad),
 		answer(ansRename, "u", textSaveAs, textExplainSaveAs))
-}
-
-// editorKeys are the keys the editor of the kit reads.
-func editorKeys() kit.EditorKeys {
-	return kit.EditorKeys{Undo: kit.ActionEditorUndo, Redo: kit.ActionEditorRedo, Copy: kit.ActionEditorCopy, Cut: kit.ActionEditorCut,
-		SelectAll: kit.ActionEditorSelectAll, Indent: tui.ActNext, Outdent: tui.ActPrevious, Wrap: kit.ActionEditorWrap,
-		Numbers: kit.ActionEditorNumbers, Save: kit.ActionSave, Find: kit.ActionEditorFind, Back: kit.ActionBack,
-		NextMatch: kit.ActionEditorNextMatch, PrevMatch: kit.ActionEditorPrevMatch, MatchCase: kit.ActionEditorMatchCase,
-		Regexp: kit.ActionEditorRegexp, InSelection: kit.ActionEditorInSelection, Replace: kit.ActionEditorReplace,
-		ReplaceAll: kit.ActionEditorReplaceAll}
 }

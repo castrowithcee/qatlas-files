@@ -104,7 +104,7 @@ func (t *Tab) askArchive() tea.Cmd {
 	for _, f := range archives.Formats {
 		choices = append(choices, kit.Choice{ID: kit.ChoiceID(f), Text: "." + string(f)})
 	}
-	shown := typeable(name)
+	shown := Typeable(name)
 	return t.shell.AskForm(tui.FormPrompt{
 		Screen: "folder/archive", Title: textArchiveTitle, Yes: textArchiveYes, Replace: len([]rune(shown)),
 		Fields: []kit.FormField{

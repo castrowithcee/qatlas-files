@@ -49,3 +49,16 @@ func TestCopyFromWindows(t *testing.T) {
 	hasRights(t, w.b, "/dst/tree/a", 0o644)
 	hasRights(t, w.b, "/dst/tree", fs.ModeDir|0o755)
 }
+
+// TestRenamingForWindows tells before anything changes which names Windows does not take.
+func TestRenamingForWindows(t *testing.T) {
+	w := newWorld(t)
+	w.a.Windows = true
+	tree(t, w.a, "/src", map[string]string{"a": "1", "b": "2", "c": "3"})
+	names := []NewName{{Path: "/src/a", Name: "con"}, {Path: "/src/b", Name: "fine"}, {Path: "/src/c", Name: "end."}}
+	wrong, err := NewRenaming(RenameSpec{Host: "a", Names: names, Connect: w.spec.Connect, Journal: w.journal}).Check(t.Context())
+	check(t, err)
+	if len(wrong) != 2 || !errors.Is(wrong[0].Err, fsys.ErrNameDevice) || wrong[1].Index != 2 || !errors.Is(wrong[1].Err, fsys.ErrNameEnd) {
+		t.Errorf("got %+v", wrong)
+	}
+}

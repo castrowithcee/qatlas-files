@@ -185,7 +185,7 @@ func (c *cloneForm) change(values map[kit.FieldID]kit.FormValue) map[kit.FieldID
 }
 
 func (c *cloneForm) check(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]string {
-	wrong := c.pane.wrongName(problemText(fileops.CheckName(values[fieldName].Text)))
+	wrong := c.pane.wrongName(ProblemText(fileops.CheckName(values[fieldName].Text)))
 	text := c.pane.tab.text
 	switch {
 	case c.err == nil:

@@ -52,7 +52,7 @@ func changeEnglish() map[kit.TextID]string {
 		textExplainNewFile:   "Creates an empty file in this folder.",
 		textExplainNewFolder: "Creates a folder in this folder.",
 		textExplainNewLink:   "Creates a symbolic link in this folder.",
-		textExplainRename:    "Gives the marked entry another name.",
+		textExplainRename:    "Gives the marked entry another name. Several selected ones get theirs in a list.",
 	}
 }
 
@@ -80,6 +80,6 @@ func changeGerman() map[kit.TextID]string {
 		textExplainNewFile:   "Legt in diesem Ordner eine leere Datei an.",
 		textExplainNewFolder: "Legt in diesem Ordner einen Ordner an.",
 		textExplainNewLink:   "Legt in diesem Ordner einen symbolischen Link an.",
-		textExplainRename:    "Gibt dem markierten Eintrag einen anderen Namen.",
+		textExplainRename:    "Gibt dem markierten Eintrag einen anderen Namen. Mehrere ausgewählte bekommen ihre in einer Liste.",
 	}
 }
