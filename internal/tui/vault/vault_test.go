@@ -26,7 +26,9 @@ const pass = "correct horse"
 
 func secrets(t *testing.T, dir string) *vault.Vault {
 	t.Helper()
-	v, err := vault.New(vault.Options{Dir: dir, Idle: func() time.Duration { return 0 }, WorkFactor: 2})
+	v, err := vault.New(vault.Options{Dir: dir, Idle: func() time.Duration { return 0 }, WorkFactor: 2,
+		// The golden screens show the time of synctest.
+		Now: time.Now})
 	if err != nil {
 		t.Fatal(err)
 	}
