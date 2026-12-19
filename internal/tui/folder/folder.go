@@ -47,6 +47,8 @@ type Options struct {
 	Compare, CompareFolders func(old, now fsys.Location) tea.Cmd
 	// Shelf, where not nil, also takes entries from other areas.
 	Shelf *Shelf
+	// Rename lets the person give several entries new names. started runs once that begins.
+	Rename func(host string, paths []string, started func() tea.Cmd) tea.Cmd
 	// Programs knows what the hosts can pack with. Without it qfiles packs everything itself.
 	Programs *archives.Programs
 	// Project is the action that shows the changes of a project. A click on the branch runs it.

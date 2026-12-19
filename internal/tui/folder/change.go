@@ -54,6 +54,12 @@ func changeActions() []tui.Action {
 		}
 		return ""
 	}
+	toRename := func(t tui.Tab) kit.TextID {
+		if t.(*Tab).here().renamesMany() {
+			return ""
+		}
+		return marked(t)
+	}
 	link := func(t tui.Tab) kit.TextID {
 		if reason := ready(t); reason != "" {
 			return reason
@@ -83,7 +89,7 @@ func changeActions() []tui.Action {
 		add(letter(actNewFolder, "N", textNewFolder, textExplainNewFolder), "new folder", 4, ready,
 			func(p *pane) tea.Cmd { return p.askNew("folder/newfolder", textNewFolder, fileops.Host.CreateFolder) }),
 		add(letter(actNewLink, "l", textNewLink, textExplainNewLink), "new link", 0, link, (*pane).askLink),
-		add(rename, "rename", 1, marked, (*pane).askRename),
+		add(rename, "rename", 1, toRename, (*pane).askRename),
 	}
 }
 
@@ -109,7 +115,7 @@ func (p *pane) askNew(screen string, title kit.TextID, create func(fileops.Host,
 func (p *pane) askLink() tea.Cmd {
 	dir, target := p.at.dir, ""
 	if at, _, ok := p.marked(); ok {
-		target = typeable(path.Base(at.Path))
+		target = Typeable(path.Base(at.Path))
 	}
 	host := p.host()
 	return p.tab.shell.AskForm(tui.FormPrompt{
@@ -145,11 +151,19 @@ func (p *pane) askLink() tea.Cmd {
 	})
 }
 
+// renamesMany reports whether the names of several entries change in a list.
+func (p *pane) renamesMany() bool {
+	return p.browser != nil && p.browser.SelectionCount() > 1 && p.tab.opts.Rename != nil
+}
+
 func (p *pane) askRename() tea.Cmd {
+	if p.renamesMany() {
+		return p.tab.opts.Rename(p.at.host, p.chosen(), p.unselect)
+	}
 	at, info, _ := p.marked()
 	host := p.host()
 	old, dir := path.Base(at.Path), path.Dir(at.Path)
-	shown := typeable(old)
+	shown := Typeable(old)
 	stem := len(shown)
 	if !info.Mode.IsDir() {
 		stem = fileops.Stem(shown)
@@ -159,7 +173,7 @@ func (p *pane) askRename() tea.Cmd {
 		Fields: []kit.FormField{{ID: fieldName, Kind: kit.FieldText, Label: textNameField, Hint: textRenameHint, Value: kit.FormValue{Text: shown}}},
 		Check: func(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]string {
 			name := values[fieldName].Text
-			id := problemText(fileops.CheckName(name))
+			id := ProblemText(fileops.CheckName(name))
 			if _, taken := p.infos[nameShown.Replace(name)]; id == "" && taken && name != old && p.at.dir == dir {
 				id = textTaken
 			}
@@ -179,7 +193,7 @@ func (p *pane) askRename() tea.Cmd {
 // are taken only while it still shows dir.
 func (p *pane) checkNew(dir string, values map[kit.FieldID]kit.FormValue) map[kit.FieldID]string {
 	name := values[fieldName].Text
-	id := problemText(fileops.CheckPath(name))
+	id := ProblemText(fileops.CheckPath(name))
 	first, _, below := strings.Cut(name, "/")
 	if info, taken := p.infos[nameShown.Replace(first)]; id == "" && taken && p.at.dir == dir {
 		switch {
@@ -199,7 +213,8 @@ func (p *pane) wrongName(id kit.TextID) map[kit.FieldID]string {
 	return map[kit.FieldID]string{fieldName: p.tab.text(id)}
 }
 
-func problemText(problem fileops.Problem) kit.TextID {
+// ProblemText says why a name cannot be used. It has no text for fileops.Twice.
+func ProblemText(problem fileops.Problem) kit.TextID {
 	switch problem {
 	case fileops.OK:
 		return ""
@@ -209,12 +224,14 @@ func problemText(problem fileops.Problem) kit.TextID {
 		return textReserved
 	case fileops.TooLong:
 		return textTooLong
+	case fileops.Taken:
+		return textTaken
 	}
 	return textBadSlash
 }
 
-// typeable is name without what a line of text cannot hold, such as a line break.
-func typeable(name string) string {
+// Typeable is name without what a line of text cannot hold, such as a line break.
+func Typeable(name string) string {
 	return strings.Map(func(r rune) rune {
 		if r == unicode.ReplacementChar || !unicode.IsGraphic(r) {
 			return '_'
