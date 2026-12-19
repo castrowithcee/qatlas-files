@@ -9,6 +9,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
+	"github.com/castrowithcee/qatlas-files/internal/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/compare"
 	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
@@ -51,15 +52,23 @@ func must(t *testing.T, err error) {
 // start compares the file app.conf of this device with a file of web1.
 func start(t *testing.T, h hosts, width int, now string) *tuitest.Screen {
 	t.Helper()
+	s, all := open(t, h, width, tuitest.New)
+	s.Run(all.Files(fsys.Location{Path: "/etc/app.conf"}, fsys.Location{Host: "web1", Path: "/etc/" + now}))
+	return s
+}
+
+// open shows the folder /etc of this device.
+func open(t *testing.T, h hosts, width int, start func(*testing.T, tui.Terminal, int, int, tui.Options) *tuitest.Screen) (*tuitest.Screen, *compare.Comparisons) {
+	t.Helper()
 	files := tuitest.Store(t, t.TempDir())
-	all := compare.New(h.connect)
-	s := tuitest.New(t, tuitest.Plain, width, 24, tui.Options{Store: files, Start: tui.Target{Path: "/etc"}, Areas: []func(*tui.Shell) tui.Area{
-		folder.Area(folder.Options{Connect: h.connect, View: files.FolderView, Compare: all.Files}),
+	shelf := &folder.Shelf{}
+	all := compare.New(h.connect, shelf)
+	s := start(t, tuitest.Plain, width, 24, tui.Options{Store: files, Start: tui.Target{Path: "/etc"}, Areas: []func(*tui.Shell) tui.Area{
+		folder.Area(folder.Options{Connect: h.connect, View: files.FolderView, Compare: all.Files, CompareFolders: all.Folders, Shelf: shelf, Jobs: &jobs.Queue{}}),
 		all.Area,
 		viewer.Area(viewer.Options{Connect: h.connect}),
 	}})
-	s.Run(all.Files(fsys.Location{Path: "/etc/app.conf"}, fsys.Location{Host: "web1", Path: "/etc/" + now}))
-	return s
+	return s, all
 }
 
 func config(change ...string) string {
@@ -148,13 +157,13 @@ func TestChoosingInAFolder(t *testing.T) {
 	s := start(t, hosts{"": device, "web1": host(t, map[string]string{"app.conf": "a\n"})}, 120, "app.conf")
 	s.Has("The files are the same.")
 	s.Press("ctrl+]", "end", "=")
-	s.Has("Select two files to compare")
-	s.Press("home", "=")
-	s.Has("Only files can be compared.")
-	s.Press("space", "down", "space", "=")
-	s.Has("Only files can be compared.")
+	s.Has("Select two files or two folders to compare")
+	s.Press("home", "space", "down", "space", "=")
+	s.Has("A file cannot be compared with a folder.")
 	s.Press("home", "space", "end", "space", "=")
 	s.Has("- this device: /etc/app.conf", "+ this device: /etc/other.conf")
-	s.Press("ctrl+]", "esc", "D", "tab", "home", "down", "=")
+	s.Press("ctrl+]", "esc", "D", "=")
+	s.Has("Both sides show the same folder.")
+	s.Press("end", "space", "tab", "home", "down", "space", "=")
 	s.Has("- this device: /etc/other.conf", "+ this device: /etc/app.conf")
 }
