@@ -39,7 +39,9 @@ func swapNames(t *testing.T, c *client, s *scenario, p place, answer func(*termi
 	term.waitNext("Done")
 	term.send("\x1ay")
 	holds("1\n2\n")
-	term.waitNext("Done")
+	// A second "Done" in the place of the first one may never be written, so the list of the jobs tells.
+	term.send("mj")
+	term.waitNext("undo: rename")
 	term.send("q")
 	term.exit(0)
 }

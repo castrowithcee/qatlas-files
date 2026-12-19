@@ -2,6 +2,7 @@ package rename_test
 
 import (
 	"context"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -12,6 +13,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/jobs"
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 	jobstab "github.com/castrowithcee/qatlas-files/internal/tui/jobs"
@@ -41,14 +43,28 @@ func host(t *testing.T, names ...string) *memfs.FS {
 	return f
 }
 
+type screen struct {
+	*tuitest.Screen
+	jobs *jobs.Queue
+}
+
+// settle waits for the end of every job and what follows on the screen.
+func (s screen) settle(t *testing.T) {
+	t.Helper()
+	testwait.Until(t, 10*time.Second, "the end of the jobs", func() bool {
+		return !slices.ContainsFunc(s.jobs.List(), jobs.Status.Active)
+	})
+	s.Drain()
+}
+
 // start opens the folder /srv of web1.
-func start(t *testing.T, f *memfs.FS, width int) *tuitest.Screen {
+func start(t *testing.T, f *memfs.FS, width int) screen {
 	t.Helper()
 	connect := func(context.Context, string) (fsys.FS, error) { return f, nil }
 	files, journal, queue := tuitest.Store(t, t.TempDir()), &fileops.Journal{}, &jobs.Queue{}
 	names := rename.New(rename.Options{Connect: connect, Journal: journal, Jobs: queue})
-	return tuitest.New(t, tuitest.Plain, width, 24, tui.Options{Store: files, Start: tui.Target{Host: "web1", Path: "/srv"}, Areas: []func(*tui.Shell) tui.Area{
-		folder.Area(folder.Options{Connect: connect, View: files.FolderView, Journal: journal, Jobs: queue, Rename: names.Open}), names.Area, jobstab.Area(queue)}})
+	return screen{tuitest.New(t, tuitest.Plain, width, 24, tui.Options{Store: files, Start: tui.Target{Host: "web1", Path: "/srv"}, Areas: []func(*tui.Shell) tui.Area{
+		folder.Area(folder.Options{Connect: connect, View: files.FolderView, Journal: journal, Jobs: queue, Rename: names.Open}), names.Area, jobstab.Area(queue)}}), queue}
 }
 
 // content is what the file name below /srv holds, "" without one.
@@ -87,7 +103,8 @@ func TestSwapInAList(t *testing.T) {
 		t.Error("a no renamed something")
 	}
 	s.Press("f2", "y")
-	s.WaitFor("web1 / srv")
+	s.settle(t)
+	s.Has("web1 / srv")
 	s.Has("0 selected")
 	if content(t, f, "a") != "b" || content(t, f, "b") != "a" {
 		t.Error("nothing is swapped")
@@ -95,7 +112,7 @@ func TestSwapInAList(t *testing.T) {
 	s.Press("alt+z")
 	s.Has("All of them get their old names back.")
 	s.Press("y")
-	s.Drain()
+	s.settle(t)
 	if content(t, f, "a") != "a" || content(t, f, "b") != "b" {
 		t.Error("the undo left something")
 	}
@@ -121,7 +138,8 @@ func TestNothingHappensWhileNamesAreWrong(t *testing.T) {
 	s.Press("f2")
 	s.Has("Entries: 2", "a -> x", "b -> others")
 	s.Press("y")
-	s.WaitFor("web1 / srv")
+	s.settle(t)
+	s.Has("web1 / srv")
 	for name, want := range map[string]string{"x": "a", "others": "b", "line\nbreak": "line\nbreak", "other": "other"} {
 		if got := content(t, f, name); got != want {
 			t.Errorf("%q holds %q, want %q", name, got, want)
@@ -142,7 +160,8 @@ func TestSeriesWithAnExpression(t *testing.T) {
 	s.Type("trip-$1")
 	alt('y')
 	s.Press("esc", "f2", "y")
-	s.WaitFor("web1 / srv")
+	s.settle(t)
+	s.Has("web1 / srv")
 	if content(t, f, "trip-1.jpg") != "img 1.jpg" || content(t, f, "trip-2.jpg") != "img 2.jpg" {
 		t.Errorf("nothing is replaced:\n%s", s.Text())
 	}
@@ -170,7 +189,7 @@ func TestFailureIsTold(t *testing.T) {
 	s.Has("/srv/a: Something else changed it meanwhile.", "/srv/b: You have no permission for this.", "Renamed: 1", "c -> 3c")
 	s.Wait(time.Second)
 	s.Press("esc")
-	s.Has("> [ ]", "3c")
+	s.WaitFor("]   3c") // the list of the folder, without the dialog
 }
 
 func TestGoldenRename(t *testing.T) {
