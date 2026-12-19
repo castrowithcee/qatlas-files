@@ -26,7 +26,7 @@ func sectionUsage(t *testing.T, s *scenario) {
 	term.waitFor("tree")
 	term.send("%")
 	term.waitNext("3.0 MiB")
-	term.waitNext("counted")
+	term.waitNext("sub/") // the line above the list shows before anything is counted, and then only its number changes
 	if deletes {
 		term.send("d")
 		term.waitNext("is in the trash")
