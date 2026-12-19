@@ -7,7 +7,6 @@ import (
 	"path/filepath"
 	"strconv"
 	"sync"
-	"time"
 )
 
 // Pool holds the connections to all hosts. It is safe for concurrent use.
@@ -194,21 +193,10 @@ func (p *Pool) logIn(ctx context.Context, name string, decline func(error)) (*ma
 	if err != nil {
 		return nil, &Error{Host: name, Kind: ErrConnect, Detail: err.Error()}
 	}
-	look := time.NewTicker(20 * time.Millisecond)
-	defer look.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			m.stop()
-			return nil, context.Cause(ctx)
-		case <-m.ended:
-			return nil, m.failure()
-		case <-look.C:
-			if m.up() {
-				return m, nil
-			}
-		}
+	if err := m.wait(ctx); err != nil {
+		return nil, err
 	}
+	return m, nil
 }
 
 // Available returns ErrNoProgram where this device has no ssh, and fsys.ErrNotOnWindows there.
