@@ -118,6 +118,13 @@ func (p *Progress) measure() {
 	p.speed = max(int64(float64(p.count.Bytes-p.markBytes)/time.Since(p.mark).Seconds()), 0)
 }
 
+// Done is how many bytes are done.
+func (p *Progress) Done() int64 {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.count.Bytes
+}
+
 // Fail notes an entry the job leaves out.
 func (p *Progress) Fail(path string, err error) {
 	p.mu.Lock()

@@ -132,6 +132,8 @@ func fileScreens() []screen {
 			w.refused = work + "/notes.txt"
 		}
 	}
+	// Both folders have one file of the same size, so that there is content to compare.
+	alike := func(w *world) { w.write(w.device, plain+"/ready.txt", "other\n") }
 	// An unsaved change as an earlier qfiles would have left it.
 	left := func(w *world) {
 		earlier := recovery.New(filepath.Join(w.files.Local(), "unsaved"), w.secrets)
@@ -154,6 +156,8 @@ func fileScreens() []screen {
 		window("editor/openwith", program("exit 0"), "j"), outside("editor/stillopen", program("exit 0")),
 		outside("editor/notsaved", program(`printf '\377' >> "$1"`)),
 		page("compare", nil, "space", "down", "space", "="), window("compare/search", nil, "space", "down", "space", "=", "/"),
+		page("comparefolders", alike, "u", "space", "up", "space", "="),
+		window("comparefolders/side", alike, "u", "space", "up", "space", "=", "down", "down", "down", "down", "down", "c"),
 		page("viewer", nil, "W"), page("viewer/found", nil, "W", "/", "'line", "enter"),
 		window("viewer/search", open(viewer.Kind), "/"), window("viewer/go", open(viewer.Kind), "g"),
 		page("output", nil, "!", "'print", "enter"), page("output/running", nil, "!", "'wait", "enter"), window("output/run", nil, "!"),

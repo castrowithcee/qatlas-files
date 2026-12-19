@@ -1,10 +1,11 @@
-// Package compare shows how two files differ, each on a host of its own.
+// Package compare shows how two files or two folders differ, each on a host of its own.
 package compare
 
 import (
 	"context"
 	"embed"
 	"maps"
+	"slices"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -16,10 +17,14 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/diffview"
 	"github.com/castrowithcee/qatlas-files/internal/tui/fileinfo"
+	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 )
 
-// Kind is the kind of this tab.
-const Kind tui.Kind = "compare"
+// Kind is the kind of the tab for two files, and KindFolders that of the one for two folders.
+const (
+	Kind        tui.Kind = "compare"
+	KindFolders tui.Kind = "comparefolders"
+)
 
 const (
 	actNext kit.ActionID = "compare.next"
@@ -34,23 +39,31 @@ const (
 //go:embed help
 var helpFiles embed.FS
 
-// Comparisons is the area. Other areas start a comparison with Files.
+// Comparisons is the area. Other areas start a comparison with Files or Folders.
 type Comparisons struct {
 	connect func(ctx context.Context, host string) (fsys.FS, error)
 	shell   *tui.Shell
-	// old and now are the files of the tab that opens next, since a target has only one place.
+	// shelf takes entries of a comparison to paste them elsewhere.
+	shelf *folder.Shelf
+	// old and now are the files or folders of the tab that opens next, since a target has only one place.
 	old, now fsys.Location
 }
 
 // New returns the area. connect returns the access to a host, as folder.Options.Connect does.
-func New(connect func(ctx context.Context, host string) (fsys.FS, error)) *Comparisons {
-	return &Comparisons{connect: connect}
+func New(connect func(ctx context.Context, host string) (fsys.FS, error), shelf *folder.Shelf) *Comparisons {
+	return &Comparisons{connect: connect, shelf: shelf}
 }
 
 // Files compares two files in a tab of its own.
 func (c *Comparisons) Files(old, now fsys.Location) tea.Cmd {
 	c.old, c.now = old, now
 	return c.shell.Open(tui.Target{Kind: Kind, Host: old.Host, Path: old.Path}, tui.InNewTab)
+}
+
+// Folders compares two folders with everything below them in a tab of its own.
+func (c *Comparisons) Folders(left, right fsys.Location) tea.Cmd {
+	c.old, c.now = left, right
+	return c.shell.Open(tui.Target{Kind: KindFolders, Host: left.Host, Path: left.Path}, tui.InNewTab)
 }
 
 // Area is what the program registers.
@@ -60,10 +73,11 @@ func (c *Comparisons) Area(s *tui.Shell) tui.Area {
 	for lang, more := range diffview.Texts() {
 		maps.Copy(texts[lang], more)
 		maps.Copy(texts[lang], catalogs()[lang])
+		maps.Copy(texts[lang], folderTexts()[lang])
 	}
 	return tui.Area{
-		Kinds:   []tui.KindSpec{{Kind: Kind, Icon: icons.FileDiff, Open: c.open}},
-		Actions: actions(),
+		Kinds:   []tui.KindSpec{{Kind: Kind, Icon: icons.FileDiff, Open: c.open}, {Kind: KindFolders, Icon: icons.Folders, Open: c.openFolders}},
+		Actions: slices.Concat(actions(), folderActions()),
 		Texts:   texts,
 		Help:    tui.HelpPages(helpFiles),
 	}

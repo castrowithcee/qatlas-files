@@ -43,8 +43,10 @@ type Options struct {
 	Journal *fileops.Journal
 	// Jobs runs what copies, moves and deletes.
 	Jobs *jobs.Queue
-	// Compare shows how two files differ.
-	Compare func(old, now fsys.Location) tea.Cmd
+	// Compare shows how two files differ, and CompareFolders how two folders do with everything below them.
+	Compare, CompareFolders func(old, now fsys.Location) tea.Cmd
+	// Shelf, where not nil, also takes entries from other areas.
+	Shelf *Shelf
 	// Programs knows what the hosts can pack with. Without it qfiles packs everything itself.
 	Programs *archives.Programs
 	// Project is the action that shows the changes of a project. A click on the branch runs it.
@@ -77,7 +79,10 @@ const (
 func Area(o Options) func(*tui.Shell) tui.Area {
 	told := map[fsys.Location]bool{}
 	return func(s *tui.Shell) tui.Area {
-		shared := &shelf{}
+		shared := o.Shelf
+		if shared == nil {
+			shared = &Shelf{}
+		}
 		return tui.Area{
 			Kinds: []tui.KindSpec{{Kind: Kind, Icon: icons.Folder, Pin: tui.PinPlace, Open: func(t tui.Target) (tui.Tab, tea.Cmd) {
 				return newTab(s, o, shared, told, fsys.Location{Host: t.Host, Path: t.Path})

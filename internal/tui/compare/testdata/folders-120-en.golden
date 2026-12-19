@@ -1,0 +1,24 @@
+Qatlas Files                                                                                                            
+  [▱ Files]                                                                                                             
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   ▱ etc ×  [site ×]  ▾                                                                                                 
+ Left   this device: /etc/site                                                                                          
+ Right  web1: /etc/site                                                                                                 
+ Only size and date are compared, not the content. = compares the content of 3 files.                                   
+ [differences 5]  only left 1   only right 1   different 2   not compared 1   same 2                                    
+      NAME     RESULT           REASON        FOLDER                                                                    
+      ──────────────────────────────────────────────                                                                    
+> [ ] closed/  not compared     not readable                                                                            
+  [ ] new      only right                     css                                                                       
+  [ ] size     different        other size    css                                                                       
+  [ ] drafts/  only left                                                                                                
+  [ ] touched  maybe different  other date                                                                              
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+[ = compare contents ] [ c copy ] [ f filter ] [ enter open ] [ i info ] [ space toggle ] [ / search ] [ esc back ]     
+[ R reload ] [ t new tab ] [ ctrl+] close tab ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]       ↑ up
