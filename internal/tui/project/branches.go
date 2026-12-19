@@ -74,6 +74,10 @@ func (t *Tab) pickBranch(r repo, all []git.Branch) tea.Cmd {
 		Columns: []kit.Column{{Title: textBranch}, {Title: textColumnWhen, Optional: true, Dimmed: true}, {Title: textColumnSubject, Optional: true, Flex: true, Dimmed: true}},
 		Groups:  []kit.ListGroup{{Key: here, Title: t.text(textBranchesHere)}, {Key: there, Title: t.text(textBranchesThere)}},
 		Items:   items,
+		Buttons: []kit.FormButton{{Action: actCompareBranch, Label: textCompare}},
+		Press: func(_ kit.ActionID, id kit.ItemID, p *tui.Picker) tea.Cmd {
+			return t.compareBranch(r, all, known[id], p)
+		},
 		Open: func(id kit.ItemID) tea.Cmd {
 			to := known[id]
 			// A branch that follows the remote one already stands for it.

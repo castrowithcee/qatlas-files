@@ -117,6 +117,8 @@ func (t *diffTab) reach(msg reached) tea.Cmd {
 func (t *diffTab) Draw(r tui.Room) (string, []kit.Target) {
 	side := textSideTree
 	switch {
+	case t.subject.ranged:
+		side = textSideRange
 	case t.subject.commit != "":
 		side = textSideCommit
 	case t.subject.change.Unmerged:
@@ -125,8 +127,12 @@ func (t *diffTab) Draw(r tui.Room) (string, []kit.Target) {
 		side = textSideIndex
 	}
 	title := t.area.text(side, t.subject.change.Path)
-	if side == textSideCommit {
-		title = t.area.text(side, t.subject.commit[:min(len(t.subject.commit), shortID)], t.subject.change.Path)
+	short := func(id string) string { return id[:min(len(id), shortID)] }
+	switch side {
+	case textSideCommit:
+		title = t.area.text(side, short(t.subject.commit), t.subject.change.Path)
+	case textSideRange:
+		title = t.area.text(side, short(t.subject.parent), short(t.subject.commit), t.subject.change.Path)
 	}
 	lines := []string{" " + r.Styles.Render(kit.StyleTitle, r.Styles.Truncate(kit.Escape(title), max(r.Width-2, 0))), ""}
 	targets := []kit.Target{{Rect: kit.Rect{Width: r.Width, Height: r.Height}, Zone: kit.ZoneRows}}

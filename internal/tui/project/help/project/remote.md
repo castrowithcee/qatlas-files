@@ -7,6 +7,7 @@ screens: [project/branches, project/branch, project/switch, project/refused]
 # Branches
 
 - {project.branches} lists the branches here and on the remote. {enter} switches to the marked one, and a remote branch gets one here that follows it. {back} closes the list.
+- {project.compare.branch} compares the marked branch with the one that is checked out. See the page on comparing commits and branches.
 - {new} asks for a name. {enter} makes the branch at the last commit and switches to it.
 - Changed files come along. Where a switch would lose a change, Git refuses, and a notice names the files and what Git said. {back} closes it.
 

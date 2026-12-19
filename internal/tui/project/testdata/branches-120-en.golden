@@ -6,7 +6,6 @@ Qatlas Files
   Everything is committed.                      │                                                                       
 >   shop  main  nothing to commit               │                                                                       
     tool  main  no commit yet  nothing to commit│                                                                       
-                                                │                                                                       
                             ╔═ branches ═══════════════════════════════════════════════════╗                            
                             ║ Type to search                                               ║                            
                             ║       BRANCH          TIME              MESSAGE              ║                            
@@ -17,9 +16,10 @@ Qatlas Files
                             ║         origin/main   2026-01-02 03:04  first                ║                            
                             ║         origin/topic  2026-01-02 03:04  package topic        ║                            
                             ║                                                              ║                            
+                            ║ [ ctrl+r compare ]                                           ║                            
+                            ║                                                              ║                            
                             ║ enter choose  esc back                          ↑ up  ↓ down ║                            
                             ╚══════════════════════════════════════════════════════════════╝                            
-                                                │                                                                       
                                                 │                                                                       
                                                 │                                                                       
                                                 │                                                                       

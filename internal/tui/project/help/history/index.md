@@ -9,6 +9,7 @@ screens: [history, history/commit, history/message]
 - {project.history} in a project lists the commits of the marked repository, the newest first. Branches and tags stand in front of the message.
 - Older commits load as the mark comes near the end of the list. {search} looks through those that are loaded.
 - {reload} reads the list again.
+- {toggle} ticks a commit, and {project.compare} compares two ticked ones, or one with the current state. See the page on comparing commits and branches.
 
 # One commit
 
