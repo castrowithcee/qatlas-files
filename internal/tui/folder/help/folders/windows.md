@@ -14,4 +14,4 @@ keywords: [Windows, drive, share, network, hidden, read-only]
 - Entries that Windows hides count as hidden, as do those whose name begins with a dot. An `r` before a name marks a read-only file.
 - A name that Windows does not allow, such as `CON` or one with a `:`, is refused with the reason, also while copying from another host.
 - A file that another program keeps to itself cannot be opened or changed until that program closes it.
-- Some things qfiles cannot do on a Windows device yet, only on other hosts: the Recycle Bin, permissions and owners, the rights of an administrator, the shell, commands and Git. They say so.
+- Some things qfiles cannot do on a Windows device yet, only on other hosts: permissions and owners, the rights of an administrator, the shell, commands and Git. They say so.
