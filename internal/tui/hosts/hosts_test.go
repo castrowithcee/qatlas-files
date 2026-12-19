@@ -218,6 +218,16 @@ func TestTabExplainsAFailure(t *testing.T) {
 	s.WaitFor("Hosts]")
 }
 
+func TestTabExplainsAMissingProgram(t *testing.T) {
+	s := start(t, &fake{fail: &ssh.Error{Host: "web1", Kind: ssh.ErrNoProgram}}, web1, 100, 24)
+	s.WaitFor("This device has no ssh.")
+	s.Lacks("%!")
+	s.Command("language")
+	s.Press("R")
+	s.WaitFor("den OpenSSH-Client,")
+	s.Lacks("%!")
+}
+
 func TestPassword(t *testing.T) {
 	f := &fake{question: ssh.Question{Text: "Welcome\nme@web1's password:", Again: true}}
 	s := start(t, f, web1, 100, 24)
