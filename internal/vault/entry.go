@@ -181,7 +181,7 @@ func (v *Vault) Put(e Entry) (id string, err error) {
 	if e.ID == "" {
 		e.ID = rand.Text()
 	}
-	e.Changed = time.Now().UTC()
+	e.Changed = v.now().UTC()
 	if err := e.check(); err != nil {
 		return "", err
 	}
@@ -219,7 +219,7 @@ func (v *Vault) wait(e Entry) error {
 func (v *Vault) Discard(id string) error {
 	err := v.Delete(id)
 	if errors.Is(err, ErrLocked) {
-		if err = v.wait(Entry{ID: id, Gone: true, Changed: time.Now().UTC()}); err == nil {
+		if err = v.wait(Entry{ID: id, Gone: true, Changed: v.now().UTC()}); err == nil {
 			v.changed()
 		}
 	}
