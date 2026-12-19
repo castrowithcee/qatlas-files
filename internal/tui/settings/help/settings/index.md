@@ -8,7 +8,7 @@ screens: [settings, settings/edited, settings/changed]
 
 {save} saves the settings. When you leave this area with a change that is not saved, qfiles asks first: {confirm} drops it, {back} stays.
 
-- **Keep sudo open,** on Windows **Administrator rights:** ask for every operation, for some minutes or until qfiles ends.
+- **Keep sudo open,** on Windows **Administrator rights, sudo:** ask for every operation, for some minutes or until qfiles ends.
 - **Standard editor:** whether a file opens in the editor of qfiles or in an external one.
 - **External editor:** a command such as nano. Empty is `VISUAL`, `EDITOR` or the first of micro, nano and vi.
 - **Folder for clones:** where new clones of Git repositories go.

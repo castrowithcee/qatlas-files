@@ -38,7 +38,8 @@ func OperationOf(ctx context.Context) *Operation {
 	return o
 }
 
-// Quiet marks calls that nobody has asked for, such as those of a preview. A way asks no question for them.
+// Quiet marks calls that nobody has asked for, such as those of a preview. A way asks no question for them, and where
+// that leaves no way at all they fail with ErrUnasked.
 func Quiet(ctx context.Context) context.Context { return context.WithValue(ctx, quietKey{}, true) }
 
 // IsQuiet reports whether ctx comes from Quiet.

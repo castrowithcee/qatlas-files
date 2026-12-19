@@ -16,4 +16,4 @@ keywords: [Windows, drive, share, network, hidden, read-only]
 - A name that Windows does not allow, such as `CON` or one with a `:`, is refused with the reason, also while copying from another host.
 - A file that another program keeps to itself cannot be opened or changed until that program closes it.
 - Where your rights do not do, qfiles offers to go on with administrator rights. The page about them tells what to look at in the window of Windows.
-- Some things qfiles cannot do on Windows yet: other hosts, the shell, commands and Git. They say so.
+- Some things qfiles cannot do on a Windows device yet, only on other hosts: the shell, commands and Git. They say so.

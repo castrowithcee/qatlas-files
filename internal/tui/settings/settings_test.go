@@ -272,9 +272,9 @@ func TestPicturesShowWhereTheTerminalDrawsThem(t *testing.T) {
 func TestRightsOnWindows(t *testing.T) {
 	files := tuitest.Store(t, t.TempDir())
 	s := tuitest.New(t, tuitest.Plain, 80, 24, tui.Options{Store: files, Start: tui.Target{Kind: settings.Kind}, Areas: []func(*tui.Shell) tui.Area{settings.Area(files, true)}})
-	s.Has("Administrator rights", "How long they stay open after you have agreed.")
-	s.Lacks("sudo", "password")
+	s.Has("Administrator rights, sudo", "How long they stay open after you have agreed.")
+	s.Lacks("password")
 	s.Command("language")
-	s.Has("Administratorrechte", "Wie lange sie offen bleiben, nachdem du zugestimmt hast.")
-	s.Lacks("sudo", "Passwort")
+	s.Has("Administratorrechte, sudo", "Wie lange sie offen bleiben, nachdem du")
+	s.Lacks("Passwort")
 }

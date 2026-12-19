@@ -6,7 +6,7 @@ keywords: [Einstellungen, sudo, Administratorrechte, Editor, Theme, Sprache, Sym
 
 {save} speichert die Einstellungen. Verlässt du den Bereich mit einer Änderung, die nicht gespeichert ist, fragt qfiles zuerst: {confirm} verwirft sie, {back} bleibt.
 
-- **sudo offen halten,** unter Windows **Administratorrechte:** bei jeder Operation fragen, für einige Minuten oder bis qfiles endet.
+- **sudo offen halten,** unter Windows **Administratorrechte, sudo:** bei jeder Operation fragen, für einige Minuten oder bis qfiles endet.
 - **Standardeditor:** ob sich eine Datei im Editor von qfiles oder in einem externen öffnet.
 - **Externer Editor:** ein Befehl wie nano. Leer ist `VISUAL`, `EDITOR` oder das erste vorhandene Programm aus micro, nano und vi.
 - **Ordner für Klone:** wohin neue Klone von Git-Repos kommen.

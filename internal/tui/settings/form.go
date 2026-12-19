@@ -194,7 +194,7 @@ func texts() i18n.Catalogs[kit.TextID] {
 
 			textGeneral: "General", textDevice: "Only this device",
 			textSudo: "Keep sudo open", textSudoHint: "How long sudo stays open on a host after the password.",
-			textSudo + tui.WindowsEnding: "Administrator rights", textSudoHint + tui.WindowsEnding: "How long they stay open after you have agreed.",
+			textSudo + tui.WindowsEnding: "Administrator rights, sudo", textSudoHint + tui.WindowsEnding: "How long they stay open after you have agreed.",
 			textSudoEvery: "ask for every operation", textSudoMinutes: "for some minutes", textSudoQuit: "until qfiles ends",
 			textMinutes: "Minutes", textMinutesHint: "1 to 1440; counts only for some minutes.", textMinutesWrong: "This is no number of minutes.",
 			textStandard: "Standard editor", textStandardHint: "What a file opens in.", textStandardOwn: "editor of qfiles",
@@ -216,7 +216,7 @@ func texts() i18n.Catalogs[kit.TextID] {
 
 			textGeneral: "Allgemein", textDevice: "Nur dieses Gerät",
 			textSudo: "sudo offen halten", textSudoHint: "Wie lange sudo auf einem Host nach dem Passwort offen bleibt.",
-			textSudo + tui.WindowsEnding: "Administratorrechte", textSudoHint + tui.WindowsEnding: "Wie lange sie offen bleiben, nachdem du zugestimmt hast.",
+			textSudo + tui.WindowsEnding: "Administratorrechte, sudo", textSudoHint + tui.WindowsEnding: "Wie lange sie offen bleiben, nachdem du zugestimmt hast.",
 			textSudoEvery: "bei jeder Operation fragen", textSudoMinutes: "für einige Minuten", textSudoQuit: "bis qfiles endet",
 			textMinutes: "Minuten", textMinutesHint: "1 bis 1440, zählt nur bei „für einige Minuten“.", textMinutesWrong: "Das ist keine Zahl von Minuten.",
 			textStandard: "Standardeditor", textStandardHint: "Worin sich eine Datei öffnet.", textStandardOwn: "Editor von qfiles",
