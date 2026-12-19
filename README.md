@@ -54,3 +54,4 @@ eval "$(qfiles shell-init bash)"   # or zsh; qfiles help shell covers fish too
 ## License
 
 [AGPL-3.0](LICENSE)
+
