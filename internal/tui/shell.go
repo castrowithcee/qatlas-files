@@ -117,6 +117,8 @@ type Shell struct {
 	footer []kit.Hint
 	sel    kit.TextSelection
 	view   string
+	// sized is what was active at the last drawing, which tells it how large it is.
+	sized Tab
 
 	hosts Hosts
 	repos Repos

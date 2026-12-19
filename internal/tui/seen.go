@@ -44,6 +44,10 @@ func (m Model) Seen() Seen {
 	return out
 }
 
+// Unsized reports that another tab or page shows than at the last Draw, which does not know how large it is yet. Update
+// never leaves it like that.
+func (m Model) Unsized() bool { return m.s.Active() != m.s.sized }
+
 // Texts are those of the frame and of every area.
 func (m Model) Texts() i18n.Catalogs[kit.TextID] { return m.s.texts }
 

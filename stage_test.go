@@ -39,9 +39,11 @@ type stage struct {
 	// state is what counts as the picture, and bare the picture without a message, see judge.
 	state, bare string
 	jobs        []*running
-	mu          sync.Mutex
-	posted      []tea.Msg
-	closes      []func()
+	// late lets work in the background end before a command begins, as on a busy computer.
+	late   bool
+	mu     sync.Mutex
+	posted []tea.Msg
+	closes []func()
 }
 
 // picture is what the interface shows and takes.
@@ -128,6 +130,9 @@ func (s *stage) start(cmd tea.Cmd) {
 	if cmd == nil {
 		return
 	}
+	if s.late {
+		synctest.Wait()
+	}
 	r := &running{}
 	s.jobs = append(s.jobs, r)
 	go func() {
@@ -151,9 +156,6 @@ func (s *stage) take(msg tea.Msg) {
 	typed := key.Text != "" && s.seen.Input == kit.InputText && s.first.seen.Input == kit.InputNavigation
 	s.inputs = append(s.inputs, msg)
 	s.deliver(msg)
-	if _, sized := msg.(tea.WindowSizeMsg); sized {
-		s.model.Draw() // only the drawing tells a tab its size, and then it loads what fits
-	}
 	s.acted = s.settle() && !typed
 	if _, held := msg.(tea.MouseClickMsg); held && !s.acted {
 		return // the release follows
@@ -283,7 +285,7 @@ func press(name string) tea.Msg {
 }
 
 // settle delivers messages until none comes any more, those of the commands in the order they were given, and reports
-// whether there was one. It draws nothing.
+// whether there was one. It draws only for a tab that is new.
 func (s *stage) settle() (any bool) {
 	for !s.quit {
 		synctest.Wait()
@@ -326,7 +328,11 @@ func (s *stage) deliver(msgs ...tea.Msg) (any bool) {
 				s.start(cmd)
 			}
 		default:
-			s.start(s.model.Take(msg))
+			cmd := s.model.Take(msg)
+			if _, sized := msg.(tea.WindowSizeMsg); sized || s.model.Unsized() {
+				s.model.Draw() // only the drawing tells a tab its size, and then it loads what fits
+			}
+			s.start(cmd)
 			any = true
 		}
 	}
