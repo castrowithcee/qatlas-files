@@ -22,8 +22,8 @@ type page struct {
 	stop   context.CancelFunc
 
 	names []string
-	// shown are the states the list holds.
-	shown []ssh.State
+	// shown are the states and versions the list holds.
+	shown [][2]string
 	// values are the settings of the hosts that were marked so far, empty while ssh is asked for them.
 	values map[string]string
 }
@@ -41,12 +41,14 @@ func (l *link) open(tui.Target) (tui.Tab, tea.Cmd) {
 	p := &page{link: l, values: map[string]string{}}
 	p.ctx, p.stop = context.WithCancel(context.Background())
 	p.build()
+	l.page = p
 	return p, p.load()
 }
 
 func (p *page) build() {
 	s := p.link.shell
-	p.list, p.broken = kit.NewList(kit.ListSpec{Columns: []kit.Column{{Title: textColumnHost}, {Title: textColumnState, Dimmed: true}},
+	p.list, p.broken = kit.NewList(kit.ListSpec{Columns: []kit.Column{{Title: textColumnHost}, {Title: textColumnState, Dimmed: true},
+		{Title: textColumnProgram, Dimmed: true}},
 		Keys: tui.ListKeys(), Empty: textEmpty}, s.Keys(Kind), s.Text())
 	p.shown = nil
 }
@@ -60,22 +62,23 @@ func (p *page) load() tea.Cmd {
 	}
 }
 
-// fill puts the hosts with their present states into the list.
+// fill puts the hosts with their present states and versions into the list.
 func (p *page) fill() {
-	states := make([]ssh.State, len(p.names))
+	text := p.link.shell.Text()
+	words := map[ssh.State]kit.TextID{ssh.Connecting: textConnecting, ssh.Connected: textConnected, ssh.Disconnected: textDisconnected}
+	now := make([][2]string, len(p.names))
 	for i, name := range p.names {
-		states[i], _ = p.link.conns.State(name)
+		state, _ := p.link.conns.State(name)
+		now[i] = [2]string{text.Lookup(words[state]), p.link.version(name, state)}
 	}
-	if p.shown != nil && slices.Equal(states, p.shown) {
+	if p.shown != nil && slices.Equal(now, p.shown) {
 		return
 	}
-	text := p.link.shell.Text()
 	items := make([]kit.ListItem, len(p.names))
-	words := map[ssh.State]kit.TextID{ssh.Connecting: textConnecting, ssh.Connected: textConnected, ssh.Disconnected: textDisconnected}
 	for i, name := range p.names {
-		items[i] = kit.ListItem{ID: kit.ItemID(name), Cells: []string{name, text.Lookup(words[states[i]])}}
+		items[i] = kit.ListItem{ID: kit.ItemID(name), Cells: []string{name, now[i][0], now[i][1]}}
 	}
-	p.shown = states
+	p.shown = now
 	if err := p.list.SetItems(items); err != nil {
 		p.broken = err
 	}
@@ -115,6 +118,7 @@ func (p *page) Update(msg tea.Msg) tea.Cmd {
 	switch msg := msg.(type) {
 	case loaded:
 		p.take(msg)
+		return tea.Batch(p.inquire(), p.link.learn())
 	case valued:
 		p.values[msg.host] = msg.text
 	case tui.LanguageChanged:
@@ -184,7 +188,12 @@ func (p *page) Hints() []kit.Hint {
 	return p.list.Hints()
 }
 
-func (p *page) Close() { p.stop() }
+func (p *page) Close() {
+	p.stop()
+	if p.link.page == p {
+		p.link.page = nil
+	}
+}
 
 // Back implements tui.Backer.
 func (p *page) Back() bool {

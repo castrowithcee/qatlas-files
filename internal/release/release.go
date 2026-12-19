@@ -25,6 +25,11 @@ const (
 	APIEnv = "QFILES_RELEASE_API"
 	// Repository is the public repository the releases come from.
 	Repository = "castrowithcee/qatlas-files"
+	// MinimumVersion is the oldest release that can be installed.
+	MinimumVersion = "v0.1.0"
+	// MigrateCommand is the second word of "update migrate <previous version>", with which every update starts the
+	// transitions of the new program. Every older installation calls it, so it never changes.
+	MigrateCommand = "migrate"
 	// DefaultAPI is the GitHub API base of Repository.
 	DefaultAPI = "https://api.github.com/repos/" + Repository
 )
@@ -62,10 +67,20 @@ func API() string {
 	return DefaultAPI
 }
 
+// Supported reports whether there are releases for a system, in the words of Go.
+func Supported(goos, goarch string) bool {
+	return (goos == "linux" || goos == "darwin") && (goarch == "amd64" || goarch == "arm64")
+}
+
 // ArchiveName names the archive of a version for this platform, or "" where no release is built.
 func ArchiveName(version string) string {
-	if runtime.GOOS != "linux" && runtime.GOOS != "darwin" || runtime.GOARCH != "amd64" && runtime.GOARCH != "arm64" {
+	return ArchiveNameFor(version, runtime.GOOS, runtime.GOARCH)
+}
+
+// ArchiveNameFor is ArchiveName for another platform.
+func ArchiveNameFor(version, goos, goarch string) string {
+	if !Supported(goos, goarch) {
 		return ""
 	}
-	return fmt.Sprintf("%s_%s_%s_%s.tar.gz", Program, version, runtime.GOOS, runtime.GOARCH)
+	return fmt.Sprintf("%s_%s_%s_%s.tar.gz", Program, version, goos, goarch)
 }

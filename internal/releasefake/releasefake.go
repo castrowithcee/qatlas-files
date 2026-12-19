@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"net/http/httptest"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -22,10 +23,12 @@ import (
 // repoPath is the path of the repository below the server URL.
 const repoPath = "/repos/" + release.Repository
 
-// Release is one release to serve. Program is the content of the program for this platform.
+// Release is one release to serve. Program is the content of the program.
 type Release struct {
 	Tag     string
 	Program []byte
+	// Everywhere offers it for every platform with releases, not only for this one.
+	Everywhere bool
 }
 
 type asset struct {
@@ -41,7 +44,7 @@ type listed struct {
 
 // Server is a running fake release server.
 type Server struct {
-	api       *httptest.Server
+	url       string
 	downloads *releasetest.Server
 	releases  []listed
 	blobs     map[string][]byte
@@ -63,11 +66,40 @@ func Outside() testing.TB { return fatal{} }
 func New(t testing.TB, signer ssh.Signer, releases ...Release) *Server {
 	t.Helper()
 	s := &Server{blobs: map[string][]byte{}, downloads: releasetest.NewServer(t)}
-	s.api = httptest.NewServer(http.HandlerFunc(s.serve))
-	t.Cleanup(s.api.Close)
+	api := httptest.NewServer(http.HandlerFunc(s.serve))
+	t.Cleanup(api.Close)
+	s.url = api.URL
+	s.publish(t, signer, releases)
+	return s
+}
+
+// Offline is New without a network: the server answers only as an http.RoundTripper.
+func Offline(t testing.TB, signer ssh.Signer, releases ...Release) *Server {
+	t.Helper()
+	s := &Server{url: "http://127.0.0.1", blobs: map[string][]byte{}}
+	s.publish(t, signer, releases)
+	return s
+}
+
+// RoundTrip implements http.RoundTripper.
+func (s *Server) RoundTrip(r *http.Request) (*http.Response, error) {
+	if err := r.Context().Err(); err != nil {
+		return nil, err
+	}
+	answer := httptest.NewRecorder()
+	s.serve(answer, r)
+	out := answer.Result()
+	out.Request = r
+	return out, nil
+}
+
+func (s *Server) publish(t testing.TB, signer ssh.Signer, releases []Release) {
+	t.Helper()
 	for _, r := range releases {
 		assets := build(t, signer, r)
-		s.downloads.Publish(r.Tag, assets)
+		if s.downloads != nil {
+			s.downloads.Publish(r.Tag, assets)
+		}
 		l := listed{TagName: r.Tag, Prerelease: strings.Contains(r.Tag, "-")}
 		for name, body := range assets {
 			id := strconv.Itoa(len(s.blobs) + 1)
@@ -76,7 +108,6 @@ func New(t testing.TB, signer ssh.Signer, releases ...Release) *Server {
 		}
 		s.releases = append(s.releases, l)
 	}
-	return s
 }
 
 func build(t testing.TB, signer ssh.Signer, r Release) map[string][]byte {
@@ -89,15 +120,22 @@ func build(t testing.TB, signer ssh.Signer, r Release) map[string][]byte {
 	if err != nil {
 		t.Fatal(err)
 	}
-	name := release.ArchiveName(r.Tag)
-	archive := releasetest.Archive(t, name, releasetest.File{Name: "bin/" + release.Program, Body: r.Program},
-		releasetest.File{Name: release.ManEntry, Body: []byte(".TH QFILES 1 " + r.Tag + "\n")})
-	return releasetest.Release(t, signer, release.Namespace, release.SignatureAsset,
-		map[string][]byte{name: archive, "install.sh": script})
+	assets := map[string][]byte{"install.sh": script}
+	for _, goos := range []string{"linux", "darwin"} {
+		for _, goarch := range []string{"amd64", "arm64"} {
+			if !r.Everywhere && (goos != runtime.GOOS || goarch != runtime.GOARCH) {
+				continue
+			}
+			name := release.ArchiveNameFor(r.Tag, goos, goarch)
+			assets[name] = releasetest.Archive(t, name, releasetest.File{Name: "bin/" + release.Program, Body: r.Program},
+				releasetest.File{Name: release.ManEntry, Body: []byte(".TH QFILES 1 " + r.Tag + "\n")})
+		}
+	}
+	return releasetest.Release(t, signer, release.Namespace, release.SignatureAsset, assets)
 }
 
 // API is the repository API base to give the self-update.
-func (s *Server) API() string { return s.api.URL + repoPath }
+func (s *Server) API() string { return s.url + repoPath }
 
 // Downloads is the releases URL to give the installer.
 func (s *Server) Downloads() string { return s.downloads.URL }

@@ -3,13 +3,20 @@ package hosts_test
 import (
 	"context"
 	"errors"
+	"io"
 	"strings"
 	"sync"
 	"testing"
+	"time"
+
+	tea "charm.land/bubbletea/v2"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
+	"github.com/castrowithcee/qatlas-files/internal/hostinstall"
+	"github.com/castrowithcee/qatlas-files/internal/hostinstall/hostinstalltest"
+	"github.com/castrowithcee/qatlas-files/internal/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 	"github.com/castrowithcee/qatlas-files/internal/tui/hosts"
@@ -33,6 +40,48 @@ type fake struct {
 	errs     map[string]error
 	connects []string
 	answers  chan string
+
+	// disks are the files of the hosts, an empty one where there is none.
+	disks map[string]*memfs.FS
+	// queue runs the installations, and started are the programs that got the terminal.
+	queue   jobs.Queue
+	started []string
+	// releases are those of hostinstalltest unless the test sets others.
+	releases hostinstall.Source
+}
+
+func (f *fake) options() hosts.Options {
+	return hosts.Options{Connections: f, Connect: f.connect, Releases: f.releases, Announce: true, Jobs: &f.queue,
+		Program: func(_ context.Context, host, path string) (tea.ExecCommand, error) {
+			f.started = append(f.started, host+":"+path)
+			return noProgram{}, nil
+		},
+		Exec: func(c tea.ExecCommand, done tea.ExecCallback) tea.Cmd {
+			return func() tea.Msg { return done(c.Run()) }
+		}}
+}
+
+// noProgram stands for a program at the terminal.
+type noProgram struct{}
+
+func (noProgram) Run() error          { return nil }
+func (noProgram) SetStdin(io.Reader)  {}
+func (noProgram) SetStdout(io.Writer) {}
+func (noProgram) SetStderr(io.Writer) {}
+
+// disk is the host behind its name.
+func (f *fake) disk(host string) *memfs.FS {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.disks[host] == nil {
+		files := memfs.New()
+		files.Command = func(ctx context.Context, c fsys.Command) (int, error) {
+			code, _ := hostinstalltest.Run(ctx, files, c)
+			return code, nil
+		}
+		f.disks[host] = files
+	}
+	return f.disks[host]
 }
 
 func (f *fake) Attach(ask ssh.Asker, changed func(string)) { f.ask, f.changed = ask, changed }
@@ -60,6 +109,9 @@ func (f *fake) connect(ctx context.Context, host string) (fsys.FS, error) {
 	if host == "" {
 		return memfs.New(), nil
 	}
+	if state, _ := f.State(host); state == ssh.Connected {
+		return f.disk(host), nil
+	}
 	f.mu.Lock()
 	f.connects = append(f.connects, host)
 	f.mu.Unlock()
@@ -78,7 +130,7 @@ func (f *fake) connect(ctx context.Context, host string) (fsys.FS, error) {
 		return nil, f.fail
 	}
 	f.set(host, ssh.Connected, nil)
-	return memfs.New(), nil
+	return f.disk(host), nil
 }
 
 func (f *fake) connected() int {
@@ -90,9 +142,16 @@ func (f *fake) connected() int {
 func start(t *testing.T, f *fake, target tui.Target, width, height int) *tuitest.Screen {
 	t.Helper()
 	f.states, f.errs, f.answers = map[string]ssh.State{}, map[string]error{}, make(chan string, 4)
+	if f.disks == nil {
+		f.disks = map[string]*memfs.FS{}
+	}
+	if f.releases.Version == "" {
+		f.releases = hostinstalltest.Releases()
+	}
+	t.Cleanup(func() { f.queue.Close(time.Second) })
 	files := tuitest.Store(t, t.TempDir())
 	return tuitest.NewAsync(t, tuitest.Plain, width, height, tui.Options{Store: files, Start: target,
-		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: f.connect, View: files.FolderView}), hosts.Area(f)}})
+		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: f.connect, View: files.FolderView}), hosts.Area(f.options())}})
 }
 
 var (
@@ -217,8 +276,8 @@ func TestGoldenScreens(t *testing.T) {
 		failed        error
 		until         string
 	}{
-		{name: "list-80-en", target: list, width: 80, height: 24, until: "db1      connected"},
-		{name: "list-80-de", target: list, width: 80, height: 24, german: true, until: "db1      verbunden"},
+		{name: "list-80-en", target: list, width: 80, height: 24, until: "connected      not installed"},
+		{name: "list-80-de", target: list, width: 80, height: 24, german: true, until: "verbunden   nicht installiert"},
 		{name: "trust-80-en", target: web1, width: 80, height: 24, question: trust, until: "SHA256"},
 		{name: "trust-80-de", target: web1, width: 80, height: 24, german: true, question: trust, until: "SHA256"},
 		{name: "password-80-en", target: web1, width: 80, height: 24, question: secret, until: "password:"},

@@ -189,6 +189,10 @@ func (n *network) Shell(context.Context, string, string) (tea.ExecCommand, error
 	return noShell{}, nil
 }
 
+func (n *network) Program(context.Context, string, string) (tea.ExecCommand, error) {
+	return noShell{}, nil
+}
+
 // noShell stands for a shell, which gets no terminal here.
 type noShell struct{}
 

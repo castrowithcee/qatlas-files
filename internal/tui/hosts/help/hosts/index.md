@@ -1,14 +1,25 @@
 ---
 title: Remote hosts
 order: 3
-keywords: [ssh, host, connection, password, key]
-screens: [hosts, hosts/other, hosts/trust, hosts/confirm, hosts/notice, hosts/login]
+keywords: [ssh, host, connection, password, key, install, update, start, remove]
+screens: [hosts, hosts/other, hosts/trust, hosts/confirm, hosts/notice, hosts/login, hosts/installed, hosts/install, hosts/path, hosts/remove]
 ---
 # Hosts
 
 This area lists the hosts of your SSH configuration, also those of included files. {enter} opens the marked one in a new tab, {new} asks for any other, such as `user@host:port`: type it and {enter} opens it in a new tab, and {back} closes the question. A name that is no host is refused. At the start, `qfiles host:path` opens a place on a host.
 
 qfiles connects with the `ssh` of this device, so your configuration, jump hosts, keys and agent work as usual. All tabs of a host share one connection.
+
+# qfiles on a host
+
+On a host you often log in to, qfiles can be installed itself. For connected hosts the list shows the version there and whether a newer one is out.
+
+- {hosts.install} installs the newest release on the marked host, or updates it. Before that a dialog names the host, the place and both versions: {confirm} agrees, {back} leaves the host as it is. This device loads and verifies the release, so the host needs no internet.
+- A new installation goes to `~/.local/bin`, and an existing one is updated where it lies. In a folder of the system qfiles asks for that and for `sudo` as usual. If anything fails, the version from before stays. The transfer is a job and can be cancelled in the area Jobs.
+- If the shell there does not find qfiles, a notice shows the line for its start file, and {back} closes it. qfiles changes no such file.
+- {hosts.start} starts qfiles on the host in this terminal. When you quit it, you are back here.
+- `remove qfiles` in the command search ({command}) removes the program, its short commands and its manpage after a question: {confirm} removes them, {back} keeps them. Settings and data in `~/.qatlas/files/` stay.
+- Another program with the name `qfiles` and one from a package of the host are left alone. A development build of qfiles has no release to install.
 
 # Questions
 
