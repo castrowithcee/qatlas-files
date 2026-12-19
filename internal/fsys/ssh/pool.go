@@ -147,8 +147,9 @@ func (p *Pool) join(ctx context.Context, name string) (l *login, joined bool, er
 			return nil, false, err
 		}
 		run := context.Background()
-		if p.ownLogins && fsys.IsQuiet(ctx) {
-			run = fsys.Quiet(run)
+		if p.ownLogins {
+			// The login outlives the call, but its questions belong to the same operation.
+			run = context.WithoutCancel(ctx)
 		}
 		run, cancel := context.WithCancelCause(run)
 		h.login = &login{cancel: cancel, done: make(chan struct{})}

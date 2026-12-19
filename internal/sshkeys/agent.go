@@ -135,9 +135,57 @@ func (l *login) open() error {
 		return fsys.ErrUnasked
 	}
 	if l.refused == nil {
-		l.refused = l.keys.need(l.ctx)
+		l.refused = l.keys.open(l.ctx)
 	}
 	return l.refused
+}
+
+// answer is what one operation knows of the question for the passphrase.
+type answer struct {
+	// turn lets one login ask while the others of the operation wait for what comes of it.
+	turn    chan struct{}
+	refused error
+}
+
+// open makes sure that the vault is open. A no counts for the whole operation of ctx, until the person opens the vault
+// in another way.
+func (k *Keys) open(ctx context.Context) error {
+	op := fsys.OperationOf(ctx)
+	if op == nil {
+		return k.need(ctx)
+	}
+	a := k.answer(op)
+	select {
+	case a.turn <- struct{}{}:
+		defer func() { <-a.turn }()
+	case <-ctx.Done():
+		return context.Cause(ctx)
+	}
+	if a.refused != nil && k.vault.State() != vault.Open {
+		return a.refused
+	}
+	err := k.need(ctx)
+	// The end of a login is no answer.
+	if err != nil && ctx.Err() == nil {
+		a.refused = err
+	}
+	return err
+}
+
+func (k *Keys) answer(op *fsys.Operation) *answer {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	a := k.answers[op]
+	if a == nil {
+		a = &answer{turn: make(chan struct{}, 1)}
+		k.answers[op] = a
+		op.After(func() {
+			k.mu.Lock()
+			defer k.mu.Unlock()
+			delete(k.answers, op)
+		})
+	}
+	return a
 }
 
 // served is the agent on one connection.
