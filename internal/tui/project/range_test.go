@@ -110,13 +110,16 @@ func TestCompareBranchWithADashAndWithoutBase(t *testing.T) {
 
 func TestCompareDeletedBranch(t *testing.T) {
 	root := branched(t)
-	s := start(t, root, 140, 30, project.Kind)
+	run(t, root, "update-ref", "-d", "refs/heads/-odd")
+	s := start(t, root, 100, 30, project.Kind)
 	mark(t, s, "todo.txt")
 	s.Press("B")
-	branchRow(t, s, "feature")
+	s.Type("feature")
 	s.Press("ctrl+r")
+	s.Has("New side: feature", "since the common base", "A feature.txt")
+	s.Command("merge base")
+	s.Has("M main.go")
 	run(t, root, "branch", "-D", "feature", "-q")
-	run(t, root, "update-ref", "-d", "refs/heads/-odd")
 	s.Press("R")
 	s.Has("no commit is named", "refs/heads/feature")
 }

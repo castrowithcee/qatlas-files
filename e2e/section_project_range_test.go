@@ -22,8 +22,8 @@ func compareBranches(t *testing.T, s *scenario, c *client, at string, sh func(st
 	term.send("G")
 	term.waitNext("Everything is committed.")
 	term.send("B")
-	term.waitNext("feature work") // the marked row, as the branches are sorted by name
-	term.send("\x12")
+	term.waitNext("feature work")
+	term.send("feature\x12") // the order of the list depends on the time, so the filter finds the branch
 	term.waitNext("since the common base")
 	term.waitNext("added.txt")
 	// The redraw writes only what changed, so each step waits for a name that is new on the screen.
