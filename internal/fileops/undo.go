@@ -5,7 +5,6 @@ import (
 	"errors"
 	"path"
 	"slices"
-	"strings"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/jobs"
@@ -34,10 +33,11 @@ type Undo struct {
 	checked bool
 
 	// back moves entries to where they were, away puts others into the trash, and restored takes them out of it. Nil
-	// is nothing to do. hollow are folders that then hold nothing any more, a folder before those in it.
+	// is nothing to do. names gives entries their old names back. hollow are folders that then hold nothing any more, a folder before those in it.
 	back     *Transfer
 	away     *Deletion
 	restored *Restoration
+	names    *Renaming
 	hollow   []string
 }
 
@@ -96,6 +96,11 @@ func (u *Undo) plan() {
 	rec := u.spec.Record
 	switch rec.Kind {
 	case Rename:
+		var names []NewName
+		for _, e := range rec.Entries {
+			names = append(names, NewName{Path: e.Path, Name: path.Base(e.From), Was: e.State})
+		}
+		u.names = NewRenaming(RenameSpec{Host: rec.Host, Names: names, Connect: u.spec.Connect, Journal: &Journal{}})
 		return
 	case Delete:
 		var items []trash.Item
@@ -198,8 +203,8 @@ func (u *Undo) Run(ctx context.Context, p *jobs.Progress) error {
 // allow asks what has to be asked before anything changes.
 func (u *Undo) allow(ctx context.Context, files, from fsys.FS) error {
 	rec := u.spec.Record
-	if rec.Kind == Rename {
-		return fsys.Allow(ctx, files, rec.From, rec.Entries[0].Path)
+	if u.names != nil {
+		return u.names.allow(ctx, files, u.names.open())
 	}
 	for _, p := range u.parts {
 		if err := fsys.Allow(ctx, files, p.Path); err != nil {
@@ -222,14 +227,8 @@ func (u *Undo) allow(ctx context.Context, files, from fsys.FS) error {
 func (u *Undo) act(ctx context.Context, files, from fsys.FS, p *jobs.Progress) error {
 	rec := u.spec.Record
 	switch {
-	case rec.Kind == Rename:
-		p.Plan(1, 0)
-		p.Planned()
-		if err := files.Rename(ctx, rec.Entries[0].Path, rec.From); err != nil {
-			return err
-		}
-		p.File()
-		return nil
+	case u.names != nil:
+		return u.names.work(ctx, files, p)
 	case u.restored != nil:
 		return u.restored.Run(ctx, p)
 	}
@@ -296,13 +295,8 @@ func (c *comparison) record(u *Undo) {
 		c.parent(e.Path)
 		c.free(e.Path, false)
 	}
-	if rec.Kind == Rename {
-		e := rec.Entries[0]
-		c.entry(c.ctx, e)
-		// Where only the case differs, a file system that ignores it finds the entry itself.
-		if path.Dir(rec.From) != path.Dir(e.Path) || !strings.EqualFold(rec.From, e.Path) {
-			c.free(rec.From, false)
-		}
+	if u.names != nil {
+		c.names(u.names)
 		return
 	}
 	each(u.parts, func(p *part) {
@@ -320,6 +314,23 @@ func (c *comparison) record(u *Undo) {
 			}
 		}
 	})
+}
+
+// names checks that every entry can have its old name again.
+func (c *comparison) names(r *Renaming) {
+	open, err := r.unchanged(c.ctx, c.files, r.open(), c.progress)
+	var taken map[*named]bool
+	if err == nil {
+		taken, err = r.taken(c.ctx, c.files, open)
+	}
+	if err != nil {
+		c.progress.Fail(r.entries[0].Path, err)
+	}
+	for _, e := range open {
+		if taken[e] {
+			c.progress.Fail(r.wanted(e), &fsys.Error{Op: fsys.OpRename, Path: r.wanted(e), Kind: fsys.ErrExist})
+		}
+	}
 }
 
 // entry checks one entry and returns its present state.

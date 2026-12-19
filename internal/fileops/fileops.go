@@ -31,12 +31,10 @@ type Record struct {
 	Kind Kind
 	Host string
 	When time.Time
-	// From is the path before a Rename.
-	From string
 	// FromHost is where the entries of a Copy or Move came from; they are on Host now.
 	FromHost string
 	// Entries are what the operation left behind: every new entry of a Create, Copy or Move, a folder before what is
-	// in it, or the one entry of a Rename under its new path. Those of a Delete lie in the trash.
+	// in it, or the entries of a Rename under their new paths. Those of a Delete lie in the trash.
 	Entries []Entry
 	// Left are the folders on FromHost that a Move deleted after everything in them went into folders that were there
 	// already, a folder before what was in it.
@@ -53,11 +51,11 @@ type Record struct {
 type Entry struct {
 	Path  string
 	State fsys.Info
-	// From is the path on FromHost a Copy or Move took the entry from. FromStays says that it is still there, as after
+	// From is the path before a Rename, or the one on FromHost a Copy or Move took the entry from. FromStays says that it is still there, as after
 	// a Copy and after a Move that could not end.
 	From      string
 	FromStays bool
-	// Whole marks a folder that moved as one. What it holds is no entry of its own.
+	// Whole marks a folder that moved or got its name as one. What it holds is no entry of its own.
 	Whole bool
 	// Replaced says that the entry took the place of a file, which is gone.
 	Replaced bool
@@ -276,6 +274,8 @@ func (h Host) Rename(ctx context.Context, from, name string) error {
 	if err := h.Files.Rename(ctx, from, to); err != nil {
 		return err
 	}
-	h.Journal.add(Record{Kind: Rename, Host: h.Name, From: from, Entries: h.states(ctx, []string{to})})
+	made := h.states(ctx, []string{to})
+	made[0].From, made[0].Whole = from, made[0].State.Mode.IsDir()
+	h.Journal.add(Record{Kind: Rename, Host: h.Name, Entries: made})
 	return nil
 }

@@ -41,6 +41,7 @@ import (
 	jobstab "github.com/castrowithcee/qatlas-files/internal/tui/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/tui/project"
 	"github.com/castrowithcee/qatlas-files/internal/tui/quick"
+	"github.com/castrowithcee/qatlas-files/internal/tui/rename"
 	searchtab "github.com/castrowithcee/qatlas-files/internal/tui/search"
 	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
 	sudotab "github.com/castrowithcee/qatlas-files/internal/tui/sudo"
@@ -162,13 +163,14 @@ func areas(p parts) []func(*tui.Shell) tui.Area {
 	reach := connect(p, system)
 	shelf, journal := &folder.Shelf{}, &fileops.Journal{}
 	comparisons := compare.New(reach, shelf)
+	names := rename.New(rename.Options{Connect: reach, Journal: journal, Jobs: p.background})
 	door := vaulttab.New(p.secrets, p.files.Keys, accounts.New(p.secrets, p.files.Accounts, p.web), p.device)
 	p.hosts.AttachKeys(door.Keys())
 	pins := projects.Pins{Files: p.files}
 	return []func(*tui.Shell) tui.Area{
-		folder.Area(folder.Options{Connect: reach, View: p.files.FolderView, Projects: pins, Visit: places.Visits(history.Folder, ""), Missing: places.Missing, Journal: journal, Jobs: p.background, Compare: comparisons.Files, CompareFolders: comparisons.Folders, Shelf: shelf, Project: project.ActOpen, Programs: &archives.Programs{Session: p.hosts.Session}, Accounts: door}),
+		folder.Area(folder.Options{Connect: reach, View: p.files.FolderView, Projects: pins, Visit: places.Visits(history.Folder, ""), Missing: places.Missing, Journal: journal, Jobs: p.background, Compare: comparisons.Files, CompareFolders: comparisons.Folders, Rename: names.Open, Shelf: shelf, Project: project.ActOpen, Programs: &archives.Programs{Session: p.hosts.Session}, Accounts: door}),
 		commands.Area(commands.Options{Connect: reach, Shell: shell(p.hosts)}),
-		places.Area, viewer.Area(viewer.Options{Connect: reach, Visit: places.Visits(history.File, viewer.Kind), Missing: places.Missing}), comparisons.Area,
+		places.Area, viewer.Area(viewer.Options{Connect: reach, Visit: places.Visits(history.File, viewer.Kind), Missing: places.Missing}), comparisons.Area, names.Area,
 		usage.Area(usage.Options{Connect: reach, Journal: journal, Jobs: p.background}),
 		project.Area(project.Options{Connect: reach, Visit: places.Visits(history.Project, project.Kind), Missing: places.Missing, Jobs: p.background, Projects: pins, File: editor.Kind, Shell: commands.ActShell}),
 		searchtab.Area(searchtab.Options{Connect: reach, Folder: folder.Kind, File: editor.Kind}),

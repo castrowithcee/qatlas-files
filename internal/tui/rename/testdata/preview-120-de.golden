@@ -1,0 +1,24 @@
+Qatlas Files                                                                                                            
+  [▱ Dateien]  ⊡ Aufträge                                                                                               
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   ▱ y · web1 ×  [✎ Einträge umbenennen · web1 ● ×]  ▾                                                                  
+ web1 /srv/x                                                                             vorher 2.log  Zeile 2, Spalte 5
+ x/ 1 1.log                                                                                                             
+ x/ 2 old-|2.log                                                                                                        
+ y/ 3 1.log                 ╔═ Einträge umbenennen ════════════════════════════════════════╗                            
+                            ║ ⚠ Diesen Einträgen neue Namen geben? Einträge: 1             ║                            
+                            ║                                                              ║                            
+                            ║ Nichts wird ersetzt, und einmal Rückgängig bringt alle alten ║                            
+                            ║ Namen zurück.                                                ║                            
+                            ║ x/2.log -> old-2.log                                         ║                            
+                            ║                                                              ║                            
+                            ║ [ Umbenennen ]  [ Abbrechen ]                                ║                            
+                            ║ y Umbenennen  esc Abbrechen                                  ║                            
+                            ╚══════════════════════════════════════════════════════════════╝                            
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+[ F2 Umbenennen ] [ alt+s Suchen ] [ alt+z Rückgängig ] [ alt+c Kopieren ] [ ctrl+x Ausschneiden ]                      
+[ ctrl+y Wiederholen ] [ alt+w Zeilen umbrechen ] [ F4 Aktionen ] [ F9 Hilfe ] [ ctrl+c Beenden ]                       

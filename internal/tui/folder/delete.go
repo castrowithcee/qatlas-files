@@ -202,7 +202,10 @@ func (t *Tab) describe(rec fileops.Record, top []fileops.Entry) (p tui.Prompt, w
 	p = tui.Prompt{Screen: "folder/undo", Question: t.text(textUndoAsk, t.text(kindTexts[rec.Kind]), what())}
 	switch rec.Kind {
 	case fileops.Rename:
-		p.Consequence = t.text(textUndoRename, path.Base(rec.From))
+		p.Consequence = t.text(textUndoRenames)
+		if len(top) == 1 {
+			p.Consequence = t.text(textUndoRename, path.Base(top[0].From))
+		}
 	case fileops.Delete:
 		p.Consequence = t.text(textUndoBack, at(rec.Host, from[0]))
 	case fileops.Move:

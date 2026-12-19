@@ -21,8 +21,8 @@ import (
 // What keeps its hands off an archive: the actions that change the shown folder, and those that change the chosen
 // entries.
 var (
-	changeHere   = []kit.ActionID{kit.ActionNew, actNewFolder, actNewLink, kit.ActionRename, kit.ActionEdit, actPaste, actClone, actArchive, actPin}
-	changeChosen = []kit.ActionID{actCut, actMoveOver, kit.ActionDelete, actAttributes, kit.ActionClone, actExtract}
+	changeHere   = []kit.ActionID{kit.ActionNew, actNewFolder, actNewLink, kit.ActionEdit, actPaste, actClone, actArchive, actPin}
+	changeChosen = []kit.ActionID{actCut, actMoveOver, kit.ActionRename, kit.ActionDelete, actAttributes, kit.ActionClone, actExtract}
 )
 
 // outside keeps the actions that change something from what lies in an archive.
