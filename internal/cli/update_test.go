@@ -162,6 +162,26 @@ func TestUpdateToOlderAndPrereleaseNeedExplicitVersion(t *testing.T) {
 	}
 }
 
+func TestUpdateFromAPrereleaseToTheNext(t *testing.T) {
+	signer := releasetest.NewSigner(t)
+	for _, c := range []struct{ from, to string }{{"v0.1.0-rc.2", "v0.1.0-rc.3"}, {"v0.1.0-rc.2", "v0.1.0-rc.1"}} {
+		exe := updateEnv(t, c.from, signer, signer, "v0.1.0-rc.3", "v0.1.0-rc.2", "v0.1.0-rc.1")
+		if code, out, errOut := run(t, "update", "--yes"); steps(t, exe) != "" {
+			t.Fatalf("a pre-release was taken without --version: code %d, output %q, stderr %q", code, out, errOut)
+		}
+		if code, _, errOut := run(t, "update", "--version", c.to, "--yes"); code != 0 {
+			t.Fatalf("%s to %s: code %d, stderr %q", c.from, c.to, code, errOut)
+		}
+		if got := steps(t, exe); got != "update migrate "+c.from+"\n" {
+			t.Errorf("%s to %s: transition step arguments %q", c.from, c.to, got)
+		}
+	}
+	exe := updateEnv(t, "v0.1.0-rc.3", signer, signer, "v0.2.0-rc.1", "v0.1.0", "v0.1.0-rc.3")
+	if code, out, errOut := run(t, "update", "--yes"); code != 0 || !strings.Contains(out, "to v0.1.0\n") || steps(t, exe) == "" {
+		t.Fatalf("stable release: code %d, output %q, stderr %q", code, out, errOut)
+	}
+}
+
 func TestUpdateUnknownVersionIsUsageError(t *testing.T) {
 	signer := releasetest.NewSigner(t)
 	updateEnv(t, "v0.1.0", signer, signer, "v0.1.1")
