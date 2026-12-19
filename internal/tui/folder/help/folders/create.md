@@ -13,7 +13,7 @@ screens: [folder/newfile, folder/newfolder, folder/link, folder/rename, folder/c
 
 - {new}, {folder.new.folder} and {folder.new.link} ask for a name in a form. The button `create` or {save} makes it in this folder. The form says under the field when a name is reserved, too long, has a `/` in a wrong place or is taken.
 - A link also asks for its target, relative to the folder of the link or from `/`. The marked entry is suggested.
-- {rename} asks for the new name. The first typed text replaces the name up to its ending, and the same name changes nothing.
+- {rename} asks for the new name. The first typed text replaces the name up to its ending, and the same name changes nothing. With several selected entries it opens a list of their names.
 
 # Copying and moving
 

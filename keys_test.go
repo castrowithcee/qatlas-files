@@ -22,6 +22,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/tui/editor"
 	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 	"github.com/castrowithcee/qatlas-files/internal/tui/project"
+	"github.com/castrowithcee/qatlas-files/internal/tui/rename"
 	searchtab "github.com/castrowithcee/qatlas-files/internal/tui/search"
 	"github.com/castrowithcee/qatlas-files/internal/tui/tuitest"
 	"github.com/castrowithcee/qatlas-files/internal/tui/viewer"
@@ -67,7 +68,7 @@ var sameMeaning = [][]kit.ActionID{
 
 func TestOneMeaningForEachCharacter(t *testing.T) {
 	_, shell := startAll(t, 100, 30)
-	tabs := []tui.Kind{folder.Kind, viewer.Kind, editor.Kind, commands.Kind, searchtab.Kind, searchtab.ContentKind, project.Kind, project.KindDiff, project.KindHistory, compare.Kind}
+	tabs := []tui.Kind{folder.Kind, viewer.Kind, editor.Kind, commands.Kind, searchtab.Kind, searchtab.ContentKind, project.Kind, project.KindDiff, project.KindHistory, compare.Kind, rename.Kind}
 	meanings := map[string]map[kit.ActionID]bool{}
 	for _, a := range shell.Keys("").Actions() {
 		if a.Level == kit.LevelConfirm || a.Level == kit.LevelHelp ||
