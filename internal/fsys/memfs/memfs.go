@@ -41,6 +41,9 @@ type FS struct {
 	Command func(ctx context.Context, cmd fsys.Command) (int, error)
 	// Lacks holds what this way does not offer.
 	Lacks map[fsys.Capability]bool
+	// Windows makes it like one of Windows: fsys.WindowsNames, though it refuses no name by itself, and no
+	// fsys.CanRights, fsys.CanRun and owners.
+	Windows bool
 	// SizesOnly leaves fsys.Info.Disk empty, as a remote way does.
 	SizesOnly bool
 
@@ -274,6 +277,9 @@ func (f *FS) info(n *node, name string) fsys.Info {
 	}
 	if n.gid == GID {
 		info.Group = "user"
+	}
+	if f.Windows {
+		info.UID, info.GID, info.User, info.Group = -1, -1, "", ""
 	}
 	return info
 }

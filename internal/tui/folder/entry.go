@@ -41,14 +41,17 @@ func join(names []string) string {
 
 // entry is info as the list shows it.
 func entry(info fsys.Info, me user) kit.FileEntry {
-	e := kit.FileEntry{Name: nameShown.Replace(info.Name), Kind: fileinfo.Kind(info.Mode), LinkTarget: info.Link, Size: -1, Unreadable: info.NameOnly}
+	e := kit.FileEntry{Name: nameShown.Replace(info.Name), Kind: fileinfo.Kind(info.Mode), LinkTarget: fsys.Native("", info.Link), Size: -1, Unreadable: info.NameOnly,
+		Hidden: info.Hidden}
 	if info.NameOnly {
 		return e
 	}
 	if info.Mode.IsRegular() {
 		e.Size = info.Size
 	}
-	e.Rights, e.Owner, e.Group = fileinfo.Rights(info.Mode), fileinfo.Owner(info), fileinfo.Group(info)
+	if fileinfo.HasRights(info) {
+		e.Rights, e.Owner, e.Group = fileinfo.Rights(info.Mode), fileinfo.Owner(info), fileinfo.Group(info)
+	}
 	if !info.ModTime.IsZero() {
 		e.Modified = info.ModTime.Local()
 	}
@@ -95,6 +98,10 @@ func whoami(ctx context.Context, files fsys.FS) user {
 // readOnly reports that the permissions keep u from writing. A link has none of its own, and nothing is said where
 // the user is unknown.
 func (u user) readOnly(info fsys.Info) bool {
+	if !fileinfo.HasRights(info) {
+		// On Windows the owner's bit stands for an attribute of the file, which counts for everybody.
+		return info.Mode.IsRegular() && info.Mode&0o200 == 0
+	}
 	if !u.known || u.uid == 0 || info.NameOnly || info.Mode.Type() == fs.ModeSymlink {
 		return false
 	}

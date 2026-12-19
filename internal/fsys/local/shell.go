@@ -1,20 +1,13 @@
 package local
 
 import (
-	"cmp"
 	"errors"
 	"io"
-	"os"
 	"os/exec"
 )
 
 // Terminal is a program that takes over the terminal of qfiles until it ends.
 type Terminal struct{ cmd *exec.Cmd }
-
-// Shell is the shell of the user in dir.
-func Shell(dir string) *Terminal {
-	return NewTerminal([]string{cmp.Or(os.Getenv("SHELL"), "/bin/sh")}, dir)
-}
 
 // NewTerminal is the program args[0] with the other args in dir, empty for the present folder.
 func NewTerminal(args []string, dir string) *Terminal {

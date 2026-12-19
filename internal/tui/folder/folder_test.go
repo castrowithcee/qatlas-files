@@ -91,8 +91,13 @@ func start(t *testing.T, h hosts, width, height int, at tui.Target) screen {
 
 func startIn(t *testing.T, h hosts, files *store.Store, width, height int, at tui.Target) screen {
 	t.Helper()
+	return startAt(t, tuitest.Plain, h, files, width, height, at)
+}
+
+func startAt(t *testing.T, term tui.Terminal, h hosts, files *store.Store, width, height int, at tui.Target) screen {
+	t.Helper()
 	journal, queue := &fileops.Journal{}, &jobs.Queue{}
-	return screen{tuitest.New(t, tuitest.Plain, width, height, tui.Options{Store: files, Start: at,
+	return screen{tuitest.New(t, term, width, height, tui.Options{Store: files, Start: at,
 		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: h.connect, View: files.FolderView, Projects: projects.Pins{Files: files}, Journal: journal, Jobs: queue}), jobstab.Area(queue), viewer.Area(viewer.Options{Connect: h.connect}), editor.Area(editor.Options{Connect: h.connect}), settings.Area(files)}}), files, journal}
 }
 

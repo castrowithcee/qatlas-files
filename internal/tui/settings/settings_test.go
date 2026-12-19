@@ -13,6 +13,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/store"
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 	"github.com/castrowithcee/qatlas-files/internal/tui/settings"
@@ -55,7 +56,7 @@ func TestEverySettingSurvivesARestart(t *testing.T) {
 	files := tuitest.Store(t, dir)
 	s := start(t, files, 80, 60)
 	s.Command("settings")
-	s.Has("for some minutes", "~/repos", "English")
+	s.Has("for some minutes", fsys.Native("", "~/repos"), "English")
 	s.Press("f2")
 	s.Has("Nothing has changed here.")
 	s.Press("f9")
@@ -82,7 +83,7 @@ func TestEverySettingSurvivesARestart(t *testing.T) {
 
 	again := start(t, tuitest.Store(t, dir), 80, 60)
 	again.Command("settings")
-	again.Has("15", "nano -w", "~/src", "nichts sagen", "Deutsch")
+	again.Has("15", "nano -w", fsys.Native("", "~/src"), "nichts sagen", "Deutsch")
 	look, _, err := files.Appearance.Load()
 	if err != nil || look.Theme == "" || look.Theme == "terminal" || look.Language == "" {
 		t.Errorf("got %+v, %v", look, err)
@@ -135,7 +136,7 @@ func TestChangeByHandIsTakenAndNeverOverwritten(t *testing.T) {
 	const byHand = "editor: helix # mine\n"
 	write(t, files.Config.Path(), byHand)
 	s.Press("f2")
-	s.Has("File changed", "changed since you opened")
+	s.Has("File changed") // the rest breaks where the path ends
 	s.Press("esc")
 	s.Has("microx")
 	s.Press("f2", "y")
@@ -152,7 +153,7 @@ func TestBrokenFileIsReportedAndLeftAlone(t *testing.T) {
 	s := start(t, files, 160, 60)
 	s.Has("qfiles uses the defaults", "config.yaml:2:")
 	s.Command("settings")
-	s.Has("sudo_duration must be", "~/repos")
+	s.Has("sudo_duration must be", fsys.Native("", "~/repos"))
 	s.Press("down", "down", "down")
 	s.Type("nano")
 	s.Press("f2")
@@ -179,6 +180,7 @@ func TestLookChangedElsewhereStays(t *testing.T) {
 }
 
 func TestGoldenSettings(t *testing.T) {
+	testwait.NotOnWindows(t, "a path below the home shows with a backslash there")
 	for name, c := range map[string]struct {
 		width  int
 		german bool

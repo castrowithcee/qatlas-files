@@ -10,6 +10,7 @@ import (
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 	"github.com/castrowithcee/qatlas-kit/uiprefs"
 
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
@@ -55,7 +56,7 @@ func (p *page) spec() (kit.FormSpec, error) {
 		{ID: fieldStandard, Section: general, Kind: kit.FieldChoice, Label: textStandard, Hint: textStandardHint, Value: kit.FormValue{Choice: kit.ChoiceID(c.Standard)},
 			Choices: []kit.Choice{{ID: kit.ChoiceID(store.BuiltIn), Label: textStandardOwn}, {ID: kit.ChoiceID(store.External), Label: textEditor}}},
 		{ID: fieldEditor, Section: general, Kind: kit.FieldText, Label: textEditor, Hint: textEditorHint, Value: kit.FormValue{Text: c.Editor}},
-		{ID: fieldClone, Section: general, Kind: kit.FieldText, Label: textClone, Hint: textCloneHint, Value: kit.FormValue{Text: c.CloneDir}},
+		{ID: fieldClone, Section: general, Kind: kit.FieldText, Label: textClone, Hint: textCloneHint, Value: kit.FormValue{Text: fsys.Native("", c.CloneDir)}},
 		{ID: fieldVault, Section: general, Kind: kit.FieldText, Label: textVault, Hint: textVaultHint, Value: kit.FormValue{Text: strconv.Itoa(c.VaultMinutes)}},
 		{ID: fieldSuggest, Section: general, Kind: kit.FieldChoice, Label: textSuggest, Hint: textSuggestHint, Value: kit.FormValue{Choice: suggest},
 			Choices: []kit.Choice{{ID: suggestYes, Label: textSuggestYes}, {ID: suggestNo, Label: textSuggestNo}}},
@@ -79,8 +80,8 @@ func (p *page) spec() (kit.FormSpec, error) {
 // short writes the home of the user as "~".
 func short(path string) string {
 	if home, err := os.UserHomeDir(); err == nil {
-		if rest, ok := strings.CutPrefix(path, home+"/"); ok {
-			return "~/" + rest
+		if rest, ok := strings.CutPrefix(path, home); ok && rest != "" && strings.Contains(fsys.Separators(), rest[:1]) {
+			return "~" + rest
 		}
 	}
 	return path
@@ -112,7 +113,7 @@ func (p *page) entered() (state, bool) {
 	if store.CheckEditor(next.config.Editor) != nil {
 		wrong(fieldEditor, textEditorWrong, textEditorHint)
 	}
-	next.config.CloneDir = strings.TrimSpace(values[fieldClone].Text)
+	next.config.CloneDir = fsys.Typed("", strings.TrimSpace(values[fieldClone].Text))
 	if store.CheckCloneDir(next.config.CloneDir) != nil {
 		wrong(fieldClone, textCloneWrong, textCloneHint)
 	}

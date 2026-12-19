@@ -233,6 +233,7 @@ func copyTree(t *testing.T, source, files fsys.FS, from, to string) {
 
 // TestReadByCommand runs the find and git of this device in a folder of the test.
 func TestReadByCommand(t *testing.T) {
+	testwait.NotOnWindows(t, testwait.NoCommands)
 	f, root := local.New(), path.Join(t.TempDir(), "[odd] *")
 	copyTree(t, host(t), f, "/w", root)
 	run := func(dir string, args ...string) {

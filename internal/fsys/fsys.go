@@ -36,6 +36,12 @@ const (
 	CanSymlink
 	// CanRoot means that the way can get the rights of root where those of the user do not do.
 	CanRoot
+	// CanRights is Writer.Chmod and Writer.Chown. Without it the permissions in Info.Mode say only whether the entry
+	// may be changed at all and are what a copy on another host gets, and UID and GID are -1.
+	CanRights
+	// WindowsNames is a limit: the way makes only entries with a name that Windows allows, see CheckName. A host with
+	// it runs Windows.
+	WindowsNames
 )
 
 // Reader reads files and directories.
@@ -46,7 +52,7 @@ type Reader interface {
 	Stat(ctx context.Context, path string) (Info, error)
 	// Lstat describes path itself, also when it is a symlink.
 	Lstat(ctx context.Context, path string) (Info, error)
-	// ReadLink returns the target of a symlink exactly as stored.
+	// ReadLink returns the target of a symlink exactly as stored, on Windows with slashes and the paths of this package.
 	ReadLink(ctx context.Context, path string) (string, error)
 	// Open opens a regular file for reading; anything else is ErrUnsupported.
 	Open(ctx context.Context, path string) (File, error)
@@ -150,6 +156,8 @@ type Info struct {
 	User, Group string
 	// Link is the target of a symlink as stored, empty for anything else.
 	Link string
+	// Hidden marks an entry the system hides whatever its name is. One with a dot in front is hidden without it.
+	Hidden bool
 	// NameOnly marks an entry of a directory that lets the user see only Name and the type in Mode.
 	NameOnly bool
 	// Disk is what the file system keeps for the entry.

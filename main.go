@@ -238,7 +238,11 @@ func leave() func(string) {
 func shell(hosts pool) func(context.Context, string, string) (tea.ExecCommand, error) {
 	return func(ctx context.Context, host, dir string) (tea.ExecCommand, error) {
 		if host == "" {
-			return local.Shell(dir), nil
+			own, err := local.Shell(dir)
+			if err != nil {
+				return nil, err
+			}
+			return own, nil
 		}
 		return hosts.Shell(ctx, host, dir)
 	}

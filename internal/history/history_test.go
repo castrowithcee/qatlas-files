@@ -14,6 +14,7 @@ import (
 	"github.com/castrowithcee/qatlas-kit/sqlite"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
 func must(t *testing.T, err error) {
@@ -59,7 +60,7 @@ func TestVisits(t *testing.T) {
 		t.Errorf("after forgetting: %+v", recent)
 	}
 	info, err := os.Stat(filepath.Join(dir, "history.db"))
-	if err != nil || info.Mode().Perm() != 0o600 {
+	if err != nil || testwait.OpenToOthers(info) {
 		t.Errorf("mode %v, %v", info.Mode(), err)
 	}
 }

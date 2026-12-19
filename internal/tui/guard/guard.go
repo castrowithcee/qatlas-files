@@ -33,7 +33,7 @@ func Area(k *guard.Keeper) func(*tui.Shell) tui.Area {
 
 func ask(ctx context.Context, s *tui.Shell, q guard.Question) (guard.Answer, error) {
 	text := s.Text()
-	question := text.Lookup(textAsk, q.Root)
+	question := text.Lookup(textAsk, fsys.Native(q.Host, q.Root))
 	if q.Root == "/" {
 		question = text.Lookup(textAskTop)
 	}

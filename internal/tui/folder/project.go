@@ -86,7 +86,7 @@ func (p *pane) reportGit() bool {
 	if p.around.err == nil || errors.Is(p.around.err, git.ErrOutside) || errors.Is(p.around.err, context.Canceled) {
 		return false
 	}
-	text, about := p.tab.text(textGitFailed, p.around.err.Error()), p.around.project.Root
+	text, about := p.tab.text(textGitFailed, p.tab.brief(p.around.err)), p.around.project.Root
 	if errors.Is(p.around.err, git.ErrMissing) {
 		text, about = p.tab.text(textGitMissing, p.tab.shell.HostName(p.at.host)), ""
 	}

@@ -22,6 +22,9 @@ const byCommand = 1 << 20
 
 // copy puts it at its place, first under a temporary name in the same folder.
 func (r *run) copy(it *item) error {
+	if err := fsys.CheckName(r.to, fsys.OpCreate, it.dst); err != nil {
+		return err
+	}
 	temp := r.temp(it.dst)
 	made, err := r.fill(it, temp)
 	if err == nil {

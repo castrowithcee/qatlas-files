@@ -119,6 +119,23 @@ func checkRenameOver(k *kit) {
 
 func checkAttributes(k *kit) {
 	file := k.write("file", "x")
+	when := time.Date(2001, 2, 3, 4, 5, 6, 0, time.UTC)
+	k.ok(k.FS.SetModTime(k.ctx, file, when))
+	info := k.stat(file)
+	if !info.ModTime.Equal(when) {
+		k.Errorf("changed at %v, want %v", info.ModTime, when)
+	}
+	for _, err := range []error{
+		k.FS.Chmod(k.ctx, k.path("none"), 0o600), k.FS.Chown(k.ctx, k.path("none"), -1, -1),
+		k.FS.SetModTime(k.ctx, k.path("none"), when),
+	} {
+		k.is(err, fsys.ErrNotExist)
+	}
+	if !k.FS.Can(fsys.CanRights) {
+		k.is(k.FS.Chmod(k.ctx, file, 0o600), fsys.ErrUnsupported)
+		k.is(k.FS.Chown(k.ctx, file, 1, 1), fsys.ErrUnsupported)
+		return
+	}
 	for _, mode := range []fs.FileMode{0o600, 0o755, 0o755 | fs.ModeSetuid, 0o640} {
 		k.ok(k.FS.Chmod(k.ctx, file, mode))
 		k.mode(file, mode)
@@ -127,28 +144,19 @@ func checkAttributes(k *kit) {
 	k.ok(k.FS.Chmod(k.ctx, k.path("dir"), 0o755|fs.ModeSticky))
 	k.mode(k.path("dir"), fs.ModeDir|fs.ModeSticky|0o755)
 
-	when := time.Date(2001, 2, 3, 4, 5, 6, 0, time.UTC)
-	k.ok(k.FS.SetModTime(k.ctx, file, when))
-	info := k.stat(file)
-	if !info.ModTime.Equal(when) {
-		k.Errorf("changed at %v, want %v", info.ModTime, when)
-	}
 	k.ok(k.FS.Chown(k.ctx, file, info.UID, -1))
 	k.ok(k.FS.Chown(k.ctx, file, -1, info.GID))
 	if !k.Root {
 		k.is(k.FS.Chown(k.ctx, file, 0, -1), fsys.ErrPermission)
-	}
-	for _, err := range []error{
-		k.FS.Chmod(k.ctx, k.path("none"), 0o600), k.FS.Chown(k.ctx, k.path("none"), -1, -1),
-		k.FS.SetModTime(k.ctx, k.path("none"), when),
-	} {
-		k.is(err, fsys.ErrNotExist)
 	}
 }
 
 func checkPermissions(k *kit) {
 	if k.Root {
 		k.Skip("permissions do not stop this user")
+	}
+	if !k.FS.Can(fsys.CanRights) {
+		k.Skip("the way changes no permissions")
 	}
 	file := k.write("file", "x")
 	state := k.stat(file).Version()

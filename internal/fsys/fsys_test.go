@@ -45,8 +45,9 @@ func TestParseLocation(t *testing.T) {
 
 func TestLocalPathNeverReadsAsHost(t *testing.T) {
 	for _, path := range []string{"a:b", "[a]:b", "-x:y", "a b:c", "[a:b", "a", "a/b:c"} {
-		s := Location{Path: path}.String()
-		got, err := ParseLocation(s)
+		// Windows allows no colon in a name.
+		s := Location{Path: path}.format(false)
+		got, err := parseLocation(s, false)
 		if err != nil || !got.Local() || strings.TrimPrefix(got.Path, "./") != path {
 			t.Errorf("%q written as %q reads as %+v, %v", path, s, got, err)
 		}

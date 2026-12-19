@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
         part: [unit, scenario]
     defaults:
       run:
@@ -41,21 +41,26 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
+      # The drive of the workspace is far faster than that of the profile.
+      - name: Temporary folder
+        if: runner.os == 'Windows'
+        run: printf 'TMP=%s\nTEMP=%s\n' "$RUNNER_TEMP" "$RUNNER_TEMP" >>"$GITHUB_ENV"
       - name: Install just and the shells of the tests
         run: |
           case "$RUNNER_OS" in
             Linux) sudo apt-get update -q && sudo apt-get install -y -q just zsh fish ;;
             macOS) brew install just fish ;;
+            Windows) choco install just --no-progress -y ;;
           esac
       - name: Dependencies
         run: go mod download
       - name: Unit tests
         if: matrix.part == 'unit'
         env:
-          # A missing zsh or fish fails the tests instead of skipping them.
-          TEST_NEED_SHELLS: "1"
+          # A missing zsh or fish fails the tests instead of skipping them. Windows has neither.
+          TEST_NEED_SHELLS: ${{ runner.os != 'Windows' && '1' || '' }}
         run: just test
-      # Only the Linux runners have Docker; on macOS the sections with hosts are skipped.
+      # Only the Linux runners have Docker; elsewhere the sections with hosts are skipped.
       - name: Host images
         if: matrix.part == 'scenario' && runner.os == 'Linux'
         run: just e2e-images

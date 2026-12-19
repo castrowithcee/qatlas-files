@@ -265,7 +265,7 @@ func (t *Tab) Draw(r tui.Room) (string, []kit.Target) {
 
 // side names a file, with its size and time once they are known.
 func (t *Tab) side(at fsys.Location, f filediff.File) string {
-	out := t.shell.HostName(at.Host) + ": " + at.Path
+	out := t.shell.HostName(at.Host) + ": " + fsys.Native(at.Host, at.Path)
 	if t.known {
 		out += fmt.Sprintf("  (%s, %s)", fileinfo.Size(f.Info.Size), f.Info.ModTime.Local().Format(time.DateTime))
 	}
@@ -319,7 +319,7 @@ func (t *Tab) reason() string {
 		why = t.text(textSpecial)
 	}
 	if at := (*where)(nil); errors.As(t.err, &at) {
-		why = t.shell.HostName(at.at.Host) + ": " + at.at.Path + ": " + why
+		why = t.shell.HostName(at.at.Host) + ": " + fsys.Native(at.at.Host, at.at.Path) + ": " + why
 	}
 	return t.text(textFailed, why)
 }

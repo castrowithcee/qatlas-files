@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
 	"reflect"
 	"slices"
@@ -39,6 +40,9 @@ func ways(t *testing.T, root string) map[string]Tree {
 		"":     {Files: without{local.New(), "rg"}, Root: root},
 		"grep": {Files: without{local.New(), "rg"}, Root: root, Remote: true},
 		"rg":   {Files: local.New(), Root: root, Remote: true},
+	}
+	if !local.New().Can(fsys.CanRun) {
+		return map[string]Tree{"": out[""]}
 	}
 	if code, err := local.New().Run(t.Context(), fsys.Command{Args: []string{"rg", "--version"}}); err != nil || code != 0 {
 		t.Log("no rg on this device")
@@ -76,7 +80,7 @@ func short(found []Match) []string {
 func write(t *testing.T, root string, files map[string]string) {
 	t.Helper()
 	for name, text := range files {
-		at := filepath.Join(root, name)
+		at := fsys.Native("", path.Join(root, name))
 		if err := errors.Join(os.MkdirAll(filepath.Dir(at), 0o755), os.WriteFile(at, []byte(text), 0o644)); err != nil {
 			t.Fatal(err)
 		}
@@ -84,7 +88,8 @@ func write(t *testing.T, root string, files map[string]string) {
 }
 
 func TestEveryWayFindsTheSame(t *testing.T) {
-	root := t.TempDir()
+	testwait.NotOnWindows(t, "Windows takes no such names")
+	root := fsys.ParsePath(t.TempDir())
 	write(t, root, map[string]string{
 		"a.txt":             "one\r\nTwo needle needle\r\nthree",
 		"-e":                "a needle\n",
@@ -139,7 +144,7 @@ func TestEveryWayFindsTheSame(t *testing.T) {
 
 // TestPlaces reads the hits where the matches say they are.
 func TestPlaces(t *testing.T) {
-	root := t.TempDir()
+	root := fsys.ParsePath(t.TempDir())
 	text := "first\r\nä" + strings.Repeat("ö", 500) + " needle " + strings.Repeat("ü", 500) + "\nlast needle"
 	write(t, root, map[string]string{"f": text})
 	for name, tree := range ways(t, root) {
@@ -159,7 +164,7 @@ func TestPlaces(t *testing.T) {
 }
 
 func TestWrongExpression(t *testing.T) {
-	root := t.TempDir()
+	root := fsys.ParsePath(t.TempDir())
 	write(t, root, map[string]string{"f": "x"})
 	for name, tree := range ways(t, root) {
 		_, st := lookFor(t, tree, Query{Text: "(x", Regexp: true})
@@ -174,10 +179,11 @@ func TestWrongExpression(t *testing.T) {
 }
 
 func TestUnreadableFiles(t *testing.T) {
+	testwait.NotOnWindows(t, testwait.NoRights)
 	if os.Geteuid() == 0 {
 		t.Skip("root reads everything")
 	}
-	root := t.TempDir()
+	root := fsys.ParsePath(t.TempDir())
 	write(t, root, map[string]string{"a": "needle", "b": "needle"})
 	if err := os.Chmod(filepath.Join(root, "b"), 0); err != nil {
 		t.Fatal(err)
@@ -190,7 +196,7 @@ func TestUnreadableFiles(t *testing.T) {
 }
 
 func TestTooManyMatches(t *testing.T) {
-	root := t.TempDir()
+	root := fsys.ParsePath(t.TempDir())
 	write(t, root, map[string]string{"a": strings.Repeat("needle\n", maxMatches+5), "b": "needle"})
 	for name, tree := range ways(t, root) {
 		if found, st := lookFor(t, tree, Query{Text: "needle"}); len(found) != maxMatches || !st.Full || st.Err != nil {

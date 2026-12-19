@@ -10,7 +10,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-	"syscall"
 
 	"github.com/castrowithcee/qatlas-kit/localipc"
 )
@@ -152,7 +151,7 @@ func quoteOption(value string) string { return `"` + value + `"` }
 // forwards reports whether this ssh can forward an agent by its path, which came with OpenSSH 8.2.
 func forwards(ctx context.Context, program, path string) bool {
 	cmd := exec.CommandContext(ctx, program, "-G", "-F", "none", "-o", "ForwardAgent="+optionPath(path), "--", "host")
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	cmd.SysProcAttr = ownSession()
 	return cmd.Run() == nil
 }
 

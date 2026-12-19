@@ -217,7 +217,8 @@ func (r *reader) folder(name string) (below []string, err error) {
 func (r *reader) skips(info fsys.Info) bool {
 	// A name from a host must not lead out of the tree.
 	return info.Name == "" || info.Name == "." || info.Name == ".." || strings.Contains(info.Name, "/") ||
-		r.Regular && !info.Mode.IsDir() && !info.Mode.IsRegular()
+		r.Regular && !info.Mode.IsDir() && !info.Mode.IsRegular() ||
+		info.Hidden && !r.Hidden && info.Name != ".git" // which take needs to see
 }
 
 // find lets the host read the tree in one command. A folder comes twice, one right after the other, because not every

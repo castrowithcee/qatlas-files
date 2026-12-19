@@ -213,7 +213,7 @@ func (t tarPacker) Close() error {
 func (t tarPacker) add(e entry, content io.Reader) error {
 	i := e.info
 	h := &tar.Header{Typeflag: tar.TypeReg, Name: e.name, Size: i.Size, Mode: int64(i.Mode.Perm()), ModTime: i.ModTime.Truncate(time.Second),
-		Uid: i.UID, Gid: i.GID, Uname: i.User, Gname: i.Group}
+		Uid: max(i.UID, 0), Gid: max(i.GID, 0), Uname: i.User, Gname: i.Group}
 	for _, special := range []struct {
 		mode fs.FileMode
 		bit  int64

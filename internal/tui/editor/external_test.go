@@ -51,6 +51,7 @@ func startOutside(t *testing.T, files fsys.FS, config string) *outside {
 
 func beginOutside(t *testing.T, files fsys.FS, config string, start func(*testing.T, tui.Terminal, int, int, tui.Options) *tuitest.Screen) *outside {
 	t.Helper()
+	testwait.NotOnWindows(t, testwait.NoCommands)
 	o := &outside{t: t, copies: &external.Copies{}, dir: t.TempDir()}
 	o.log = filepath.Join(o.dir, "log")
 	bin := filepath.Join(o.dir, "bin")

@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
@@ -24,6 +25,9 @@ type owners struct {
 	// refused holds the pairs the host did not let the user give an entry to.
 	refused map[[2]int]bool
 }
+
+// windowsTick is how finely Windows keeps the time of a file.
+const windowsTick = 100 * time.Nanosecond
 
 const specialBits = fs.ModeSetuid | fs.ModeSetgid
 
@@ -46,7 +50,7 @@ func (r *run) dress(ctx context.Context, at string, src, made fsys.Info, archive
 		mode &^= specialBits
 	}
 	// A change of the owner may take the special bits away.
-	if mode != made.Mode&rights || mode&specialBits != 0 {
+	if r.to.Can(fsys.CanRights) && (mode != made.Mode&rights || mode&specialBits != 0) {
 		if err := r.to.Chmod(ctx, at, mode); err == nil {
 			made.Mode = made.Mode.Type() | mode
 		} else if fatal(ctx, err) {
@@ -54,7 +58,9 @@ func (r *run) dress(ctx context.Context, at string, src, made fsys.Info, archive
 		}
 	}
 	if err := r.to.SetModTime(ctx, at, src.ModTime); err == nil {
-		made.ModTime = src.ModTime
+		if made.ModTime = src.ModTime; r.to.Can(fsys.WindowsNames) {
+			made.ModTime = src.ModTime.Truncate(windowsTick)
+		}
 	} else if fatal(ctx, err) {
 		return made, err
 	}

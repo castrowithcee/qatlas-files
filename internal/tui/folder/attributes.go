@@ -39,8 +39,12 @@ func attributeActions() []tui.Action {
 		Command: "attributes", Aliases: []string{"permissions", "chmod", "chown"}, Does: kit.CommandDo, Priority: 7,
 		Run: func(t tui.Tab) tea.Cmd { return t.(*Tab).askAttributes() },
 		Ready: func(t tui.Tab) kit.TextID {
-			if p := t.(*Tab).here(); len(p.chosen()) == 0 {
+			p := t.(*Tab).here()
+			if len(p.chosen()) == 0 {
 				return p.unmarkedText(textNoEntry)
+			}
+			if !p.files.Can(fsys.CanRights) {
+				return tui.TextNotOnWindows
 			}
 			return ""
 		},

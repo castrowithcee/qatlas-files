@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
+	"runtime"
 	"testing"
 )
 
@@ -37,7 +38,11 @@ func checksumIn(t *testing.T, term *terminal, question, password string) {
 func sectionChecksum(t *testing.T, s *scenario) {
 	c := newClient(t, nil)
 	p := localPlace(t, c, c.home)
-	p.run(t, makeText)
+	if runtime.GOOS == "windows" { // which takes no such name
+		p.run(t, `printf '%s' '`+sumText+`' >"$1/slash"`)
+	} else {
+		p.run(t, makeText)
+	}
 	checksumIn(t, c.start(t, s.qfiles, p.at), "", "")
 }
 

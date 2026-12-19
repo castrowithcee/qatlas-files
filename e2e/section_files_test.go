@@ -3,9 +3,8 @@ package e2e
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
-
-	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
 // sectionFiles proves that creating and renaming change the files of a device.
@@ -16,8 +15,14 @@ func sectionFiles(t *testing.T, s *scenario) {
 		t.Fatal(err)
 	}
 	changeFiles(t, c, s, work, func(name string) bool { _, err := os.Lstat(filepath.Join(work, name)); return err == nil })
-	if target, err := os.Readlink(filepath.Join(work, "link")); err != nil || target != "outer/in ner" {
+	if target, err := os.Readlink(filepath.Join(work, "link")); err != nil || filepath.ToSlash(target) != "outer/in ner" {
 		t.Errorf("the link leads to %q, %v", target, err)
+	}
+	if runtime.GOOS == "windows" {
+		term := c.start(t, s.qfiles, "/")
+		term.waitFor("C:/") // the drives stand above everything
+		term.send("q")
+		term.exit(0)
 	}
 }
 
@@ -28,14 +33,14 @@ func changeFiles(t *testing.T, c *client, s *scenario, at string, exists func(na
 	for _, step := range []struct{ open, shows, keys, makes, takes string }{
 		{"", "This folder is empty.", "Nouter/in ner\r", "outer/in ner", ""},
 		{"/outer/in ner", "This folder is empty.", "n-größe.txt\r", "outer/in ner/-größe.txt", ""},
-		{"/outer/in ner/-größe.txt", "rw-", "rGröße\r", "outer/in ner/Größe.txt", "outer/in ner/-größe.txt"},
+		{"/outer/in ner/-größe.txt", "> [ ]   -größe.txt", "rGröße\r", "outer/in ner/Größe.txt", "outer/in ner/-größe.txt"},
 		// ctrl+u clears the target, which is the marked entry.
 		{"", "outer/", "llink\t\x15outer/in ner\r", "link", ""},
 	} {
 		term := c.start(t, s.qfiles, at+step.open)
 		term.waitFor(step.shows)
 		term.send(step.keys)
-		testwait.Until(t, stepTimeout, step.makes, func() bool { return exists(step.makes) })
+		term.until(step.makes, func() bool { return exists(step.makes) })
 		if step.takes != "" && exists(step.takes) {
 			t.Errorf("%s is still there", step.takes)
 		}

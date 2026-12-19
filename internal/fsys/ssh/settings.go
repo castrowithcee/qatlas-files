@@ -7,7 +7,6 @@ import (
 	"os/exec"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 )
 
@@ -43,7 +42,7 @@ func (p *Pool) Settings(ctx context.Context, host string) (Settings, error) {
 func settings(ctx context.Context, program, host string) (Settings, error) {
 	cmd := exec.CommandContext(ctx, program, append([]string{"-G"}, destination(host)...)...)
 	// Without a terminal nothing the configuration runs can write into the interface.
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	cmd.SysProcAttr = ownSession()
 	cmd.WaitDelay = time.Second
 	var out, errOut bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errOut

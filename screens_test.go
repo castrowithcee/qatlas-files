@@ -13,6 +13,7 @@ import (
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 	kittest "github.com/castrowithcee/qatlas-kit/tuitest"
 
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 
 	tea "charm.land/bubbletea/v2"
@@ -26,6 +27,8 @@ type screen struct {
 	window bool
 	// world, where not nil, changes the world before the start.
 	world func(*world)
+	// programs says that it takes a program of the person, which qfiles does not start on Windows yet.
+	programs bool
 	// keys lead there from the start, see stage.open.
 	keys []string
 }
@@ -44,6 +47,9 @@ type opener struct {
 }
 
 func (o *opener) open(tb testing.TB, env kittest.Env) *kittest.Program {
+	if o.programs {
+		testwait.NotOnWindows(tb, testwait.NoCommands)
+	}
 	if o.dir == "" {
 		o.dir, o.options, o.opened, o.drawn = tb.TempDir(), o.screen.options(), map[string]*stage{}, map[string]bool{}
 		tb.Cleanup(o.end)

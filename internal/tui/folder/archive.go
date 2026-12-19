@@ -112,10 +112,10 @@ func (t *Tab) askArchive() tea.Cmd {
 			{ID: fieldFormat, Kind: kit.FieldChoice, Label: textArchiveFormat, Choices: choices, Value: kit.FormValue{Choice: kit.ChoiceID(last)}},
 		},
 		Check: func(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]string {
-			id := ProblemText(fileops.CheckName(values[fieldName].Text))
+			id := p.problem(fileops.CheckName, values[fieldName].Text)
 			whole, _ := archiveName(values)
 			if id == "" {
-				id = ProblemText(fileops.CheckName(whole))
+				id = p.problem(fileops.CheckName, whole)
 			}
 			if _, taken := p.infos[nameShown.Replace(whole)]; id == "" && taken && p.at.dir == dir {
 				return map[kit.FieldID]string{fieldName: t.text(textArchiveTaken, whole)}

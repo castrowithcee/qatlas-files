@@ -11,7 +11,15 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
 
-func (f *FS) Can(c fsys.Capability) bool { return c != fsys.CanRoot && !f.Lacks[c] }
+func (f *FS) Can(c fsys.Capability) bool {
+	switch c {
+	case fsys.WindowsNames:
+		return f.Windows
+	case fsys.CanRights, fsys.CanRun:
+		return !f.Windows && !f.Lacks[c]
+	}
+	return c != fsys.CanRoot && !f.Lacks[c]
+}
 
 func (f *FS) Home(ctx context.Context) (string, error) {
 	return HomeDir, f.step(ctx, fsys.OpHome, HomeDir)

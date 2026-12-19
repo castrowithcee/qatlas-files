@@ -8,10 +8,10 @@ import (
 	"maps"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
-	"syscall"
 	"testing"
 
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
@@ -20,6 +20,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/jobs"
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
 func must(t testing.TB, err error) {
@@ -46,7 +47,7 @@ type place struct {
 func newPlace(t *testing.T) *place {
 	dir, err := filepath.EvalSymlinks(t.TempDir())
 	must(t, err)
-	return &place{T: t, FS: local.New(), dir: dir, journal: &fileops.Journal{}}
+	return &place{T: t, FS: local.New(), dir: fsys.ParsePath(dir), journal: &fileops.Journal{}}
 }
 
 func (p *place) Run(ctx context.Context, cmd fsys.Command) (int, error) {
@@ -60,11 +61,15 @@ func (p *place) Run(ctx context.Context, cmd fsys.Command) (int, error) {
 	return p.FS.Run(ctx, cmd)
 }
 
+// at is the path of name in the place, and native the same one as the system writes it.
+func (p *place) at(name string) string     { return path.Join(p.dir, name) }
+func (p *place) native(name string) string { return fsys.Native("", p.at(name)) }
+
 // write makes files below the place, and folders for names that end with "/".
 func (p *place) write(files map[string]string) {
 	p.Helper()
 	for _, name := range slices.Sorted(maps.Keys(files)) {
-		at := filepath.Join(p.dir, name)
+		at := p.native(name)
 		must(p, os.MkdirAll(filepath.Dir(at), 0o755))
 		if strings.HasSuffix(name, "/") {
 			must(p, os.MkdirAll(at, 0o755))
@@ -79,7 +84,7 @@ func (p *place) pack(ctx context.Context, host, out string, f Format, names ...s
 	spec := PackSpec{Host: host, Dir: p.dir, Name: out, Format: f, Programs: &Programs{}, Journal: p.journal,
 		Connect: func(context.Context, string) (fsys.FS, error) { return p, nil }}
 	for _, name := range names {
-		spec.Paths = append(spec.Paths, filepath.Join(p.dir, name))
+		spec.Paths = append(spec.Paths, p.at(name))
 	}
 	progress := &jobs.Progress{}
 	return progress, NewPack(spec).Run(ctx, progress)
@@ -119,7 +124,7 @@ func holds(t *testing.T, files fsys.FS, at string) map[string]string {
 // only fails where the folder holds something beside names, such as a temporary file.
 func (p *place) only(names ...string) {
 	p.Helper()
-	entries, err := os.ReadDir(p.dir)
+	entries, err := os.ReadDir(p.native(""))
 	must(p, err)
 	var got []string
 	for _, e := range entries {
@@ -138,6 +143,7 @@ func (p *place) used() bool {
 
 func need(t *testing.T, f Format) {
 	t.Helper()
+	testwait.NotOnWindows(t, testwait.NoCommands)
 	for _, name := range map[Format][]string{Zip: {"zip"}, TarGz: {"tar", "gzip"}, TarZst: {"tar", "zstd"}}[f] {
 		if _, err := exec.LookPath(name); err != nil {
 			t.Skip(err)
@@ -153,9 +159,9 @@ func TestBothWays(t *testing.T) {
 			p := newPlace(t)
 			p.write(map[string]string{"in/-x": "option", "in/ a b ": "spaces", "in/sub/deep/é.txt": "deep", "in/empty/": "", "in/nothing": "", `in/back\n*?[a]'"`: "odd",
 				"in/large": strings.Repeat("0123456789", 300_000), "one": "1", "other": "stays out", "-y": "another option"})
-			must(t, os.Symlink("../one", filepath.Join(p.dir, "in/link")))
-			must(t, os.Symlink("/nowhere", filepath.Join(p.dir, "in/broken")))
-			must(t, os.Chmod(filepath.Join(p.dir, "in/nothing"), 0o755))
+			must(t, os.Symlink("../one", p.native("in/link")))
+			must(t, os.Symlink("/nowhere", p.native("in/broken")))
+			must(t, os.Chmod(p.native("in/nothing"), 0o755))
 			chosen := []string{"in", "one", "-y", "in/sub"}
 			own, host := "own."+string(f), "host."+string(f)
 
@@ -169,8 +175,8 @@ func TestBothWays(t *testing.T) {
 			if !p.used() {
 				t.Error("the host did not pack itself")
 			}
-			want := holds(t, p.FS, filepath.Join(p.dir, own))
-			if got := holds(t, p.FS, filepath.Join(p.dir, host)); !maps.Equal(got, want) {
+			want := holds(t, p.FS, p.at(own))
+			if got := holds(t, p.FS, p.at(host)); !maps.Equal(got, want) {
 				t.Errorf("the host packed\n%q, qfiles\n%q", got, want)
 			}
 			if len(want) != 14 || !strings.HasSuffix(want["/-y"], "another option") || want["/in/link"] != "-> ../one" || !strings.HasPrefix(want["/in/nothing"], "-rwxr-xr-x") {
@@ -192,7 +198,7 @@ func TestWithoutPrograms(t *testing.T) {
 		p.write(map[string]string{"a": "1"})
 		_, err := p.pack(t.Context(), "web", "out", f, "a")
 		must(t, err)
-		if p.used() || len(holds(t, p.FS, filepath.Join(p.dir, "out"))) != 1 {
+		if p.used() || len(holds(t, p.FS, p.at("out"))) != 1 {
 			t.Errorf("%s: %q", f, p.calls)
 		}
 	}
@@ -206,7 +212,7 @@ func TestLineBreak(t *testing.T) {
 		p.write(map[string]string{"in/a\nb": "1"})
 		_, err := p.pack(t.Context(), "web", "out", f, "in")
 		must(t, err)
-		if got := holds(t, p.FS, filepath.Join(p.dir, "out")); !strings.HasSuffix(got["/in/a\nb"], "1") {
+		if got := holds(t, p.FS, p.at("out")); !strings.HasSuffix(got["/in/a\nb"], "1") {
 			t.Errorf("%s: %q", f, got)
 		}
 	}
@@ -220,49 +226,19 @@ func TestWholeFolder(t *testing.T) {
 			p := newPlace(t)
 			p.write(map[string]string{"in/a": "1", "in/b": "2"})
 			root := p.dir
-			p.dir = filepath.Join(root, "in")
+			p.dir = path.Join(root, "in")
 			_, err := p.pack(t.Context(), host, "all", f, "a", "b")
 			must(t, err)
-			if got := holds(t, p.FS, filepath.Join(p.dir, "all")); len(got) != 2 || got["/a"] == "" {
+			if got := holds(t, p.FS, p.at("all")); len(got) != 2 || got["/a"] == "" {
 				t.Errorf("%s: %q", f, got)
 			}
-			must(t, os.Remove(filepath.Join(p.dir, "all")))
+			must(t, os.Remove(p.native("all")))
 			_, err = p.pack(t.Context(), host, "all", f, ".")
 			must(t, err)
-			if got := holds(t, p.FS, filepath.Join(p.dir, "all")); len(got) != 3 || got["/in/a"] == "" {
+			if got := holds(t, p.FS, p.at("all")); len(got) != 3 || got["/in/a"] == "" {
 				t.Errorf("%s: %q", f, got)
 			}
 		}
-	}
-}
-
-func TestSpecialFilesStayOut(t *testing.T) {
-	for _, host := range []string{"", "web"} {
-		need(t, TarGz)
-		p := newPlace(t)
-		p.write(map[string]string{"in/a": "1"})
-		must(t, syscall.Mkfifo(filepath.Join(p.dir, "in/pipe"), 0o600))
-		spec := PackSpec{Host: host, Dir: p.dir, Name: "out", Paths: []string{p.dir + "/in"}, Format: TarGz, Programs: &Programs{}, Journal: p.journal,
-			Connect: func(context.Context, string) (fsys.FS, error) { return p, nil }}
-		work, queue := NewPack(spec), &jobs.Queue{}
-		ended := make(chan jobs.Status, 1)
-		id := queue.Add(jobs.Spec{Title: func() string { return "" }, Run: work.Run, Ended: func(s jobs.Status) { ended <- s }})
-		s := <-ended
-		if s.State != jobs.Failed || s.Err != nil || len(s.Failures) != 1 || !errors.Is(s.Failures[0].Err, fileops.ErrSpecial) || work.Made() != p.dir+"/out" {
-			t.Errorf("%q: %+v", host, s)
-		}
-		if got := holds(t, p.FS, p.dir+"/out"); len(got) != 2 {
-			t.Errorf("%q: %q", host, got)
-		}
-		queue.Retry(id)
-		if s = <-ended; s.State != jobs.Done {
-			t.Errorf("%q: again: %+v", host, s)
-		}
-		_, err := p.pack(t.Context(), host, "none", TarGz, "in/pipe")
-		if !errors.Is(err, ErrNothing) {
-			t.Errorf("%q: error %v", host, err)
-		}
-		p.only("in", "out")
 	}
 }
 
@@ -276,7 +252,7 @@ func TestUnreadable(t *testing.T) {
 			p := newPlace(t)
 			p.write(map[string]string{"in/a": "1", "in/b": "2", "in/c": "3", "in/d": "4"})
 			for _, name := range []string{"in/b", "in/d"} {
-				must(t, os.Chmod(filepath.Join(p.dir, name), 0))
+				must(t, os.Chmod(p.native(name), 0))
 			}
 			queue, ended := &jobs.Queue{}, make(chan jobs.Status, 1)
 			work := NewPack(PackSpec{Host: host, Dir: p.dir, Name: "out", Paths: []string{p.dir + "/in"}, Format: f, Programs: &Programs{}, Journal: p.journal,
@@ -309,7 +285,7 @@ func TestNameTaken(t *testing.T) {
 			t.Errorf("error %v", err)
 		}
 		p.only("a", "out", "late")
-		if data, _ := os.ReadFile(p.dir + "/late"); string(data) != "theirs" {
+		if data, _ := os.ReadFile(p.native("late")); string(data) != "theirs" {
 			t.Errorf("the name holds %q", data)
 		}
 	}
@@ -360,7 +336,7 @@ func TestLeftovers(t *testing.T) {
 			_, err := io.WriteString(cmd.Stdout, "zip\n")
 			return 0, err
 		}
-		beside := filepath.Dir(cmd.Args[len(cmd.Args)-1]) + "/ziABCDEF"
+		beside := path.Dir(cmd.Args[len(cmd.Args)-1]) + "/ziABCDEF"
 		return 15, files.Create(ctx, beside, 0o600, strings.NewReader("half"))
 	}
 	work := NewPack(PackSpec{Host: "web", Dir: "/home/user", Name: "out", Paths: []string{"/home/user/a"}, Format: Zip, Programs: &Programs{},

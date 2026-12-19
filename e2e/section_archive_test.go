@@ -92,9 +92,12 @@ func sectionArchive(t *testing.T, s *scenario) {
 	want := p.tree(t)
 	packed(t, c, s, p, func(name, unpack string) {
 		browsed(t, c, s, p, name, want)
-		if strings.Contains(unpack, "zstd") {
-			if _, err := p.sh("command -v zstd", p.dir); err != nil {
-				t.Log("this device has no zstd")
+		for _, program := range []string{"unzip", "zstd"} {
+			if !strings.Contains(unpack, program) {
+				continue
+			}
+			if _, err := p.sh("command -v "+program, p.dir); err != nil {
+				t.Log("this device has no " + program)
 				return
 			}
 		}

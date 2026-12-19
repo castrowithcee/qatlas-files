@@ -19,7 +19,7 @@ const keepTime = 2 * time.Second
 // endWith sends a signal to the program and waits for its end.
 func (p *terminal) endWith(signal syscall.Signal) {
 	p.t.Helper()
-	if err := syscall.Kill(p.term.Pid(), signal); err != nil {
+	if err := p.signal(signal); err != nil {
 		p.t.Fatal(err)
 	}
 	if _, err := p.term.Wait(testwait.Scaled(stepTimeout)); err != nil {
@@ -29,7 +29,7 @@ func (p *terminal) endWith(signal syscall.Signal) {
 
 // sectionRecovery ends qfiles in every way that is not the choice of the person.
 func sectionRecovery(t *testing.T, s *scenario) {
-	for name, signal := range map[string]syscall.Signal{"kill": syscall.SIGKILL, "hangup": syscall.SIGHUP, "term": syscall.SIGTERM} {
+	for name, signal := range endings {
 		t.Run(name, func(t *testing.T) {
 			c := newClient(t, nil)
 			file := filepath.Join(c.home, "notes")

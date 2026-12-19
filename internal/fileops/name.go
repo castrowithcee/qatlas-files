@@ -21,6 +21,8 @@ const (
 	// Twice means that another entry of the same operation gets the name, and Taken that something else has it.
 	Twice
 	Taken
+	// Refused means that the system of the host takes no such name.
+	Refused
 )
 
 // maxName is the limit of the usual file systems in bytes.

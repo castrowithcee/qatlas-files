@@ -112,13 +112,22 @@ func (s *Shell) dispatch(msg tea.Msg) tea.Cmd {
 	case *askMsg, withdrawMsg, formMsg, tea.ClipboardMsg, exteditor.UnchangedMsg, exteditor.ChangedMsg, exteditor.FailedMsg:
 		return s.promptMsg(msg)
 	case tea.KeyPressMsg:
-		return s.key(msg)
+		return s.press(msg)
 	case tea.PasteMsg:
 		return s.paste(msg)
 	case tea.MouseMsg:
 		return s.mouseEvent(msg)
 	}
 	return nil
+}
+
+// press takes a key, unless it is the zero that the console of Windows sends for a shift held down before a letter. It
+// reads as ctrl+space and would end the state in which the first letter typed replaces a name.
+func (s *Shell) press(msg tea.KeyPressMsg) tea.Cmd {
+	if s.term.Windows && msg.Code == tea.KeySpace && msg.Mod == tea.ModCtrl {
+		return nil
+	}
+	return s.key(msg)
 }
 
 func (s *Shell) resize(msg tea.WindowSizeMsg) tea.Cmd {

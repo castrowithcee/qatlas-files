@@ -23,8 +23,14 @@ func (f *FS) List(ctx context.Context, name string) (fsys.Listing, error) {
 	if err := begin(ctx, fsys.OpList, name); err != nil {
 		return nil, err
 	}
-	// Opening anything but a directory could block, as with a pipe.
-	dir, err := os.OpenFile(name, os.O_RDONLY|syscall.O_DIRECTORY|syscall.O_NONBLOCK, 0)
+	if isTop(name) {
+		return &drives{path: name}, nil
+	}
+	at, err := native(name)
+	if err != nil {
+		return nil, fail(fsys.OpList, name, err)
+	}
+	dir, err := openDir(at)
 	if err != nil {
 		return nil, fail(fsys.OpList, name, err)
 	}
@@ -73,7 +79,11 @@ func (f *FS) Open(ctx context.Context, name string) (fsys.File, error) {
 	if err := begin(ctx, fsys.OpOpen, name); err != nil {
 		return nil, err
 	}
-	h, _, err := openRegular(name, os.O_RDONLY)
+	at, err := native(name)
+	if err != nil {
+		return nil, fail(fsys.OpOpen, name, err)
+	}
+	h, _, err := openRegular(at, os.O_RDONLY)
 	if err != nil {
 		return nil, fail(fsys.OpOpen, name, err)
 	}
@@ -87,15 +97,15 @@ func openRegular(name string, flag int) (*os.File, fs.FileInfo, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	if !st.Mode().IsRegular() {
+	if !isRegular(st) {
 		return nil, nil, syscall.ENOTSUP
 	}
-	f, err := os.OpenFile(name, flag|syscall.O_NONBLOCK, 0)
+	f, err := openFile(name, flag)
 	if err != nil {
 		return nil, nil, err
 	}
 	st, err = f.Stat()
-	if err == nil && !st.Mode().IsRegular() {
+	if err == nil && !isRegular(st) {
 		err = syscall.ENOTSUP
 	}
 	if err != nil {

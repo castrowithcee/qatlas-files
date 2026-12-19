@@ -90,6 +90,8 @@ type Wrong struct {
 	Problem Problem
 	// Other is the place of the entry with the same name where Problem is Twice.
 	Other int
+	// Err is the reason where Problem is Refused.
+	Err error
 }
 
 // Check returns every name that cannot be given, in the order of the entries. It changes nothing.
@@ -116,6 +118,11 @@ func (r *Renaming) Check(ctx context.Context) ([]Wrong, error) {
 	files, err := r.spec.Connect(ctx, r.spec.Host)
 	if err != nil {
 		return nil, err
+	}
+	for i, e := range r.entries {
+		if err := fsys.CheckName(files, fsys.OpRename, r.wanted(e)); err != nil && e.open() && !wrong[e] {
+			out, wrong[e] = append(out, Wrong{Index: i, Problem: Refused, Err: err}), true
+		}
 	}
 	taken, err := r.taken(ctx, files, slices.DeleteFunc(r.open(), func(e *named) bool { return wrong[e] }))
 	for i, e := range r.entries {

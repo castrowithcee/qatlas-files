@@ -17,6 +17,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
 func must(t *testing.T, err error) {
@@ -32,6 +33,7 @@ var odd = []string{" space ", "line\nbreak", "fake\n5\t.", "-rf", "quote'\"$(x)`
 // sample makes a real folder with everything that makes counting hard.
 func sample(t *testing.T) string {
 	t.Helper()
+	testwait.NotOnWindows(t, testwait.NoCommands)
 	root := t.TempDir()
 	text := strings.Repeat("x", 100_000)
 	write := func(name, text string) { must(t, os.WriteFile(filepath.Join(root, name), []byte(text), 0o600)) }

@@ -5,10 +5,13 @@ import (
 	"os/exec"
 	"path/filepath"
 	"testing"
+
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
 // TestProgramInEveryShell starts a program with every shell of this device as the login shell.
 func TestProgramInEveryShell(t *testing.T) {
+	testwait.NotOnWindows(t, "the line is for the shells of other hosts")
 	home := t.TempDir()
 	program := filepath.Join(home, "it's a \\x $HOME")
 	if err := os.WriteFile(program, []byte("#!/bin/sh\necho \"started in $(pwd -P) with $#\"\n"), 0o700); err != nil {

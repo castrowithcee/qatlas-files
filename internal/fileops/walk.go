@@ -211,6 +211,27 @@ func (r *run) place(open []*item) {
 	workers.Wait()
 }
 
+// enter lets the user write into a folder of an earlier run.
+func (r *run) enter(dir string) error {
+	if !r.to.Can(fsys.CanRights) {
+		return nil
+	}
+	return r.to.Chmod(r.ctx, dir, 0o700)
+}
+
+func (r *run) makeFolder(it *item) error {
+	if it.merging() {
+		return nil
+	}
+	err := fsys.CheckName(r.to, fsys.OpMkdir, it.dst)
+	if err == nil {
+		// Nobody else looks in before the folder has its own rights.
+		err = r.to.Mkdir(r.ctx, it.dst, 0o700)
+	}
+	it.made = err == nil
+	return err
+}
+
 func (r *run) walk(it *item, old *fsys.Info, files chan<- found) {
 	switch {
 	case it.state != itemOpen || r.ctx.Err() != nil:
@@ -226,17 +247,9 @@ func (r *run) walk(it *item, old *fsys.Info, files chan<- found) {
 	ok, err := true, error(nil)
 	if it.made && it.after.Mode != 0 {
 		// An earlier run gave it its rights, which may keep the user from writing.
-		err = r.to.Chmod(r.ctx, it.dst, 0o700)
+		err = r.enter(it.dst)
 	} else if !it.made {
-		ok, err = r.settle(it, old, func() error {
-			if it.merging() {
-				return nil
-			}
-			// Nobody else looks in before the folder has its own rights.
-			err := r.to.Mkdir(r.ctx, it.dst, 0o700)
-			it.made = err == nil
-			return err
-		})
+		ok, err = r.settle(it, old, func() error { return r.makeFolder(it) })
 	}
 	if ok && it.merging() {
 		taken, err = fsys.Entries(r.ctx, r.to, it.dst)

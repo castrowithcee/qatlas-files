@@ -4,11 +4,14 @@ import (
 	"bytes"
 	"encoding/json"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/spf13/cobra"
+
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
 
 func run(t *testing.T, args ...string) (int, string, string) {
@@ -47,29 +50,34 @@ func TestPlaceOpensTheInterface(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	here = fsys.ParsePath(here)
+	top := "" // where a path that begins with a slash counts from, which is the drive on Windows
+	if drive, _, ok := fsys.Volume(here); ok {
+		top = "/" + drive
+	}
 	for _, c := range []struct {
 		args       []string
 		code       int
 		host, path string
 	}{
 		{nil, 0, "", here},
-		{[]string{"sub/../file"}, 0, "", filepath.Join(here, "file")},
-		{[]string{"/etc"}, 0, "", "/etc"},
-		{[]string{"./a:b"}, 0, "", filepath.Join(here, "a:b")},
-		{[]string{"/a:b"}, 0, "", "/a:b"},
+		{[]string{"sub/../file"}, 0, "", path.Join(here, "file")},
+		{[]string{"/etc"}, 0, "", top + "/etc"},
+		{[]string{"./a:b"}, 0, "", path.Join(here, "a:b")},
+		{[]string{"/a:b"}, 0, "", top + "/a:b"},
 		{[]string{"web1:/srv"}, 0, "web1", "/srv"},
 		{[]string{"root@web1:"}, 0, "root@web1", ""},
 		{[]string{"[::1]:logs"}, 0, "::1", "logs"},
 		{[]string{"--", "-oProxyCommand=x:/"}, 2, "", ""},
-		{[]string{":x"}, 0, "", filepath.Join(here, ":x")},
+		{[]string{":x"}, 0, "", path.Join(here, ":x")},
 		{[]string{"a", "b"}, 2, "", ""},
 	} {
 		var out, errOut bytes.Buffer
-		var host, path string
+		var host, at string
 		opened := false
-		code := Run(c.args, &out, &errOut, func(h, p string) error { host, path, opened = h, p, true; return nil })
-		if code != c.code || opened != (c.code == 0) || host != c.host || path != c.path {
-			t.Errorf("%q: code %d, opened %v, host %q, path %q, stderr %q", c.args, code, opened, host, path, errOut.String())
+		code := Run(c.args, &out, &errOut, func(h, p string) error { host, at, opened = h, p, true; return nil })
+		if code != c.code || opened != (c.code == 0) || host != c.host || at != c.path {
+			t.Errorf("%q: code %d, opened %v, host %q, path %q, stderr %q", c.args, code, opened, host, at, errOut.String())
 		}
 	}
 	if code, _, errOut := run(t, "/etc"); code != 2 || !strings.Contains(errOut, "terminal") {

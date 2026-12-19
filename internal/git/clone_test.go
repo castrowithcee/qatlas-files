@@ -22,6 +22,7 @@ import (
 // remote is a repository with one commit that git reaches at https://example.com/tool. It returns the folder it lies in.
 func remote(t *testing.T) string {
 	t.Helper()
+	testwait.NotOnWindows(t, testwait.NoCommands)
 	root := repo(t)
 	write(t, root, map[string]string{"file": "1", "sub/file": "2"})
 	run(t, root, "add", ".")

@@ -3,7 +3,6 @@ package cli
 import (
 	"cmp"
 	"fmt"
-	"path/filepath"
 
 	"github.com/castrowithcee/qatlas-kit/cli"
 	"github.com/castrowithcee/qatlas-kit/output"
@@ -19,7 +18,7 @@ func parsePlace(arg string) (host, path string, err error) {
 		return "", "", err
 	}
 	if l.Local() {
-		l.Path, err = filepath.Abs(l.Path)
+		l.Path, err = fsys.AbsPath(l.Path)
 	}
 	return l.Host, l.Path, err
 }

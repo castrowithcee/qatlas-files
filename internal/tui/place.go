@@ -46,7 +46,7 @@ func (s *Shell) drawTab(t openTab, width, height int) (string, []kit.Target) {
 	if info.Branch != nil {
 		branch = *info.Branch
 	}
-	title := " " + s.styles.Render(kit.StyleTitle, kit.Escape(s.HostName(info.Target.Host)+" "+info.Place))
+	title := " " + s.styles.Render(kit.StyleTitle, kit.Escape(s.HostName(info.Target.Host)+" "+fsys.Native(info.Target.Host, info.Place)))
 	line, targets := s.PlaceLine(s.styles, title, nil, info.Note, branch, width)
 	return line + "\n" + view, append(targets, kit.OffsetTargets(inner, 0, 1)...)
 }

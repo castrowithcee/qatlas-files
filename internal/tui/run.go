@@ -4,8 +4,8 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"runtime"
 	"strings"
-	"syscall"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -18,7 +18,7 @@ import (
 // are a terminal.
 func Run(out io.Writer, environ []string, opts Options) error {
 	m, err := New(opts, Terminal{
-		Profile: kit.DetectColorProfile(out, environ), Charset: kit.DetectCharsetMode(environ), Tmux: insideTmux(environ), Environ: environ,
+		Profile: kit.DetectColorProfile(out, environ), Charset: kit.DetectCharsetMode(environ), Tmux: insideTmux(environ), Windows: runtime.GOOS == "windows", Environ: environ,
 	})
 	if err != nil {
 		return err
@@ -40,11 +40,10 @@ func Run(out io.Writer, environ []string, opts Options) error {
 // hangupTime is how long the program may take to end by itself once its terminal is gone.
 const hangupTime = 2 * time.Second
 
-// onHangup ends the program when the terminal goes, as with the SSH connection it runs in. Unlike SIGTERM nothing else
-// takes this signal, which would end the process at once.
+// onHangup ends the program when the terminal goes, as with the SSH connection it runs in.
 func onHangup(program *tea.Program) (stop func()) {
 	hung, over := make(chan os.Signal, 1), make(chan struct{})
-	signal.Notify(hung, syscall.SIGHUP)
+	signal.Notify(hung, hangup)
 	go func() {
 		select {
 		case <-hung:

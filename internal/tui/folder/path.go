@@ -54,13 +54,13 @@ func readPlace(typed string, from fsys.Location) (fsys.Location, error) {
 	if err != nil || loc.Host != "" || strings.HasPrefix(loc.Path, "/") || strings.HasPrefix(loc.Path, "~") {
 		return loc, err
 	}
-	return fsys.Location{Host: from.Host, Path: path.Join(from.Path, loc.Path)}, nil
+	return fsys.Location{Host: from.Host, Path: path.Join(from.Path, fsys.Typed(from.Host, loc.Path))}, nil
 }
 
 // suggest lists the folder typed ends in. It asks only the hosts in known, since a connection while someone still
 // types the name of a host would be a surprise.
 func suggest(ctx context.Context, known map[string]fsys.FS, from fsys.Location, typed string) []kit.Suggestion {
-	cut := strings.LastIndexAny(typed, "/:") + 1
+	cut := strings.LastIndexAny(typed, fsys.Separators()+":") + 1
 	lead, begin := typed[:cut], typed[cut:]
 	at := from
 	if lead != "" {

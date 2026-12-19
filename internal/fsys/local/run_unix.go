@@ -1,6 +1,9 @@
+//go:build unix
+
 package local
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"io"
@@ -59,6 +62,11 @@ func (f *FS) Run(ctx context.Context, c fsys.Command) (int, error) {
 		return code, &fsys.Error{Op: fsys.OpRun, Path: name, Kind: fsys.ErrNotExist}
 	}
 	return code, nil
+}
+
+// Shell is the shell of the user in dir.
+func Shell(dir string) (*Terminal, error) {
+	return NewTerminal([]string{cmp.Or(os.Getenv("SHELL"), "/bin/sh")}, dir), nil
 }
 
 func startError(name string, err error) error {

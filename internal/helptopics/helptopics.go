@@ -29,7 +29,8 @@ without sudo.
 - qfiles <host>:<path>: open a place on a host, named as for ssh
 
 A path named like a command needs a leading ./, and so does one with a colon
-before its first slash.
+before its first slash. On Windows, C:\Users and \\server\share are places on this
+machine.
 
 Tabs you have pinned open with every start, left of the place you asked for. Pin
 the active tab with the command "pin tab", which : finds.

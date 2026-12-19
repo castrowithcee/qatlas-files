@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
 // keygen makes a throwaway key and returns its private file and its public line.
@@ -28,6 +30,7 @@ func keygen(t *testing.T, args ...string) (private, public string) {
 
 // TestKeyCheckBeforeTheTag proves what the release workflow asks before it sets a tag.
 func TestKeyCheckBeforeTheTag(t *testing.T) {
+	testwait.NotOnWindows(t, "the release workflow runs on Linux")
 	key, trusted := keygen(t, "-N", "")
 	successor, second := keygen(t, "-N", "")
 	foreign, _ := keygen(t, "-N", "")

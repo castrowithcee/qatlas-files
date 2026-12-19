@@ -9,9 +9,12 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"sync"
 
 	"github.com/castrowithcee/qatlas-kit/exteditor"
+
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
 
 var (
@@ -22,6 +25,14 @@ var (
 	// ErrTooLarge means that the program has made the copy too large.
 	ErrTooLarge = errors.New("the copy is too large")
 )
+
+// Ready returns why no program can work on a copy here, nil where one can.
+func Ready() error {
+	if runtime.GOOS == "windows" {
+		return fsys.ErrNotOnWindows
+	}
+	return nil
+}
 
 // Copies are the folders that programs work in. The zero value is ready.
 type Copies struct {

@@ -15,6 +15,8 @@ import (
 	"time"
 
 	kit "github.com/castrowithcee/qatlas-kit/vault"
+
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
 const pass = "correct horse"
@@ -204,7 +206,7 @@ func assertEncrypted(t *testing.T, dir string, texts ...string) {
 		if err != nil {
 			return err
 		}
-		if info.Mode().Perm()&0o077 != 0 {
+		if testwait.OpenToOthers(info) {
 			t.Errorf("%s has mode %v", path, info.Mode())
 		}
 		if d.IsDir() {
@@ -344,6 +346,7 @@ func TestDamagedFileIsNamedAndLeftAlone(t *testing.T) {
 }
 
 func TestUnreadableFolderIsAnErrorOfStatus(t *testing.T) {
+	testwait.NotOnWindows(t, "Windows takes a file in place of the folder for nothing at all")
 	// A file in place of the folder fails for root as well.
 	dir := filepath.Join(t.TempDir(), "file")
 	if err := os.WriteFile(dir, nil, 0o600); err != nil {

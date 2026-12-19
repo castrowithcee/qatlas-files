@@ -55,11 +55,13 @@ type Item struct {
 // Trash is everything one user has in the trash of a host. Its methods are safe for concurrent use.
 type Trash struct {
 	files fsys.FS
-	root  bool
-	uid   int
-	mac   bool
-	zone  *time.Location
-	home  *folder
+	// none is why the host has no trash that qfiles knows, nil where it has.
+	none error
+	root bool
+	uid  int
+	mac  bool
+	zone *time.Location
+	home *folder
 	// tops returns the roots of the other file systems.
 	tops func() ([]string, error)
 
@@ -77,6 +79,9 @@ type folder struct {
 
 // Open finds the trash of the user. local says that files is the way to this device.
 func Open(ctx context.Context, files fsys.FS, local bool) (*Trash, error) {
+	if files.Can(fsys.WindowsNames) {
+		return &Trash{files: files, none: fsys.ErrNotOnWindows}, nil
+	}
 	ctx = fsys.OwnRights(ctx)
 	home, err := files.Home(ctx)
 	if err != nil {
@@ -153,7 +158,13 @@ func (t *Trash) rights(ctx context.Context) context.Context {
 // Put moves the entry at name into the trash. An error that is ErrNone means that no trash takes it; any other one is
 // about the entry itself, such as fsys.ErrPermission.
 func (t *Trash) Put(ctx context.Context, name string) (Item, error) {
-	ctx = t.rights(ctx)
+	if t.none != nil {
+		return Item{}, &noTrash{t.none}
+	}
+	return t.put(t.rights(ctx), name)
+}
+
+func (t *Trash) put(ctx context.Context, name string) (Item, error) {
 	state, err := t.files.Lstat(ctx, name)
 	if err != nil {
 		return Item{}, err

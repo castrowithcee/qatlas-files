@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
 // behindPreview pushes a mark past the preview beside the folder, so that only the viewer shows it.
@@ -16,7 +18,7 @@ func sectionViewer(t *testing.T, s *scenario) {
 	c := newClient(t, nil)
 	followLog(t, c, s, filepath.Join(c.home, "log"), func(script string) {
 		t.Helper()
-		if _, err := c.run(t, "", "/bin/sh", "-c", "cd '"+c.home+"' && "+script); err != nil {
+		if _, err := c.sh(t, "cd \"$1\" && "+script, c.home); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -27,6 +29,7 @@ func sectionViewer(t *testing.T, s *scenario) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	testwait.Sparse(t, f)
 	const size = 5 << 30
 	if _, err = f.WriteAt([]byte("THE LAST"), size-8); err == nil {
 		err = f.Close()

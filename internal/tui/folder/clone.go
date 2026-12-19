@@ -36,8 +36,11 @@ func cloneActions() []tui.Action {
 	clone := kit.Action{ID: actClone, Level: kit.LevelLetter, DefaultKeys: []string{"@"}, Help: textCloneRepo, Explain: textExplainClone, Pages: []string{string(Kind)}}
 	return []tui.Action{{Action: clone, Command: "clone repository", Aliases: []string{"git clone"}, Does: kit.CommandDo,
 		Ready: func(t tui.Tab) kit.TextID {
-			if t.(*Tab).here().browser == nil {
+			switch p := t.(*Tab).here(); {
+			case p.browser == nil:
 				return textNotOpen
+			case p.files.Can(fsys.WindowsNames) && !p.files.Can(fsys.CanRun):
+				return tui.TextNotOnWindows
 			}
 			return ""
 		},

@@ -88,7 +88,7 @@ func TestRenameBelowEachOther(t *testing.T) {
 }
 
 func TestRenameOnThisDevice(t *testing.T) {
-	files, dir := local.New(), t.TempDir()
+	files, dir := local.New(), fsys.ParsePath(t.TempDir())
 	var names []NewName
 	for _, name := range []string{"one", "two", "three"} {
 		check(t, files.Create(t.Context(), path.Join(dir, name), 0o600, strings.NewReader(name)))
@@ -117,14 +117,15 @@ func TestNamesThatCannotBeGiven(t *testing.T) {
 	letters(t, w, "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "there", "Other")
 	got, err := w.renaming("/src/a", "", "/src/b", "x/y", "/src/c", "same", "/src/d", "same", "/src/e", "there", "/src/f", "..", "/src/g", "h", "/src/h", "h", "/src/i", "j", "/src/j", "j").Check(t.Context())
 	check(t, err)
-	want := []Wrong{{0, Empty, 0}, {1, Character, 0}, {3, Twice, 2}, {4, Taken, 0}, {5, Reserved, 0}, {7, Twice, 6}, {9, Twice, 8}}
+	want := []Wrong{{Problem: Empty}, {Index: 1, Problem: Character}, {Index: 3, Problem: Twice, Other: 2}, {Index: 4, Problem: Taken}, {Index: 5, Problem: Reserved},
+		{Index: 7, Problem: Twice, Other: 6}, {Index: 9, Problem: Twice, Other: 8}}
 	if !slices.Equal(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 	// On a file system that tells the case apart, another entry may have the name in other letters.
 	letters(t, w, "other")
 	got, err = w.renaming("/src/other", "Other").Check(t.Context())
-	if check(t, err); !slices.Equal(got, []Wrong{{0, Taken, 0}}) {
+	if check(t, err); !slices.Equal(got, []Wrong{{Problem: Taken}}) {
 		t.Errorf("got %+v", got)
 	}
 	w.a.Before = func(_ context.Context, op fsys.Op, _ string) error { return fsys.ErrDisconnected }

@@ -22,6 +22,14 @@ var system = []string{"/bin", "/boot", "/dev", "/efi", "/etc", "/lib", "/lib32",
 	"/var/lib/dpkg", "/var/lib/pacman", "/var/lib/rpm",
 	"/Library", "/System", "/private/etc", "/private/var/db"}
 
+// windows are the entries of a drive that Windows and its programs need, in the form of fsys.Native. Every drive may hold
+// them, since a path says nothing about the one Windows starts from.
+var windows = []string{"/$WinREAgent", "/Boot", "/bootmgr", "/EFI", "/Program Files", "/Program Files (x86)", "/ProgramData", "/Recovery",
+	"/System Volume Information", "/Windows"}
+
+// short are the beginnings of the second names Windows gives those of them that are too long for old programs.
+var short = []string{"/PROGRA~", "/SYSTEM~"}
+
 // open are folders below those that hold the files of people.
 var open = []string{"/dev/shm", "/System/Volumes/Data"}
 
@@ -33,6 +41,9 @@ func Root(name string) string {
 			return ""
 		}
 	}
+	if volume, rest, ok := fsys.Volume(name); ok {
+		return rootOnDrive("/"+volume, rest)
+	}
 	for _, dir := range system {
 		if name == dir || below(name, dir) || below(dir, name) {
 			return dir
@@ -40,6 +51,22 @@ func Root(name string) string {
 	}
 	if path.Dir(name) == "/" && !strings.HasPrefix(name, "/.Trash") {
 		return "/"
+	}
+	return ""
+}
+
+// rootOnDrive is Root for the path rest on a drive of Windows. What else lies directly on a drive belongs to people.
+func rootOnDrive(drive, rest string) string {
+	for _, dir := range windows {
+		if strings.EqualFold(rest, dir) || below(rest, dir) {
+			return drive + dir
+		}
+	}
+	top, _, _ := strings.Cut(strings.TrimPrefix(rest, "/"), "/")
+	for _, begin := range short {
+		if len(top) >= len(begin) && strings.EqualFold("/"+top[:len(begin)-1], begin) {
+			return drive + "/" + top
+		}
 	}
 	return ""
 }

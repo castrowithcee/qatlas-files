@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -29,7 +30,7 @@ func TestCopyIsPrivateAndGoesAway(t *testing.T) {
 	c := &Copies{}
 	r, file := room(t, c)
 	for path, want := range map[string]fs.FileMode{r.Dir: 0o700, file: 0o600} {
-		if info, err := os.Stat(path); err != nil || info.Mode().Perm() != want {
+		if info, err := os.Stat(path); err != nil || runtime.GOOS != "windows" && info.Mode().Perm() != want {
 			t.Errorf("%s: %v, want mode %v", path, err, want)
 		}
 	}

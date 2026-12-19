@@ -20,6 +20,7 @@ import (
 // someone else works.
 func shared(t *testing.T) (root, other string) {
 	t.Helper()
+	testwait.NotOnWindows(t, testwait.NoCommands)
 	root = repo(t)
 	home := filepath.Dir(root)
 	run(t, home, "config", "--global", "user.name", "Test")

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"io"
 	"os"
-	"path"
+	"path/filepath"
 	"syscall"
 )
 
@@ -41,7 +41,7 @@ func sameEntry(from, to string) bool {
 	if aerr != nil || berr != nil || !os.SameFile(a, b) {
 		return false
 	}
-	dir, err := os.Open(path.Dir(to))
+	dir, err := os.Open(filepath.Dir(to))
 	if err != nil {
 		return false
 	}
@@ -49,7 +49,7 @@ func sameEntry(from, to string) bool {
 	for {
 		names, err := dir.Readdirnames(partSize)
 		for _, name := range names {
-			if name == path.Base(to) {
+			if name == filepath.Base(to) {
 				return false
 			}
 		}

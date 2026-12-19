@@ -290,7 +290,12 @@ func (t *Tab) settle(msg checked) tea.Cmd {
 		}
 	}
 	for _, w := range msg.wrong {
-		if why[w.Index] = t.say(textTwice, w.Other+1); w.Problem != fileops.Twice {
+		switch w.Problem {
+		case fileops.Twice:
+			why[w.Index] = t.say(textTwice, w.Other+1)
+		case fileops.Refused:
+			why[w.Index] = t.reason(w.Err)
+		default:
 			why[w.Index] = t.say(folder.ProblemText(w.Problem))
 		}
 	}

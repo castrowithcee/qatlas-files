@@ -179,7 +179,7 @@ func (t *Tab) settle(msg saved) tea.Cmd {
 func (t *Tab) explain(msg saved) string {
 	why := oneLine(t.reason(msg.err))
 	if errors.Is(msg.err, fsys.ErrNotExist) {
-		why = t.say(textNoFolder, path.Dir(msg.path))
+		why = t.say(textNoFolder, fsys.Native(t.at.Host, path.Dir(msg.path)))
 	}
 	out := t.say(textSaveFailed, why)
 	if errors.Is(msg.err, fsys.ErrIncomplete) {
@@ -192,8 +192,8 @@ func (t *Tab) explain(msg saved) string {
 type fileQuestion struct {
 	screen     string
 	title, yes kit.TextID
-	// dir is where a relative path counts from, and value is what the field starts with.
-	dir, value string
+	// dir on host is where a relative path counts from, and value is what the field starts with.
+	host, dir, value string
 	// home stands for "~". Without it such a path stays as it is typed.
 	home  string
 	files func(context.Context) (fsys.FS, error)
@@ -203,7 +203,7 @@ type fileQuestion struct {
 }
 
 func (q fileQuestion) resolve(typed string) string {
-	typed = strings.TrimSpace(typed)
+	typed = fsys.Typed(q.host, strings.TrimSpace(typed))
 	if typed == "~" || strings.HasPrefix(typed, "~/") {
 		if q.home == "" {
 			return typed
@@ -219,9 +219,9 @@ func (q fileQuestion) resolve(typed string) string {
 func (a *area) ask(q fileQuestion) tea.Cmd {
 	return a.shell.AskForm(tui.FormPrompt{
 		Screen: q.screen, Title: q.title, Yes: q.yes,
-		Fields: []kit.FormField{{ID: fieldPath, Kind: kit.FieldPath, Label: textPath, Value: kit.FormValue{Text: q.value}, Path: kit.PathSpec{Kind: kit.PathFiles}}},
+		Fields: []kit.FormField{{ID: fieldPath, Kind: kit.FieldPath, Label: textPath, Value: kit.FormValue{Text: fsys.Native(q.host, q.value)}, Path: kit.PathSpec{Kind: kit.PathFiles}}},
 		Check: func(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]string {
-			typed := strings.TrimSpace(values[fieldPath].Text)
+			typed := fsys.Typed(q.host, strings.TrimSpace(values[fieldPath].Text))
 			id := kit.TextID("")
 			switch last := path.Base(typed); {
 			case typed == "", strings.HasSuffix(typed, "/"), last == ".", last == "..", last == "~":
@@ -249,14 +249,14 @@ func (q fileQuestion) suggest(ctx context.Context, typed string) []kit.Suggestio
 	if q.home == "" {
 		q.home, _ = files.Home(ctx)
 	}
-	cut := strings.LastIndexByte(typed, '/') + 1
+	cut := strings.LastIndexAny(typed, fsys.Separators()) + 1
 	return fileinfo.Matching(ctx, files, q.resolve(typed[:cut]), typed[:cut], typed[cut:])
 }
 
 // askSaveAs asks for another file on the same host. What it holds is replaced only after another question.
 func (t *Tab) askSaveAs(value string) tea.Cmd {
 	doc := t.doc
-	return t.ask(fileQuestion{screen: "editor/saveas", title: textSaveAs, yes: kit.TextKeySave, dir: path.Dir(t.at.Path), value: value, home: t.home,
+	return t.ask(fileQuestion{screen: "editor/saveas", title: textSaveAs, yes: kit.TextKeySave, host: t.at.Host, dir: path.Dir(t.at.Path), value: value, home: t.home,
 		files: func(context.Context) (fsys.FS, error) { return doc.Files, nil },
 		// Two tabs with one file would overwrite each other.
 		wrong: func(name string) kit.TextID {
@@ -276,7 +276,7 @@ func (t *Tab) askSaveAs(value string) tea.Cmd {
 // askNew asks where a new file begins. A file that is there opens as it is.
 func (a *area) askNew(t tui.Tab) tea.Cmd {
 	dir, _ := folderOf(t)
-	return a.ask(fileQuestion{screen: "editor/newfile", title: textNew, yes: textStart, dir: dir.Path, value: strings.TrimSuffix(dir.Path, "/") + "/",
+	return a.ask(fileQuestion{screen: "editor/newfile", title: textNew, yes: textStart, host: dir.Host, dir: dir.Path, value: strings.TrimSuffix(dir.Path, "/") + "/",
 		files: func(ctx context.Context) (fsys.FS, error) { return a.opts.Connect(ctx, dir.Host) },
 		done: func(name string) tea.Cmd {
 			return a.shell.Open(tui.Target{Kind: Kind, Host: dir.Host, Path: name}, tui.InNewTab)

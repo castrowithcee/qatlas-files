@@ -17,6 +17,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-files/internal/releasefake"
 	"github.com/castrowithcee/qatlas-files/internal/store"
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 	"github.com/castrowithcee/qatlas-files/internal/transitions"
 )
 
@@ -40,6 +41,7 @@ func TestMain(m *testing.M) {
 // by signer, from a fake release server. It returns the installed program.
 func updateEnv(t *testing.T, running string, signer ssh.Signer, trusted ssh.Signer, tags ...string) string {
 	t.Helper()
+	testwait.NotOnWindows(t, "there are no releases for Windows yet")
 	self, err := os.ReadFile(os.Args[0])
 	if err != nil {
 		t.Fatal(err)

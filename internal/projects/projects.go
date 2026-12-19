@@ -139,7 +139,7 @@ func folders(ctx context.Context, files fsys.FS, dir string) (names []string, gi
 			switch {
 			case info.Name == ".git":
 				git = true
-			case info.Mode.Type() == fs.ModeDir && !strings.HasPrefix(info.Name, ".") && info.Name != "node_modules":
+			case info.Mode.Type() == fs.ModeDir && !info.Hidden && !strings.HasPrefix(info.Name, ".") && info.Name != "node_modules":
 				names = append(names, info.Name)
 			}
 		}

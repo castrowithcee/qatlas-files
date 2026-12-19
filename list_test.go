@@ -159,13 +159,18 @@ func fileScreens() []screen {
 		}
 		earlier.Close()
 	}
+	outside := func(id string, world func(*world)) screen {
+		s := window(id, world, "j", "end", "enter")
+		s.programs = true
+		return s
+	}
 	return []screen{
 		page("editor", nil, "e"), page("editor/find", nil, "e", "ctrl+f", "'line"),
 		window("editor/newfile", nil, "f7"), window("editor/saveas", open(editor.Kind), "f6"),
 		window("editor/conflict", open(editor.Kind), "f6", "ctrl+u", "'"+work+"/ready.txt", "enter"),
 		window("editor/reload", open(editor.Kind), "'x", "f4", "/", "'load|laden", "enter", "enter"),
-		window("editor/openwith", program("exit 0"), "j"), window("editor/stillopen", program("exit 0"), "j", "end", "enter"),
-		window("editor/notsaved", program(`printf '\377' >> "$1"`), "j", "end", "enter"),
+		window("editor/openwith", program("exit 0"), "j"), outside("editor/stillopen", program("exit 0")),
+		outside("editor/notsaved", program(`printf '\377' >> "$1"`)),
 		page("compare", nil, "space", "down", "space", "="), window("compare/search", nil, "space", "down", "space", "=", "/"),
 		page("comparefolders", alike, "u", "space", "up", "space", "="),
 		window("comparefolders/side", alike, "u", "space", "up", "space", "=", "down", "down", "down", "down", "down", "c"),

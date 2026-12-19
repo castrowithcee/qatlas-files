@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io/fs"
 	"path"
+	"slices"
 	"strings"
 	"testing"
 
@@ -22,7 +23,10 @@ func must(t *testing.T, err error) {
 }
 
 // names are what people give files and what programs tend to get wrong.
-var names = []string{"with space", "Grüße.txt", ".hidden", "-rf", `back\slash`, "new\nline", "日本"}
+var names = []string{"with space", "Grüße.txt", ".hidden", "-rf", "日本"}
+
+// hard are those Windows does not take.
+var hard = []string{`back\slash`, "new\nline", "end.", "a:b"}
 
 func TestEveryWay(t *testing.T) {
 	for way, host := range map[string]fileops.Host{
@@ -31,7 +35,7 @@ func TestEveryWay(t *testing.T) {
 	} {
 		dir := memfs.HomeDir
 		if way == "local" {
-			dir = t.TempDir()
+			dir = fsys.ParsePath(t.TempDir())
 		}
 		t.Run(way, func(t *testing.T) {
 			ctx := t.Context()
@@ -56,7 +60,11 @@ func TestEveryWay(t *testing.T) {
 func checkNames(t *testing.T, host fileops.Host, dir string) {
 	t.Helper()
 	ctx := t.Context()
-	for _, name := range names {
+	all := names
+	if !host.Files.Can(fsys.WindowsNames) {
+		all = append(slices.Clone(names), hard...)
+	}
+	for _, name := range all {
 		must(t, host.CreateFile(ctx, dir, name))
 		must(t, host.Rename(ctx, path.Join(dir, name), name+"2"))
 		r, _ := host.Journal.Last()

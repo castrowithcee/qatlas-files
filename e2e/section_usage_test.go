@@ -1,6 +1,9 @@
 package e2e
 
-import "testing"
+import (
+	"runtime"
+	"testing"
+)
 
 // makeUsage makes a folder of about 3 MiB with a hard link, a hole and a name with a line break, which all count right
 // only where the host is asked the right way.
@@ -13,14 +16,21 @@ dd if=/dev/zero of=tree/hole bs=1 count=0 seek=90000000 2>/dev/null && mkdir 'tr
 func sectionUsage(t *testing.T, s *scenario) {
 	c := newClient(t, nil)
 	p := localPlace(t, c, c.home)
-	p.run(t, makeUsage+` && rm -r tree/closed`)
+	deletes := runtime.GOOS != "windows" // where no trash takes it
+	if deletes {
+		p.run(t, makeUsage+` && rm -r tree/closed`)
+	} else {
+		p.run(t, `mkdir -p tree/sub && head -c 3145728 /dev/zero >tree/sub/big`)
+	}
 	term := c.start(t, s.qfiles, p.at)
 	term.waitFor("tree")
 	term.send("%")
 	term.waitNext("3.0 MiB")
-	term.waitNext("counted")
-	term.send("d")
-	term.waitNext("is in the trash")
+	term.waitNext("sub/") // the line above the list shows before anything is counted, and then only its number changes
+	if deletes {
+		term.send("d")
+		term.waitNext("is in the trash")
+	}
 	term.send("q")
 	term.exit(0)
 }

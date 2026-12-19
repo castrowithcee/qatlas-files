@@ -14,6 +14,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 	"github.com/castrowithcee/qatlas-files/internal/trash"
 )
 
@@ -88,6 +89,7 @@ func TestNames(t *testing.T) {
 			var f fsys.FS = memfs.New()
 			dir := memfs.HomeDir + "/work"
 			if way == "local" {
+				testwait.NotOnWindows(t, "qfiles does not use its trash yet")
 				home := t.TempDir()
 				t.Setenv("HOME", home)
 				f, dir = local.New(), path.Join(home, "work")

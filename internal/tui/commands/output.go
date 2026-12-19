@@ -273,7 +273,7 @@ func (o *output) reason() string {
 			return strings.Join(strings.Fields(text), " ")
 		}
 	}
-	return o.err.Error()
+	return o.area.reason(o.err)
 }
 
 func (o *output) Input() kit.InputFocus {

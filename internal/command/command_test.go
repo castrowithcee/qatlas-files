@@ -12,6 +12,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-files/internal/command"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
 func TestScript(t *testing.T) {
@@ -53,6 +54,7 @@ func run(t *testing.T, ctx context.Context, dir, line string, paths ...string) (
 
 // TestHardNames hands over names a shell would take apart, run or read as an option.
 func TestHardNames(t *testing.T) {
+	testwait.NotOnWindows(t, testwait.NoCommands)
 	dir := t.TempDir()
 	names := []string{"two words", `it's "quoted"`, "line\nbreak", "-rf", "$(touch ran)", "; touch ran", "*", `back\slash`, "`touch ran`", "{}"}
 	var paths []string
@@ -72,6 +74,7 @@ func TestHardNames(t *testing.T) {
 }
 
 func TestCodeAndBothStreams(t *testing.T) {
+	testwait.NotOnWindows(t, testwait.NoCommands)
 	out, code, err := run(t, t.Context(), t.TempDir(), "echo out; echo err >&2; exit 3")
 	if code != 3 || err != nil || !strings.Contains(out, "out") || !strings.Contains(out, "err") {
 		t.Errorf("got %q, %d, %v", out, code, err)

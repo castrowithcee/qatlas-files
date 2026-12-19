@@ -18,6 +18,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/jobs"
 	"github.com/castrowithcee/qatlas-files/internal/releasefake"
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
 // program is a qfiles for a test: it knows its version, and notes how its transitions are called.
@@ -37,6 +38,7 @@ type device struct {
 
 func newDevice(t *testing.T) *device {
 	t.Helper()
+	testwait.NotOnWindows(t, testwait.NoCommands)
 	home, err := filepath.EvalSymlinks(t.TempDir())
 	if err != nil {
 		t.Fatal(err)

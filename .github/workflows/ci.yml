@@ -24,12 +24,12 @@ jobs:
       TEST_TIMEOUT: "15m"
       # Factor for every deadline of the tests (internal/testwait).
       TEST_TIME_SCALE: "4"
-      # A missing zsh or fish fails the tests instead of skipping them.
-      TEST_NEED_SHELLS: "1"
+      # A missing zsh or fish fails the tests instead of skipping them. Windows has neither.
+      TEST_NEED_SHELLS: ${{ matrix.os != 'windows-latest' && '1' || '' }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
     defaults:
       run:
         shell: bash
@@ -43,11 +43,16 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
+      # The drive of the workspace is far faster than that of the profile.
+      - name: Temporary folder
+        if: runner.os == 'Windows'
+        run: printf 'TMP=%s\nTEMP=%s\n' "$RUNNER_TEMP" "$RUNNER_TEMP" >>"$GITHUB_ENV"
       - name: Install just and the shells of the tests
         run: |
           case "$RUNNER_OS" in
             Linux) sudo apt-get update -q && sudo apt-get install -y -q just zsh fish ;;
             macOS) brew install just fish ;;
+            Windows) choco install just --no-progress -y ;;
           esac
       - name: Dependencies
         run: go mod download
@@ -72,7 +77,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        goos: [linux, darwin]
+        goos: [linux, darwin, windows]
         goarch: [amd64, arm64]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -166,12 +171,20 @@ jobs:
           echo "sections=$sections" >>"$GITHUB_OUTPUT"
           echo "sections: ${sections:-none}"
 
-  scenarios:
-    name: scenarios
+  # On Windows the sections with hosts are skipped, as are those of what qfiles cannot do there yet.
+  scenario:
+    name: scenario (${{ matrix.os }})
     needs: plan
     if: ${{ needs.plan.outputs.sections != '' }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -180,11 +193,20 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
+      # The drive of the workspace is far faster than that of the profile.
+      - name: Temporary folder
+        if: runner.os == 'Windows'
+        run: printf 'TMP=%s\nTEMP=%s\n' "$RUNNER_TEMP" "$RUNNER_TEMP" >>"$GITHUB_ENV"
       - name: Install just
-        run: sudo apt-get update -q && sudo apt-get install -y -q just
+        run: |
+          case "$RUNNER_OS" in
+            Linux) sudo apt-get update -q && sudo apt-get install -y -q just ;;
+            Windows) choco install just --no-progress -y ;;
+          esac
       - name: Dependencies
         run: go mod download
       - name: Host images
+        if: runner.os == 'Linux'
         run: just e2e-images
       - name: Scenario
         env:
@@ -194,3 +216,14 @@ jobs:
           TEST_TIMEOUT_E2E: "25m"
           TEST_TIME_SCALE: "4"
         run: just test-e2e $SECTIONS
+
+  scenarios:
+    name: scenarios
+    needs: [plan, scenario]
+    if: ${{ always() && needs.plan.outputs.sections != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Green on every system
+        env:
+          RESULT: ${{ needs.scenario.result }}
+        run: test "$RESULT" = success

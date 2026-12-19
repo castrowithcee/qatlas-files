@@ -12,6 +12,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/history"
 	"github.com/castrowithcee/qatlas-files/internal/projects"
 	"github.com/castrowithcee/qatlas-files/internal/store"
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
 	"github.com/castrowithcee/qatlas-files/internal/tui/quick"
@@ -90,6 +91,7 @@ func fill(t *testing.T) func(*store.Store, *history.History) {
 }
 
 func TestGoldenQuickAccess(t *testing.T) {
+	testwait.NotOnWindows(t, "a path below the home shows with a backslash there")
 	for _, width := range []int{60, 80, 160} {
 		s := start(t, width, fill(t))
 		s.Press("o")
