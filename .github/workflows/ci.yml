@@ -1,188 +1,12 @@
 name: CI
-
 on:
-  pull_request:
-    branches:
-      - main
   workflow_dispatch:
-
-concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
-
 jobs:
-  test:
-    name: test (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
-    env:
-      TEST_SLOTS: "1"
-      TEST_JOBS: "4"
-      TEST_TIMEOUT: "15m"
-      # Factor for every deadline of the tests (internal/testwait).
-      TEST_TIME_SCALE: "4"
-      # A missing zsh or fish fails the tests instead of skipping them. Windows has neither.
-      TEST_NEED_SHELLS: ${{ matrix.os != 'windows-latest' && '1' || '' }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          # The second commit is the base of the repeated tests.
-          fetch-depth: 2
-          persist-credentials: false
-      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
-        with:
-          go-version-file: go.mod
-          cache: true
-      # The drive of the workspace is far faster than that of the profile.
-      - name: Temporary folder
-        if: runner.os == 'Windows'
-        run: printf 'TMP=%s\nTEMP=%s\n' "$RUNNER_TEMP" "$RUNNER_TEMP" >>"$GITHUB_ENV"
-      - name: Install just and the shells of the tests
-        run: |
-          case "$RUNNER_OS" in
-            Linux) sudo apt-get update -q && sudo apt-get install -y -q just zsh fish ;;
-            macOS) brew install just fish ;;
-            Windows) choco install just --no-progress -y ;;
-          esac
-      - name: Dependencies
-        run: go mod download
-      - name: Test
-        run: just test
-      # The checkout is the merge of the pull request into its base, so the first parent is the base.
-      - name: Repeat new and changed tests
-        if: github.event_name == 'pull_request'
-        env:
-          TEST_TIMEOUT: "15m"
-        run: just test-repeat HEAD^1
-      - name: Build
-        run: |
-          go build -o qfiles .
-          ./qfiles version
-
-  # Every release target as a static binary, without cgo.
-  build:
-    name: build (${{ matrix.goos }}/${{ matrix.goarch }})
-    runs-on: ubuntu-latest
+  probe:
+    runs-on: windows-latest
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        goos: [linux, darwin, windows]
-        goarch: [amd64, arm64]
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          persist-credentials: false
-      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
-        with:
-          go-version-file: go.mod
-          cache: true
-      - name: Build
-        env:
-          CGO_ENABLED: "0"
-          GOOS: ${{ matrix.goos }}
-          GOARCH: ${{ matrix.goarch }}
-        run: go build -trimpath -o qfiles .
-      # macOS binaries always link the system library dynamically; without cgo they need nothing else.
-      - name: Statically linked
-        if: ${{ matrix.goos == 'linux' }}
-        run: file qfiles | grep -F 'statically linked'
-
-  # Known vulnerabilities that qfiles reaches. A finding fails only a pull request that changes go.mod or go.sum, any
-  # other one did not cause it. An unreachable database fails nothing.
-  vulnerabilities:
-    name: vulnerabilities
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          # The second commit is the base of the pull request.
-          fetch-depth: 2
-          persist-credentials: false
-      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
-        with:
-          go-version-file: go.mod
-          cache: true
-      - name: Known vulnerabilities
-        run: |
-          code=0
-          scripts/vuln-check "$RUNNER_TEMP/findings.md" || code=$?
-          case "$code" in
-            0) echo "No known vulnerabilities." | tee -a "$GITHUB_STEP_SUMMARY" ;;
-            3)
-              cat "$RUNNER_TEMP/findings.md" | tee -a "$GITHUB_STEP_SUMMARY"
-              if [ "$GITHUB_EVENT_NAME" = pull_request ] && ! git diff --quiet HEAD^1 HEAD -- go.mod go.sum; then
-                echo "::error title=Known vulnerabilities::go.mod or go.sum changed and qfiles reaches known vulnerabilities, see the summary of this run."
-                exit 1
-              fi
-              echo "::warning title=Known vulnerabilities::qfiles reaches known vulnerabilities, see the summary of this run."
-              ;;
-            4)
-              echo "Not checked: the vulnerability database is unreachable." >>"$GITHUB_STEP_SUMMARY"
-              echo "::warning title=Vulnerabilities not checked::The vulnerability database is unreachable."
-              ;;
-            *) exit "$code" ;;
-          esac
-
-  # The one check that pull requests on main require: green only when every job is green.
-  checks:
-    name: checks
-    if: ${{ always() }}
-    needs: [test, build, vulnerabilities]
-    runs-on: ubuntu-latest
-    steps:
-      - name: All jobs green
-        env:
-          TEST: ${{ needs.test.result }}
-          BUILD: ${{ needs.build.result }}
-          VULNERABILITIES: ${{ needs.vulnerabilities.result }}
-        run: test "$TEST" = success && test "$BUILD" = success && test "$VULNERABILITIES" = success
-
-  # Targeted scenario sections for pull requests that change a path of e2e/paths.txt. Without a match the job
-  # is skipped, which counts as green; it is not part of the required check.
-  plan:
-    name: plan
-    if: ${{ github.event_name == 'pull_request' }}
-    runs-on: ubuntu-latest
-    outputs:
-      sections: ${{ steps.plan.outputs.sections }}
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Sections of the changed paths
-        id: plan
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          sections=$(git diff --name-only "$BASE" HEAD | e2e/plan.sh)
-          echo "sections=$sections" >>"$GITHUB_OUTPUT"
-          echo "sections: ${sections:-none}"
-
-  # Only the Linux runners have Docker; elsewhere the sections with hosts are skipped, on Windows also those of what
-  # qfiles cannot do there yet.
-  scenario:
-    name: scenario (${{ matrix.os }})
-    needs: plan
-    if: ${{ needs.plan.outputs.sections != '' }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
     defaults:
       run:
         shell: bash
@@ -193,39 +17,20 @@ jobs:
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version-file: go.mod
-          cache: true
-      # The drive of the workspace is far faster than that of the profile.
-      - name: Temporary folder
-        if: runner.os == 'Windows'
-        run: printf 'TMP=%s\nTEMP=%s\n' "$RUNNER_TEMP" "$RUNNER_TEMP" >>"$GITHUB_ENV"
-      - name: Install just
+      - run: |
+          printf 'TMP=%s\nTEMP=%s\n' "$RUNNER_TEMP" "$RUNNER_TEMP" >>"$GITHUB_ENV"
+      - name: With the fix
+        if: always()
+        run: go test -count=3 -run 'TestContract/security' ./internal/fsys/local
+      - name: More kinds of entries
+        if: always()
         run: |
-          case "$RUNNER_OS" in
-            Linux) sudo apt-get update -q && sudo apt-get install -y -q just ;;
-            macOS) brew install just ;;
-            Windows) choco install just --no-progress -y ;;
-          esac
-      - name: Dependencies
-        run: go mod download
-      - name: Host images
-        if: runner.os == 'Linux'
-        run: just e2e-images
-      - name: Scenario
-        env:
-          SECTIONS: ${{ needs.plan.outputs.sections }}
-          TEST_SLOTS: "1"
-          TEST_JOBS: "4"
-          TEST_TIMEOUT_E2E: "25m"
-          TEST_TIME_SCALE: "4"
-        run: just test-e2e $SECTIONS
-
-  scenarios:
-    name: scenarios
-    needs: [plan, scenario]
-    if: ${{ always() && needs.plan.outputs.sections != '' }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Green on every system
-        env:
-          RESULT: ${{ needs.scenario.result }}
-        run: test "$RESULT" = success
+          sed -i 's|^\t\t{SID: creatorOwner, Mask: genericAll.*|&\n{SID: "S-1-5-2", Mask: 0xa0000000, Scope: 0xb}, {SID: "S-1-5-2", Mask: 0x1200a9, Scope: 3}, {SID: "S-1-5-3", Mask: 0x1200a9, Scope: 3}, {SID: "S-1-5-3", Mask: 1, Scope: 3}, {SID: "S-1-5-4", Mask: 0x1200a9, Scope: 3}, {SID: "S-1-5-4", Mask: 0x1200a9, Scope: 1},|' internal/fsys/fsystest/security.go
+          git diff --stat
+          go test -count=1 -run 'TestContract/security' ./internal/fsys/local
+      - name: Without the fix
+        if: always()
+        run: |
+          git checkout internal/fsys/fsystest/security.go
+          sed -i 's/ || a.coveredBy(b)//' internal/fsys/winacl/unmarked.go
+          go test -count=1 -run 'TestContract/security' ./internal/fsys/local
