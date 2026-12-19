@@ -29,6 +29,7 @@ const (
 	maxName   = 255
 	partSize  = 512
 	blockSize = 64 << 10
+	diskBlock = 4096
 )
 
 // FS is a host in memory. Set the fields before the first call; the methods are safe for concurrent use.
@@ -40,6 +41,8 @@ type FS struct {
 	Command func(ctx context.Context, cmd fsys.Command) (int, error)
 	// Lacks holds what this way does not offer.
 	Lacks map[fsys.Capability]bool
+	// SizesOnly leaves fsys.Info.Disk empty, as a remote way does.
+	SizesOnly bool
 
 	mu   sync.Mutex
 	root *node
@@ -259,9 +262,12 @@ func (f *FS) parent(name string) (*node, error) {
 	return dir, dir.allows(mayWrite | mayEnter)
 }
 
-func (n *node) info(name string) fsys.Info {
+func (f *FS) info(n *node, name string) fsys.Info {
 	info := fsys.Info{
 		Name: name, Size: int64(len(n.data)), Mode: n.mode, ModTime: n.mod, UID: n.uid, GID: n.gid, Link: n.target,
+	}
+	if !f.SizesOnly {
+		info.Disk = fsys.Disk{Known: true, Used: (int64(len(n.data)) + diskBlock - 1) / diskBlock * diskBlock, Device: 1, Inode: n.id, Links: uint64(n.links)}
 	}
 	if n.uid == UID {
 		info.User = "user"

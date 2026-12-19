@@ -80,6 +80,7 @@ func newBuilder(archive fsys.Info) *builder {
 func (b *builder) folder(name string) *node {
 	info := b.archive
 	info.Name, info.Size, info.Mode, info.Link = name, 0, fs.ModeDir|0o755, ""
+	info.Disk = fsys.Disk{}
 	return &node{info: info, children: map[string]*node{}, implied: true}
 }
 

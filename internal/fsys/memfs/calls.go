@@ -71,7 +71,7 @@ func (l *listing) part() []fsys.Info {
 		case l.dir.allows(mayEnter) != nil:
 			part = append(part, fsys.Info{Name: name, Mode: n.mode.Type(), NameOnly: true})
 		default:
-			part = append(part, n.info(name))
+			part = append(part, l.fs.info(n, name))
 		}
 	}
 	return part
@@ -91,7 +91,7 @@ func (f *FS) describe(ctx context.Context, op fsys.Op, name string, follow bool)
 	err = f.call(ctx, op, name, func() error {
 		n, err := f.find(name, follow)
 		if err == nil {
-			info = n.info(path.Base(name))
+			info = f.info(n, path.Base(name))
 		}
 		return err
 	})
@@ -166,7 +166,7 @@ func (h *file) Stat(ctx context.Context) (fsys.Info, error) {
 	}
 	h.fs.mu.Lock()
 	defer h.fs.mu.Unlock()
-	return h.node.info(path.Base(h.path)), nil
+	return h.fs.info(h.node, path.Base(h.path)), nil
 }
 
 func (h *file) Close() error { return nil }

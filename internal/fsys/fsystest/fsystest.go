@@ -47,6 +47,7 @@ func Run(t *testing.T, open func(t *testing.T) Target) {
 		{"names", checkNames},
 		{"symlinks", checkSymlinks},
 		{"info", checkInfo},
+		{"disk", checkDisk},
 		{"read", checkRead},
 		{"create", checkCreate},
 		{"create failing", checkCreateFailing},
