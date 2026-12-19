@@ -11,7 +11,7 @@ screens: [folder, folder/dual, folder/inside, folder/sudo, folder/go, folder/vie
 - {folder.back} and {folder.forward} go through the folders you have seen.
 - {folder.go} asks for a path, see below.
 - {back} stops a folder that is still loading. Where entries are selected, it clears the selection first and goes back the next time.
-- {reload} reads it again. {usage.open} shows what takes the room in it.
+- {reload} reads it again. `%` shows what takes the room in it.
 
 # Go to path
 
