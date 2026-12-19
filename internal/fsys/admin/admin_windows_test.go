@@ -219,13 +219,12 @@ func TestOtherListener(t *testing.T) {
 	w.server.says(errOther.Error())
 }
 
-// TestWithdraws starts the process in a folder and with an environment that it must not use.
+// TestWithdraws starts the process with an environment that it must not use.
 func TestWithdraws(t *testing.T) {
 	needAdmin(t)
-	dir, kept := t.TempDir(), t.TempDir()
+	other := t.TempDir()
 	w := &window{T: t, prepare: func(cmd *exec.Cmd) {
-		cmd.Dir = dir
-		cmd.Env = append(os.Environ(), "USERPROFILE="+kept, "SystemRoot="+kept)
+		cmd.Env = append(os.Environ(), "USERPROFILE="+other, "SystemRoot="+other)
 	}}
 	files, err := open(t.Context(), 0, w.launch)
 	must(t, err)
@@ -238,30 +237,21 @@ func TestWithdraws(t *testing.T) {
 	if home, err := files.Home(t.Context()); err != nil || home != fsys.ParsePath(want) {
 		t.Errorf("home is %q, %v, want %q", home, err, want)
 	}
-	// Nobody can remove the folder a process is in.
-	if _, err := run(t, self(t), []string{partIdle}, func(cmd *exec.Cmd) { cmd.Dir = kept }); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Remove(kept); err == nil {
-		t.Error("the folder of another process goes, so this test proves nothing")
-	}
-	if err := os.Remove(dir); err != nil {
-		t.Errorf("the process is still where it was started: %v", err)
-	}
 }
 
-// TestWithdrawsFromLibraries puts a file beside the program that Windows would take for a library.
+// TestWithdrawsFromLibraries puts a file beside the program that Windows would take for a library, and starts the program in
+// that folder.
 func TestWithdrawsFromLibraries(t *testing.T) {
 	dir := t.TempDir()
 	program := filepath.Join(dir, "copy.exe")
 	copyFile(t, self(t), program)
 	must(t, os.WriteFile(filepath.Join(dir, "planted.dll"), []byte("none"), 0o600))
 	var out strings.Builder
-	c, err := run(t, program, []string{partWithdrawn, "planted.dll"}, func(cmd *exec.Cmd) { cmd.Stdout = &out })
+	c, err := run(t, program, []string{partWithdrawn, "planted.dll"}, func(cmd *exec.Cmd) { cmd.Stdout, cmd.Dir = &out, dir })
 	must(t, err)
 	c.ends("after it has looked")
-	if out.String() != "true <nil> true\n" {
-		t.Errorf("it found the file before, withdrew, and then did not: %q, %s", out.String(), c.text())
+	if out.String() != "true <nil> true true\n" {
+		t.Errorf("it found the file before, withdrew, then did not, and left the folder: %q, %s", out.String(), c.text())
 	}
 }
 

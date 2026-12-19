@@ -375,8 +375,12 @@ func listener() {
 // withdrawn says what Windows answers when this process looks for library, which lies beside the program but is none.
 func withdrawn(library string) {
 	_, before := windows.LoadLibrary(library)
+	start, startErr := os.Getwd()
 	err := withdraw()
+	now, nowErr := os.Getwd()
+	system, systemErr := windows.GetSystemDirectory()
+	moved := errors.Join(startErr, nowErr, systemErr) == nil && !strings.EqualFold(start, system) && strings.EqualFold(now, system)
 	_, after := windows.LoadLibrary(library)
-	fmt.Println(before != nil && before != windows.ERROR_MOD_NOT_FOUND, err, after == windows.ERROR_MOD_NOT_FOUND)
-	fmt.Fprintln(os.Stderr, "before:", before, "after:", after)
+	fmt.Println(before != nil && before != windows.ERROR_MOD_NOT_FOUND, err, after == windows.ERROR_MOD_NOT_FOUND, moved)
+	fmt.Fprintln(os.Stderr, "before:", before, "after:", after, "folder before:", start, "folder after:", now)
 }
