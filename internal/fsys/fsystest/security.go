@@ -207,6 +207,8 @@ func checkPassedOn(k *kit) {
 	old := k.security(dir + "/old")
 	_, now := k.change(dir, winacl.Change{Add: []winacl.Entry{
 		{SID: users, Mask: winacl.Read.Mask(false), Scope: winacl.Everything},
+		// Many drives pass this on as well. In a folder it gives what the entry above already does.
+		{SID: users, Mask: 0xa0000000, Scope: winacl.Everything | winacl.NotHere},
 		{SID: creatorOwner, Mask: genericAll, Scope: winacl.Everything | winacl.NotHere},
 		{SID: known, Mask: 0xe0010000, Scope: winacl.Everything | winacl.NotHere},
 		{SID: known, Mask: 0x4},
