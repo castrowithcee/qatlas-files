@@ -3,90 +3,30 @@ package ssh
 import (
 	"context"
 	"os"
-	"os/exec"
 	"slices"
 	"strings"
 	"sync"
-	"syscall"
-	"time"
-
-	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
 
-// stopDelay is how long ssh may take to end by itself.
-const stopDelay = 2 * time.Second
-
-// guard runs ssh and ends it as soon as descriptor 3 closes. That happens with the end of qfiles whatever ends it,
-// so no login outlives it.
-const guard = `"$@" 3<&- & ssh=$!
-{ cat >/dev/null; kill 0; } <&3 2>/dev/null &
-exec 3<&-
-wait "$ssh"`
-
-// master is the ssh that holds the connection to a host.
+// master is the ssh that holds the connection to a host. The socket appears once the login has succeeded.
 type master struct {
-	host   string
+	*process
 	socket string
 	// agent says that sessions may use the ssh-agent of this device, as the configuration wants it.
 	agent bool
-	cmd   *exec.Cmd
-	life  *os.File
-	said  tail
-	ended chan struct{}
 }
 
-// startMaster starts ssh in a session of its own, so it has no terminal to ask at. The socket appears once the login
-// has succeeded.
-func startMaster(program, host, socket string, set Settings, keys *agentSocket, env []string) (*master, error) {
-	args := append([]string{"-c", guard, "sh", program, "-N", "-T", "-x",
-		"-S", strings.ReplaceAll(socket, "%", "%%"), "-o", "ControlMaster=yes", "-o", "ControlPersist=no"}, set.options()...)
-	if keys != nil {
-		args, env = append(args, keys.options...), withAgent(env, keys.env)
-	}
-	m := &master{host: host, socket: socket, agent: set.agent, ended: make(chan struct{})}
-	m.cmd = exec.Command("/bin/sh", append(args, destination(host)...)...)
-	m.cmd.Env = env
-	m.cmd.Stderr = &m.said
-	m.cmd.SysProcAttr = ownSession()
-	m.cmd.WaitDelay = time.Second
-	r, w, err := os.Pipe()
-	if err != nil {
+func startMaster(program, host string, g *gear, config ...string) (*master, error) {
+	args := slices.Concat(config, []string{"-N", "-T", "-x", "-S", strings.ReplaceAll(g.base, "%", "%%"),
+		"-o", "ControlMaster=yes", "-o", "ControlPersist=no"}, g.options, destination(host))
+	m := &master{process: newProcess(host, program, args, g.env), socket: g.base, agent: g.agent}
+	if err := m.start(func() { _ = os.Remove(m.socket) }); err != nil {
 		return nil, err
 	}
-	defer r.Close()
-	m.cmd.ExtraFiles, m.life = []*os.File{r}, w
-	if err := m.cmd.Start(); err != nil {
-		_ = w.Close()
-		return nil, err
-	}
-	go func() {
-		_ = m.cmd.Wait()
-		m.signal(syscall.SIGKILL)
-		_ = m.life.Close()
-		_ = os.Remove(m.socket)
-		close(m.ended)
-	}()
 	return m, nil
 }
 
-// signal reaches ssh with everything it started.
-func (m *master) signal(s syscall.Signal) { signalGroup(m.cmd.Process.Pid, s) }
-
-// stop ends the connection and waits for it.
-func (m *master) stop() {
-	select {
-	case <-m.ended:
-		return
-	default:
-	}
-	m.signal(syscall.SIGTERM)
-	select {
-	case <-m.ended:
-	case <-time.After(stopDelay):
-		m.signal(syscall.SIGKILL)
-		<-m.ended
-	}
-}
+func (m *master) gone() <-chan struct{} { return m.ended }
 
 // up reports whether the connection takes sessions.
 func (m *master) up() bool {
@@ -95,40 +35,7 @@ func (m *master) up() bool {
 }
 
 // wait returns once the host has accepted the login. The end of ctx ends the login.
-func (m *master) wait(ctx context.Context) error {
-	look := time.NewTicker(20 * time.Millisecond)
-	defer look.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			m.stop()
-			return context.Cause(ctx)
-		case <-m.ended:
-			// A declined question ends ssh as well, so both may be ready.
-			if ctx.Err() != nil {
-				return context.Cause(ctx)
-			}
-			return m.failure()
-		case <-look.C:
-			if m.up() {
-				return nil
-			}
-		}
-	}
-}
-
-// failure is why the login did not succeed.
-func (m *master) failure() error {
-	said := m.said.String()
-	e := &Error{Host: m.host, Kind: ErrConnect, Detail: lastLines(said)}
-	switch {
-	case keyRefused(said) && strings.Contains(said, "HOST IDENTIFICATION HAS CHANGED"):
-		e.Kind, e.Detail = ErrKeyChanged, changedKey(said)
-	case strings.Contains(e.Detail, "Permission denied ("):
-		e.Kind = ErrLogin
-	}
-	return e
-}
+func (m *master) wait(ctx context.Context) error { return m.await(ctx, m.up) }
 
 // keyRefused reports whether ssh ended over the key of the host. The host speaks only after that check, so it cannot
 // fake this with a banner. The ssh for a jump host says it first, and the one behind it only loses its connection.
@@ -139,11 +46,6 @@ func keyRefused(said string) bool {
 		all = all[:len(all)-1]
 	}
 	return len(all) > 0 && all[len(all)-1] == "Host key verification failed."
-}
-
-// loss is why the connection ended.
-func (m *master) loss() error {
-	return &Error{Host: m.host, Kind: fsys.ErrDisconnected, Detail: lastLines(m.said.String())}
 }
 
 // changedKey keeps the fingerprint and the place of the known key from the warning of ssh.
@@ -195,11 +97,14 @@ func (t *tail) String() string {
 	return string(t.kept)
 }
 
-// environment is the one of qfiles with env in place of its own way to ask.
+// environment is the one of qfiles with env in place of its own way to ask. Without a helper ssh asks at its terminal.
 func environment(helper string, env []string) []string {
 	out := slices.DeleteFunc(os.Environ(), func(e string) bool {
 		return strings.HasPrefix(e, "SSH_ASKPASS") || strings.HasPrefix(e, channelEnv)
 	})
+	if helper == "" {
+		return append(out, "SSH_ASKPASS_REQUIRE=never")
+	}
 	out = append(out, env...)
 	// Before OpenSSH 8.4 only DISPLAY and a missing terminal make ssh ask through the helper.
 	if os.Getenv("DISPLAY") == "" {

@@ -27,6 +27,9 @@ const (
 	KindHistory tui.Kind = "history"
 )
 
+// KindBlame is the tab that shows the commit of each line of a file.
+const KindBlame tui.Kind = "blame"
+
 // ActOpen opens the project of the shown folder.
 const ActOpen kit.ActionID = "project"
 
@@ -80,8 +83,9 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 				{Kind: Kind, Icon: icons.Stack, Single: true, Pin: tui.PinPlace, Open: a.open},
 				{Kind: KindDiff, Icon: icons.FileDiff, Open: a.openDiff},
 				{Kind: KindHistory, Icon: icons.Clock, Single: true, Pin: tui.PinPlace, Open: a.openHistory},
+				{Kind: KindBlame, Icon: icons.User, Open: a.openBlame},
 			},
-			Actions: a.actions(),
+			Actions: append(a.actions(), a.blameActions()...),
 			Keys:    editorKeys(),
 			Texts:   texts(),
 			Help:    tui.HelpPages(helpFiles),

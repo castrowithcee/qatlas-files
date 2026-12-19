@@ -92,7 +92,13 @@ func start(t *testing.T, root string, width, height int, kind tui.Kind) *tuitest
 
 func options(t *testing.T, root string, kind tui.Kind) tui.Options {
 	t.Helper()
-	connect := func(context.Context, string) (fsys.FS, error) { return local.New(), nil }
+	return optionsOn(t, root, kind, local.New())
+}
+
+// optionsOn is options for a host whose access is on.
+func optionsOn(t *testing.T, root string, kind tui.Kind, on fsys.FS) tui.Options {
+	t.Helper()
+	connect := func(context.Context, string) (fsys.FS, error) { return on, nil }
 	files := tuitest.Store(t, t.TempDir())
 	pins := projects.Pins{Files: files}
 	background := &jobs.Queue{}

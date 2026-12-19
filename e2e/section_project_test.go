@@ -54,7 +54,9 @@ cat "$HOME/.local/share/Trash/files/other.txt" "$HOME/.Trash/other.txt" 2>/dev/n
 // sectionProject commits a part of the changes of a project on this device.
 func sectionProject(t *testing.T, s *scenario) {
 	c := newClient(t, nil)
-	commitFile(t, s, c, c.home+"/ledger", func(script string) (string, error) { return c.run(t, "", "/bin/sh", "-c", script) })
+	sh := func(script string) (string, error) { return c.run(t, "", "/bin/sh", "-c", script) }
+	commitFile(t, s, c, c.home+"/ledger", sh)
+	blameFile(t, s, c, c.home+"/annals", sh)
 }
 
 // sectionProjectHosts does the same on every host with the git there.
@@ -69,7 +71,9 @@ func sectionProjectHosts(t *testing.T, s *scenario) {
 					t.Error(err)
 				}
 			})
-			commitFile(t, s, newClient(t, s.hosts), h.name+":ledger", sh)
+			c := newClient(t, s.hosts)
+			commitFile(t, s, c, h.name+":ledger", sh)
+			blameFile(t, s, c, h.name+":annals", sh)
 		})
 	}
 }
