@@ -112,12 +112,7 @@ func (s *Shell) dispatch(msg tea.Msg) tea.Cmd {
 	case *askMsg, withdrawMsg, formMsg, tea.ClipboardMsg, exteditor.UnchangedMsg, exteditor.ChangedMsg, exteditor.FailedMsg:
 		return s.promptMsg(msg)
 	case tea.KeyPressMsg:
-		if heldOnly(msg.Key()) {
-			return nil
-		}
-		// The console of Windows also tells which locks are on. They are in the text already.
-		msg.Mod &^= tea.ModCapsLock | tea.ModNumLock | tea.ModScrollLock
-		return s.key(msg)
+		return s.press(msg)
 	case tea.PasteMsg:
 		return s.paste(msg)
 	case tea.MouseMsg:
@@ -131,6 +126,16 @@ func (s *Shell) dispatch(msg tea.Msg) tea.Cmd {
 func heldOnly(k tea.Key) bool {
 	held := func(code rune) bool { return code >= tea.KeyLeftShift && code <= tea.KeyIsoLevel5Shift }
 	return k.Text == "" && (held(k.Code) || held(k.BaseCode))
+}
+
+// press takes a key without what the console of Windows adds to it.
+func (s *Shell) press(msg tea.KeyPressMsg) tea.Cmd {
+	if heldOnly(msg.Key()) {
+		return nil
+	}
+	// The locks that are on are in the text already.
+	msg.Mod &^= tea.ModCapsLock | tea.ModNumLock | tea.ModScrollLock
+	return s.key(msg)
 }
 
 func (s *Shell) resize(msg tea.WindowSizeMsg) tea.Cmd {
