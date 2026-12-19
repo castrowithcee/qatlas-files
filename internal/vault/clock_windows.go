@@ -11,5 +11,5 @@ import (
 func now() time.Time {
 	var t windows.Filetime
 	windows.GetSystemTimePreciseAsFileTime(&t)
-	return time.Unix(0, t.Nanoseconds()).UTC()
+	return time.Unix(0, t.Nanoseconds())
 }
