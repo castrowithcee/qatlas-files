@@ -14,11 +14,13 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/git"
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
 // repo makes an empty repository with a home and a configuration of its own.
 func repo(t *testing.T) string {
 	t.Helper()
+	testwait.NotOnWindows(t, testwait.NoCommands)
 	dir, err := filepath.EvalSymlinks(t.TempDir())
 	if err != nil {
 		t.Fatal(err)

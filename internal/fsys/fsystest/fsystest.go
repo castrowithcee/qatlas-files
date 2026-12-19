@@ -180,7 +180,13 @@ func (k *kit) only(dir string, want ...string) {
 
 func (k *kit) mode(path string, want fs.FileMode) {
 	k.Helper()
-	if got := k.stat(path).Mode; got != want {
+	got := k.stat(path).Mode
+	if !k.FS.Can(fsys.CanRights) {
+		// Only the kind and whether the owner may write mean something.
+		const some = fs.ModeType | 0o200
+		got, want = got&some, want&some
+	}
+	if got != want {
 		k.Errorf("mode of %q is %v, want %v", path, got, want)
 	}
 }

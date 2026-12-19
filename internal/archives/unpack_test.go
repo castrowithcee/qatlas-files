@@ -13,7 +13,7 @@ import (
 	"maps"
 	"os"
 	"os/exec"
-	"path/filepath"
+	"path"
 	"runtime"
 	"slices"
 	"strings"
@@ -27,6 +27,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys/archive"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/jobs"
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
 var kinds = []Format{Zip, Tar, TarGz, TarZst}
@@ -101,6 +102,7 @@ func archiveOf(t *testing.T, f Format, members ...member) []byte {
 
 func needUnpacker(t *testing.T, f Format) {
 	t.Helper()
+	testwait.NotOnWindows(t, testwait.NoCommands)
 	for _, name := range map[Format][]string{Zip: {"unzip"}, Tar: {"tar"}, TarGz: {"tar", "gzip"}, TarZst: {"tar", "zstd"}}[f] {
 		if _, err := exec.LookPath(name); err != nil {
 			t.Skip(err)
@@ -113,7 +115,7 @@ func (p *place) unpack(host string, names ...string) ([]string, jobs.Status) {
 	p.Helper()
 	spec := UnpackSpec{Host: host, Programs: &Programs{}, Journal: p.journal, Connect: func(context.Context, string) (fsys.FS, error) { return p, nil }}
 	for _, name := range names {
-		spec.Paths = append(spec.Paths, filepath.Join(p.dir, name))
+		spec.Paths = append(spec.Paths, p.at(name))
 	}
 	work, ended := NewUnpack(spec), make(chan jobs.Status, 1)
 	(&jobs.Queue{}).Add(jobs.Spec{Title: func() string { return "" }, Run: work.Run, Ended: func(s jobs.Status) { ended <- s }})
@@ -123,7 +125,7 @@ func (p *place) unpack(host string, names ...string) ([]string, jobs.Status) {
 
 func (p *place) put(name string, data []byte) {
 	p.Helper()
-	must(p, os.WriteFile(filepath.Join(p.dir, name), data, 0o600))
+	must(p, os.WriteFile(p.native(name), data, 0o600))
 }
 
 // unpacked reports whether a program unpacked.
@@ -304,7 +306,7 @@ func TestUnpackWithoutPrograms(t *testing.T) {
 		p.lacks = []string{lack}
 		p.put("a", archiveOf(t, f, member{name: "x", content: "1", mode: 0o644}))
 		made, s := p.unpack("web", "a")
-		if len(made) != 1 || filepath.Base(made[0]) != "a unpacked" || p.unpacked() || s.State != jobs.Done || len(holds(t, p.FS, made[0])) != 1 {
+		if len(made) != 1 || path.Base(made[0]) != "a unpacked" || p.unpacked() || s.State != jobs.Done || len(holds(t, p.FS, made[0])) != 1 {
 			t.Errorf("%s: %q, %+v after %q", f, made, s, p.calls)
 		}
 	}

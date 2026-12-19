@@ -19,6 +19,12 @@ var (
 	ErrUnsupported  = errors.New("not supported")
 	// ErrChanged means that something else changed the file.
 	ErrChanged = errors.New("changed by something else")
+	// ErrInUse means that another program has the file open and keeps others away from it.
+	ErrInUse = errors.New("open in another program")
+	// ErrNotOnWindows comes with ErrUnsupported for what qfiles cannot do on Windows yet.
+	ErrNotOnWindows = errors.New("not available on Windows yet")
+	// ErrOnlyDrives comes with ErrUnsupported for a change of the list of drives or of a drive itself.
+	ErrOnlyDrives = errors.New("only drives are here")
 	// ErrIncomplete comes with another error when Replace leaves the file with a mix of old and new content.
 	ErrIncomplete = errors.New("content incomplete")
 )
@@ -63,7 +69,12 @@ type Error struct {
 // Error quotes the path, which can hold anything.
 func (e *Error) Error() string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "%s %q", e.Op, e.Path)
+	if at := Native("", e.Path); at != e.Path {
+		// Names on Windows hold no control characters, and %q would double every backslash.
+		fmt.Fprintf(&b, `%s "%s"`, e.Op, at)
+	} else {
+		fmt.Fprintf(&b, "%s %q", e.Op, e.Path)
+	}
 	for _, err := range []error{e.Kind, e.Err} {
 		if err != nil && !strings.HasSuffix(b.String(), ": "+err.Error()) {
 			b.WriteString(": " + err.Error())

@@ -47,7 +47,7 @@ func New(host Host) *FS {
 var _ fsys.FS = (*FS)(nil)
 
 // Can is true for everything but more rights, because any OpenSSH of the last ten years offers it.
-func (f *FS) Can(c fsys.Capability) bool { return c != fsys.CanRoot }
+func (f *FS) Can(c fsys.Capability) bool { return c != fsys.CanRoot && c != fsys.WindowsNames }
 
 // Close ends the service.
 func (f *FS) Close() {

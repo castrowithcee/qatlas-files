@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/castrowithcee/qatlas-files/internal/document"
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 	"github.com/castrowithcee/qatlas-files/internal/vault"
 )
 
@@ -70,8 +71,11 @@ func assertNowhere(t *testing.T, dir, text string) {
 		if err != nil {
 			return err
 		}
-		if info.Mode().Perm()&0o077 != 0 {
+		if testwait.OpenToOthers(info) {
 			t.Errorf("%s has the mode %v", at, info.Mode())
+		}
+		if strings.HasSuffix(at, lockEnding) {
+			return nil // Windows lets nobody read it meanwhile
 		}
 		data, err := os.ReadFile(at)
 		if bytes.Contains(data, []byte(text)) || bytes.Contains(data, []byte(`"text"`)) || bytes.Contains(data, []byte(origin.Sum)) {

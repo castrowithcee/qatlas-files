@@ -7,7 +7,7 @@ import (
 	"errors"
 	"os"
 	"os/exec"
-	"path/filepath"
+	"path"
 	"slices"
 	"strings"
 	"testing"
@@ -16,6 +16,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/jobs"
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
 // spy is a host without some programs, and notes the files that are read through it.
@@ -40,7 +41,7 @@ func (s spy) Run(ctx context.Context, c fsys.Command) (int, error) {
 }
 
 func (s spy) Open(ctx context.Context, name string) (fsys.File, error) {
-	*s.read = append(*s.read, filepath.Base(name))
+	*s.read = append(*s.read, path.Base(name))
 	return s.FS.Open(ctx, name)
 }
 
@@ -51,26 +52,35 @@ func sumOf(text string) string {
 
 func write(t *testing.T, name, text string) {
 	t.Helper()
-	if err := os.WriteFile(name, []byte(text), 0o644); err != nil {
+	if err := os.WriteFile(fsys.Native("", name), []byte(text), 0o644); err != nil {
 		t.Fatal(err)
 	}
 }
 
-// TestEveryWaySumsTheSame uses names a program writes in another way, or could take for an option.
-func TestEveryWaySumsTheSame(t *testing.T) {
-	dir := t.TempDir()
-	names := []string{"-c", "größe 1", "back\\slash", "line\nbreak", "return\r", " space ", "*star", "$(id)'\"", "empty", "\\n"}
+// awkward are names of files, as hard as this system takes them.
+func awkward() []string {
+	names := []string{"-c", "größe 1", " space", "empty"}
+	if !local.New().Can(fsys.WindowsNames) {
+		names = append(names, "back\\slash", "line\nbreak", "return\r", " space ", "*star", "$(id)'\"", "\\n")
+	}
 	for i := range 40 {
 		names = append(names, strings.Repeat("x", i+1))
 	}
+	return names
+}
+
+// TestEveryWaySumsTheSame uses names a program writes in another way, or could take for an option.
+func TestEveryWaySumsTheSame(t *testing.T) {
+	dir := fsys.ParsePath(t.TempDir())
+	names := awkward()
 	var paths []string
 	for _, name := range names {
 		text := "content of " + name
 		if name == "empty" {
 			text = ""
 		}
-		write(t, filepath.Join(dir, name), text)
-		paths = append(paths, filepath.Join(dir, name))
+		write(t, path.Join(dir, name), text)
+		paths = append(paths, path.Join(dir, name))
 	}
 	var read []string
 	for way, files := range map[string]fsys.FS{
@@ -79,6 +89,7 @@ func TestEveryWaySumsTheSame(t *testing.T) {
 	} {
 		t.Run(way, func(t *testing.T) {
 			if _, remote := files.(spy); remote {
+				testwait.NotOnWindows(t, testwait.NoCommands)
 				if _, err := exec.LookPath(way); err != nil {
 					t.Skip("this device has no " + way)
 				}
@@ -133,20 +144,23 @@ func TestWhatTheProgramCannotRead(t *testing.T) {
 
 func TestChangedAndGone(t *testing.T) {
 	for _, remote := range []bool{false, true} {
-		dir := t.TempDir()
-		name := func(s string) string { return filepath.Join(dir, s) }
+		dir := fsys.ParsePath(t.TempDir())
+		name := func(s string) string { return path.Join(dir, s) }
 		for _, s := range []string{"same", "grows", "goes"} {
 			write(t, name(s), s)
 		}
-		if err := os.Mkdir(name("folder"), 0o755); err != nil {
+		if err := os.Mkdir(fsys.Native("", name("folder")), 0o755); err != nil {
 			t.Fatal(err)
 		}
 		change := func() {
 			write(t, name("grows"), "grows more")
-			_ = os.Remove(name("goes"))
+			_ = os.Remove(fsys.Native("", name("goes")))
 		}
 		files := fsys.FS(changing{local.New(), change})
 		if remote {
+			if !files.Can(fsys.CanRun) {
+				continue
+			}
 			files = spy{FS: local.New(), read: &[]string{}, before: func([]string) { change() }}
 		}
 		p := &jobs.Progress{}
@@ -169,7 +183,7 @@ type changing struct {
 }
 
 func (c changing) Open(ctx context.Context, name string) (fsys.File, error) {
-	if filepath.Base(name) == "same" {
+	if path.Base(name) == "same" {
 		c.change()
 	}
 	return c.FS.Open(ctx, name)

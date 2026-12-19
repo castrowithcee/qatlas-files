@@ -8,6 +8,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/git"
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
 func TestPlaceOf(t *testing.T) {
@@ -26,6 +27,7 @@ func TestPlaceOf(t *testing.T) {
 }
 
 func TestOrigins(t *testing.T) {
+	testwait.NotOnWindows(t, testwait.NoCommands)
 	home := filepath.Dir(repo(t))
 	for dir, url := range map[string]string{"all/one": "https://example.com/one", "all/group/two": "git@example.com:two.git", "else where": "ssh://git@example.com/three", "unasked": "https://example.com/four"} {
 		dir = filepath.Join(home, dir)

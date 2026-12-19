@@ -211,8 +211,11 @@ func (p *Pool) logIn(ctx context.Context, name string, decline func(error)) (*ma
 	}
 }
 
-// Available returns ErrNoProgram where this device has no ssh.
+// Available returns ErrNoProgram where this device has no ssh, and fsys.ErrNotOnWindows there.
 func (p *Pool) Available() error {
+	if notYet != nil {
+		return notYet
+	}
 	if _, err := exec.LookPath(p.program); err != nil {
 		return ErrNoProgram
 	}
@@ -232,6 +235,9 @@ func (p *Pool) master(name string) *master {
 func (p *Pool) lookUp(host string) (string, error) {
 	if err := CheckHost(host); err != nil {
 		return "", err
+	}
+	if notYet != nil {
+		return "", &Error{Host: host, Kind: notYet}
 	}
 	program, err := exec.LookPath(p.program)
 	if err != nil {

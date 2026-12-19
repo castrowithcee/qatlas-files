@@ -87,6 +87,9 @@ const parallel = 8
 // List returns everything in the trashes of the user, the newest first. A trash that cannot be read is left out unless
 // it is the one in the home directory.
 func (t *Trash) List(ctx context.Context) ([]Item, error) {
+	if t.none != nil {
+		return nil, &noTrash{t.none}
+	}
 	ctx = t.rights(ctx)
 	out, err := t.listOne(ctx, t.home)
 	if err != nil && !errors.Is(err, fsys.ErrNotExist) {

@@ -94,6 +94,10 @@ func checkListMany(k *kit) {
 }
 
 func checkNames(k *kit) {
+	if k.FS.Can(fsys.WindowsNames) {
+		checkWindowsNames(k)
+		return
+	}
 	names := []string{"line\nbreak", " space ", "-rf", "quote'\"$(x)`", "*", "a:b", `back\slash`, "\x1b[2J", "äöü"}
 	raw := "bad\xff\xfeutf8"
 	if k.UTF8Only {
@@ -115,6 +119,28 @@ func checkNames(k *kit) {
 	}
 	k.only(k.Dir)
 	k.is(k.FS.Mkdir(k.ctx, k.path(strings.Repeat("x", 5000)), 0o755), fsys.ErrInvalid)
+}
+
+// checkWindowsNames expects a refusal of what Windows does not allow, for every way to a new name.
+func checkWindowsNames(k *kit) {
+	file := k.write("äöü ☺", "x")
+	k.ok(k.FS.Mkdir(k.ctx, k.path(" a.b.c"), 0o755))
+	for name, why := range map[string]error{
+		"CON": fsys.ErrNameDevice, "nul.txt": fsys.ErrNameDevice, "Com1": fsys.ErrNameDevice, "end.": fsys.ErrNameEnd, "end ": fsys.ErrNameEnd,
+		"a:b": fsys.ErrNameCharacter, `a\b`: fsys.ErrNameCharacter, "line\nbreak": fsys.ErrNameCharacter, "what?": fsys.ErrNameCharacter, "*": fsys.ErrNameCharacter,
+		"bad\xff": fsys.ErrNameCharacter, strings.Repeat("x", 256): fsys.ErrNameLength,
+	} {
+		for _, err := range []error{
+			k.FS.Create(k.ctx, k.path(name), 0o644, strings.NewReader("")), k.FS.Mkdir(k.ctx, k.path(name), 0o755),
+			k.FS.Rename(k.ctx, file, k.path(name)), k.FS.RenameOver(k.ctx, file, k.path(name)), k.FS.Symlink(k.ctx, "x", k.path(name)),
+		} {
+			k.is(err, fsys.ErrInvalid)
+			if !errors.Is(err, why) {
+				k.Errorf("%q: error %v, want %v", name, err, why)
+			}
+		}
+	}
+	k.only(k.Dir, "äöü ☺", " a.b.c")
 }
 
 func checkSymlinks(k *kit) {
@@ -248,6 +274,7 @@ func checkCancelled(k *kit) {
 		"Remove":     func() error { return k.FS.Remove(ctx, file) },
 		"Mkdir":      func() error { return k.FS.Mkdir(ctx, k.path("new"), 0o755) },
 		"Chmod":      func() error { return k.FS.Chmod(ctx, file, 0o600) },
+		"Chown":      func() error { return k.FS.Chown(ctx, file, -1, -1) },
 		"Run":        func() error { _, err := k.FS.Run(ctx, fsys.Command{Args: []string{"true"}}); return err },
 	}
 	for name, call := range calls {

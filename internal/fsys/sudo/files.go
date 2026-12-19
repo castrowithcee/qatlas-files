@@ -21,7 +21,7 @@ var _ fsys.FS = (*files)(nil)
 // Can offers the rights of root unless the user is root.
 func (f *files) Can(c fsys.Capability) bool {
 	if c == fsys.CanRoot {
-		return !f.door.isRoot()
+		return !f.door.isRoot() && !f.plain.Can(fsys.WindowsNames)
 	}
 	return f.plain.Can(c)
 }
@@ -32,7 +32,7 @@ func (f *files) Run(ctx context.Context, c fsys.Command) (int, error) { return f
 
 // skipped is the failure that stands for the try with the rights of the user where the caller wants those of root.
 func (f *files) skipped(ctx context.Context, op fsys.Op, name string) error {
-	if !fsys.WithRoot(ctx) || f.door.isRoot() {
+	if !fsys.WithRoot(ctx) || !f.Can(fsys.CanRoot) {
 		return nil
 	}
 	return &fsys.Error{Op: op, Path: name, Kind: fsys.ErrPermission}
@@ -43,6 +43,12 @@ func (f *files) enter(ctx context.Context, op fsys.Op, name string, denied error
 	// A call that already changed something must not start anew.
 	if fsys.WithOwnRights(ctx) || !errors.Is(denied, fsys.ErrPermission) || errors.Is(denied, fsys.ErrIncomplete) {
 		return nil, denied
+	}
+	if f.plain.Can(fsys.WindowsNames) {
+		if fsys.IsQuiet(ctx) {
+			return nil, denied
+		}
+		return nil, &fsys.Error{Op: op, Path: name, Kind: fsys.ErrPermission, Err: &Error{Kind: fsys.ErrNotOnWindows}}
 	}
 	s, err := f.door.enter(ctx, name)
 	var known *Error

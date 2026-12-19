@@ -37,7 +37,9 @@ func checkReplace(k *kit) {
 
 func checkReplaceKeeps(k *kit) {
 	file := k.write("file", "old")
-	k.ok(k.FS.Chmod(k.ctx, file, 0o750|fs.ModeSetuid))
+	if k.FS.Can(fsys.CanRights) {
+		k.ok(k.FS.Chmod(k.ctx, file, 0o750|fs.ModeSetuid))
+	}
 	before := k.stat(file)
 	var inode uint64
 	var err error

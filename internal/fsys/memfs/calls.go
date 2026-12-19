@@ -11,7 +11,15 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
 
-func (f *FS) Can(c fsys.Capability) bool { return c != fsys.CanRoot && !f.Lacks[c] }
+func (f *FS) Can(c fsys.Capability) bool {
+	switch c {
+	case fsys.WindowsNames:
+		return f.Windows
+	case fsys.CanRights, fsys.CanRun:
+		return !f.Windows && !f.Lacks[c]
+	}
+	return c != fsys.CanRoot && !f.Lacks[c]
+}
 
 func (f *FS) Home(ctx context.Context) (string, error) {
 	return HomeDir, f.step(ctx, fsys.OpHome, HomeDir)
@@ -71,7 +79,7 @@ func (l *listing) part() []fsys.Info {
 		case l.dir.allows(mayEnter) != nil:
 			part = append(part, fsys.Info{Name: name, Mode: n.mode.Type(), NameOnly: true})
 		default:
-			part = append(part, n.info(name))
+			part = append(part, l.fs.info(n, name))
 		}
 	}
 	return part
@@ -91,7 +99,7 @@ func (f *FS) describe(ctx context.Context, op fsys.Op, name string, follow bool)
 	err = f.call(ctx, op, name, func() error {
 		n, err := f.find(name, follow)
 		if err == nil {
-			info = n.info(path.Base(name))
+			info = f.info(n, path.Base(name))
 		}
 		return err
 	})

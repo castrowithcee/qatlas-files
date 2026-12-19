@@ -14,6 +14,8 @@ import (
 	"time"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
 func open(t *testing.T) *Store {
@@ -80,7 +82,7 @@ func TestDefaultsAndPrivateFiles(t *testing.T) {
 		if err != nil {
 			return err
 		}
-		if info.Mode().Perm()&0o077 != 0 {
+		if testwait.OpenToOthers(info) {
 			t.Errorf("%s has mode %v", path, info.Mode())
 		}
 		if strings.HasSuffix(path, ".yaml") && !strings.HasPrefix(read(t, path), "version: ") {

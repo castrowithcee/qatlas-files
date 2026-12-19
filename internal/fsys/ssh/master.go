@@ -46,7 +46,7 @@ func startMaster(program, host, socket string, set Settings, keys *agentSocket, 
 	m.cmd = exec.Command("/bin/sh", append(args, destination(host)...)...)
 	m.cmd.Env = env
 	m.cmd.Stderr = &m.said
-	m.cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	m.cmd.SysProcAttr = ownSession()
 	m.cmd.WaitDelay = time.Second
 	r, w, err := os.Pipe()
 	if err != nil {
@@ -69,7 +69,7 @@ func startMaster(program, host, socket string, set Settings, keys *agentSocket, 
 }
 
 // signal reaches ssh with everything it started.
-func (m *master) signal(s syscall.Signal) { _ = syscall.Kill(-m.cmd.Process.Pid, s) }
+func (m *master) signal(s syscall.Signal) { signalGroup(m.cmd.Process.Pid, s) }
 
 // stop ends the connection and waits for it.
 func (m *master) stop() {

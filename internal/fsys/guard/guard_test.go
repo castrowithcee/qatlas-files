@@ -173,6 +173,8 @@ func TestRoot(t *testing.T) {
 		"/etc": "/etc", "/etc/ssh/sshd_config": "/etc", "/etcetera/x": "", "/usr/local/bin/x": "/usr", "/boot/vmlinuz": "/boot", "/private/etc/hosts": "/private/etc",
 		"/ETC/x": "/etc", "/home": "/", "/srv/x": "", "/home/user/etc/x": "", "/dev/shm/x": "", "/dev/sda": "/dev", "/.Trash-0": "", "/.Trash-0/files/x": "",
 		"/System/Volumes/Data/Users/x": "", "/System/Library": "/System", "/private/var/folders/x/y": "", "/var/log/x": "", "/var/lib": "/var/lib/dpkg", "/var": "/var/lib/dpkg", "/private": "/private/etc",
+		"/C:/Windows/System32/x": "/C:/Windows", "/D:/windows": "/D:/Windows", "/C:/Program Files (x86)/x": "/C:/Program Files (x86)", "/C:/PROGRA~1/x": "/C:/PROGRA~1",
+		"/C:/Users/me/Windows/x": "", "/C:/work": "", "/C:/Windows.old/x": "", "/C:": "", "/C:/bootmgr": "/C:/bootmgr", `/\\server\c$/Windows/x`: `/\\server\c$/Windows`,
 	} {
 		if got := guard.Root(name); got != want {
 			t.Errorf("%s: got %q, want %q", name, got, want)

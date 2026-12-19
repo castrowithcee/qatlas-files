@@ -11,10 +11,7 @@ import (
 	"path"
 	"strconv"
 	"sync"
-	"syscall"
 	"time"
-
-	"golang.org/x/sys/unix"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
@@ -49,9 +46,6 @@ func New() *FS {
 
 var _ fsys.FS = (*FS)(nil)
 
-// Can is true for everything but more rights.
-func (f *FS) Can(c fsys.Capability) bool { return c != fsys.CanRoot }
-
 func (f *FS) Home(ctx context.Context) (string, error) {
 	if err := ctx.Err(); err != nil {
 		return "", fail(fsys.OpHome, "", err)
@@ -60,6 +54,7 @@ func (f *FS) Home(ctx context.Context) (string, error) {
 	if err != nil {
 		return "", fail(fsys.OpHome, "", err)
 	}
+	home = fsys.ParsePath(home)
 	return home, fsys.CheckPath(fsys.OpHome, home)
 }
 
@@ -67,7 +62,14 @@ func (f *FS) Stat(ctx context.Context, name string) (fsys.Info, error) {
 	if err := begin(ctx, fsys.OpStat, name); err != nil {
 		return fsys.Info{}, err
 	}
-	st, err := os.Stat(name)
+	if isTop(name) {
+		return top(), nil
+	}
+	at, err := native(name)
+	if err != nil {
+		return fsys.Info{}, fail(fsys.OpStat, name, err)
+	}
+	st, err := os.Stat(at)
 	if err != nil {
 		return fsys.Info{}, fail(fsys.OpStat, name, err)
 	}
@@ -83,13 +85,21 @@ func (f *FS) Lstat(ctx context.Context, name string) (fsys.Info, error) {
 }
 
 func (f *FS) lstat(name string) (fsys.Info, error) {
-	st, err := os.Lstat(name)
+	if isTop(name) {
+		return top(), nil
+	}
+	at, err := native(name)
+	if err != nil {
+		return fsys.Info{}, err
+	}
+	st, err := os.Lstat(at)
 	if err != nil {
 		return fsys.Info{}, err
 	}
 	info := f.info(path.Base(name), st)
-	if info.Mode&fs.ModeSymlink != 0 {
-		info.Link, err = os.Readlink(name)
+	if isLink(at, st) {
+		info.Mode = info.Mode&^fs.ModeType | fs.ModeSymlink
+		info.Link, err = readLink(name, at)
 	}
 	return info, err
 }
@@ -98,7 +108,11 @@ func (f *FS) ReadLink(ctx context.Context, name string) (string, error) {
 	if err := begin(ctx, fsys.OpReadLink, name); err != nil {
 		return "", err
 	}
-	target, err := os.Readlink(name)
+	at, err := native(name)
+	if err != nil {
+		return "", fail(fsys.OpReadLink, name, err)
+	}
+	target, err := readLink(name, at)
 	return target, fail(fsys.OpReadLink, name, err)
 }
 
@@ -106,59 +120,57 @@ func (f *FS) Space(ctx context.Context, name string) (fsys.Space, error) {
 	if err := begin(ctx, fsys.OpSpace, name); err != nil {
 		return fsys.Space{}, err
 	}
-	var st unix.Statfs_t
-	if err := retry(func() error { return unix.Statfs(name, &st) }); err != nil {
+	at, err := native(name)
+	if err != nil {
 		return fsys.Space{}, fail(fsys.OpSpace, name, err)
 	}
-	size := int64(st.Bsize)
-	return fsys.Space{Total: int64(st.Blocks) * size, Free: int64(st.Bavail) * size}, nil
+	space, err := space(at)
+	return space, fail(fsys.OpSpace, name, err)
 }
 
 func (f *FS) Remove(ctx context.Context, name string) error {
-	return do(ctx, fsys.OpRemove, name, func() error { return os.Remove(name) })
+	return do(ctx, fsys.OpRemove, name, nativeEntry, os.Remove)
 }
 
 func (f *FS) Mkdir(ctx context.Context, name string, perm fs.FileMode) error {
-	return do(ctx, fsys.OpMkdir, name, func() error { return os.Mkdir(name, perm.Perm()) })
+	return do(ctx, fsys.OpMkdir, name, nativeNew, func(at string) error { return os.Mkdir(at, perm.Perm()) })
 }
 
 func (f *FS) Symlink(ctx context.Context, target, name string) error {
-	return do(ctx, fsys.OpSymlink, name, func() error { return os.Symlink(target, name) })
+	return do(ctx, fsys.OpSymlink, name, nativeNew, func(at string) error { return symlink(target, at) })
 }
 
 func (f *FS) Chmod(ctx context.Context, name string, mode fs.FileMode) error {
-	return do(ctx, fsys.OpChmod, name, func() error { return os.Chmod(name, mode) })
+	return do(ctx, fsys.OpChmod, name, native, func(at string) error { return chmod(at, mode) })
 }
 
 func (f *FS) Chown(ctx context.Context, name string, uid, gid int) error {
-	return do(ctx, fsys.OpChown, name, func() error { return os.Chown(name, uid, gid) })
+	return do(ctx, fsys.OpChown, name, native, func(at string) error { return chown(at, uid, gid) })
 }
 
 func (f *FS) SetModTime(ctx context.Context, name string, t time.Time) error {
-	return do(ctx, fsys.OpSetModTime, name, func() error { return os.Chtimes(name, time.Time{}, t) })
+	return do(ctx, fsys.OpSetModTime, name, native, func(at string) error { return os.Chtimes(at, time.Time{}, t) })
 }
 
 func (f *FS) Rename(ctx context.Context, from, to string) error {
-	if err := fsys.CheckPath(fsys.OpRename, to); err != nil {
-		return err
-	}
-	return do(ctx, fsys.OpRename, from, func() error { return renameNew(from, to) })
+	return rename(ctx, from, to, renameNew)
 }
 
 func (f *FS) RenameOver(ctx context.Context, from, to string) error {
+	return rename(ctx, from, to, renameOver)
+}
+
+func rename(ctx context.Context, from, to string, call func(from, to string) error) error {
 	if err := fsys.CheckPath(fsys.OpRename, to); err != nil {
 		return err
 	}
-	return do(ctx, fsys.OpRename, from, func() error { return os.Rename(from, to) })
-}
-
-func (f *FS) info(name string, st fs.FileInfo) fsys.Info {
-	info := fsys.Info{Name: name, Size: st.Size(), Mode: st.Mode(), ModTime: st.ModTime()}
-	if sys, ok := st.Sys().(*syscall.Stat_t); ok {
-		info.UID, info.GID = int(sys.Uid), int(sys.Gid)
-		info.User, info.Group = f.users.name(info.UID), f.groups.name(info.GID)
-	}
-	return info
+	return do(ctx, fsys.OpRename, from, nativeEntry, func(at string) error {
+		target, err := nativeNew(to)
+		if err != nil {
+			return fail(fsys.OpRename, to, err)
+		}
+		return call(at, target)
+	})
 }
 
 // names remembers the name of each number, because a lookup reads the user database of the system every time.

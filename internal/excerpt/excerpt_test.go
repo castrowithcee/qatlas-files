@@ -247,6 +247,7 @@ func TestHugeFile(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "huge")
 	f, err := os.Create(file)
 	must(t, err)
+	testwait.Sparse(t, f)
 	must(t, f.Truncate(size))
 	marks := map[int64]string{0: "the start\n", size / 2: "\nthe middle\n", size - 8: "\nthe end"}
 	for at, text := range marks {
@@ -255,7 +256,7 @@ func TestHugeFile(t *testing.T) {
 	}
 	must(t, f.Close())
 
-	s := Source{local.New(), file}
+	s := Source{local.New(), fsys.ParsePath(file)}
 	var before, after runtime.MemStats
 	runtime.ReadMemStats(&before)
 	began := time.Now()

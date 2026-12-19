@@ -40,7 +40,7 @@ var (
 
 // Error says why sudo gave no rights.
 type Error struct {
-	// Kind is one of the errors above.
+	// Kind is one of the errors above, or fsys.ErrNotOnWindows on a host that has no sudo of its own.
 	Kind error
 	// Detail is what sudo said last, empty where Kind says it all. It is untrusted text.
 	Detail string

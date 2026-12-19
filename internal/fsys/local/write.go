@@ -9,6 +9,7 @@ import (
 	"io/fs"
 	"os"
 	"path"
+	"path/filepath"
 	"syscall"
 	"time"
 
@@ -22,10 +23,14 @@ func (f *FS) Create(ctx context.Context, name string, perm fs.FileMode, content 
 	if err := begin(ctx, fsys.OpCreate, name); err != nil {
 		return err
 	}
-	if _, err := os.Lstat(name); err == nil {
+	at, err := nativeNew(name)
+	if err != nil {
+		return fail(fsys.OpCreate, name, err)
+	}
+	if _, err := os.Lstat(at); err == nil {
 		return fail(fsys.OpCreate, name, syscall.EEXIST)
 	}
-	temp := path.Join(path.Dir(name), ".qfiles-"+rand.Text()+".tmp")
+	temp := filepath.Join(filepath.Dir(at), ".qfiles-"+rand.Text()+".tmp")
 	h, err := os.OpenFile(temp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, perm.Perm())
 	if err != nil {
 		return fail(fsys.OpCreate, name, err)
@@ -35,7 +40,7 @@ func (f *FS) Create(ctx context.Context, name string, perm fs.FileMode, content 
 		err = cerr
 	}
 	if err == nil {
-		err = renameNew(temp, name)
+		err = publish(temp, at)
 	}
 	if err == nil {
 		return nil
@@ -74,11 +79,15 @@ func (f *FS) Replace(ctx context.Context, name string, content fsys.Content, exp
 	if err := begin(ctx, fsys.OpReplace, name); err != nil {
 		return fsys.Info{}, err
 	}
-	h, old, err := openRegular(name, os.O_RDWR)
+	at, err := native(name)
 	if err != nil {
 		return fsys.Info{}, fail(fsys.OpReplace, name, err)
 	}
-	r := &replacement{fs: f, name: name, h: h, old: old, content: content}
+	h, old, err := openRegular(at, os.O_RDWR)
+	if err != nil {
+		return fsys.Info{}, fail(fsys.OpReplace, name, err)
+	}
+	r := &replacement{fs: f, name: name, at: at, h: h, old: old, content: content}
 	info, err := r.run(ctx, expected)
 	if cerr := h.Close(); err == nil {
 		err = cerr
@@ -93,8 +102,10 @@ func (f *FS) Replace(ctx context.Context, name string, content fsys.Content, exp
 
 // replacement writes new content into an open file.
 type replacement struct {
-	fs      *FS
-	name    string
+	fs   *FS
+	name string
+	// at is name as the system writes it.
+	at      string
 	h       *os.File
 	old     fs.FileInfo
 	content fsys.Content
@@ -170,8 +181,8 @@ func (r *replacement) grow(ctx context.Context) error {
 		r.touched = true
 		return err
 	}
-	if now, serr := os.Stat(r.name); serr == nil && os.SameFile(now, r.old) {
-		_ = os.Chtimes(r.name, time.Time{}, r.old.ModTime())
+	if now, serr := os.Stat(r.at); serr == nil && os.SameFile(now, r.old) {
+		_ = os.Chtimes(r.at, time.Time{}, r.old.ModTime())
 	}
 	return err
 }
@@ -235,12 +246,15 @@ func (r *replacement) finish() (fsys.Info, error) {
 			return fsys.Info{}, err
 		}
 	}
+	if err := settle(r.h); err != nil {
+		return fsys.Info{}, err
+	}
 	st, err := r.h.Stat()
 	if err != nil {
 		return fsys.Info{}, err
 	}
 	r.touched = false
-	now, err := os.Stat(r.name)
+	now, err := os.Stat(r.at)
 	if err != nil || !os.SameFile(now, st) {
 		return fsys.Info{}, fsys.ErrChanged
 	}

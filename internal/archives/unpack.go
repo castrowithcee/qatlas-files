@@ -220,7 +220,7 @@ func clearFolder(ctx context.Context, files fsys.FS, at string) error {
 		if !info.Mode.IsDir() {
 			err = files.Remove(ctx, one)
 		} else {
-			if info.Mode&0o700 != 0o700 {
+			if info.Mode&0o700 != 0o700 && files.Can(fsys.CanRights) {
 				err = files.Chmod(ctx, one, 0o700)
 			}
 			if err == nil {

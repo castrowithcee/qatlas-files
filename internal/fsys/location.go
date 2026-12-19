@@ -19,10 +19,16 @@ type Location struct {
 func (l Location) Local() bool { return l.Host == "" }
 
 // String writes the place so that ParseLocation returns it again: "host:path", "[user@host:port]:path", or the
-// path alone on this device, with "./" in front where it would read as a host.
-func (l Location) String() string {
+// path alone on this device, with "./" in front where it would read as a host. On Windows a path of this device has the
+// form of that system, and a host of one letter stands in brackets, since it would read as a drive.
+func (l Location) String() string { return l.format(onWindows) }
+
+func (l Location) format(windows bool) string {
+	if windows && l.Host == "" {
+		return toWindows(l.Path)
+	}
 	switch {
-	case strings.Contains(l.Host, ":"):
+	case strings.Contains(l.Host, ":"), windows && isDrive(l.Host+":"):
 		return "[" + l.Host + "]:" + l.Path
 	case l.Host != "":
 		return l.Host + ":" + l.Path
@@ -35,8 +41,17 @@ func (l Location) String() string {
 
 // ParseLocation reads what String writes. As with scp, a colon before the first slash ends a host, so a local
 // name with a colon needs "./" in front. Brackets around the host keep a port or an IPv6 address together.
-func ParseLocation(s string) (Location, error) {
+func ParseLocation(s string) (Location, error) { return parseLocation(s, onWindows) }
+
+func parseLocation(s string, windows bool) (Location, error) {
 	host, path := splitHost(s)
+	if windows {
+		if at := fromWindows(s); at != s || strings.HasPrefix(at, "/") {
+			host, path = "", at
+		} else if isDrive(host+":") && !strings.HasPrefix(s, "[") {
+			return Location{}, fmt.Errorf("%w: %q needs a backslash behind the drive", ErrInvalid, s)
+		}
+	}
 	if host == "" && path == "" {
 		return Location{}, fmt.Errorf("%w: empty location", ErrInvalid)
 	}
@@ -89,6 +104,9 @@ func ExpandHome(home, name string) string {
 
 // Absolute is ExpandHome for the home of the user of files, which it asks for only where name needs it.
 func Absolute(ctx context.Context, files FS, name string) (string, error) {
+	if files.Can(WindowsNames) {
+		name = fromWindows(name) // such as from a file somebody has edited
+	}
 	if strings.HasPrefix(name, "/") {
 		return path.Clean(name), nil
 	}

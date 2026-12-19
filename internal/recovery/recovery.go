@@ -15,8 +15,6 @@ import (
 	"sync"
 	"time"
 
-	"golang.org/x/sys/unix"
-
 	"github.com/castrowithcee/qatlas-files/internal/document"
 	"github.com/castrowithcee/qatlas-files/internal/vault"
 )
@@ -109,11 +107,11 @@ func (s *Store) hold() error {
 	}
 	at := filepath.Join(s.dir, s.name+lockEnding)
 	for {
-		f, err := os.OpenFile(at, os.O_RDWR|os.O_CREATE, 0o600)
+		f, err := openLock(at, os.O_RDWR|os.O_CREATE)
 		if err != nil {
 			return err
 		}
-		if err := unix.Flock(int(f.Fd()), unix.LOCK_EX|unix.LOCK_NB); err == nil {
+		if free, err := tryLock(f); free {
 			// Another qfiles may have cleared the file away before it was locked.
 			mine, err1 := f.Stat()
 			there, err2 := os.Stat(at)
@@ -121,7 +119,7 @@ func (s *Store) hold() error {
 				s.lock = f
 				return nil
 			}
-		} else if !errors.Is(err, unix.EWOULDBLOCK) {
+		} else if err != nil {
 			return errors.Join(err, f.Close())
 		}
 		_ = f.Close()
@@ -134,7 +132,7 @@ func (s *Store) runs(name string) (bool, error) {
 		return true, nil
 	}
 	at := filepath.Join(s.dir, name+lockEnding)
-	f, err := os.OpenFile(at, os.O_RDWR, 0)
+	f, err := openLock(at, os.O_RDWR)
 	if errors.Is(err, fs.ErrNotExist) {
 		return false, nil
 	}
@@ -142,11 +140,8 @@ func (s *Store) runs(name string) (bool, error) {
 		return false, err
 	}
 	defer func() { _ = f.Close() }()
-	if err := unix.Flock(int(f.Fd()), unix.LOCK_EX|unix.LOCK_NB); err != nil {
-		if errors.Is(err, unix.EWOULDBLOCK) {
-			return true, nil
-		}
-		return false, err
+	if free, err := tryLock(f); !free {
+		return err == nil, err
 	}
 	return false, os.Remove(at)
 }

@@ -4,11 +4,13 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"errors"
 	"io"
 	"io/fs"
 	"math"
 	"path"
 	"slices"
+	"strings"
 	"sync"
 
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
@@ -38,6 +40,10 @@ func (r *unpacking) sort(found []archive.Entry) (sorted, error) {
 			r.out = append(r.out, jobs.Failure{Path: at, Err: err})
 			continue
 		}
+		if err := r.notThere(e); err != nil {
+			r.out = append(r.out, jobs.Failure{Path: at, Err: err})
+			continue
+		}
 		list := &s.files
 		switch {
 		case e.Err != nil:
@@ -53,6 +59,21 @@ func (r *unpacking) sort(found []archive.Entry) (sorted, error) {
 		s.all = append(s.all, entry{at, e.Name, e.Info})
 	}
 	return s, nil
+}
+
+// notThere is why Windows takes no entry with the name of e, or of the one e is another name of.
+func (r *unpacking) notThere(e archive.Entry) error {
+	if !r.files.Can(fsys.WindowsNames) {
+		return nil
+	}
+	for _, name := range []string{e.Name, e.Same} {
+		for one := range strings.SplitSeq(name, "/") {
+			if err := fsys.WindowsName(one); err != nil {
+				return &fsys.Error{Op: fsys.OpCreate, Path: r.place(e), Kind: fsys.ErrInvalid, Err: err}
+			}
+		}
+	}
+	return nil
 }
 
 // through unpacks with qfiles itself, over the file access.
@@ -85,20 +106,32 @@ func (r *unpacking) through(ctx context.Context) error {
 		})
 	}
 	if err == nil {
-		err = r.each(ctx, s.links, func(_ context.Context, e archive.Entry) (func(context.Context) error, error) {
-			return func(ctx context.Context) error {
-				err := r.files.Symlink(ctx, e.Info.Link, r.place(e))
-				if err == nil {
-					r.progress.File()
-				}
-				return err
-			}, nil
-		})
+		err = r.link(ctx, s.links)
 	}
 	if err == nil {
 		err = r.dress(ctx, s.folders)
 	}
 	return err
+}
+
+func (r *unpacking) link(ctx context.Context, links []archive.Entry) error {
+	var mu sync.Mutex
+	return r.each(ctx, links, func(_ context.Context, e archive.Entry) (func(context.Context) error, error) {
+		return func(ctx context.Context) error {
+			err := r.files.Symlink(ctx, e.Info.Link, r.place(e))
+			if err != nil && r.files.Can(fsys.WindowsNames) && (errors.Is(err, fsys.ErrPermission) || errors.Is(err, fsys.ErrInvalid)) {
+				// Windows lets not everybody make links, and none that begins with "/". The rest is of use without them.
+				mu.Lock()
+				defer mu.Unlock()
+				r.out = append(r.out, jobs.Failure{Path: path.Join(r.archive, e.Name), Err: err})
+				return nil
+			}
+			if err == nil {
+				r.progress.File()
+			}
+			return err
+		}, nil
+	})
 }
 
 // entries reads the directory of the archive, for which a packed tar has to be read once.
@@ -205,7 +238,7 @@ func (r *unpacking) dress(ctx context.Context, folders []archive.Entry) error {
 		if err := r.date(ctx, e); err != nil {
 			return err
 		}
-		if perm := e.Info.Mode.Perm(); perm&0o700 != 0o700 {
+		if perm := e.Info.Mode.Perm(); perm&0o700 != 0o700 && r.files.Can(fsys.CanRights) {
 			if err := r.files.Chmod(ctx, r.place(e), perm); err != nil {
 				return err
 			}

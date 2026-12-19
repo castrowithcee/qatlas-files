@@ -18,11 +18,16 @@ func begin(ctx context.Context, op fsys.Op, name string) error {
 	return fail(op, name, ctx.Err())
 }
 
-func do(ctx context.Context, op fsys.Op, name string, change func() error) error {
+// do runs change on the path of the system that at makes of name.
+func do(ctx context.Context, op fsys.Op, name string, at func(string) (string, error), change func(at string) error) error {
 	if err := begin(ctx, op, name); err != nil {
 		return err
 	}
-	return fail(op, name, change())
+	path, err := at(name)
+	if err == nil {
+		err = change(path)
+	}
+	return fail(op, name, err)
 }
 
 // fail gives err its kind; nil stays nil.
@@ -54,6 +59,9 @@ func cause(err error) error {
 }
 
 func kindOf(err error) error {
+	if kind := systemKind(err); kind != nil {
+		return kind
+	}
 	var no syscall.Errno
 	if !errors.As(err, &no) {
 		return nil
