@@ -42,6 +42,8 @@ const (
 	textKindCopy   kit.TextID = "folder.undo.kind.copy"
 	textKindMove   kit.TextID = "folder.undo.kind.move"
 	textKindDelete kit.TextID = "folder.undo.kind.delete"
+	textKindRights kit.TextID = "folder.undo.kind.rights"
+	textUndoRights kit.TextID = "folder.undo.rights"
 )
 
 func deleteEnglish() map[kit.TextID]string {
@@ -83,6 +85,8 @@ func deleteEnglish() map[kit.TextID]string {
 		textKindCopy:   "copy",
 		textKindMove:   "move",
 		textKindDelete: "delete",
+		textKindRights: "change rights of",
+		textUndoRights: "The rights, owner and attributes go back as they were.",
 
 		textApartThen: "Both stay where one of them gets another name.",
 	}
@@ -127,6 +131,8 @@ func deleteGerman() map[kit.TextID]string {
 		textKindCopy:   "Kopieren von",
 		textKindMove:   "Verschieben von",
 		textKindDelete: "Löschen von",
+		textKindRights: "Ändern der Rechte von",
+		textUndoRights: "Rechte, Besitzer und Attribute kommen zurück, wie sie waren.",
 
 		textApartThen: "Beide bleiben, wenn einer einen anderen Namen bekommt.",
 	}

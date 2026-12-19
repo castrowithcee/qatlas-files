@@ -26,6 +26,8 @@ jobs:
       TEST_TIME_SCALE: "4"
       # A missing zsh or fish fails the tests instead of skipping them. Windows has neither.
       TEST_NEED_SHELLS: ${{ matrix.os != 'windows-latest' && '1' || '' }}
+      # The same for ssh, and on Windows for the shell of Git, which the server of the tests runs commands with.
+      TEST_NEED_SSH: "1"
     strategy:
       fail-fast: false
       matrix:

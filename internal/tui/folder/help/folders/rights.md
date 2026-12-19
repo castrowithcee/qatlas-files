@@ -9,6 +9,7 @@ screens: [folder/attributes, folder/below]
 - {folder.attributes} changes permissions, owner and group of the selected entries. The boxes and the octal value follow each other.
 - Where the entries differ, the octal value shows a `?`. What you do not touch stays as it is.
 - Links stay out.
+- On this device with Windows the form is another one, see the page about permissions on Windows.
 
 # The form
 
@@ -18,7 +19,7 @@ screens: [folder/attributes, folder/below]
 
 # Everything inside
 
-For the content of folders a second question first says how many folders and files will change, and that this cannot be undone.
+For the content of folders a second question first says how many folders and files will change, and that this cannot be undone. On Windows {folder.undo} takes it back.
 
 - {confirm} applies it as a job.
 - {back} changes nothing.

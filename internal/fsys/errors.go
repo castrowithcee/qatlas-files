@@ -21,6 +21,8 @@ var (
 	ErrChanged = errors.New("changed by something else")
 	// ErrInUse means that another program has the file open and keeps others away from it.
 	ErrInUse = errors.New("open in another program")
+	// ErrUnasked means that a call of Quiet would have needed an answer of the person.
+	ErrUnasked = errors.New("needs an answer nobody was asked for")
 	// ErrNotOnWindows comes with ErrUnsupported for what qfiles cannot do on Windows yet.
 	ErrNotOnWindows = errors.New("not available on Windows yet")
 	// ErrOnlyDrives comes with ErrUnsupported for a change of the list of drives or of a drive itself.
@@ -33,24 +35,28 @@ var (
 type Op string
 
 const (
-	OpHome       Op = "home"
-	OpList       Op = "list"
-	OpStat       Op = "stat"
-	OpLstat      Op = "lstat"
-	OpReadLink   Op = "read link"
-	OpOpen       Op = "open"
-	OpRead       Op = "read"
-	OpSpace      Op = "space"
-	OpCreate     Op = "create"
-	OpReplace    Op = "replace"
-	OpRename     Op = "rename"
-	OpRemove     Op = "remove"
-	OpMkdir      Op = "make directory"
-	OpSymlink    Op = "link"
-	OpChmod      Op = "change mode"
-	OpChown      Op = "change owner"
-	OpSetModTime Op = "set time"
-	OpRun        Op = "run"
+	OpHome        Op = "home"
+	OpList        Op = "list"
+	OpStat        Op = "stat"
+	OpLstat       Op = "lstat"
+	OpReadLink    Op = "read link"
+	OpOpen        Op = "open"
+	OpRead        Op = "read"
+	OpSpace       Op = "space"
+	OpCreate      Op = "create"
+	OpReplace     Op = "replace"
+	OpRename      Op = "rename"
+	OpRemove      Op = "remove"
+	OpMkdir       Op = "make directory"
+	OpSymlink     Op = "link"
+	OpChmod       Op = "change mode"
+	OpChown       Op = "change owner"
+	OpSetModTime  Op = "set time"
+	OpRun         Op = "run"
+	OpSecurity    Op = "read rights"
+	OpSetSecurity Op = "change rights"
+	OpIdentity    Op = "look up the user"
+	OpAccounts    Op = "look up accounts"
 )
 
 // Error is a failed call.

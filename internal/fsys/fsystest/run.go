@@ -80,7 +80,8 @@ func checkRunFailing(k *kit) {
 	if !k.canRun() {
 		return
 	}
-	program := k.write("program", "x")
+	// Where every file may run, the zero byte still keeps a shell from taking it for a script.
+	program := k.write("program", "\x00")
 	for _, c := range []struct {
 		cmd  fsys.Command
 		want error
