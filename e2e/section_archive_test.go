@@ -34,7 +34,7 @@ func packed(t *testing.T, c *client, s *scenario, p place, check func(name, unpa
 		}
 		term.send(keyF2)
 		testwait.Until(t, 4*stepTimeout, name, func() bool { _, err := p.sh(`test -e "$1/`+name+`"`, p.dir); return err == nil })
-		term.waitFor("Done: pack")
+		term.waitPacked()
 		term.send("X")
 		term.waitFor("Done: extract " + name)
 		term.send("q")
@@ -49,6 +49,14 @@ func packed(t *testing.T, c *client, s *scenario, p place, check func(name, unpa
 		}
 		p.run(t, `rm "$1/`+name+`"`)
 	}
+}
+
+// waitPacked waits until the new archive is the selected entry, which comes apart from the message. Only the preview of
+// a file says "Size", that of the packed folder does not.
+func (p *terminal) waitPacked() {
+	p.t.Helper()
+	p.waitFor("Done: pack")
+	p.waitFor("Size")
 }
 
 // takeFirst remembers the first entry of a folder to copy once it shows. Its name may be on the screen from before.
@@ -179,7 +187,7 @@ func (h *host) archiveWithSudo(t *testing.T, c *client, s *scenario) {
 	term.answer("Your password for sudo on "+h.name, s.hosts.password+"\r")
 	see := `cd "$1" && test ! -e box.zip || unzip -p box.zip box/secret`
 	testwait.Until(t, 4*stepTimeout, "the archive", func() bool { return h.asRoot(t, "sh", "-c", see, "sh", dir) == "for root\n" })
-	term.waitFor("Done: pack")
+	term.waitPacked()
 	term.send("X")
 	term.waitFor("Done: extract")
 	term.send("q")

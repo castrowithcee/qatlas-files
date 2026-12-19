@@ -173,7 +173,8 @@ jobs:
           echo "sections=$sections" >>"$GITHUB_OUTPUT"
           echo "sections: ${sections:-none}"
 
-  # On Windows the sections with hosts are skipped, as are those of what qfiles cannot do there yet.
+  # Only the Linux runners have Docker; elsewhere the sections with hosts are skipped, on Windows also those of what
+  # qfiles cannot do there yet.
   scenario:
     name: scenario (${{ matrix.os }})
     needs: plan
@@ -183,7 +184,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
     defaults:
       run:
         shell: bash
@@ -203,6 +204,7 @@ jobs:
         run: |
           case "$RUNNER_OS" in
             Linux) sudo apt-get update -q && sudo apt-get install -y -q just ;;
+            macOS) brew install just ;;
             Windows) choco install just --no-progress -y ;;
           esac
       - name: Dependencies
