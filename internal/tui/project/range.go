@@ -70,7 +70,8 @@ type ranged struct {
 func (a *area) openRange(tui.Target) (tui.Tab, tea.Cmd) {
 	ctx, stop := context.WithCancel(context.Background())
 	t := &rangeTab{area: a, at: tui.Target{Kind: KindRange, Host: a.span.host, Path: a.span.root}, span: a.span, ctx: ctx, stop: stop}
-	t.side = a.newCompare(ctx)
+	// git may answer before the first drawing says how wide the tab is, so the comparison starts as if there were room.
+	t.side, t.wide = a.newCompare(ctx), true
 	t.build()
 	return t, t.Reload()
 }
