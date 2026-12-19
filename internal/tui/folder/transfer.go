@@ -31,10 +31,24 @@ const (
 	ansMerge   kit.ActionID = "conflict.merge"
 )
 
-// shelf is what the tabs of the area share.
-type shelf struct {
+// Shelf is what the tabs of the area share.
+type Shelf struct {
 	// held are the entries that wait for a place.
 	held held
+}
+
+// Copy holds entries of a host until they are pasted in a folder.
+func (h *Shelf) Copy(s *tui.Shell, host string, paths []string) {
+	h.take(s, held{host: host, paths: paths})
+}
+
+func (h *Shelf) take(s *tui.Shell, what held) {
+	h.held = what
+	id := textHeldCopy
+	if what.move {
+		id = textHeldMove
+	}
+	s.Notify(kit.MessageStatus, s.Text().Lookup(id, namer(s, what.paths)()))
 }
 
 type held struct {
@@ -117,12 +131,7 @@ func (p *pane) chosen() []string {
 // hold remembers the chosen entries until they are pasted.
 func (t *Tab) hold(move bool) tea.Cmd {
 	p := t.here()
-	t.shelf.held = held{host: p.at.host, paths: p.chosen(), move: move}
-	id := textHeldCopy
-	if move {
-		id = textHeldMove
-	}
-	t.shell.Notify(kit.MessageStatus, t.text(id, namer(t.shell, t.shelf.held.paths)()))
+	t.shelf.take(t.shell, held{host: p.at.host, paths: p.chosen(), move: move})
 	return p.unselect()
 }
 

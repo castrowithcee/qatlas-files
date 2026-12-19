@@ -21,4 +21,4 @@ Qatlas Files
   [x] folders first · [ ] hidden entries · columns                        │  [x] folders first · [ ] hidden entries · columns                        │ report 2026.csv                                  
   rwxr-xr-x user:user                                                     │  Copies and moves go here                                                │                                                  
 [ n new ] [ r rename ] [ c copy ] [ d delete ] [ > copy over ] [ / search ] [ N new folder ] [ F6 move over ] [ x cut ] [ C duplicate ] [ a attributes ] [ g go to path ] [ i info ] [ V view options ] 
-[ u up ] [ D dual ] [ t new tab ] [ ctrl+] close tab ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]                tab other folder  ↑ up  ↓ down  enter choose  space toggle  esc back
+[ u up ] [ = compare ] [ D dual ] [ t new tab ] [ ctrl+] close tab ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]  tab other folder  ↑ up  ↓ down  enter choose  space toggle  esc back

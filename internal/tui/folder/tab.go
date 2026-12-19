@@ -21,7 +21,7 @@ import (
 type Tab struct {
 	shell *tui.Shell
 	opts  Options
-	shelf *shelf
+	shelf *Shelf
 	// panes holds a second folder once there was one. It stays when only one shows.
 	panes  []*pane
 	active int
@@ -36,7 +36,7 @@ type Tab struct {
 	told map[fsys.Location]bool
 }
 
-func newTab(s *tui.Shell, o Options, shared *shelf, told map[fsys.Location]bool, loc fsys.Location) (*Tab, tea.Cmd) {
+func newTab(s *tui.Shell, o Options, shared *Shelf, told map[fsys.Location]bool, loc fsys.Location) (*Tab, tea.Cmd) {
 	t := &Tab{shell: s, opts: o, shelf: shared, told: told}
 	// A file that cannot be read gives the defaults; the frame says so at the start.
 	t.view, _, _ = o.View.Load()

@@ -1,0 +1,24 @@
+Qatlas Files                                                
+  [▱ Files]                                                 
+────────────────────────────────────────────────────────────
+   ▱ etc ×  [site ×]  ▾                                     
+ Left   this device: /etc/site                              
+ Right  web1: /etc/site                                     
+ Only size and date are compared, not the content. =        
+ compares the content of 3 files.                           
+ [differences 5]                                            
+      NAME     RESULT           REASON        FOLDER        
+      ──────────────────────────────────────────────        
+> [ ] closed/  not compared     not readable                
+  [ ] new      only right                     css           
+  [ ] size     different        other size    css           
+  [ ] drafts/  only left                                    
+  [ ] touched  maybe different  other date                  
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+                                                            
+[ = compare contents ] [ c copy ] [ f filter ] [ m menu ]   
+[ k actions ] [ ? help ] [ q quit ]                         
