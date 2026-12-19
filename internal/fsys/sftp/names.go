@@ -28,15 +28,17 @@ type names struct {
 func (n *names) unknown(infos []fsys.Info) (users, groups []int) {
 	n.mu.Lock()
 	defer n.mu.Unlock()
-	for _, info := range infos {
-		if info.NameOnly {
+	// By index, because a copy of an entry would also read its Link, which others write meanwhile.
+	for i := range infos {
+		if infos[i].NameOnly {
 			continue
 		}
-		if _, ok := n.users[info.UID]; !ok && !slices.Contains(users, info.UID) && len(users) < maxAsked {
-			users = append(users, info.UID)
+		uid, gid := infos[i].UID, infos[i].GID
+		if _, ok := n.users[uid]; !ok && !slices.Contains(users, uid) && len(users) < maxAsked {
+			users = append(users, uid)
 		}
-		if _, ok := n.groups[info.GID]; !ok && !slices.Contains(groups, info.GID) && len(groups) < maxAsked {
-			groups = append(groups, info.GID)
+		if _, ok := n.groups[gid]; !ok && !slices.Contains(groups, gid) && len(groups) < maxAsked {
+			groups = append(groups, gid)
 		}
 	}
 	return users, groups
