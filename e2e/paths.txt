@@ -26,3 +26,4 @@
 ^(main\.go$|e2e/section_editor|internal/(document|fsys|history)/|internal/tui/([a-z]*\.go$|(editor|folder|guard|quick|sudo)/)) editor editor-hosts
 ^(main\.go$|e2e/section_recovery|internal/(recovery|vault|document)/|internal/tui/([a-z]*\.go$|(editor|vault)/)) recovery recovery-hosts
 ^(main\.go$|e2e/section_external|internal/(external|document|fsys|store)/|internal/tui/([a-z]*\.go$|(editor|viewer|folder)/)) external external-hosts
+^(main\.go$|e2e/(fakerelease/|hosts/|section_(install|update))|internal/(hostinstall|release|releasefake|transitions|fsys/(ssh|sftp|sudo))/|internal/cli/update|internal/tui/hosts/) install-hosts

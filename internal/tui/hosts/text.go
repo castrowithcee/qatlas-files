@@ -1,17 +1,20 @@
 package hosts
 
 import (
+	"maps"
+
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 )
 
 const (
-	textName        kit.TextID = "hosts.name"
-	textColumnHost  kit.TextID = "hosts.column.host"
-	textColumnState kit.TextID = "hosts.column.state"
-	textEmpty       kit.TextID = "hosts.empty"
-	textUnreadable  kit.TextID = "hosts.unreadable"
-	textVia         kit.TextID = "hosts.via"
+	textName          kit.TextID = "hosts.name"
+	textColumnHost    kit.TextID = "hosts.column.host"
+	textColumnState   kit.TextID = "hosts.column.state"
+	textColumnProgram kit.TextID = "hosts.column.program"
+	textEmpty         kit.TextID = "hosts.empty"
+	textUnreadable    kit.TextID = "hosts.unreadable"
+	textVia           kit.TextID = "hosts.via"
 
 	textConnected    kit.TextID = "hosts.connected"
 	textConnecting   kit.TextID = "hosts.connecting"
@@ -45,17 +48,22 @@ const (
 )
 
 func texts() i18n.Catalogs[kit.TextID] {
-	return i18n.Catalogs[kit.TextID]{i18n.English: english(), i18n.German: german()}
+	out := i18n.Catalogs[kit.TextID]{i18n.English: english(), i18n.German: german()}
+	for lang, more := range installTexts() {
+		maps.Copy(out[lang], more)
+	}
+	return out
 }
 
 func english() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textName:        "Hosts",
-		textColumnHost:  "Host",
-		textColumnState: "Connection",
-		textEmpty:       "Your SSH configuration names no host. {new} opens one by name.",
-		textUnreadable:  "Part of the SSH configuration cannot be read: %s",
-		textVia:         "%s via %s",
+		textName:          "Hosts",
+		textColumnHost:    "Host",
+		textColumnState:   "Connection",
+		textColumnProgram: "qfiles",
+		textEmpty:         "Your SSH configuration names no host. {new} opens one by name.",
+		textUnreadable:    "Part of the SSH configuration cannot be read: %s",
+		textVia:           "%s via %s",
 
 		textConnected:    "connected",
 		textConnecting:   "connecting",
@@ -92,12 +100,13 @@ func english() map[kit.TextID]string {
 
 func german() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textName:        "Hosts",
-		textColumnHost:  "Host",
-		textColumnState: "Verbindung",
-		textEmpty:       "Deine SSH-Konfiguration nennt keinen Host. {new} öffnet einen über seinen Namen.",
-		textUnreadable:  "Ein Teil der SSH-Konfiguration ist nicht lesbar: %s",
-		textVia:         "%s über %s",
+		textName:          "Hosts",
+		textColumnHost:    "Host",
+		textColumnState:   "Verbindung",
+		textColumnProgram: "qfiles",
+		textEmpty:         "Deine SSH-Konfiguration nennt keinen Host. {new} öffnet einen über seinen Namen.",
+		textUnreadable:    "Ein Teil der SSH-Konfiguration ist nicht lesbar: %s",
+		textVia:           "%s über %s",
 
 		textConnected:    "verbunden",
 		textConnecting:   "verbindet",
