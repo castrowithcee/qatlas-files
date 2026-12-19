@@ -38,7 +38,7 @@ screens: [folder, folder/dual, folder/inside, folder/sudo, folder/go, folder/vie
 
 - {folder.split} shows a second folder beside the first one. {next} or a click goes to the other.
 - Each can lie on a host of its own. The other folder is where copies and moves go.
-- {folder.compare} shows how the marked files of both folders differ, or two files you select in one folder.
+- {folder.compare} compares both folders with everything below them. Select one file in each, or two files or folders in one, to compare only those. The last works without a second folder too.
 - {info} shows or hides the details of the marked entry with the start of its content. This needs a wide terminal.
 
 # Looking into an archive
