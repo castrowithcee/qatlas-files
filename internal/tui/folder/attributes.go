@@ -43,7 +43,7 @@ func attributeActions() []tui.Action {
 			if len(p.chosen()) == 0 {
 				return p.unmarkedText(textNoEntry)
 			}
-			if !p.files.Can(fsys.CanRights) {
+			if !p.files.Can(fsys.CanRights) && !p.files.Can(fsys.CanSecurity) {
 				return tui.TextNotOnWindows
 			}
 			return ""
@@ -84,6 +84,9 @@ type attributes struct {
 // askAttributes looks at the chosen entries and the accounts of the host and then opens the dialog.
 func (t *Tab) askAttributes() tea.Cmd {
 	p := t.here()
+	if p.files.Can(fsys.CanSecurity) {
+		return t.askSecurity()
+	}
 	files, paths := p.files, p.chosen()
 	a := &attributes{tab: t, host: p.at.host, folders: rights{prefix: "folder."}, files: rights{prefix: "file."},
 		user: owner{field: fieldUser}, group: owner{field: fieldUserGroup}}

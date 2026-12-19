@@ -12,8 +12,13 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
 
-// Can is true for everything but more rights and the limit of Windows.
-func (f *FS) Can(c fsys.Capability) bool { return c != fsys.CanRoot && c != fsys.WindowsNames }
+// securer refuses the calls that only Windows has.
+type securer = fsys.NoSecurity
+
+// Can is true for everything but more rights and what only Windows has.
+func (f *FS) Can(c fsys.Capability) bool {
+	return c != fsys.CanRoot && c != fsys.WindowsNames && c != fsys.CanSecurity
+}
 
 // native, nativeEntry and nativeNew are the path as the system takes it, which is the same here.
 func native(name string) (string, error)      { return name, nil }

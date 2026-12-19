@@ -18,6 +18,8 @@ const (
 	textTrashFull       kit.TextID = "folder.notrash.full"
 	textTrashDenied     kit.TextID = "folder.notrash.denied"
 	textTrashWindows    kit.TextID = "folder.notrash.windows"
+	textTrashOff        kit.TextID = "folder.notrash.off"
+	textTrashTooLarge   kit.TextID = "folder.notrash.large"
 
 	textUndo          kit.TextID = "folder.undo"
 	textExplainUndo   kit.TextID = "folder.explain.undo"
@@ -40,6 +42,8 @@ const (
 	textKindCopy   kit.TextID = "folder.undo.kind.copy"
 	textKindMove   kit.TextID = "folder.undo.kind.move"
 	textKindDelete kit.TextID = "folder.undo.kind.delete"
+	textKindRights kit.TextID = "folder.undo.kind.rights"
+	textUndoRights kit.TextID = "folder.undo.rights"
 )
 
 func deleteEnglish() map[kit.TextID]string {
@@ -58,6 +62,8 @@ func deleteEnglish() map[kit.TextID]string {
 		textTrashItself:     "It belongs to the trash itself.",
 		textTrashFull:       "The disk is full.",
 		textTrashWindows:    "qfiles does not use the Recycle Bin of Windows yet.",
+		textTrashOff:        "The Recycle Bin is turned off there.",
+		textTrashTooLarge:   "It is larger than the Recycle Bin may be.",
 		textTrashDenied:     "You may not create a trash there.",
 
 		textUndo:          "undo",
@@ -79,6 +85,8 @@ func deleteEnglish() map[kit.TextID]string {
 		textKindCopy:   "copy",
 		textKindMove:   "move",
 		textKindDelete: "delete",
+		textKindRights: "change rights of",
+		textUndoRights: "The rights, owner and attributes go back as they were.",
 
 		textApartThen: "Both stay where one of them gets another name.",
 	}
@@ -100,6 +108,8 @@ func deleteGerman() map[kit.TextID]string {
 		textTrashItself:     "Der Eintrag gehört zum Papierkorb selbst.",
 		textTrashFull:       "Der Datenträger ist voll.",
 		textTrashWindows:    "qfiles nutzt den Papierkorb von Windows noch nicht.",
+		textTrashOff:        "Der Papierkorb ist dort ausgeschaltet.",
+		textTrashTooLarge:   "Das ist größer, als der Papierkorb werden darf.",
 		textTrashDenied:     "Du darfst dort keinen Papierkorb anlegen.",
 
 		textUndo:          "Rückgängig",
@@ -121,6 +131,8 @@ func deleteGerman() map[kit.TextID]string {
 		textKindCopy:   "Kopieren von",
 		textKindMove:   "Verschieben von",
 		textKindDelete: "Löschen von",
+		textKindRights: "Ändern der Rechte von",
+		textUndoRights: "Rechte, Besitzer und Attribute kommen zurück, wie sie waren.",
 
 		textApartThen: "Beide bleiben, wenn einer einen anderen Namen bekommt.",
 	}

@@ -80,6 +80,14 @@ func frameScreens() []screen {
 	}
 }
 
+// onWindows makes this device one with Windows, where the user has every right from the folder.
+func onWindows(w *world) {
+	w.device.Windows = true
+	w.folder(w.device, "/C:", "/C:/work", "/C:/work/docs")
+	w.write(w.device, "/C:/work/notes.txt", "notes\n")
+	w.at("", "/C:/work/notes.txt")
+}
+
 func folderScreens() []screen {
 	noTrash := func(w *world) { w.write(w.device, memfs.HomeDir+"/.local", "") }
 	// Only a name that is wider than the terminal shows whether lines wrap.
@@ -127,7 +135,8 @@ func folderScreens() []screen {
 		window("rename/preview", nil, "space", "down", "space", "r", "'x", "f2"), window("rename/failed", notRenamed, "space", "down", "space", "r", "'x", "f2", "y"),
 		window("folder/go", nil, "g"), window("folder/view", nil, "V"), window("folder/clone", nil, "@"), window("folder/repos", unlocked, "@"), window("folder/archive", nil, "M"),
 		window("folder/pin", nil, "+"), window("folder/unpin", pinned, "+"),
-		window("folder/attributes", nil, "a"), window("folder/checksum", nil, ":", "'checksum", "enter"), window("folder/below", nil, "home", "a", "space", "tab", "'root", "f2"),
+		window("folder/attributes", nil, "a"), window("folder/security", onWindows, "a"), window("folder/losing", onWindows, "a", "pgdown", "right", "right", "right", "f2"),
+		window("folder/checksum", nil, ":", "'checksum", "enter"), window("folder/below", nil, "home", "a", "space", "tab", "'root", "f2"),
 		window("folder/conflict", nil, "c", "u", "up", "enter", "v"),
 		window("folder/notrash", noTrash, "d"), window("folder/undo", nil, "d", "alt+z"),
 		window("quick", marked, "o"), window("quick/remove", marked, "o", "ctrl+x"), window("quick/edit", marked, "o", "f7"),

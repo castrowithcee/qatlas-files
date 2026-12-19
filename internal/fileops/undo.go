@@ -38,6 +38,7 @@ type Undo struct {
 	away     *Deletion
 	restored *Restoration
 	names    *Renaming
+	rights   *securityUndo
 	hollow   []string
 }
 
@@ -95,6 +96,9 @@ func (r Record) Top() []Entry {
 func (u *Undo) plan() {
 	rec := u.spec.Record
 	switch rec.Kind {
+	case SetRights:
+		u.rights = newSecurityUndo(rec)
+		return
 	case Rename:
 		var names []NewName
 		for _, e := range rec.Entries {
@@ -181,7 +185,11 @@ func (u *Undo) Run(ctx context.Context, p *jobs.Progress) error {
 	}
 	if !u.checked {
 		c := &comparison{ctx: ctx, files: files, from: from, progress: p}
-		c.record(u)
+		if u.rights != nil {
+			u.rights.check(ctx, files, p)
+		} else {
+			c.record(u)
+		}
 		if ctx.Err() != nil || p.Failed() {
 			return context.Cause(ctx)
 		}
@@ -229,6 +237,8 @@ func (u *Undo) act(ctx context.Context, files, from fsys.FS, p *jobs.Progress) e
 	switch {
 	case u.names != nil:
 		return u.names.work(ctx, files, p)
+	case u.rights != nil:
+		return u.rights.work(ctx, files, p)
 	case u.restored != nil:
 		return u.restored.Run(ctx, p)
 	}
