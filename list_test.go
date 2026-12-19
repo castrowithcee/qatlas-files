@@ -274,9 +274,19 @@ func questionScreens() []screen {
 	denied := func(password bool) func(*world) {
 		return func(w *world) { w.at("", closed); w.sudo.password = password }
 	}
+	deniedByWindows := func(w *world) {
+		onWindows(w)
+		w.device.Before = func(_ context.Context, op fsys.Op, name string) error {
+			if op == fsys.OpList && name == "/C:/work/docs" {
+				return fsys.ErrPermission
+			}
+			return nil
+		}
+		w.at("", "/C:/work/docs")
+	}
 	return []screen{
 		page("folder/sudo", nil, "g", "ctrl+u", "'"+closed, "enter", "y", "b"),
-		window("sudo", denied(false)), window("sudo/password", denied(true)),
+		window("sudo", denied(false)), window("sudo/password", denied(true)), window("sudo/windows", deniedByWindows),
 		window("system", func(w *world) { w.at("", "/etc/motd") }, "n", "'x", "enter"),
 		window("hosts/trust", asks(ssh.Trust, "The key is new.\nSHA256:invented\nContinue?"), "enter"),
 		window("hosts/confirm", asks(ssh.Confirm, "Allow the use of the key?"), "enter"),

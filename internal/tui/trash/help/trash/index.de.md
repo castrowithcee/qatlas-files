@@ -4,7 +4,7 @@ keywords: [Löschen, Papierkorb, Wiederherstellen, Rückgängig, Leeren]
 ---
 # Löschen
 
-- {delete} in einem Ordner legt die ausgewählten oder den markierten Eintrag in den Papierkorb des Hosts, auf dem sie liegen. Wofür deine Rechte nicht reichen, das kommt in den Papierkorb von root.
+- {delete} in einem Ordner legt die ausgewählten oder den markierten Eintrag in den Papierkorb des Hosts, auf dem sie liegen. Wofür deine Rechte nicht reichen, das kommt in den Papierkorb von root. Unter Windows nimmt es kein Papierkorb, deshalb fragt qfiles, bevor es endgültig löscht.
 - Ein Eintrag verlässt dafür nie sein Dateisystem. Einen Papierkorb, der ein Link ist oder jemand anderem gehört, nutzt qfiles nicht.
 - {delete} fragt nie, solange ein Papierkorb die Einträge nimmt. Nimmt keiner sie, nennt eine Frage sie und den Grund: Der Papierkorb dort gehört jemand anderem, das Dateisystem hat keinen, der Eintrag gehört selbst zum Papierkorb, der Datenträger ist voll oder du darfst dort keinen anlegen. `Endgültig löschen` löscht sie und lässt sich nicht rückgängig machen. `Behalten` oder {back} lässt sie, wo sie sind.
 

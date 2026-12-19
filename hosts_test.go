@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/pkg/sftp"
@@ -228,4 +229,12 @@ func (b becomesRoot) Start(_ context.Context, script string, said io.Writer) (io
 		_ = server.Close()
 	}()
 	return near, nil
+}
+
+// refuses is this device with Windows and a person who refuses in its window.
+type refuses struct{ becomesRoot }
+
+func (refuses) Available() error { return nil }
+func (refuses) Open(context.Context, time.Duration) (sudo.Service, error) {
+	return nil, sudo.ErrDeclined
 }

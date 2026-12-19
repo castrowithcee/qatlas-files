@@ -17,7 +17,7 @@ Der Tresor bewahrt SSH-Schlüssel, Tokens für Git-Hosts und ungespeicherte Änd
 
 # Passphrase und Wiederherstellungsschlüssel
 
-Jedes von beiden öffnet den Tresor, sonst nichts, auch nicht sudo. Verlierst du beide, ist der Inhalt verloren.
+Jedes von beiden öffnet den Tresor, sonst nichts, auch nicht sudo oder Administratorrechte. Verlierst du beide, ist der Inhalt verloren.
 
 - qfiles zeigt den Wiederherstellungsschlüssel einmal. Bewahre ihn nicht auf diesem Gerät auf.
 - {vault.passphrase} setzt eine neue Passphrase mit der alten oder mit dem Wiederherstellungsschlüssel.

@@ -98,7 +98,7 @@ func startAt(t *testing.T, term tui.Terminal, h hosts, files *store.Store, width
 	t.Helper()
 	journal, queue := &fileops.Journal{}, &jobs.Queue{}
 	return screen{tuitest.New(t, term, width, height, tui.Options{Store: files, Start: at,
-		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: h.connect, View: files.FolderView, Projects: projects.Pins{Files: files}, Journal: journal, Jobs: queue}), jobstab.Area(queue), viewer.Area(viewer.Options{Connect: h.connect}), editor.Area(editor.Options{Connect: h.connect}), settings.Area(files)}}), files, journal}
+		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: h.connect, View: files.FolderView, Projects: projects.Pins{Files: files}, Journal: journal, Jobs: queue}), jobstab.Area(queue), viewer.Area(viewer.Options{Connect: h.connect}), editor.Area(editor.Options{Connect: h.connect}), settings.Area(files, false)}}), files, journal}
 }
 
 var data = tui.Target{Path: "/srv/data"}

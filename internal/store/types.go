@@ -102,7 +102,7 @@ type Accounts struct {
 
 // Config holds the settings of qfiles that a person may use on several devices.
 type Config struct {
-	// Sudo is how long sudo stays open on a host.
+	// Sudo is how long sudo stays open on a host, or administrator rights on Windows.
 	Sudo SudoDuration `yaml:"sudo_duration"`
 	// Standard is what a file opens in.
 	Standard StandardEditor `yaml:"standard_editor"`

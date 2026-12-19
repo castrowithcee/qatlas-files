@@ -14,7 +14,7 @@ type door struct {
 	keeper *Keeper
 	host   string
 	start  Starter
-	plain  fsys.Runner
+	plain  fsys.FS
 
 	// open takes new calls, nil where the next one has to ask.
 	open *session
@@ -26,6 +26,8 @@ type door struct {
 	operations map[*fsys.Operation]*session
 	// root says that the user is root.
 	root bool
+	// windows counts the windows of Windows that wait for an answer.
+	windows int
 }
 
 // session is one running service.
@@ -107,9 +109,20 @@ func (d *door) refusal(ctx context.Context) error {
 	case d.keeper.closed:
 		return ErrDeclined
 	case d.root:
-		return errRoot
+		return ErrRoot
 	case fsys.IsQuiet(ctx):
 		return errQuiet
+	}
+	return d.lacks()
+}
+
+// lacks is why nobody has to be asked, since a yes would give no more rights. It is nil where one may.
+func (d *door) lacks() error {
+	if o, ok := d.start.(Opener); ok {
+		return o.Available()
+	}
+	if d.plain.Can(fsys.WindowsNames) {
+		return &Error{Kind: fsys.ErrNotOnWindows}
 	}
 	return nil
 }
@@ -167,8 +180,9 @@ func (d *door) remember(op *fsys.Operation, s *session) {
 func (d *door) begin(ctx context.Context, a *start, name string) {
 	defer a.cancel()
 	length := d.keeper.length()
+	_, window := d.start.(Opener)
 	service, err := d.serve(ctx, func(ctx context.Context, password, again bool) ([]byte, error) {
-		return d.keeper.ask(ctx, Question{Host: d.host, Path: name, Password: password, Again: again, Length: length})
+		return d.keeper.ask(ctx, Question{Host: d.host, Path: name, Password: password, Again: again, Window: window, Length: length})
 	}, length)
 	d.keeper.mu.Lock()
 	if err == nil && (d.keeper.closed || a.waiting == 0) {
@@ -179,7 +193,7 @@ func (d *door) begin(ctx context.Context, a *start, name string) {
 		a.session = d.add(service, length)
 		a.session.uses = a.waiting
 	}
-	a.err, d.root = err, d.root || errors.Is(err, errRoot)
+	a.err, d.root = err, d.root || errors.Is(err, ErrRoot)
 	if d.starting == a {
 		d.starting = nil
 	}

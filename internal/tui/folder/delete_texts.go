@@ -15,6 +15,7 @@ const (
 	textTrashForeign    kit.TextID = "folder.notrash.foreign"
 	textTrashFileSystem kit.TextID = "folder.notrash.filesystem"
 	textTrashItself     kit.TextID = "folder.notrash.itself"
+	textTrashAdmin      kit.TextID = "folder.notrash.admin"
 	textTrashFull       kit.TextID = "folder.notrash.full"
 	textTrashDenied     kit.TextID = "folder.notrash.denied"
 	textTrashWindows    kit.TextID = "folder.notrash.windows"
@@ -58,6 +59,7 @@ func deleteEnglish() map[kit.TextID]string {
 		textTrashForeign:    "The trash there is a link or belongs to somebody else.",
 		textTrashFileSystem: "Its file system has no trash, and qfiles does not copy it into another one.",
 		textTrashItself:     "It belongs to the trash itself.",
+		textTrashAdmin:      "Only administrator rights can delete it, and they do not use the Recycle Bin.",
 		textTrashFull:       "The disk is full.",
 		textTrashWindows:    "qfiles does not use the Recycle Bin of Windows yet.",
 		textTrashDenied:     "You may not create a trash there.",
@@ -102,6 +104,7 @@ func deleteGerman() map[kit.TextID]string {
 		textTrashForeign:    "Der Papierkorb dort ist ein Link oder gehört jemand anderem.",
 		textTrashFileSystem: "Das Dateisystem hat keinen Papierkorb, und qfiles kopiert nicht in einen anderen.",
 		textTrashItself:     "Der Eintrag gehört zum Papierkorb selbst.",
+		textTrashAdmin:      "Nur Administratorrechte können das löschen, und sie nutzen den Papierkorb nicht.",
 		textTrashFull:       "Der Datenträger ist voll.",
 		textTrashWindows:    "qfiles nutzt den Papierkorb von Windows noch nicht.",
 		textTrashDenied:     "Du darfst dort keinen Papierkorb anlegen.",

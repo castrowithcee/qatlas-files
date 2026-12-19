@@ -13,7 +13,7 @@ keywords: [Shell, Terminal, Befehl, Ausgabe, cd]
 - `{}` steht für die ausgewählten Einträge oder, ohne Auswahl, für den markierten. Schreibe es ohne Anführungszeichen: Jeder Eintrag kommt als ein Argument an, egal was sein Name enthält. `\{}` bleibt, wie es ist.
 - Die Zeile läuft über `sh`, also gehen auch Pipes und `&&`. Sie kann dich nichts fragen, dafür gibt es {shell}.
 - Solange der Befehl läuft, bricht {back} ihn ab. Ist er beendet, zeigt die letzte Zeile den Exitcode, und {command.again} führt ihn noch einmal aus.
-- Befehle laufen mit den Rechten des angemeldeten Nutzers, nie mit denen von sudo.
+- Befehle laufen mit den Rechten des angemeldeten Nutzers, nie mit denen von sudo oder eines Administrators.
 
 # In den letzten Ordner wechseln
 

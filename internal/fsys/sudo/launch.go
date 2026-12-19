@@ -99,7 +99,7 @@ func (l *launch) run(ctx context.Context) (io.ReadWriteCloser, error) {
 func (l *launch) hear(ctx context.Context, ended <-chan struct{}, word string) (ready bool, err error) {
 	switch word {
 	case wordRoot:
-		return false, errRoot
+		return false, ErrRoot
 	case wordNoSudo:
 		return false, &Error{Kind: ErrNoSudo}
 	case wordNoServer:

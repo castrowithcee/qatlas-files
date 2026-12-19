@@ -72,7 +72,7 @@ func startProjects(t *testing.T, h hosts, width int, at tui.Target) screen {
 
 func projectOptions(files *store.Store, h hosts, at tui.Target) tui.Options {
 	return tui.Options{Store: files, Start: at, Areas: []func(*tui.Shell) tui.Area{
-		folder.Area(folder.Options{Connect: h.connect, View: files.FolderView, Projects: projects.Pins{Files: files}}), settings.Area(files)}}
+		folder.Area(folder.Options{Connect: h.connect, View: files.FolderView, Projects: projects.Pins{Files: files}}), settings.Area(files, false)}}
 }
 
 func TestGoldenProject(t *testing.T) {

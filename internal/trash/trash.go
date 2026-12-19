@@ -32,6 +32,10 @@ var (
 	ErrInTrash = errors.New("it belongs to the trash itself")
 )
 
+// ErrAdmin means that only administrator rights move the entry on Windows. They never reach the Recycle Bin, which
+// belongs to the user.
+var ErrAdmin = errors.New("only administrator rights can move it")
+
 // noTrash is ErrNone with its reason.
 type noTrash struct{ why error }
 
@@ -101,8 +105,11 @@ func Open(ctx context.Context, files fsys.FS, local bool) (*Trash, error) {
 	return t, nil
 }
 
-// OpenRoot finds the trash of root on a host that offers fsys.CanRoot.
+// OpenRoot finds the trash of root on a host that offers fsys.CanRoot. Windows has none, which Put says with ErrAdmin.
 func OpenRoot(ctx context.Context, files fsys.FS, local bool) (*Trash, error) {
+	if files.Can(fsys.WindowsNames) {
+		return &Trash{files: files, none: ErrAdmin}, nil
+	}
 	// Every user may read what this takes. The first question for more rights then names the entry.
 	ctx = fsys.OwnRights(ctx)
 	who := ask(ctx, files)
@@ -158,6 +165,7 @@ func (t *Trash) rights(ctx context.Context) context.Context {
 // Put moves the entry at name into the trash. An error that is ErrNone means that no trash takes it; any other one is
 // about the entry itself, such as fsys.ErrPermission.
 func (t *Trash) Put(ctx context.Context, name string) (Item, error) {
+	ctx = t.rights(ctx) // for every kind of trash
 	if t.none != nil {
 		return Item{}, &noTrash{t.none}
 	}

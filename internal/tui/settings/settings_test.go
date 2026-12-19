@@ -24,7 +24,7 @@ func start(t *testing.T, files *store.Store, width, height int) *tuitest.Screen 
 	t.Helper()
 	connect := func(context.Context, string) (fsys.FS, error) { return memfs.New(), nil }
 	return tuitest.New(t, tuitest.Plain, width, height, tui.Options{Store: files, Start: tui.Target{Path: "/srv"},
-		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: connect, View: files.FolderView}), settings.Area(files)}})
+		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: connect, View: files.FolderView}), settings.Area(files, false)}})
 }
 
 func write(t *testing.T, path, text string) {
@@ -267,4 +267,14 @@ func TestPicturesShowWhereTheTerminalDrawsThem(t *testing.T) {
 	if s.Has("Settings saved.", "✲ Settings"); s.Pictures() > 0 {
 		t.Error("pictures show although they are off")
 	}
+}
+
+func TestRightsOnWindows(t *testing.T) {
+	files := tuitest.Store(t, t.TempDir())
+	s := tuitest.New(t, tuitest.Plain, 80, 24, tui.Options{Store: files, Start: tui.Target{Kind: settings.Kind}, Areas: []func(*tui.Shell) tui.Area{settings.Area(files, true)}})
+	s.Has("Administrator rights", "How long they stay open after you have agreed.")
+	s.Lacks("sudo", "password")
+	s.Command("language")
+	s.Has("Administratorrechte", "Wie lange sie offen bleiben, nachdem du zugestimmt hast.")
+	s.Lacks("sudo", "Passwort")
 }

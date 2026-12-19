@@ -119,6 +119,18 @@ func TestCountingWithSudo(t *testing.T) {
 	s.Has("There is nothing sudo could add here.")
 }
 
+func TestCountingOnWindows(t *testing.T) {
+	f := host(t)
+	f.Windows = true
+	s := count(t, rooted{f}, 120)
+	s.Has("y counts again with administrator rights.", "y try administrator rights")
+	s.Lacks("sudo")
+	s.Press("y")
+	s.Has("5.7 MiB in this folder")
+	s.Press("y")
+	s.Has("Administrator rights add nothing here")
+}
+
 func TestDeleting(t *testing.T) {
 	f := host(t)
 	s := count(t, f, 120)

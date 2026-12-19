@@ -111,13 +111,17 @@ func openTUI(host, path string) error {
 	background := &jobs.Queue{}
 	defer background.Close(cleanupTime)
 	newer := cli.NewerRelease()
+	device, root := local.New(), sudo.Starter(sudo.Device{})
+	if device.Can(fsys.WindowsNames) {
+		root = sudo.Window{}
+	}
 	return tui.Run(os.Stdout, os.Environ(), tui.Options{
 		Store: files,
-		Root:  os.Geteuid() == 0,
+		Root:  os.Geteuid() == 0, Admin: errors.Is(admin.Available(), admin.ErrElevated),
 		Newer: newer, Update: update(),
 		Start: tui.Target{Host: host, Path: path},
 		Leave: leave(),
-		Areas: areas(parts{files: files, secrets: secrets, unsaved: unsaved, copies: copies, device: local.New(), root: sudo.Device{}, hosts: connections{hosts},
+		Areas: areas(parts{files: files, secrets: secrets, unsaved: unsaved, copies: copies, device: device, root: root, hosts: connections{hosts},
 			rights: rights, visits: visits, background: background, announce: newer != nil,
 			releases: hostinstall.Source{Version: cli.Version(), API: release.API(), Keys: release.TrustedKeys()}}),
 	})
@@ -129,7 +133,7 @@ type parts struct {
 	secrets *vault.Vault
 	unsaved *recovery.Store
 	copies  *external.Copies
-	// device reaches the files of this device, and root starts sudo on it.
+	// device reaches the files of this device, and root gets more rights on it.
 	device fsys.FS
 	root   sudo.Starter
 	hosts  pool
@@ -196,7 +200,7 @@ func areas(p parts) []func(*tui.Shell) tui.Area {
 		jobstab.Area(p.background),
 		trashtab.Area(trashtab.Options{Connect: reach, Jobs: p.background, Root: func(host string) bool { return p.rights.State(host).Open }}),
 		editor.Area(editor.Options{Connect: reach, Visit: places.Visits(history.File, editor.Kind), Missing: places.Missing, Folder: folder.Kind, Unsaved: p.unsaved, Unlock: door.Need, Copies: p.copies, Config: p.files.Config}),
-		door.Area, settings.Area(p.files), sudotab.Area(p.rights), guardtab.Area(system),
+		door.Area, settings.Area(p.files, p.device.Can(fsys.WindowsNames)), sudotab.Area(p.rights), guardtab.Area(system),
 	}
 }
 

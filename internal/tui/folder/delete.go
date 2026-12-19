@@ -140,7 +140,7 @@ func noTrashReason(s *tui.Shell, err error) string {
 	for _, known := range []struct {
 		kind error
 		text kit.TextID
-	}{{fsys.ErrNotOnWindows, textTrashWindows}, {trash.ErrForeign, textTrashForeign}, {trash.ErrFileSystem, textTrashFileSystem}, {trash.ErrInTrash, textTrashItself},
+	}{{fsys.ErrNotOnWindows, textTrashWindows}, {trash.ErrForeign, textTrashForeign}, {trash.ErrFileSystem, textTrashFileSystem}, {trash.ErrInTrash, textTrashItself}, {trash.ErrAdmin, textTrashAdmin},
 		{fsys.ErrNoSpace, textTrashFull}, {fsys.ErrPermission, textTrashDenied}} {
 		if errors.Is(err, known.kind) {
 			return s.Text().Lookup(known.text)

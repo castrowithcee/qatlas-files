@@ -23,6 +23,9 @@ type Service interface {
 // without a password before it opens anything.
 type Opener interface {
 	Starter
+	// Available returns nil where Open may succeed, ErrRoot where the user has these rights already, and otherwise an
+	// *Error. It does not wait.
+	Available() error
 	// Open starts the service, which ends after limit by itself unless that is 0. It fails with an *Error or ErrDeclined.
 	Open(ctx context.Context, limit time.Duration) (Service, error)
 }
@@ -33,6 +36,8 @@ func (d *door) serve(ctx context.Context, ask func(ctx context.Context, password
 		if _, err := ask(ctx, false, false); err != nil {
 			return nil, ErrDeclined
 		}
+		d.window(1)
+		defer d.window(-1)
 		return o.Open(ctx, max(length, 0))
 	}
 	l := launch{starter: d.start, ask: ask}
@@ -44,6 +49,14 @@ func (d *door) serve(ctx context.Context, ask func(ctx context.Context, password
 	s.end = sync.OnceFunc(func() { close(s.done) })
 	s.FS = sftp.New(&once{Runner: d.plain, stream: &watched{ReadWriteCloser: stream, lost: s.end}})
 	return s, nil
+}
+
+// window counts by how many windows more are open.
+func (d *door) window(more int) {
+	d.keeper.mu.Lock()
+	d.windows += more
+	d.keeper.mu.Unlock()
+	d.keeper.changed()
 }
 
 // served is the SFTP service of OpenSSH.

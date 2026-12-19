@@ -34,7 +34,8 @@ const (
 	CanSpace
 	// CanSymlink is Writer.Symlink.
 	CanSymlink
-	// CanRoot means that the way can get the rights of root where those of the user do not do.
+	// CanRoot means that the way can get the rights of root, or of an administrator on Windows, where those of the user
+	// do not do.
 	CanRoot
 	// CanRights is Writer.Chmod and Writer.Chown. Without it the permissions in Info.Mode say only whether the entry
 	// may be changed at all and are what a copy on another host gets, and UID and GID are -1.
