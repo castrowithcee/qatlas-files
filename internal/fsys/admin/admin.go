@@ -4,7 +4,7 @@
 // Windows gives these rights to a process and not to a call. Open therefore starts the running program once more, and that
 // process does nothing but answer the calls of package wire with package local. It has no interface, runs no command, makes
 // no channel of its own and reads neither a configuration nor a variable of qfiles. It ends with the connection, with the
-// process that started it and at the latest after the time that came with the start.
+// process that started it and by itself once the time that came with the start is over and no call runs any more.
 //
 // # How both find each other
 //

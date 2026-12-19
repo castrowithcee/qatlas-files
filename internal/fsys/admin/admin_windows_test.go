@@ -197,45 +197,63 @@ func TestNobodyAsked(t *testing.T) {
 	}
 }
 
+// held writes a file whose last content comes only once release closes, and returns after the first one was sent.
+func held(t *testing.T, files *wire.Client, dir string) (release chan struct{}, result chan error) {
+	t.Helper()
+	writing, release, result := make(chan struct{}), make(chan struct{}), make(chan error, 1)
+	go func() {
+		result <- files.Create(context.Background(), fsys.ParsePath(dir)+"/partial", 0o600, io.MultiReader(strings.NewReader("half"), readFunc(func([]byte) (int, error) {
+			close(writing)
+			<-release
+			return 0, io.EOF
+		})))
+	}()
+	select {
+	case <-writing:
+	case <-time.After(testwait.Scaled(patient)):
+		t.Fatal("nothing is written")
+	}
+	return release, result
+}
+
 // TestEnds wants the process to go, and with it a file that is not complete.
 func TestEnds(t *testing.T) {
-	for name, c := range map[string]struct {
-		limit time.Duration
-		end   func(files *wire.Client)
-	}{
-		"closed":  {0, func(files *wire.Client) { _ = files.Close() }},
-		"limited": {3 * time.Second, func(*wire.Client) {}},
-	} {
-		t.Run(name, func(t *testing.T) {
-			files, server := start(t, c.limit)
-			dir := t.TempDir()
-			writing, hold := make(chan struct{}), make(chan struct{})
-			defer close(hold)
-			go func() {
-				_ = files.Create(context.Background(), fsys.ParsePath(dir)+"/partial", 0o600, io.MultiReader(strings.NewReader("half"), readFunc(func([]byte) (int, error) {
-					close(writing)
-					<-hold
-					return 0, io.EOF
-				})))
-			}()
-			select {
-			case <-writing:
-			case <-time.After(testwait.Scaled(patient)):
-				t.Fatalf("nothing is written: %s", server.text())
-			}
-			if entries, err := os.ReadDir(dir); err != nil || len(entries) != 1 {
-				t.Errorf("while it writes there are %v, %v", entries, err)
-			}
-			c.end(files)
-			server.ends("after the end")
-			empty(t, dir)
-			if code := server.cmd.ProcessState.ExitCode(); code != 0 {
-				t.Errorf("it ended with %d", code)
-			}
-			if _, err := files.Stat(t.Context(), "/"); !errors.Is(err, fsys.ErrDisconnected) {
-				t.Errorf("after the end: %v", err)
-			}
-		})
+	files, server := start(t, 0)
+	dir := t.TempDir()
+	release, _ := held(t, files, dir)
+	defer close(release)
+	if entries, err := os.ReadDir(dir); err != nil || len(entries) != 1 {
+		t.Errorf("while it writes there are %v, %v", entries, err)
+	}
+	_ = files.Close()
+	server.ends("after the end")
+	empty(t, dir)
+	gone(t, files, server)
+}
+
+// TestEndsAfterItsTime lets the process finish what it does, and wants it to go by itself afterwards.
+func TestEndsAfterItsTime(t *testing.T) {
+	const limit = 2 * time.Second
+	files, server := start(t, limit)
+	dir := t.TempDir()
+	release, result := held(t, files, dir)
+	time.Sleep(limit + time.Second)
+	close(release)
+	must(t, <-result)
+	if got, err := os.ReadFile(filepath.Join(dir, "partial")); err != nil || string(got) != "half" {
+		t.Errorf("the file holds %q, %v", got, err)
+	}
+	server.ends("after its time")
+	gone(t, files, server)
+}
+
+func gone(t *testing.T, files *wire.Client, server *child) {
+	t.Helper()
+	if code := server.cmd.ProcessState.ExitCode(); code != 0 {
+		t.Errorf("it ended with %d", code)
+	}
+	if _, err := files.Stat(t.Context(), "/"); !errors.Is(err, fsys.ErrDisconnected) {
+		t.Errorf("after the end: %v", err)
 	}
 }
 

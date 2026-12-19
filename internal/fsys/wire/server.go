@@ -27,10 +27,15 @@ const (
 	helloTime = 30 * time.Second
 	// endTime is how long calls may clean up at the end.
 	endTime = 10 * time.Second
+	// quietTime is how long no call runs before the end after the time of the server is over. Calls of one operation
+	// follow each other faster.
+	quietTime = 5 * time.Second
 )
 
 // Serve answers the calls on conn until the other end closes it, ctx ends or the time that the client gave is over, and
-// returns which of these it was; io.EOF is the first one. What runs then ends as with its context. Afterwards conn is
+// returns which of these it was; io.EOF is the first one. What runs then ends as with its context. After its time the
+// server still lets calls finish that the client makes, until none has run for quietTime: the client takes no new work
+// then, and the server only makes sure that it ends even if the client does not close the connection. Afterwards conn is
 // closed. A call that the system holds up for too long is left behind with the files that are open.
 func Serve(ctx context.Context, conn io.ReadWriteCloser, files Files) error {
 	ctx, end := context.WithCancelCause(ctx)
@@ -67,6 +72,8 @@ type server struct {
 	calls map[uint64]*serving
 	open  map[uint64]*handle
 	last  uint64
+	// quiet is when the last call has ended, or the time of the greeting.
+	quiet time.Time
 	// idle closes once no call runs after the end.
 	idle chan struct{}
 }
@@ -110,7 +117,8 @@ func (s *server) greet() error {
 	}
 	s.hello.Stop()
 	if b.Limit > 0 {
-		go s.watch(time.Now(), b.Limit)
+		s.quiet = time.Now()
+		go s.watch(s.quiet, b.Limit)
 	}
 	var r ready
 	for c := range fsys.Capability(64) {
@@ -122,21 +130,33 @@ func (s *server) greet() error {
 	return s.send(kindReady, 0, r)
 }
 
-// watch ends the server after limit. It also looks at the clock, since the device may sleep meanwhile, and at both clocks
-// because somebody may set one of them back.
+// watch ends the server after limit, once no call has run for quietTime. It also looks at the clock, since the device may
+// sleep meanwhile, and at both clocks because somebody may set one of them back.
 func (s *server) watch(start time.Time, limit time.Duration) {
 	for {
-		passed := max(time.Since(start), time.Now().Round(0).Sub(start.Round(0)))
-		if passed >= limit {
-			s.end(ErrOver)
-			return
+		left := limit - max(time.Since(start), time.Now().Round(0).Sub(start.Round(0)))
+		if left <= 0 {
+			if left = s.untilQuiet(); left <= 0 {
+				s.end(ErrOver)
+				return
+			}
 		}
 		select {
 		case <-s.ctx.Done():
 			return
-		case <-time.After(min(limit-passed, 10*time.Second)):
+		case <-time.After(min(left, 10*time.Second)):
 		}
 	}
+}
+
+// untilQuiet is how long no call must begin from now on for quietTime to be over.
+func (s *server) untilQuiet() time.Duration {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if len(s.calls) > 0 {
+		return quietTime
+	}
+	return quietTime - time.Since(s.quiet)
 }
 
 // begin starts a call, whose number must not belong to one that still runs.
@@ -185,6 +205,7 @@ func (s *server) done(c *serving) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	delete(s.calls, c.id)
+	s.quiet = time.Now()
 	if s.idle != nil && len(s.calls) == 0 {
 		close(s.idle)
 	}

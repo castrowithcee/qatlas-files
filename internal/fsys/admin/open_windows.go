@@ -17,8 +17,8 @@ import (
 )
 
 // Open asks the person in the window of Windows and returns the way to the files with the rights of an administrator. It
-// fails with one of the errors of this package or that of ctx. The process ends once the Client closes and after limit
-// by itself, unless that is 0.
+// fails with one of the errors of this package or that of ctx. The process ends once the Client closes and, unless
+// limit is 0, by itself when that time is over and no call runs any more.
 //
 // The window cannot be closed from here. Where ctx ends earlier it stays, and an answer then has no effect.
 func Open(ctx context.Context, limit time.Duration) (*wire.Client, error) {

@@ -40,7 +40,7 @@ const (
 
 // begin is the body of kindBegin.
 type begin struct {
-	// Limit is how long the server works at most, 0 for as long as the connection lasts.
+	// Limit is after what time the server ends by itself, see Serve, 0 for as long as the connection lasts.
 	Limit time.Duration
 }
 

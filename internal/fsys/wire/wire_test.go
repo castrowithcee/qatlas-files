@@ -14,6 +14,7 @@ import (
 	"sync"
 	"syscall"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
@@ -285,44 +286,74 @@ func (s slow) Read(p []byte) (int, error) {
 	return 0, io.EOF
 }
 
-// TestEndsInTheMiddle loses either end while a file is being written, and wants nothing of it to stay.
+// TestEndsInTheMiddle loses the client while a file is being written, and wants nothing of it to stay.
 func TestEndsInTheMiddle(t *testing.T) {
+	dir := t.TempDir()
+	s := serve(t, local.New(), 0)
+	content := newSlow()
+	defer close(content.release)
+	result := make(chan error, 1)
+	go func() {
+		result <- s.Create(context.Background(), fsys.ParsePath(dir)+"/new", 0o600, content)
+	}()
+	select {
+	case <-content.waiting:
+	case err := <-result:
+		t.Fatalf("it ended too early: %v", err)
+	}
+	_ = s.Close()
+	s.ended(t, io.EOF)
+	if entries, err := os.ReadDir(dir); err != nil || len(entries) != 0 {
+		t.Errorf("left %v, %v", entries, err)
+	}
+	select {
+	case err := <-result:
+		t.Errorf("the call ended before its content: %v", err)
+	default:
+	}
+	<-s.Done()
+	if _, err := s.Stat(t.Context(), "/"); !errors.Is(err, fsys.ErrDisconnected) {
+		t.Errorf("after the end: %v", err)
+	}
+}
+
+// TestTimeIsOver lets the client finish what it does when its time ends, and does not wait for it to close.
+func TestTimeIsOver(t *testing.T) {
 	for name, c := range map[string]struct {
-		limit time.Duration
-		end   func(s service)
-		want  error
+		// busy is when a call that began at once gets its last content, 0 for no call, and more how long after it another
+		// one begins.
+		busy, more, want time.Duration
 	}{
-		"the client closes": {0, func(s service) { _ = s.Close() }, io.EOF},
-		"the time is over":  {2 * time.Second, func(service) {}, ErrOver},
+		"nothing runs":      {0, 0, time.Minute},
+		"it ended just now": {time.Minute - time.Second, 0, time.Minute - time.Second + quietTime},
+		"a call still runs": {time.Hour, 0, time.Hour + quietTime},
+		"one after another": {time.Hour, quietTime - time.Second, time.Hour + 2*quietTime - time.Second},
 	} {
 		t.Run(name, func(t *testing.T) {
-			dir := t.TempDir()
-			s := serve(t, local.New(), c.limit)
-			content := newSlow()
-			defer close(content.release)
-			result := make(chan error, 1)
-			go func() {
-				result <- s.Create(context.Background(), fsys.ParsePath(dir)+"/new", 0o600, content)
-			}()
-			select {
-			case <-content.waiting:
-			case err := <-result:
-				t.Fatalf("it ended too early: %v", err)
-			}
-			c.end(s)
-			s.ended(t, c.want)
-			if entries, err := os.ReadDir(dir); err != nil || len(entries) != 0 {
-				t.Errorf("left %v, %v", entries, err)
-			}
-			select {
-			case err := <-result:
-				t.Errorf("the call ended before its content: %v", err)
-			default:
-			}
-			<-s.Done()
-			if _, err := s.Stat(t.Context(), "/"); !errors.Is(err, fsys.ErrDisconnected) {
-				t.Errorf("after the end: %v", err)
-			}
+			synctest.Test(t, func(t *testing.T) {
+				f := memfs.New()
+				start, s := time.Now(), serve(t, f, time.Minute)
+				if c.busy > 0 {
+					content := newSlow()
+					time.AfterFunc(c.busy, func() { close(content.release) })
+					if err := s.Create(t.Context(), memfs.HomeDir+"/new", 0o600, content); err != nil {
+						t.Error(err)
+					}
+				}
+				if c.more > 0 {
+					time.Sleep(c.more)
+					if _, err := s.Stat(t.Context(), memfs.HomeDir+"/new"); err != nil {
+						t.Error(err)
+					}
+				}
+				<-s.Done()
+				if got := time.Since(start); got < c.want || got > c.want+quietTime {
+					t.Errorf("it ended after %v, want %v", got, c.want)
+				}
+				if err := <-s.why; !errors.Is(err, ErrOver) {
+					t.Errorf("it ended with %v", err)
+				}
+			})
 		})
 	}
 }

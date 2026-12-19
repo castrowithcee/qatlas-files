@@ -29,7 +29,7 @@ type Client struct {
 var _ fsys.FS = (*Client)(nil)
 
 // New greets the server on conn, which closes with the Client or where that fails. The server ends by itself after limit,
-// unless that is 0. ctx is for the greeting alone.
+// unless that is 0, but lets calls finish that run then. ctx is for the greeting alone.
 func New(ctx context.Context, conn io.ReadWriteCloser, limit time.Duration) (*Client, error) {
 	c := &Client{link: link{conn: conn}, done: make(chan struct{}), calls: map[uint64]chan message{}}
 	stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
