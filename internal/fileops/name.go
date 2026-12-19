@@ -18,6 +18,9 @@ const (
 	// Character is a slash in a name, a slash too many in a path or a zero byte.
 	Character
 	TooLong
+	// Twice means that another entry of the same operation gets the name, and Taken that something else has it.
+	Twice
+	Taken
 )
 
 // maxName is the limit of the usual file systems in bytes.
