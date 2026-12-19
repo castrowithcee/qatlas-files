@@ -31,6 +31,7 @@ const fakeSudo = `#!/bin/sh
 log='LOG'
 echo "$*" >>"$log/calls"
 if [ "$1" = -n ]; then [ -e "$log/nopasswd" ]; exit; fi
+echo $$ >>"$log/started"
 prompt=$4; shift 7
 if [ -e "$log/strange" ]; then
 	printf 'Verification code: ' >&2
@@ -100,7 +101,13 @@ func newDevice(t *testing.T, length time.Duration, behaves ...string) *device {
 		return d.answer(q)
 	}, func() {})
 	d.files = d.keeper.FS("", locked{local.New()}, Device{})
-	t.Cleanup(d.keeper.Close)
+	t.Cleanup(func() {
+		d.keeper.Close()
+		// Close does not wait, and what still runs writes into the folder that goes next.
+		for _, pid := range strings.Fields(d.read("started")) {
+			d.gone(d.number(pid))
+		}
+	})
 	return d
 }
 
@@ -148,9 +155,11 @@ func (d *device) refused(err, why error) {
 }
 
 // pid is the running service.
-func (d *device) pid() int {
+func (d *device) pid() int { d.Helper(); return d.number(strings.TrimSpace(d.read("pid"))) }
+
+func (d *device) number(text string) int {
 	d.Helper()
-	pid, err := strconv.Atoi(strings.TrimSpace(d.read("pid")))
+	pid, err := strconv.Atoi(text)
 	if err != nil {
 		d.Fatal(err)
 	}
