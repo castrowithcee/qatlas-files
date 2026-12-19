@@ -133,7 +133,11 @@ func (l *link) Explain(err error) string {
 			break
 		}
 	}
-	out := l.shell.Text().Lookup(id, e.Host)
+	args := []any{e.Host}
+	if id == textNoProgram {
+		args = nil // it is about this device
+	}
+	out := l.shell.Text().Lookup(id, args...)
 	if e.Detail != "" {
 		out += "\n" + e.Detail + "\n"
 	}
