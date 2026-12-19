@@ -82,3 +82,9 @@ func TestCommand(t *testing.T) {
 		t.Fatalf("code %d, %v", code, err)
 	}
 }
+
+func TestSecurity(t *testing.T) {
+	f := memfs.New()
+	f.Windows = true
+	fsystest.Security(t, target(f))
+}
