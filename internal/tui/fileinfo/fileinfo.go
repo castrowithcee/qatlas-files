@@ -14,6 +14,7 @@ import (
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/archive"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/sudo"
@@ -35,6 +36,7 @@ const (
 	textDenied       kit.TextID = "file.denied"
 	textMissing      kit.TextID = "file.missing"
 	textDisconnected kit.TextID = "file.disconnected"
+	textInterim      kit.TextID = "file.interim"
 	// TextUnsafe is about an entry of an archive.
 	TextUnsafe    kit.TextID = "file.archive.unsafe"
 	textEncrypted kit.TextID = "file.archive.encrypted"
@@ -61,6 +63,7 @@ func Texts() i18n.Catalogs[kit.TextID] {
 			textDenied:       "You have no permission for this.",
 			textMissing:      "It does not exist.",
 			textDisconnected: "The connection to the host is lost.",
+			textInterim:      "Its name was %s. It may still have this interim name.",
 			textKindUnsafe:   "Entry with a place that is not allowed",
 			TextUnsafe:       "The archive puts it at a place that is not allowed.",
 			textEncrypted:    "The archive is protected by a password.",
@@ -83,6 +86,7 @@ func Texts() i18n.Catalogs[kit.TextID] {
 			textDenied:       "Dir fehlt dafür das Recht.",
 			textMissing:      "Das gibt es nicht.",
 			textDisconnected: "Die Verbindung zum Host ist unterbrochen.",
+			textInterim:      "Es hieß %s. Vielleicht trägt es noch diesen Zwischennamen.",
 			textKindUnsafe:   "Eintrag mit unzulässigem Ort",
 			TextUnsafe:       "Das Archiv legt es an einen Ort, der nicht erlaubt ist.",
 			textEncrypted:    "Das Archiv ist mit einem Passwort geschützt.",
@@ -106,6 +110,9 @@ func Reason(text kit.Translator, hosts tui.Hosts, err error) string {
 	}
 	if why := sudoReason(text, err); why != "" {
 		return why
+	}
+	if interim := (*fileops.InterimError)(nil); errors.As(err, &interim) {
+		return text.Lookup(textInterim, interim.Name)
 	}
 	for _, known := range []struct {
 		kind error

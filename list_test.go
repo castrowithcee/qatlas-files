@@ -17,6 +17,7 @@ import (
 	gossh "golang.org/x/crypto/ssh"
 
 	"github.com/castrowithcee/qatlas-files/internal/accounts"
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
 	"github.com/castrowithcee/qatlas-files/internal/history"
@@ -81,6 +82,18 @@ func frameScreens() []screen {
 
 func folderScreens() []screen {
 	noTrash := func(w *world) { w.write(w.device, memfs.HomeDir+"/.local", "") }
+	// Only a name that is wider than the terminal shows whether lines wrap.
+	longName := func(w *world) {
+		w.write(w.device, work+"/notes.txt of a journey that took longer than anyone thought", "")
+	}
+	notRenamed := func(w *world) {
+		w.device.Before = func(_ context.Context, op fsys.Op, _ string) error {
+			if op == fsys.OpRename {
+				return fsys.ErrNoSpace
+			}
+			return nil
+		}
+	}
 	packed := func(w *world) {
 		var out bytes.Buffer
 		to := zip.NewWriter(&out)
@@ -110,6 +123,8 @@ func folderScreens() []screen {
 			w.must(w.files.FolderView.Update(func(v *store.FolderView) error { v.Preview = true; return nil }))
 		}), page("folder/dual", nil, "D"), page("folder/inside", packed, "down"),
 		window("folder/newfile", nil, "n"), window("folder/newfolder", nil, "N"), window("folder/link", nil, "l"), window("folder/rename", nil, "r"),
+		page("rename", longName, "space", "down", "space", "r"), page("rename/find", longName, "space", "down", "space", "r", "ctrl+f", "'t"),
+		window("rename/preview", nil, "space", "down", "space", "r", "'x", "f2"), window("rename/failed", notRenamed, "space", "down", "space", "r", "'x", "f2", "y"),
 		window("folder/go", nil, "g"), window("folder/view", nil, "V"), window("folder/clone", nil, "@"), window("folder/repos", unlocked, "@"), window("folder/archive", nil, "M"),
 		window("folder/pin", nil, "+"), window("folder/unpin", pinned, "+"),
 		window("folder/attributes", nil, "a"), window("folder/checksum", nil, ":", "'checksum", "enter"), window("folder/below", nil, "home", "a", "space", "tab", "'root", "f2"),

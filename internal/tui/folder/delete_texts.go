@@ -28,6 +28,7 @@ const (
 	textUndoBack      kit.TextID = "folder.undo.back"
 	textUndoAway      kit.TextID = "folder.undo.away"
 	textUndoRename    kit.TextID = "folder.undo.rename"
+	textUndoRenames   kit.TextID = "folder.undo.renames"
 	textUndoLost      kit.TextID = "folder.undo.lost"
 	textUndoReplaced  kit.TextID = "folder.undo.replaced"
 
@@ -67,6 +68,7 @@ func deleteEnglish() map[kit.TextID]string {
 		textUndoBack:      "It goes back to %s.",
 		textUndoAway:      "What is new in %s goes to the trash.",
 		textUndoRename:    "It is called %s again.",
+		textUndoRenames:   "All of them get their old names back.",
 		textUndoLost:      "Deleted for good, so it does not come back: %d",
 		textUndoReplaced:  "Replaced files that do not come back: %d",
 
@@ -107,6 +109,7 @@ func deleteGerman() map[kit.TextID]string {
 		textUndoBack:      "Es kommt zurück nach %s.",
 		textUndoAway:      "Was in %s neu ist, kommt in den Papierkorb.",
 		textUndoRename:    "Es heißt wieder %s.",
+		textUndoRenames:   "Alle bekommen ihre alten Namen zurück.",
 		textUndoLost:      "Endgültig gelöscht und deshalb nicht dabei: %d",
 		textUndoReplaced:  "Ersetzte Dateien, die nicht zurückkommen: %d",
 

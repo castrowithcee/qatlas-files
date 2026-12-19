@@ -11,7 +11,7 @@ keywords: [neu, Datei, Ordner, Link, umbenennen, kopieren, ausschneiden, einfüg
 
 - {new}, {folder.new.folder} und {folder.new.link} fragen in einem Formular nach einem Namen. Der Knopf `Anlegen` oder {save} legt ihn in diesem Ordner an. Ist ein Name reserviert, zu lang, hat er ein `/` an falscher Stelle oder ist vergeben, sagt das Formular es unter dem Feld.
 - Ein Link fragt auch nach seinem Ziel, relativ zum Ordner des Links oder ab `/`. Der markierte Eintrag wird vorgeschlagen.
-- {rename} fragt nach dem neuen Namen. Der erste getippte Text ersetzt den Namen bis zur Endung, und derselbe Name ändert nichts.
+- {rename} fragt nach dem neuen Namen. Der erste getippte Text ersetzt den Namen bis zur Endung, und derselbe Name ändert nichts. Sind mehrere Einträge ausgewählt, öffnet sich eine Liste ihrer Namen.
 
 # Kopieren und verschieben
 

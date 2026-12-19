@@ -74,7 +74,7 @@ func TestRenaming(t *testing.T) {
 	s.Has("> [ ]   sum2.csv")
 	s.Press("r", "enter")
 	s.Has("> [ ]   sum2.csv")
-	if r, _ := s.journal.Last(); r.From != "/srv/data/sum.csv" || r.Entries[0].Path != "/srv/data/sum2.csv" {
+	if r, _ := s.journal.Last(); r.Entries[0].From != "/srv/data/sum.csv" || r.Entries[0].Path != "/srv/data/sum2.csv" {
 		t.Errorf("got %+v", r)
 	}
 
