@@ -13,6 +13,7 @@ import (
 // Release is a release of qfiles that can be installed. Version is empty where qfiles is up to date.
 type Release struct {
 	Installed, Version string
+	Skipped            string
 	// Others counts the other running processes of qfiles, or is negative where they cannot be counted.
 	Others int
 	// Install verifies and installs the release. unfinished is why the new program, although installed, has not brought
