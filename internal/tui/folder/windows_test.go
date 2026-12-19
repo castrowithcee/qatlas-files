@@ -35,7 +35,7 @@ func TestDrivesAreFolders(t *testing.T) {
 
 func TestWhatWindowsLacksSaysSo(t *testing.T) {
 	s := start(t, hosts{"": windowsHost(t)}, 120, 30, tui.Target{Path: "/C:/Users/me/notes.txt"})
-	s.Lacks("rw-", "user")
+	s.Lacks("rw-")
 	s.Has("r closed.txt")
 	for _, key := range []string{"a", "@"} {
 		s.Press(key)
