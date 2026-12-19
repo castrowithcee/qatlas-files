@@ -153,7 +153,11 @@ func (t *Tab) Input() kit.InputFocus {
 
 // Update implements tui.Tab.
 func (t *Tab) Update(msg tea.Msg) tea.Cmd {
-	return tea.Batch(t.handle(msg), t.look())
+	cmd := t.handle(msg)
+	if d, ok := msg.(described); ok {
+		cmd = d.pane.described(d)
+	}
+	return tea.Batch(cmd, t.look(), t.seeRights())
 }
 
 // look lets the preview follow the marked entry. It reads nothing while there is no room to show it.

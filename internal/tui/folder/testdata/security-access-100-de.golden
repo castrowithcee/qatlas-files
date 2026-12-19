@@ -1,0 +1,40 @@
+Qatlas Files                                                                                        
+  [▱ Dateien]  ⊡ Aufträge   ↺ Ungesichert   ✲ Einstellungen                                         
+────────────────────────────────────────────────────────────────────────────────────────────────────
+╭────────────────────────────╮ ╔═══════════════════════════════════════════════════════════════════╗
+│   1 Besitzer und Attribute │ ║ Zugriffsliste                                                     ║
+│ > 2 Zugriffsliste          │ ║                                                                   ║
+│   3 Neuer Eintrag          │ ║             ╔═══════════════════════════════════════════════════╗ ║
+╰────────────────────────────╯ ║ > Vererbung ║ bleibt an                                       ▾ ║ ║
+                               ║             ╚═══════════════════════════════════════════════════╝ ║
+                               ║             Ob die Einträge des Ordners darüber auch hier gelten. ║
+                               ║             Schaltest du sie aus, bleiben diese als eigene oder   ║
+                               ║             fallen weg.                                           ║
+                               ║             ╭───────────────────────────────────────────────────╮ ║
+                               ║   Eintrag   │ Lesen erlauben: HOST\other                      ▾ │ ║
+                               ║             ╰───────────────────────────────────────────────────╯ ║
+                               ║             ╭───────────────────────────────────────────────────╮ ║
+                               ║   Eintrag   │ eigene erlauben: BUILTIN\Users (nur der Inhalt) ▾ │ ║
+                               ║             ╰───────────────────────────────────────────────────╯ ║
+                               ║             ╭───────────────────────────────────────────────────╮ ║
+                               ║   Geerbt    │ Vollzugriff erlauben: NT AUTHORITY\SYSTEM       ▾ │ ║
+                               ║             ╰───────────────────────────────────────────────────╯ ║
+                               ║             ╭───────────────────────────────────────────────────╮ ║
+                               ║   Geerbt    │ Vollzugriff erlauben: BUILTIN\Administrators    ▾ │ ║
+                               ║             ╰───────────────────────────────────────────────────╯ ║
+                               ║             ╭───────────────────────────────────────────────────╮ ║
+                               ║   Geerbt    │ Vollzugriff erlauben: HOST\user                 ▾ │ ║
+                               ║             ╰───────────────────────────────────────────────────╯ ║
+                               ╚═══════════════════════════════════════════════════════════════════╝
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+[ F2 Anwenden ]  [ esc Abbrechen ]                                                                  
+[ enter Auswählen ] [ F2 Anwenden ] [ k Aktionen ]         tab Nächstes Feld  shift+tab Voriges Feld
