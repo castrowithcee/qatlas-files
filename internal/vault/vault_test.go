@@ -415,6 +415,55 @@ func TestLocksWithoutUse(t *testing.T) {
 	})
 }
 
+// TestClockIsFine fails with any clock that ticks too rarely to tell two versions apart. The smallest of many steps
+// counts, because the system can pause the test at any time.
+func TestClockIsFine(t *testing.T) {
+	smallest := time.Hour
+	for range 50 {
+		from := now()
+		to := now()
+		for to.Equal(from) {
+			to = now()
+		}
+		smallest = min(smallest, to.Sub(from))
+	}
+	if smallest > 100*time.Microsecond {
+		t.Errorf("the clock moves on in steps of %v", smallest)
+	}
+}
+
+// TestLastVersionCountsWithoutAPause puts two versions of each entry straight after each other.
+func TestLastVersionCountsWithoutAPause(t *testing.T) {
+	v, dir, _ := created(t, 0)
+	v.Lock()
+	// The waiting entry of another qfiles is one this Vault cannot remove.
+	other := open(t, dir, 0)
+	var ids []string
+	for range 60 {
+		id := put(t, v, "draft", "old")
+		if _, err := other.Put(Entry{ID: id, Kind: SSHKey, Name: "draft", Data: []byte("new")}); err != nil {
+			t.Fatal(err)
+		}
+		ids = append(ids, id)
+	}
+	if err := v.Unlock([]byte(pass)); err != nil {
+		t.Fatal(err)
+	}
+	old := 0
+	for _, id := range ids {
+		e, err := v.Get(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(e.Data) != "new" {
+			old++
+		}
+	}
+	if old != 0 {
+		t.Errorf("%d of %d entries hold the older version", old, len(ids))
+	}
+}
+
 // TestChangesOfLockedVault puts an entry again and again and takes another one out while the vault is locked.
 func TestChangesOfLockedVault(t *testing.T) {
 	v, dir, _ := created(t, 0)

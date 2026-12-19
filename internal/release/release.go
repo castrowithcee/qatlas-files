@@ -25,8 +25,9 @@ const (
 	APIEnv = "QFILES_RELEASE_API"
 	// Repository is the public repository the releases come from.
 	Repository = "castrowithcee/qatlas-files"
-	// MinimumVersion is the oldest release that can be installed.
-	MinimumVersion = "v0.1.0"
+	// MinimumVersion is below every release. The kit takes only a stable version here, and v0.1.0 would shut out its own
+	// release candidates.
+	MinimumVersion = "v0.0.0"
 	// MigrateCommand is the second word of "update migrate <previous version>", with which every update starts the
 	// transitions of the new program. Every older installation calls it, so it never changes.
 	MigrateCommand = "migrate"

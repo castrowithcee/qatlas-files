@@ -374,6 +374,20 @@ func TestDeclinedQuestionEndsTheLogin(t *testing.T) {
 	}
 }
 
+// TestDeclinedCountsAfterTheEndOfSSH has both at once, the declined question and an ssh that ended over it.
+func TestDeclinedCountsAfterTheEndOfSSH(t *testing.T) {
+	ctx, decline := context.WithCancelCause(t.Context())
+	decline(ErrDeclined)
+	m := &master{host: "new", ended: make(chan struct{})}
+	close(m.ended)
+	// Which of two ready cases a select takes is random.
+	for range 100 {
+		if err := m.wait(ctx); !errors.Is(err, ErrDeclined) {
+			t.Fatalf("got %v", err)
+		}
+	}
+}
+
 func TestKindsOfQuestion(t *testing.T) {
 	yes := func(context.Context, Question) ([]byte, error) { return nil, nil }
 	c := newClient(t, yes)
