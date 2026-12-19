@@ -143,11 +143,25 @@ func TestDeleting(t *testing.T) {
 func TestDeletingTooEarly(t *testing.T) {
 	f := host(t)
 	must(t, f.Mkdir(t.Context(), "/srv/logs/logs", 0o755))
+	seen := make(chan struct{})
+	f.Before = func(ctx context.Context, op fsys.Op, name string) error {
+		if op == fsys.OpList && name == "/srv/logs" {
+			select {
+			case <-seen:
+			case <-ctx.Done():
+				return ctx.Err()
+			}
+		}
+		return nil
+	}
 	s := start(t, f, 100, tuitest.NewAsync)
 	s.WaitFor("srv")
 	s.Press("end", "%")
+	s.WaitFor("> [ ] 4.0 KiB")
+	close(seen)
 	s.WaitFor("7 entries are counted.")
-	s.Press("enter", "d")
+	// The mark stays on the file that was the largest entry before the count reached the folder.
+	s.Press("home", "enter", "d")
 	s.Has("No entry is marked.")
 	s.WaitFor("today")
 }
