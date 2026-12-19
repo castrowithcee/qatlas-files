@@ -160,14 +160,15 @@ func areas(p parts) []func(*tui.Shell) tui.Area {
 	places := quick.New(quick.Options{Files: p.files, History: p.visits, Hosts: p.hosts.Hosts})
 	system := guard.New()
 	reach := connect(p, system)
-	comparisons := compare.New(reach)
+	shelf := &folder.Shelf{}
+	comparisons := compare.New(reach, shelf)
 	journal := &fileops.Journal{}
 	names := rename.New(rename.Options{Connect: reach, Journal: journal, Jobs: p.background})
 	door := vaulttab.New(p.secrets, p.files.Keys, accounts.New(p.secrets, p.files.Accounts, p.web), p.device)
 	p.hosts.AttachKeys(door.Keys())
 	pins := projects.Pins{Files: p.files}
 	return []func(*tui.Shell) tui.Area{
-		folder.Area(folder.Options{Connect: reach, View: p.files.FolderView, Projects: pins, Visit: places.Visits(history.Folder, ""), Missing: places.Missing, Journal: journal, Jobs: p.background, Compare: comparisons.Files, Rename: names.Open, Project: project.ActOpen, Programs: &archives.Programs{Session: p.hosts.Session}, Accounts: door}),
+		folder.Area(folder.Options{Connect: reach, View: p.files.FolderView, Projects: pins, Visit: places.Visits(history.Folder, ""), Missing: places.Missing, Journal: journal, Jobs: p.background, Compare: comparisons.Files, CompareFolders: comparisons.Folders, Rename: names.Open, Shelf: shelf, Project: project.ActOpen, Programs: &archives.Programs{Session: p.hosts.Session}, Accounts: door}),
 		commands.Area(commands.Options{Connect: reach, Shell: shell(p.hosts)}),
 		places.Area, viewer.Area(viewer.Options{Connect: reach, Visit: places.Visits(history.File, viewer.Kind), Missing: places.Missing}), comparisons.Area, names.Area,
 		project.Area(project.Options{Connect: reach, Visit: places.Visits(history.Project, project.Kind), Missing: places.Missing, Jobs: p.background, Projects: pins, File: editor.Kind, Shell: commands.ActShell}),

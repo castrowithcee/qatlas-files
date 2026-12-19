@@ -160,6 +160,15 @@ func Draw(styles kit.Styles, text kit.Translator, info fsys.Info, readOnly bool,
 	return lines
 }
 
+// Line is what Draw lists, without the labels and in one line.
+func Line(text kit.Translator, info fsys.Info) string {
+	var out []string
+	for _, f := range facts(text, info, false, nil) {
+		out = append(out, f.Value)
+	}
+	return strings.Join(out, ", ")
+}
+
 // Fact is one thing known of an entry.
 type Fact struct {
 	Label kit.TextID
