@@ -78,3 +78,38 @@ func TestRepeatedEntries(t *testing.T) {
 		t.Errorf("written without a need: %s", text(t, got))
 	}
 }
+
+// TestCoveredEntries has a folder that gives the same rights to the same account twice, once for less.
+func TestCoveredEntries(t *testing.T) {
+	above := state(t, true, line(t, "allow", 3, maskRead, users), line(t, "allow", 0xb, 0xa0000000, users))
+	folder := must[fsys.Security](t)(TakeOver(state(t, true), above))
+	if want := "0:13:1200a9:" + users + " 0:1b:a0000000:" + users; text(t, folder) != want {
+		t.Errorf("got %s, want %s", text(t, folder), want)
+	}
+	for _, c := range []struct {
+		name         string
+		wide, narrow ace
+		want         bool
+	}{
+		{"for the folder alone", line(t, "allow", 0x13, maskRead, users), line(t, "allow", 0x10, maskRead, users), true},
+		{"for files", line(t, "allow", 0x13, maskRead, users), line(t, "allow", 0x11, maskRead, users), true},
+		{"not for the folder", line(t, "allow", 0x13, maskRead, users), line(t, "allow", 0x1b, maskRead, users), true},
+		{"not further", line(t, "allow", 0x13, maskRead, users), line(t, "allow", 0x17, maskRead, users), true},
+		{"for the folder too", line(t, "allow", 0x1b, maskRead, users), line(t, "allow", 0x10, maskRead, users), false},
+		{"for folders too", line(t, "allow", 0x11, maskRead, users), line(t, "allow", 0x13, maskRead, users), false},
+		{"further", line(t, "allow", 0x17, maskRead, users), line(t, "allow", 0x13, maskRead, users), false},
+		{"other rights", line(t, "allow", 0x13, maskRead, users), line(t, "allow", 0x10, maskModify, users), false},
+		{"another account", line(t, "allow", 0x13, maskRead, users), line(t, "allow", 0x10, maskRead, known), false},
+		{"a denial", line(t, "deny", 0x13, maskRead, users), line(t, "deny", 0x10, maskRead, users), false},
+		{"an own entry", line(t, "allow", 0x13, maskRead, users), line(t, "allow", 0, maskRead, users), false},
+		{"below an own entry", line(t, "allow", 3, maskRead, users), line(t, "allow", 0x10, maskRead, users), false},
+	} {
+		if got := Same(state(t, true, c.wide, c.narrow), state(t, true, c.wide)); got != c.want {
+			t.Errorf("%s: the same is %v, want %v", c.name, got, c.want)
+		}
+	}
+	wide, narrow := line(t, "allow", 0x13, maskRead, users), line(t, "allow", 0x10, maskRead, users)
+	if Same(state(t, true, narrow, wide), state(t, true, wide)) {
+		t.Error("an entry counts for one before it")
+	}
+}
