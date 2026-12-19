@@ -42,7 +42,7 @@ func (u *Usage) du(ctx context.Context, t Tree) error {
 	if u.Status().Entries == 0 {
 		return &fsys.Error{Op: fsys.OpRun, Path: "du", Kind: fsys.ErrUnsupported}
 	}
-	return u.kinds(ctx, t, complaints.count)
+	return u.kinds(ctx, t, complaints.count, !zero && complaints.count > 0)
 }
 
 func endsWithZero(ctx context.Context, t Tree) (bool, error) {
@@ -86,8 +86,8 @@ func (u *Usage) record(name string, used int64) {
 const tellFolders = `for d; do if [ -r "$d" ] && [ -x "$d" ]; then printf 'r%s\000' "$d"; else printf 'u%s\000' "$d"; fi; done`
 
 // kinds asks which entries are folders, since du does not tell an empty one from a file, and which could not be read.
-// complaints is how often du said so.
-func (u *Usage) kinds(ctx context.Context, t Tree, complaints int) error {
+// complaints is how often du said so, and silent that it leaves out a folder it could not read.
+func (u *Usage) kinds(ctx context.Context, t Tree, complaints int, silent bool) error {
 	out := &records{end: zeroByte}
 	told := 0
 	out.line = func(line []byte) {
@@ -96,7 +96,7 @@ func (u *Usage) kinds(ctx context.Context, t Tree, complaints int) error {
 		}
 		if name, ok := clean(string(line[1:])); ok {
 			told++
-			u.folder(name, line[0] == 'r')
+			u.folder(name, line[0] == 'r', silent)
 		}
 	}
 	args := append(append([]string{}, locale...), "find", from, "-xdev", "-type", "d", "-exec", "sh", "-c", tellFolders, "sh", "{}", "+")
@@ -115,8 +115,9 @@ func (u *Usage) kinds(ctx context.Context, t Tree, complaints int) error {
 	return nil
 }
 
-// folder notes that name is one. Without a node it lies on another file system, or it was too small for one.
-func (u *Usage) folder(name string, readable bool) {
+// folder notes that name is one. Without a node it lies on another file system, it was too small for one, or it could not
+// be read and du is silent about it.
+func (u *Usage) folder(name string, readable, silent bool) {
 	u.mu.Lock()
 	defer u.mu.Unlock()
 	if name == "." {
@@ -132,7 +133,14 @@ func (u *Usage) folder(name string, readable bool) {
 		}
 		return
 	}
-	if readable || u.limit == 0 {
+	if readable || u.limit == 0 && !silent {
+		return
+	}
+	dir, base := path.Split(name)
+	if in := u.find(strings.TrimSuffix(dir, "/")); in != nil && silent {
+		n := u.put(in, base, 0, true)
+		n.miss()
+		n.done()
 		return
 	}
 	for dir := path.Dir(name); ; dir = path.Dir(dir) {

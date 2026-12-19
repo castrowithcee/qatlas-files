@@ -166,6 +166,29 @@ func TestUnreadable(t *testing.T) {
 	}
 }
 
+// TestDuLeavesOutWhatItCannotRead is about the du of macOS.
+func TestDuLeavesOutWhatItCannotRead(t *testing.T) {
+	f := memfs.New()
+	must(t, f.Mkdir(t.Context(), "/data", 0o755))
+	f.Command = func(_ context.Context, c fsys.Command) (int, error) {
+		switch {
+		case slices.Contains(c.Args, "-0"):
+			return 64, nil
+		case c.Args[2] == "du":
+			_, _ = io.WriteString(c.Stderr, "du: ././top: Permission denied\ndu: ././.big/below: Permission denied\n")
+			_, _ = io.WriteString(c.Stdout, "4\t././.big/one\n4\t././.big\n4\t./.\n")
+			return 1, nil
+		}
+		_, _ = io.WriteString(c.Stdout, "r./.\x00u././top\x00r././.big\x00u././.big/below\x00")
+		return 0, nil
+	}
+	u := read(t, Tree{Files: f, Root: "/data", Remote: true})
+	got := all(t, u, "")
+	if len(got) != 4 || !got["top"].Unreadable || !got[".big/below"].Unreadable || !got[".big"].Partly || got[".big"].Used != 4096 || u.Status().Unreadable != 2 {
+		t.Errorf("%+v, %+v", got, u.Status())
+	}
+}
+
 // grid makes many files of 1 KiB to 100 KiB in memory.
 func grid(t *testing.T, dirs, files int) *memfs.FS {
 	t.Helper()
