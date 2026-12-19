@@ -17,6 +17,9 @@ import (
 // -ldflags "-X github.com/castrowithcee/qatlas-files/internal/cli.version=<v>".
 var version = "dev"
 
+// Version is the release this program is, or "dev".
+func Version() string { return version }
+
 // Open opens the terminal interface at path on host; an empty host is this machine.
 type Open func(host, path string) error
 

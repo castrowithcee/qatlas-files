@@ -60,6 +60,7 @@ var register = []section{
 	{name: "recovery-hosts", hosts: true, run: sectionRecoveryHosts},
 	{name: "update", run: sectionUpdate},
 	{name: "update-hosts", hosts: true, run: sectionUpdateHosts},
+	{name: "install-hosts", hosts: true, run: sectionInstallHosts},
 }
 
 // scenario is what the sections share.
@@ -153,7 +154,7 @@ func TestPlanSelectsSectionsOfChangedPaths(t *testing.T) {
 		"README.md\nLICENSE\n":             "",
 		"README.md\ninternal/cli/cli.go\n": "basics",
 		"e2e/run.sh\n":                     "basics hosts ssh keys sftp sudo",
-		"internal/release/release.go\n":    "update update-hosts",
+		"internal/release/release.go\n":    "update update-hosts install-hosts",
 	} {
 		cmd := exec.Command("sh", "plan.sh")
 		cmd.Stdin = strings.NewReader(changed)
