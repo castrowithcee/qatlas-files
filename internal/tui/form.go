@@ -3,6 +3,7 @@ package tui
 import (
 	"context"
 	"maps"
+	"reflect"
 	"slices"
 
 	tea "charm.land/bubbletea/v2"
@@ -27,6 +28,10 @@ type FormPrompt struct {
 	// Check says what is wrong with the values, by field. It runs after every change on the event loop, and a yes
 	// waits until nothing is wrong. Nil takes everything.
 	Check func(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]string
+	// Settle, where not nil, names what Check has to find out outside the event loop before a yes, such as whether a host
+	// knows a name: work does that, and then takes the answer on the event loop. The prompt stays open meanwhile. A nil
+	// work says that all is known.
+	Settle func(values map[kit.FieldID]kit.FormValue) (work, then func())
 	// Follow returns new values for fields that go with others. It runs after every change on the event loop, before
 	// Check, and leaves out the field someone types in.
 	Follow func(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]kit.FormValue
@@ -171,18 +176,7 @@ func (o *formOverlay) take(id kit.ActionID, _ bool) tea.Cmd {
 	switch {
 	case id == "":
 	case id == kit.ActionSave:
-		o.refused = true
-		if wrong := o.check(); len(wrong) > 0 {
-			for _, f := range o.prompt.Fields {
-				if wrong[f.ID] != "" {
-					o.Focus(f.ID)
-					break
-				}
-			}
-			return nil
-		}
-		o.close()
-		return o.prompt.Done(maps.Clone(o.Values()))
+		return o.save()
 	case id == kit.ActionBack:
 		o.close()
 		return nil
@@ -191,6 +185,39 @@ func (o *formOverlay) take(id kit.ActionID, _ bool) tea.Cmd {
 		return o.prompt.Other()
 	}
 	return o.changed()
+}
+
+// save takes a yes.
+func (o *formOverlay) save() tea.Cmd {
+	o.refused = true
+	if wrong := o.check(); len(wrong) > 0 {
+		for _, f := range o.prompt.Fields {
+			if wrong[f.ID] != "" {
+				o.Focus(f.ID)
+				break
+			}
+		}
+		return nil
+	}
+	values := maps.Clone(o.Values())
+	if o.prompt.Settle != nil {
+		if work, then := o.prompt.Settle(values); work != nil {
+			return o.s.Background(work, func() tea.Cmd {
+				then()
+				if o.s.over != overlay(o) {
+					return nil
+				}
+				// Other values by now are no part of that yes.
+				if !reflect.DeepEqual(values, o.Values()) {
+					o.check()
+					return nil
+				}
+				return o.save()
+			})
+		}
+	}
+	o.close()
+	return o.prompt.Done(values)
 }
 
 // changed follows the last key or click.

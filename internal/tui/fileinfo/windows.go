@@ -20,9 +20,9 @@ const (
 	textLevelFull      kit.TextID = "file.access.full"
 	textLevelSpecial   kit.TextID = "file.access.special"
 	textUnknown        kit.TextID = "file.access.unknown"
-	textAttrHidden     kit.TextID = "file.attr.hidden"
-	textAttrSystem     kit.TextID = "file.attr.system"
-	textAttributes     kit.TextID = "file.attributes"
+	TextAttrHidden     kit.TextID = "file.attr.hidden"
+	TextAttrSystem     kit.TextID = "file.attr.system"
+	TextAttributes     kit.TextID = "file.attributes"
 	textAccessList     kit.TextID = "file.acl"
 	textAllow          kit.TextID = "file.acl.allow"
 	textDeny           kit.TextID = "file.acl.deny"
@@ -43,9 +43,9 @@ func accessTexts() i18n.Catalogs[kit.TextID] {
 			textLevelFull:      "full",
 			textLevelSpecial:   "special",
 			textUnknown:        "unknown",
-			textAttrHidden:     "hidden",
-			textAttrSystem:     "system",
-			textAttributes:     "Attributes",
+			TextAttrHidden:     "hidden",
+			TextAttrSystem:     "system",
+			TextAttributes:     "Attributes",
 			textAccessList:     "Access",
 			textAllow:          "allow",
 			textDeny:           "deny",
@@ -63,9 +63,9 @@ func accessTexts() i18n.Catalogs[kit.TextID] {
 			textLevelFull:      "Vollzugriff",
 			textLevelSpecial:   "eigene",
 			textUnknown:        "unbekannt",
-			textAttrHidden:     "versteckt",
-			textAttrSystem:     "System",
-			textAttributes:     "Attribute",
+			TextAttrHidden:     "versteckt",
+			TextAttrSystem:     "System",
+			TextAttributes:     "Attribute",
 			textAccessList:     "Zugriff",
 			textAllow:          "erlauben",
 			textDeny:           "verweigern",
@@ -128,7 +128,7 @@ func AttributeWords(text kit.Translator, a fsys.Attributes) string {
 	for _, w := range []struct {
 		set fsys.Attributes
 		id  kit.TextID
-	}{{fsys.ReadOnly, TextReadOnly}, {fsys.HiddenEntry, textAttrHidden}, {fsys.SystemEntry, textAttrSystem}} {
+	}{{fsys.ReadOnly, TextReadOnly}, {fsys.HiddenEntry, TextAttrHidden}, {fsys.SystemEntry, TextAttrSystem}} {
 		if a&w.set != 0 {
 			out = append(out, text.Lookup(w.id))
 		}
@@ -179,7 +179,7 @@ func EntryText(text kit.Translator, names map[string]string, e winacl.Entry) str
 
 // Details are the facts about the rights of an entry on Windows. d is nil while they are not read yet.
 func Details(text kit.Translator, info fsys.Info, d *fileops.Described, names map[string]string) []Fact {
-	out := []Fact{{textAttributes, AttributeWords(text, info.Attributes)}}
+	out := []Fact{{TextAttributes, AttributeWords(text, info.Attributes)}}
 	switch {
 	case d == nil:
 		return out

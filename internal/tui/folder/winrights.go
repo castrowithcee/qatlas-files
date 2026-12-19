@@ -25,12 +25,20 @@ type secure struct {
 	names map[string]string
 	// dirty says that entries went to the list before rights came for them.
 	dirty bool
-	// stop ends what runs for the folder as it was read last.
+	// ctx is for all that is asked while the folder is as it was read last, and stop ends it.
+	ctx  context.Context
 	stop context.CancelFunc
 }
 
 func newSecure() *secure {
-	return &secure{have: map[string]fileops.Described{}, asked: map[string]bool{}, names: map[string]string{}}
+	s := &secure{have: map[string]fileops.Described{}, names: map[string]string{}}
+	s.renew()
+	return s
+}
+
+func (s *secure) renew() {
+	s.asked = map[string]bool{}
+	s.ctx, s.stop = context.WithCancel(context.Background())
 }
 
 // described is the answer to pane.askRights.
@@ -52,10 +60,8 @@ func (p *pane) forget() {
 	if p.sec == nil {
 		return
 	}
-	if p.sec.stop != nil {
-		p.sec.stop()
-	}
-	p.sec.asked = map[string]bool{}
+	p.sec.stop()
+	p.sec.renew()
 }
 
 // rightsCells gives e what Windows says of the entry info in place of the permissions and the owner.
@@ -132,9 +138,7 @@ func (p *pane) askRights() tea.Cmd {
 	if len(names) == 0 {
 		return nil
 	}
-	ctx, stop := context.WithCancel(context.Background())
-	p.sec.stop = stop
-	files, dir, read := p.files, p.at.dir, p.reads
+	ctx, files, dir, read := p.sec.ctx, p.files, p.at.dir, p.reads
 	paths := make([]string, len(names))
 	for i, n := range names {
 		paths[i] = path.Join(dir, nameReal.Replace(n))

@@ -109,6 +109,12 @@ func (e Entry) Level() Level {
 	return LevelOf(e.Mask)
 }
 
+// Alike reports whether e and o, which Entries returned, say the same about the same account, apart from their Scope and
+// from where they come.
+func (e Entry) Alike(o Entry) bool {
+	return len(e.was) > 4 && len(o.was) > 4 && e.was[0] == o.was[0] && e.was[4:] == o.was[4:]
+}
+
 // Entries are those of the list in their order. With s.Open there are none.
 func Entries(s fsys.Security) ([]Entry, error) {
 	if s.Open {

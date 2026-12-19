@@ -154,6 +154,7 @@ func (p *pane) arrive(msg arrived) tea.Cmd {
 	p.files, p.me, p.at = msg.files, msg.me, msg.place
 	switch {
 	case !msg.files.Can(fsys.CanSecurity):
+		p.forget()
 		p.sec = nil
 	case p.sec == nil:
 		p.sec = newSecure()
@@ -236,7 +237,7 @@ func (p *pane) start(load kit.FileLoad) tea.Cmd {
 	p.around = around{}
 	p.at.dir, p.at.mark = join(load.Dir), ""
 	if p.sec != nil {
-		p.forget()
+		p.sec.stop()
 		p.sec = newSecure()
 	}
 	if p.at.archive != "" && !within(p.at.dir, p.at.archive) {
