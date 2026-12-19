@@ -1,12 +1,19 @@
 package e2e
 
 import (
+	"context"
 	"fmt"
+	"os"
+	"path"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/testwait"
+	"github.com/castrowithcee/qatlas-files/internal/trash"
 )
 
 // trashTree makes the folder $1/wörk 1 with several rights and times.
@@ -25,6 +32,8 @@ type bin struct {
 	// path is the trash as the shell of the place knows it, and answer gives qfiles what it asks for after a deletion.
 	path   string
 	answer func(*terminal)
+	// recycled reports whether the Recycle Bin of Windows holds the folder, nil for any other trash.
+	recycled func() bool
 }
 
 func (b bin) run(t *testing.T, script string) string {
@@ -45,6 +54,10 @@ func (b bin) waitTree(t *testing.T, want string) {
 // waitTrash waits until the trash holds the folder, or no longer does.
 func (b bin) waitTrash(t *testing.T, holds bool) {
 	t.Helper()
+	if b.recycled != nil {
+		testwait.Until(t, stepTimeout, "the Recycle Bin", func() bool { return b.recycled() == holds })
+		return
+	}
 	look := fmt.Sprintf(`[ -d "%[1]s/wörk 1" ] && grep -q '^Path=.*w%%C3%%B6rk%%201$' "%[2]s/wörk 1.trashinfo" && echo true || echo false`, b.files(), b.infos())
 	testwait.Until(t, stepTimeout, "the trash "+b.path, func() bool { return b.run(t, look) == fmt.Sprintln(holds) })
 }
@@ -83,7 +96,11 @@ func (b bin) delete(t *testing.T, c *client, s *scenario) *terminal {
 // check deletes the folder and brings it back by undo, then from the trash, and then empties the trash.
 func (b bin) check(t *testing.T, c *client, s *scenario) {
 	t.Helper()
-	b.run(t, trashTree)
+	if b.recycled == nil {
+		b.run(t, trashTree)
+	} else {
+		b.run(t, `mkdir -p "$1/wörk 1/sub" && cd "$1/wörk 1" && echo one >one && echo two >sub/two`)
+	}
 	want := b.run(t, describeTree)
 
 	term := b.delete(t, c, s)
@@ -107,11 +124,18 @@ func (b bin) check(t *testing.T, c *client, s *scenario) {
 	term = b.delete(t, c, s)
 	term.send("mt")
 	term.waitNext("Lies in")
-	term.send("Ey")
+	if b.recycled != nil {
+		term.send("dy") // the rest of the Recycle Bin belongs to the user
+	} else {
+		term.send("Ey")
+	}
 	b.waitTrash(t, false)
 	term.waitNext("Done")
 	term.send("q")
 	term.exit(0)
+	if b.recycled != nil {
+		return
+	}
 	if got := b.run(t, `ls -A "`+b.files()+`"`); got != "" && !b.mac() {
 		t.Errorf("after emptying it the trash holds %q", got)
 	}
@@ -124,7 +148,37 @@ func sectionTrash(t *testing.T, s *scenario) {
 	if runtime.GOOS == "darwin" {
 		b.path = c.home + "/.Trash"
 	}
+	if runtime.GOOS == "windows" {
+		if os.Getenv("GITHUB_ACTIONS") != "true" {
+			t.Skip("it would use the Recycle Bin of this device")
+		}
+		b.recycled = func() bool { return len(inRecycleBin(t, b.dir)) > 0 }
+		t.Cleanup(func() {
+			for _, item := range inRecycleBin(t, b.dir) {
+				_ = trash.Delete(context.Background(), local.New(), item)
+			}
+		})
+	}
 	b.check(t, c, s)
+}
+
+// inRecycleBin are the entries of the Recycle Bin that come from the folder dir.
+func inRecycleBin(t *testing.T, dir string) []trash.Item {
+	t.Helper()
+	ctx, files := context.Background(), local.New()
+	from, err := fsys.RealPath(ctx, files, fsys.ParsePath(dir))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var items []trash.Item
+	bin, err := trash.Open(ctx, files, true)
+	if err == nil {
+		items, err = bin.List(ctx)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	return slices.DeleteFunc(items, func(i trash.Item) bool { return path.Dir(i.From) != from })
 }
 
 // sectionTrashHosts uses the trash of the user, of another file system and of root on every host.
