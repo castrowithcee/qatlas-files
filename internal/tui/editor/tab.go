@@ -246,17 +246,10 @@ func (t *Tab) handOver(why kit.TextID) tea.Cmd {
 	return cmd
 }
 
-// live is the text in the language in force. An editor cannot change its translator, and a new one would forget what
-// can be undone.
-type live struct{ shell *tui.Shell }
-
-func (l live) Lookup(id kit.TextID, args ...any) string { return l.shell.Text().Lookup(id, args...) }
-func (l live) Find(id kit.TextID) (string, bool)        { return l.shell.Text().Find(id) }
-
 func (t *Tab) build(text string) (*kit.Editor, error) {
-	return kit.NewEditor(kit.EditorSpec{Keys: editorKeys(), MaxBytes: document.MaxBytes, Indent: indentOf(t.at.Path, text), Numbers: true,
+	return kit.NewEditor(kit.EditorSpec{Keys: tui.EditorKeys(), MaxBytes: document.MaxBytes, Indent: indentOf(t.at.Path, text), Numbers: true,
 		Highlight: func(text string) [][]kit.TextSpan { return viewer.Colors(t.name.Load().(string), text) }},
-		t.shell.Keys(Kind), live{t.shell})
+		t.shell.Keys(Kind), tui.LiveText(t.shell))
 }
 
 // indentOf is what the tab key inserts: the indent of the first indented line, else what suits the file.
@@ -365,25 +358,11 @@ func (t *Tab) handle(msg tea.Msg) tea.Cmd {
 
 // toText hands msg to the editor of the kit and does what that asks for.
 func (t *Tab) toText(msg tea.Msg) tea.Cmd {
-	var res kit.EditorResult
-	switch msg := msg.(type) {
-	case tea.KeyPressMsg:
+	switch msg.(type) {
+	case tea.KeyPressMsg, tea.PasteMsg:
 		t.awaits = false
-		res, _ = t.text.Update(msg)
-	case tea.PasteMsg:
-		t.awaits = false
-		res, _ = t.text.Paste(msg.Content)
-	case kit.ActionID:
-		res, _ = t.text.Act(msg)
-	case kit.MouseResult:
-		if msg.WheelSteps != 0 {
-			t.text.Wheel(msg.WheelSteps)
-			return nil
-		}
-		res, _ = t.text.Click(msg)
-	default:
-		t.text.Handle(msg)
 	}
+	res := tui.EditorInput(t.text, msg)
 	t.dirty = t.dirty || res.Changed
 	switch {
 	case errors.Is(res.Err, kit.ErrEditorTooLarge):
