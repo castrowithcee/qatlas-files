@@ -1,6 +1,7 @@
 package ssh
 
 import (
+	"context"
 	"os"
 	"os/exec"
 	"slices"
@@ -91,6 +92,29 @@ func (m *master) stop() {
 func (m *master) up() bool {
 	_, err := os.Stat(m.socket)
 	return err == nil
+}
+
+// wait returns once the host has accepted the login. The end of ctx ends the login.
+func (m *master) wait(ctx context.Context) error {
+	look := time.NewTicker(20 * time.Millisecond)
+	defer look.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			m.stop()
+			return context.Cause(ctx)
+		case <-m.ended:
+			// A declined question ends ssh as well, so both may be ready.
+			if ctx.Err() != nil {
+				return context.Cause(ctx)
+			}
+			return m.failure()
+		case <-look.C:
+			if m.up() {
+				return nil
+			}
+		}
+	}
 }
 
 // failure is why the login did not succeed.
