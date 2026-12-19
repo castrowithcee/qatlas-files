@@ -6,7 +6,7 @@ keywords: [Löschen, Papierkorb, Wiederherstellen, Rückgängig, Leeren]
 
 - {delete} in einem Ordner legt die ausgewählten oder den markierten Eintrag in den Papierkorb des Hosts, auf dem sie liegen. Wofür deine Rechte nicht reichen, das kommt in den Papierkorb von root.
 - Ein Eintrag verlässt dafür nie sein Dateisystem. Einen Papierkorb, der ein Link ist oder jemand anderem gehört, nutzt qfiles nicht.
-- {delete} fragt nie, solange ein Papierkorb die Einträge nimmt. Nimmt keiner sie, nennt eine Frage sie und den Grund: Der Papierkorb dort gehört jemand anderem, das Dateisystem hat keinen, der Eintrag gehört selbst zum Papierkorb, der Datenträger ist voll oder du darfst dort keinen anlegen. `Endgültig löschen` löscht sie und lässt sich nicht rückgängig machen. `Behalten` oder {back} lässt sie, wo sie sind.
+- {delete} fragt nie, solange ein Papierkorb die Einträge nimmt. Nimmt keiner sie, nennt eine Frage sie und den Grund: Der Papierkorb dort gehört jemand anderem, das Dateisystem hat keinen, der Eintrag gehört selbst zum Papierkorb, der Datenträger ist voll, du darfst dort keinen anlegen, oder der Papierkorb von Windows ist ausgeschaltet oder zu klein dafür. `Endgültig löschen` löscht sie und lässt sich nicht rückgängig machen. `Behalten` oder {back} lässt sie, wo sie sind.
 
 # Zurückholen
 
@@ -18,4 +18,4 @@ keywords: [Löschen, Papierkorb, Wiederherstellen, Rückgängig, Leeren]
 # Leeren
 
 - {trash.empty} löscht nach einer Rückfrage alles in der Liste endgültig. {delete} tut das mit den angehakten oder dem markierten Eintrag. Die Frage nennt die Einträge und den Host: {confirm} löscht sie als Auftrag, {back} behält sie, und nichts bringt sie zurück.
-- Unter Linux teilen sich andere Programme diesen Papierkorb. Unter macOS ist es der des Finders, der die Herkunft der Einträge von qfiles nicht kennt.
+- Unter Linux teilen sich andere Programme diesen Papierkorb. Unter macOS ist es der des Finders, der die Herkunft der Einträge von qfiles nicht kennt. Unter Windows ist es der Papierkorb jedes Laufwerks, den auch der Explorer zeigt, nur mit deinen eigenen Einträgen. Netzwerkfreigaben und USB-Sticks haben keinen.
