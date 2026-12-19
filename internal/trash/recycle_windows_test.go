@@ -92,9 +92,10 @@ func TestRecycleBinOfWindows(t *testing.T) {
 	if len(items) != 2*len(names)+1 {
 		t.Fatalf("%d items: %+v", len(items), items)
 	}
-	shown := explorer(t, shellItems, "")
+	// Windows names its folder $RECYCLE.BIN on some volumes.
+	shown := strings.ToLower(explorer(t, shellItems, ""))
 	for _, item := range items {
-		if want := fsys.Native("", item.Path) + "|" + fsys.Native("", path.Dir(item.From)); !strings.Contains(shown, want) {
+		if want := fsys.Native("", item.Path) + "|" + fsys.Native("", path.Dir(item.From)); !strings.Contains(shown, strings.ToLower(want)) {
 			t.Errorf("the Explorer does not show %q:\n%s", want, shown)
 		}
 	}
