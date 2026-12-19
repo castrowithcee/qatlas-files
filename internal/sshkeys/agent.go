@@ -11,6 +11,7 @@ import (
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/agent"
 
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	files "github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/vault"
@@ -28,7 +29,7 @@ func (k *Keys) For(ctx context.Context, hosts []string, own string) files.Login 
 	}
 	// Without a readable index ssh works as it does without a vault.
 	known, _ := k.List()
-	l := &login{keys: k, ctx: ctx, own: own, locked: state == vault.Locked}
+	l := &login{keys: k, ctx: ctx, own: own, locked: state == vault.Locked, quiet: fsys.IsQuiet(ctx)}
 	var others []offer
 	for _, key := range known {
 		public, _, _, _, err := ssh.ParseAuthorizedKey([]byte(key.Public))
@@ -67,6 +68,8 @@ type login struct {
 	locked bool
 
 	mu sync.Mutex
+	// quiet says that the person cannot be asked.
+	quiet bool
 	// refused is why the vault stays locked for this login.
 	refused error
 }
@@ -84,13 +87,23 @@ func (l *login) Public() []string {
 func (l *login) Serve(conn net.Conn) {
 	a := &served{login: l}
 	if l.own != "" {
-		if up, err := (&net.Dialer{}).DialContext(l.ctx, "unix", l.own); err == nil {
+		if up, err := files.DialAgent(l.ctx, l.own); err == nil {
 			defer up.Close()
 			defer context.AfterFunc(l.ctx, func() { _ = up.Close() })()
 			a.own = agent.NewClient(up)
 		}
 	}
 	_ = agent.ServeAgent(a, conn)
+}
+
+// Prepare implements files.Login. It opens the vault for a key that belongs to one of the hosts.
+func (l *login) Prepare() {
+	if l.locked && len(l.offers) > 0 {
+		_ = l.open()
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.quiet = true
 }
 
 // sign signs with the key of o. The private half is in memory only meanwhile.
@@ -118,6 +131,9 @@ func (l *login) sign(o offer, data []byte, flags agent.SignatureFlags) (*ssh.Sig
 func (l *login) open() error {
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	if l.quiet && l.keys.vault.State() != vault.Open {
+		return fsys.ErrUnasked
+	}
 	if l.refused == nil {
 		l.refused = l.keys.need(l.ctx)
 	}
