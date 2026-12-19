@@ -7,6 +7,7 @@ import (
 	"embed"
 	"errors"
 	"strings"
+	"sync"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -99,6 +100,8 @@ type link struct {
 	sent map[string]jobs.ID
 	// newest are the releases the list has looked up, "" where that failed.
 	newest map[hostinstall.Platform]string
+	// often is done once the person has read why a host asks for a password again.
+	often sync.Once
 }
 
 // Mark leads to the page that says why there is no connection.
@@ -125,8 +128,8 @@ func (l *link) Explain(err error) string {
 		kind error
 		id   kit.TextID
 	}{
-		{fsys.ErrNotOnWindows, textNotOnWindows}, {ssh.ErrNoProgram, textNoProgram}, {ssh.ErrKeyChanged, textKeyChanged}, {ssh.ErrDeclined, textDeclined},
-		{ssh.ErrLogin, textLogin}, {fsys.ErrDisconnected, textLost},
+		{ssh.ErrNoProgram, textNoProgram}, {ssh.ErrOldProgram, textOldProgram}, {ssh.ErrKeyChanged, textKeyChanged}, {ssh.ErrDeclined, textDeclined},
+		{ssh.ErrLogin, textLogin}, {fsys.ErrUnasked, textUnasked}, {fsys.ErrDisconnected, textLost},
 	} {
 		if errors.Is(err, c.kind) {
 			id = c.id

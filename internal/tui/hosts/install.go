@@ -121,8 +121,9 @@ func (l *link) look(host string) tea.Cmd {
 	var err error
 	return l.shell.Background(func() {
 		var files fsys.FS
-		if files, err = l.opts.Connect(context.Background(), host); err == nil {
-			k.found, err = hostinstall.Find(context.Background(), files)
+		ctx := fsys.Quiet(context.Background())
+		if files, err = l.opts.Connect(ctx, host); err == nil {
+			k.found, err = hostinstall.Find(ctx, files)
 		}
 	}, func() tea.Cmd {
 		k.ready = err == nil

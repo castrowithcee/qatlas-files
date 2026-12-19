@@ -22,7 +22,7 @@ type door struct {
 	open *session
 	// live are all running services. One that is not open ends with its last use.
 	live map[*session]bool
-	// starting is the question everyone waits for who needs the rights now.
+	// starting is the question everyone waits for who needs the rights now. With OneOperation the others ask after it.
 	starting *start
 	// operations are those that have asked, nil for those that got nothing.
 	operations map[*fsys.Operation]*session
@@ -43,12 +43,20 @@ type session struct {
 }
 
 type start struct {
+	// op is the operation that asks, nil for a single call.
+	op     *fsys.Operation
+	length time.Duration
 	cancel context.CancelFunc
 	done   chan struct{}
 	// waiting counts who needs the answer. Each of them has a use of session once done closes.
 	waiting int
 	session *session
 	err     error
+}
+
+// serves reports whether the answer also counts for op.
+func (a *start) serves(op *fsys.Operation) bool {
+	return a.length != OneOperation || op != nil && op == a.op
 }
 
 // enter returns a service with one use, which the caller gives back with leave. It may ask the person first.
@@ -77,8 +85,17 @@ func (d *door) enter(ctx context.Context, name string) (*session, error) {
 		return nil, err
 	}
 	a := d.starting
+	if a != nil && !a.serves(op) {
+		d.keeper.mu.Unlock()
+		select {
+		case <-a.done:
+			return d.enter(ctx, name)
+		case <-ctx.Done():
+			return nil, context.Cause(ctx)
+		}
+	}
 	if a == nil {
-		a = &start{done: make(chan struct{})}
+		a = &start{op: op, length: d.keeper.length(), done: make(chan struct{})}
 		var run context.Context
 		run, a.cancel = context.WithCancel(context.Background())
 		d.starting = a
@@ -169,7 +186,7 @@ func (d *door) remember(op *fsys.Operation, s *session) {
 // begin asks, starts the service and tells everyone who waits.
 func (d *door) begin(ctx context.Context, a *start, name string) {
 	defer a.cancel()
-	length := d.keeper.length()
+	length := a.length
 	l := launch{starter: d.start, ask: func(ctx context.Context, password, again bool) ([]byte, error) {
 		return d.keeper.ask(ctx, Question{Host: d.host, Path: name, Password: password, Again: again, Length: length})
 	}}

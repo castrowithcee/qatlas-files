@@ -70,6 +70,18 @@ func frameScreens() []screen {
 			}
 		}
 	}
+	versions := func(loses []tui.Unreadable) func(*world) {
+		return func(w *world) {
+			w.opts.ChangeVersion = func(context.Context) (tui.VersionList, error) {
+				return tui.VersionList{Entries: []tui.VersionEntry{{Version: "v1.2.0-rc.1", Prerelease: true}, {Version: "v1.1.0", Installed: true}, {Version: "v1.0.0", Older: true}},
+					Choose: func(_ context.Context, version string) (tui.Change, error) {
+						return tui.Change{Installed: "v1.1.0", Version: version, Older: true, Others: 1, Loses: loses,
+							Unreadable: []tui.Unreadable{{Format: "tabs.yaml", Holds: "the pinned tabs"}},
+							Install:    func(context.Context) (error, error) { return nil, nil }}, nil
+					}}, nil
+			}
+		}
+	}
 	return []screen{
 		page("files", nil, "ctrl+]"),
 		window("menu", nil, "m"), window("help", nil, "?"), window("actions", nil, "k"), window("commands", nil, ":"),
@@ -77,6 +89,9 @@ func frameScreens() []screen {
 		window("leave", inEditor, "'x", "ctrl+]"), window("quit", inEditor, "'x", "ctrl+c"),
 		window("update", release(nil), "U"), window("update/done", release(nil), "U", "y"),
 		window("update/failed", release(errors.New("the invented server is away")), "U"),
+		window("update/versions", versions(nil), ":", "'change version", "enter"),
+		window("update/change", versions(nil), ":", "'change version", "enter", "down", "down", "enter"),
+		window("update/loses", versions([]tui.Unreadable{{Format: "tabs.yaml", Holds: "the pinned tabs"}}), ":", "'change version", "enter", "down", "down", "enter"),
 	}
 }
 
@@ -207,6 +222,8 @@ func projectScreens() []screen {
 	refuses := func(command string) func(*world) { return with(func(p *programs) { p.refuses = command }) }
 	noTrash := func(w *world) { plain(w); w.write(w.device, memfs.HomeDir+"/.local", "") }
 	return []screen{
+		page("blame", nil, ":", "'blame", "enter"), page("blame/older", nil, ":", "'blame", "enter", "b"),
+		page("blame/found", nil, ":", "'blame", "enter", "/", "'line", "enter"), window("blame/search", nil, ":", "'blame", "enter", "/"),
 		page("project", nil, "G"), page("project/commit", nil, "G", "K", "'  a message that is far too long for a narrow terminal"), page("diff", nil, "G", "down", "down", "enter"),
 		page("history", nil, "G", "h"), page("history/commit", nil, "G", "h", "enter"), window("history/message", plain, "h", "enter", "i"),
 		window("project/branches", plain, "B"), window("project/branch", plain, "n"),
