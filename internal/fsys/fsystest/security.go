@@ -2,9 +2,12 @@ package fsystest
 
 import (
 	"context"
-	"encoding/hex"
+	"encoding/binary"
 	"errors"
+	"fmt"
 	"io/fs"
+	"path"
+	"slices"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/winacl"
@@ -26,30 +29,62 @@ func (k *kit) security(path string) fsys.Security {
 	return s
 }
 
-// change returns the state before and after.
-func (k *kit) change(path string, c winacl.Change, folder *fsys.Security) (was, now fsys.Security) {
+// seen is the state of an entry with a mark on what comes from its folder, and that folder.
+func (k *kit) seen(at string) (seen, folder fsys.Security) {
 	k.Helper()
-	was = k.security(path)
-	now, err := c.Of(was, folder)
+	folder = k.security(path.Dir(at))
+	return winacl.Mark(k.security(at), folder), folder
+}
+
+// change returns the state before, as seen, and after.
+func (k *kit) change(at string, c winacl.Change) (seen, now fsys.Security) {
+	k.Helper()
+	seen, folder := k.seen(at)
+	now, err := c.Of(seen, &folder)
 	k.ok(err)
-	k.ok(k.FS.SetSecurity(k.ctx, path, was, now))
-	k.has(path, now)
-	return was, now
+	was := k.security(at)
+	k.set(at, was, winacl.Unseen(was, seen, now))
+	return seen, now
+}
+
+func (k *kit) set(at string, was, now fsys.Security) {
+	k.Helper()
+	err := k.FS.SetSecurity(k.ctx, at, was, now)
+	k.explain(err)
+	k.ok(err)
+	k.has(at, now)
+}
+
+// explain says what a host made of rights that it did not keep.
+func (k *kit) explain(err error) {
+	k.Helper()
+	var other interface {
+		Rights() (want, got fsys.Security)
+	}
+	if errors.As(err, &other) {
+		want, got := other.Rights()
+		k.Errorf("wrote\n%s\nand read\n%s", Show(want), Show(got))
+	}
 }
 
 func (k *kit) has(path string, want fsys.Security) {
 	k.Helper()
 	if got := k.security(path); !winacl.Same(got, want) {
-		k.Errorf("the rights of %q are %s, want %s", path, show(got), show(want))
+		k.Errorf("the rights of %q are\n%s, want\n%s", path, Show(got), Show(want))
 	}
 }
 
-func show(s fsys.Security) string {
-	raw, err := winacl.Descriptor(s)
+// Show is s for a person who reads the output of a test, one entry in a line.
+func Show(s fsys.Security) string {
+	out := fmt.Sprintf("  owner %s, attributes %d, open %v, protected %v, marked %v, %d bytes", s.Owner, s.Attributes, s.Open, s.Protected, s.AutoInherited, len(s.ACL))
+	list, err := winacl.Entries(s)
 	if err != nil {
-		return err.Error()
+		return fmt.Sprintf("%s: %v in %x", out, err, s.ACL)
 	}
-	return hex.EncodeToString(raw)
+	for _, e := range list {
+		out += fmt.Sprintf("\n  deny %v, rights %x, scope %x, inherited %v, other %v, %s", e.Deny, e.Mask, uint8(e.Scope), e.Inherited, e.Other, e.SID)
+	}
+	return out
 }
 
 func checkSecurity(k *kit) {
@@ -65,27 +100,29 @@ func checkSecurity(k *kit) {
 	}
 	checkAccounts(k)
 	checkPassedOn(k)
+	checkUnmarked(k)
 	checkWindowsAttributes(k, file)
 	checkSecurityLinks(k, file)
 
-	dir := k.security(k.Dir)
 	// Off and on again leads back to the same rights, though in between only the owner may change them.
-	was, off := k.change(file, winacl.Change{Inherit: winacl.OffDrop}, nil)
-	if !off.Protected || was.Folder || was.Link || was.Owner == "" {
-		k.Errorf("the file was %+v and is %+v", was, off)
+	was := k.security(file)
+	seen, off := k.change(file, winacl.Change{Inherit: winacl.OffDrop})
+	if !off.Protected || seen.Protected || was.Folder || was.Link || was.Owner == "" {
+		k.Errorf("the file was\n%s and is\n%s", Show(was), Show(off))
 	}
-	k.change(file, winacl.Change{Inherit: winacl.On}, &dir)
-	k.has(file, was)
+	k.change(file, winacl.Change{Inherit: winacl.On})
+	k.has(file, seen)
+	checkRepeated(k, file)
 
 	// An entry that nobody picked stays to the last bit, whatever its rights are.
-	k.change(file, winacl.Change{Add: []winacl.Entry{{SID: anonymous, Deny: true, Mask: 0x2}, {SID: users, Mask: 0x100081}}}, nil)
+	k.change(file, winacl.Change{Add: []winacl.Entry{{SID: anonymous, Deny: true, Mask: 0x2}, {SID: users, Mask: 0x100081}}})
 	before, err := winacl.Entries(k.security(file))
 	k.ok(err)
-	_, now := k.change(file, winacl.Change{Remove: before[:1], Add: []winacl.Entry{{SID: known, Mask: winacl.Read.Mask(false)}}}, nil)
+	_, now := k.change(file, winacl.Change{Remove: before[:1], Add: []winacl.Entry{{SID: known, Mask: winacl.Read.Mask(false)}}})
 	after, err := winacl.Entries(now)
 	k.ok(err)
 	if len(after) != len(before) || after[0] != before[1] || before[0].SID != anonymous || after[0].Level() != winacl.Special {
-		k.Errorf("%+v became %+v", before, after)
+		k.Errorf("got\n%s", Show(now))
 	}
 
 	// What somebody else has changed stays.
@@ -122,6 +159,46 @@ func checkAccounts(k *kit) {
 	}
 }
 
+// checkRepeated has a list with every entry twice, as older versions of Windows could leave it. A host may keep each
+// only once, which means the same.
+func checkRepeated(k *kit, file string) {
+	was := k.security(file)
+	twice, err := winacl.Change{Add: []winacl.Entry{{SID: users, Mask: 0x100081}}}.Of(was, nil)
+	k.ok(err)
+	const header = 8
+	once := twice.ACL
+	twice.ACL = append(slices.Clone(once), once[header:]...)
+	binary.LittleEndian.PutUint16(twice.ACL[2:], uint16(len(twice.ACL)))
+	binary.LittleEndian.PutUint16(twice.ACL[4:], 2*binary.LittleEndian.Uint16(once[4:]))
+	k.set(file, was, twice)
+	k.change(file, winacl.Change{Add: []winacl.Entry{{SID: known, Mask: 0x100081}}})
+	k.set(file, k.security(file), was)
+}
+
+// checkUnmarked has a folder that does not tell its files what they have from it.
+func checkUnmarked(k *kit) {
+	dir := k.path("plain")
+	k.ok(k.FS.Mkdir(k.ctx, dir, 0o755))
+	now, _ := k.seen(dir)
+	now, err := winacl.Change{Inherit: winacl.OffCopy, Add: []winacl.Entry{{SID: users, Mask: winacl.Read.Mask(false), Scope: winacl.Everything}}}.Of(now, nil)
+	k.ok(err)
+	now.Protected, now.AutoInherited = false, false
+	k.set(dir, k.security(dir), now)
+	k.write("plain/file", "x")
+	raw := k.security(dir + "/file")
+	seen, _ := k.seen(dir + "/file")
+	if !winacl.Unmarked(raw) || seen.Protected || !seen.AutoInherited {
+		k.Errorf("the file has\n%s, seen as\n%s", Show(raw), Show(seen))
+	}
+	list, err := winacl.Entries(seen)
+	k.ok(err)
+	for _, e := range list {
+		if !e.Inherited {
+			k.Errorf("not from the folder: %+v in\n%s", e, Show(seen))
+		}
+	}
+}
+
 // checkPassedOn compares what the host gives new entries in a folder with what winacl makes of that folder.
 func checkPassedOn(k *kit) {
 	dir := k.path("dir")
@@ -135,7 +212,7 @@ func checkPassedOn(k *kit) {
 		{SID: known, Mask: 0x4},
 		{SID: anonymous, Deny: true, Mask: 0x2, Scope: winacl.Files},
 		{SID: anonymous, Deny: true, Mask: 0x4, Scope: winacl.Folders | winacl.Once},
-	}}, nil)
+	}})
 	if !now.Folder {
 		k.Errorf("the folder is %+v", now)
 	}
@@ -155,7 +232,7 @@ func checkPassedOn(k *kit) {
 		made, err := winacl.TakeOver(bare, folder)
 		k.ok(err)
 		if !winacl.Same(made, entry) {
-			k.Errorf("%q has %s from its folder, want %s", pair[1], show(entry), show(made))
+			k.Errorf("%q has\n%s from its folder, want\n%s", pair[1], Show(entry), Show(made))
 		}
 	}
 }
@@ -163,7 +240,8 @@ func checkPassedOn(k *kit) {
 func checkWindowsAttributes(k *kit, file string) {
 	const all = fsys.ReadOnly | fsys.HiddenEntry | fsys.SystemEntry
 	for _, path := range []string{file, k.path("dir")} {
-		was, _ := k.change(path, winacl.Change{Set: all}, nil)
+		was := k.security(path)
+		k.change(path, winacl.Change{Set: all})
 		info, listed := k.stat(path), fsys.Info{}
 		for _, entry := range k.list(k.Dir) {
 			if entry.Name == info.Name {
@@ -173,7 +251,7 @@ func checkWindowsAttributes(k *kit, file string) {
 		if info.Attributes != all || listed.Attributes != all || !info.Hidden {
 			k.Errorf("got %+v and %+v", info, listed)
 		}
-		k.change(path, winacl.Change{Clear: all}, nil)
+		k.change(path, winacl.Change{Clear: all})
 		if now := k.stat(path); now.Attributes != 0 || now.Hidden || now.ModTime != info.ModTime {
 			k.Errorf("got %+v after %+v", now, info)
 		}
@@ -188,7 +266,8 @@ func checkSecurityLinks(k *kit, file string) {
 		return
 	}
 	target := k.security(file)
-	was, _ := k.change(link, winacl.Change{Add: []winacl.Entry{{SID: users, Mask: winacl.Read.Mask(false)}}}, nil)
+	was := k.security(link)
+	k.change(link, winacl.Change{Add: []winacl.Entry{{SID: users, Mask: winacl.Read.Mask(false)}}})
 	if !was.Link {
 		k.Errorf("the link is %+v", was)
 	}

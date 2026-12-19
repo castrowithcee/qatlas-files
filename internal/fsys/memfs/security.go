@@ -41,7 +41,14 @@ func topSecurity() fsys.Security {
 // secure gives n the rights a new entry in dir gets.
 func (n *node) secure(dir *node) {
 	s := fsys.Security{Folder: n.mode.IsDir(), Owner: User, Group: User, ACL: []byte{2, 0, 8, 0, 0, 0, 0, 0}, AutoInherited: true}
-	if s, err := winacl.TakeOver(s, dir.rights()); err == nil {
+	above := dir.rights()
+	s, err := winacl.TakeOver(s, above)
+	if err == nil && !above.AutoInherited {
+		// Windows tells only in a folder that does so itself what comes from there.
+		s, err = winacl.Change{Inherit: winacl.OffCopy}.Of(s, nil)
+		s.Protected, s.AutoInherited = false, false
+	}
+	if err == nil {
 		n.security = &s
 	}
 }
@@ -91,6 +98,9 @@ func (f *FS) SetSecurity(ctx context.Context, name string, was, now fsys.Securit
 		present := n.rights()
 		if !winacl.Same(present, was) || present.Folder != was.Folder || present.Link != was.Link {
 			return fsys.ErrChanged
+		}
+		if now, err = winacl.Stored(now); err != nil {
+			return fsys.ErrInvalid
 		}
 		if _, err := winacl.Descriptor(now); err != nil {
 			return fsys.ErrInvalid

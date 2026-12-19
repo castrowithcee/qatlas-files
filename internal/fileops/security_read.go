@@ -3,6 +3,7 @@ package fileops
 import (
 	"context"
 	"maps"
+	"path"
 	"slices"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
@@ -11,6 +12,7 @@ import (
 
 // Described is what Windows keeps of the rights of an entry, for a person to read.
 type Described struct {
+	// Security has a mark on what comes from the folder also where Windows does not tell, see winacl.Mark.
 	Security fsys.Security
 	Entries  []winacl.Entry
 	// Access is what the user may do, see winacl.LevelOf.
@@ -34,11 +36,15 @@ func Describe(ctx context.Context, files fsys.FS, paths []string) ([]Described, 
 	}
 	each(all, func(i int) {
 		d := &out[i]
-		if d.Security, d.Err = files.Security(ctx, paths[i]); d.Err == nil {
+		d.Security, d.Err = files.Security(ctx, paths[i])
+	})
+	mark(ctx, files, paths, out)
+	for i := range out {
+		if d := &out[i]; d.Err == nil {
 			d.Entries, d.Err = winacl.Entries(d.Security)
 			d.Access = winacl.Access(who, d.Security)
 		}
-	})
+	}
 	names := map[string]string{}
 	for _, d := range out {
 		names[d.Security.Owner] = ""
@@ -52,4 +58,25 @@ func Describe(ctx context.Context, files fsys.FS, paths []string) ([]Described, 
 		names[a.SID] = a.Name
 	}
 	return out, names, err
+}
+
+// mark reads each folder once. An entry in one that cannot be read stays as it is.
+func mark(ctx context.Context, files fsys.FS, paths []string, out []Described) {
+	folders := map[string]*fsys.Security{}
+	for i, d := range out {
+		if d.Err != nil || !winacl.Unmarked(d.Security) {
+			continue
+		}
+		dir := path.Dir(paths[i])
+		folder, known := folders[dir]
+		if !known {
+			if s, err := folderOf(ctx, files, paths[i]); err == nil {
+				folder = &s
+			}
+			folders[dir] = folder
+		}
+		if folder != nil {
+			out[i].Security = winacl.Mark(d.Security, *folder)
+		}
+	}
 }

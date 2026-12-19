@@ -3,11 +3,13 @@ package fileops
 import (
 	"context"
 	"errors"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/fsystest"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/guard"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/winacl"
@@ -92,6 +94,20 @@ func (w *secured) change(below bool, c winacl.Change, names ...string) *Security
 	return NewSecurityChange(SecuritySpec{Host: "a", Paths: paths, Connect: w.spec.Connect, Below: below, Change: c, Journal: w.journal})
 }
 
+// explain says what the host made of rights that it did not keep.
+func (w *secured) explain(s jobs.Status) {
+	w.t.Helper()
+	for _, f := range s.Failures {
+		var other interface {
+			Rights() (want, got fsys.Security)
+		}
+		if errors.As(f.Err, &other) {
+			want, got := other.Rights()
+			w.t.Errorf("%s: wrote\n%s\nand read\n%s", f.Path, fsystest.Show(want), fsystest.Show(got))
+		}
+	}
+}
+
 // does runs a change after a check and takes it back at the end.
 func (w *secured) does(c *SecurityChange, losing int, want ...string) {
 	w.t.Helper()
@@ -103,6 +119,7 @@ func (w *secured) does(c *SecurityChange, losing int, want ...string) {
 		w.t.Errorf("the check says %+v, want %d to lose access", effect, losing)
 	}
 	s := w.job(c.Run)
+	w.explain(s)
 	if s.State != jobs.Done || s.Files != effect.Reach.Folders+effect.Reach.Files || s.Files != s.TotalFiles {
 		w.t.Fatalf("got %+v after %+v", s, effect)
 	}
@@ -112,7 +129,8 @@ func (w *secured) does(c *SecurityChange, losing int, want ...string) {
 	if r, _ := w.journal.Last(); r.Kind != SetRights || len(r.Entries) != len(want) {
 		w.t.Errorf("recorded %+v", r)
 	}
-	if s := w.undo(); s.State != jobs.Done {
+	s = w.undo()
+	if w.explain(s); s.State != jobs.Done {
 		w.t.Fatalf("the undo gives %+v", s)
 	}
 	w.only(before)
@@ -130,7 +148,8 @@ func checkSecured(w *secured) {
 	// What takes rights over gets them without Below, and nothing else does.
 	w.does(w.change(false, winacl.Change{Add: []winacl.Entry{read}}, "/top"), 0, "/top", "/top/file", "/top/sub", "/top/sub/deep")
 	w.does(w.change(false, winacl.Change{Add: []winacl.Entry{special}, Set: fsys.HiddenEntry}, "/top", "/top/sub/deep"), 0, "/top", "/top/sub/deep")
-	w.does(w.change(false, winacl.Change{Inherit: winacl.On}, "/top/shut"), 0, "/top/shut", "/top/shut/in")
+	// What comes from above is what shut has itself, so in has all of it already.
+	w.does(w.change(false, winacl.Change{Inherit: winacl.On}, "/top/shut"), 0, "/top/shut")
 	w.does(w.change(true, winacl.Change{Add: []winacl.Entry{read, special}, Set: fsys.ReadOnly}, "/top", "/top/file"), 0,
 		"/top", "/top/file", "/top/sub", "/top/sub/deep", "/top/shut", "/top/shut/in")
 	// Every entry loses all its rights, and the way to them goes with the folder above.
@@ -180,6 +199,89 @@ func newMemory(t *testing.T) (*memfs.FS, *secured) {
 func TestSecurityChange(t *testing.T) {
 	_, w := newMemory(t)
 	checkSecured(w)
+}
+
+// newUnmarked is newMemory in a folder that does not tell its entries what they have from it, as on many drives.
+func newUnmarked(t *testing.T) (*memfs.FS, *secured) {
+	f := memfs.New()
+	f.Windows = true
+	was, err := f.Security(t.Context(), memfs.HomeDir)
+	check(t, err)
+	now := was
+	now.AutoInherited = false
+	check(t, f.SetSecurity(t.Context(), memfs.HomeDir, was, now))
+	w := newSecured(t, f, memfs.HomeDir)
+	if s := w.security("/top/sub/deep"); !winacl.Unmarked(s) {
+		t.Fatalf("got %+v", s)
+	}
+	return f, w
+}
+
+func TestSecurityChangeUnmarked(t *testing.T) {
+	_, w := newUnmarked(t)
+	checkSecured(w)
+}
+
+// entries are those an entry has for an account as a person sees them.
+func (w *secured) entries(name, sid string) []winacl.Entry {
+	w.t.Helper()
+	got, _, err := Describe(w.t.Context(), w.files, []string{w.dir + name})
+	check(w.t, err)
+	check(w.t, got[0].Err)
+	return slices.DeleteFunc(got[0].Entries, func(e winacl.Entry) bool { return e.SID != sid })
+}
+
+// TestSecurityTakesUnmarkedAway removes an entry from a folder whose files have an unmarked copy of it, also after a run
+// that changed only the folder.
+func TestSecurityTakesUnmarkedAway(t *testing.T) {
+	f, w := newUnmarked(t)
+	below := []string{"/top/file", "/top/sub", "/top/sub/deep"}
+	for _, name := range below {
+		if got := w.entries(name, memfs.Administrator); len(got) != 1 || !got[0].Inherited {
+			t.Errorf("%s has %+v", name, got)
+		}
+	}
+	// deep also has an entry of its own, which stays to the end.
+	was := w.security("/top/sub/deep")
+	now, err := winacl.Change{Add: []winacl.Entry{{SID: everyone, Mask: 0x81}}}.Of(was, nil)
+	check(t, err)
+	now.AutoInherited = false
+	check(t, f.SetSecurity(t.Context(), w.dir+"/top/sub/deep", was, now))
+	before := w.all()
+	// top has it from above, so it gets entries of its own first.
+	if s := w.job(w.change(false, winacl.Change{Inherit: winacl.OffCopy}, "/top").Run); s.State != jobs.Done {
+		t.Fatalf("got %+v", s)
+	}
+	w.only(before, "/top")
+	before = w.all()
+
+	var fixed atomic.Bool
+	f.Before = func(_ context.Context, op fsys.Op, name string) error {
+		if !fixed.Load() && op == fsys.OpSetSecurity && name != w.dir+"/top" {
+			return fsys.ErrPermission
+		}
+		return nil
+	}
+	c := w.change(false, winacl.Change{Remove: w.entries("/top", memfs.Administrator)}, "/top")
+	if s := w.job(c.Run); s.State != jobs.Failed || len(s.Failures) != 2 {
+		t.Fatalf("got %+v", s)
+	}
+	w.only(before, "/top")
+	fixed.Store(true)
+	if s := w.job(c.Run); s.State != jobs.Done {
+		t.Fatalf("got %+v", s)
+	}
+	w.only(before, append(below, "/top")...)
+	for _, name := range append(below, "/top") {
+		if got := w.entries(name, memfs.Administrator); len(got) != 0 {
+			t.Errorf("%s still has %+v", name, got)
+		}
+	}
+	if got := w.entries("/top/sub/deep", everyone); len(got) != 1 || got[0].Inherited {
+		t.Errorf("the entry of its own became %+v", got)
+	}
+	w.undone()
+	w.only(before)
 }
 
 func TestSecurityOwner(t *testing.T) {

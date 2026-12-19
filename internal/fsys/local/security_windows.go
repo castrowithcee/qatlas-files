@@ -137,6 +137,14 @@ func changeSecurity(at string, was, now fsys.Security) error {
 
 var errNoRights = known{errors.New("the file system keeps no rights"), fsys.ErrUnsupported}
 
+// otherRights is what the file system made of rights that it should keep.
+type otherRights struct{ want, got fsys.Security }
+
+func (otherRights) Error() string { return "the file system keeps these rights in another way" }
+
+// Rights are those written and those read after that, for who has to find out why.
+func (o otherRights) Rights() (want, got fsys.Security) { return o.want, o.got }
+
 // writeSecurity writes owner, list or both and makes sure that they are there. FAT takes them and forgets them, and a
 // server may store something else.
 func writeSecurity(h windows.Handle, at string, what windows.SECURITY_INFORMATION, was, now fsys.Security) error {
@@ -162,7 +170,7 @@ func writeSecurity(h windows.Handle, at string, what windows.SECURITY_INFORMATIO
 		return nil
 	}
 	if err == nil {
-		err = known{errors.New("the file system keeps these rights in another way"), fsys.ErrUnsupported}
+		err = known{otherRights{now, got}, fsys.ErrUnsupported}
 	}
 	return errors.Join(err, set(was))
 }

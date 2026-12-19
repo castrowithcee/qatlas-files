@@ -215,6 +215,8 @@ type rung struct {
 	at string
 	// folder is what the entry lies in after the change, nil where it takes nothing new over.
 	folder *fsys.Security
+	// before is the folder before the change, which tells what an entry has from there. It is nil where chosen.
+	before *fsys.Security
 	chosen bool
 }
 
@@ -246,7 +248,11 @@ func (w *securityWalk) visit(ctx context.Context, r rung) ([]rung, error) {
 	if err != nil || was.Link {
 		return nil, err
 	}
-	now, err := w.wanted(ctx, r, was)
+	seen, err := w.seen(ctx, r, was)
+	if err != nil {
+		return nil, err
+	}
+	now, err := w.wanted(ctx, r, seen)
 	if err != nil {
 		var known *fsys.Error
 		if !errors.As(err, &known) {
@@ -255,6 +261,7 @@ func (w *securityWalk) visit(ctx context.Context, r rung) ([]rung, error) {
 		return nil, err
 	}
 	hand := !now.Protected && r.folder != nil || (r.chosen || w.spec.Below) && w.spec.Change.PassesOn()
+	now = winacl.Unseen(was, seen, now)
 	if !was.Folder || !hand && !w.spec.Below {
 		return nil, w.apply(r.at, was, now)
 	}
@@ -275,13 +282,44 @@ func (w *securityWalk) enter(ctx context.Context, r rung, was, now fsys.Security
 	if errors.Is(look, fsys.ErrPermission) {
 		names, look = w.names(ctx, r.at)
 	}
-	kids := make([]rung, len(names))
+	kids, before := make([]rung, len(names)), w.first(r.at, was)
 	for i, name := range names {
-		if kids[i].at = path.Join(r.at, name); hand {
+		if kids[i].at, kids[i].before = path.Join(r.at, name), before; hand {
 			kids[i].folder = &now
 		}
 	}
 	return kids, look
+}
+
+// seen is was with a mark on what comes from the folder, where the list does not tell and the change needs to know.
+func (w *securityWalk) seen(ctx context.Context, r rung, was fsys.Security) (fsys.Security, error) {
+	if !w.spec.Change.List() || !winacl.Unmarked(was) {
+		return was, nil
+	}
+	if r.chosen {
+		folder, err := folderOf(ctx, w.files, r.at)
+		return winacl.Mark(was, folder), err
+	}
+	return winacl.Mark(was, *r.before), nil
+}
+
+// first is the state of an entry before the first run of the change. After that what it passed on is not there any more.
+func (c *SecurityChange) first(at string, was fsys.Security) *fsys.Security {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if i, ok := c.at[at]; ok {
+		return c.done[i].was
+	}
+	return &was
+}
+
+// folderOf reads the folder the entry at lies in.
+func folderOf(ctx context.Context, files fsys.FS, at string) (fsys.Security, error) {
+	dir, err := fsys.RealPath(ctx, files, path.Dir(at))
+	if err != nil {
+		return fsys.Security{}, err
+	}
+	return files.Security(ctx, dir)
 }
 
 // names are what a folder holds, without links.
@@ -317,11 +355,7 @@ func (w *securityWalk) wanted(ctx context.Context, r rung, was fsys.Security) (n
 	case w.spec.Change.Inherit != winacl.On:
 		return w.spec.Change.Of(now, nil)
 	}
-	dir, err := fsys.RealPath(ctx, w.files, path.Dir(r.at))
-	if err != nil {
-		return now, err
-	}
-	folder, err := w.files.Security(ctx, dir)
+	folder, err := folderOf(ctx, w.files, r.at)
 	if err != nil {
 		return now, err
 	}

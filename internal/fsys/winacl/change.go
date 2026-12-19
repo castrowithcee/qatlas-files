@@ -225,10 +225,10 @@ func TakeOver(s, folder fsys.Security) (fsys.Security, error) {
 			kept = append(kept, a)
 		}
 	}
-	if slices.EqualFunc(before, now, ace.same) {
+	if sameAces(before, now) {
 		return s, nil
 	}
-	return withList(s, append(kept, now...))
+	return withList(s, append(kept, unrepeated(now)...))
 }
 
 // passed is what the entry of a folder becomes on to, which lies in it.

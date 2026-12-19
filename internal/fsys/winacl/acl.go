@@ -142,7 +142,8 @@ func join(aces []ace, old []byte) ([]byte, error) {
 }
 
 // Same reports whether a and b say the same about the entry: owner, attributes and every entry of the list in its
-// order. What Windows may put another way by itself does not count, such as a right that stands for several.
+// order. What Windows may put another way by itself does not count, such as a right that stands for several, or
+// an entry that is there twice.
 func Same(a, b fsys.Security) bool {
 	if a.Owner != b.Owner || a.Attributes != b.Attributes {
 		return false
@@ -163,7 +164,7 @@ func SameList(a, b fsys.Security) bool {
 		return false
 	}
 	right, err := parse(b.ACL)
-	return err == nil && slices.EqualFunc(left, right, ace.same)
+	return err == nil && sameAces(left, right)
 }
 
 func (a ace) same(b ace) bool { return slices.Equal(a.settled(), b.settled()) }
