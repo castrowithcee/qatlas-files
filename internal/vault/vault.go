@@ -42,6 +42,8 @@ type Options struct {
 	Idle func() time.Duration
 	// WorkFactor makes the passphrase cheaper to check. Only tests can set it.
 	WorkFactor int
+	// Now is the time of a change. Without it the finest clock of the system counts. Only tests set it.
+	Now func() time.Time
 }
 
 // Vault is the vault of this device. It is safe for concurrent use, also by several qfiles at once. Every method but
@@ -49,6 +51,7 @@ type Options struct {
 type Vault struct {
 	kit  *kit.Vault
 	idle func() time.Duration
+	now  func() time.Time
 
 	// ops serialises what opens and locks the vault, so that state always follows the kit.
 	ops sync.Mutex
@@ -78,7 +81,10 @@ func New(opts Options) (*Vault, error) {
 	if err != nil {
 		return nil, err
 	}
-	v := &Vault{kit: k, idle: opts.Idle, waiting: map[string]string{}}
+	v := &Vault{kit: k, idle: opts.Idle, now: opts.Now, waiting: map[string]string{}}
+	if v.now == nil {
+		v.now = now
+	}
 	// A folder nobody can read is an error of Status, so that qfiles starts all the same.
 	_ = v.hold(func() error { return nil })
 	return v, nil
