@@ -9,7 +9,6 @@ import (
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
-	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
@@ -153,8 +152,8 @@ func (p *page) take(msg loaded) {
 	p.names, p.shown = msg.names, nil
 	clear(p.values)
 	switch {
-	case errors.Is(msg.missing, fsys.ErrNotOnWindows):
-		p.list.SetNote(text.Lookup(tui.TextNotOnWindows), true)
+	case errors.Is(msg.missing, ssh.ErrOldProgram):
+		p.list.SetNote(text.Lookup(textOldProgram), true)
 	case msg.missing != nil:
 		p.list.SetNote(text.Lookup(textNoProgram), true)
 	case msg.err != nil:

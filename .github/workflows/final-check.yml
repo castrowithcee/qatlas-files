@@ -59,6 +59,8 @@ jobs:
         env:
           # A missing zsh or fish fails the tests instead of skipping them. Windows has neither.
           TEST_NEED_SHELLS: ${{ runner.os != 'Windows' && '1' || '' }}
+          # The same for ssh, and on Windows for the shell of Git, which the server of the tests runs commands with.
+          TEST_NEED_SSH: "1"
         run: just test
       # Only the Linux runners have Docker; elsewhere the sections with hosts are skipped.
       - name: Host images

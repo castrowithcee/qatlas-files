@@ -304,6 +304,7 @@ func (s *Shell) tooSmall() bool { return s.width < minWidth || s.height < minHei
 // draw draws the screen once. The mouse map is off where the mouse is switched off and where the terminal is too
 // small.
 func (s *Shell) draw() {
+	s.sized = s.Active()
 	if s.tooSmall() {
 		s.images = nil
 		s.view, s.mouse = s.text.Lookup(textTooSmall), kit.NewMouseMap(nil, false)

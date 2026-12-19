@@ -53,6 +53,8 @@ func (t *Tab) Reload() tea.Cmd {
 	return t.area.shell.For(t, func() tea.Msg {
 		ctx, stop := context.WithTimeout(fsys.OwnRights(t.ctx), readTime)
 		defer stop()
+		ctx, end := fsys.AsOne(ctx)
+		defer end()
 		files, err := connect(ctx, at.Host)
 		if err != nil {
 			return looked{read: read, err: err}

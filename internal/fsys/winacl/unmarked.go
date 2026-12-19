@@ -89,16 +89,30 @@ func Stored(s fsys.Security) (fsys.Security, error) {
 }
 
 // unrepeated leaves out entries that are there twice and mean nothing the second time. NTFS does the same, since it
-// keeps each list once for all entries that have it.
+// keeps each list once for all entries that have it. Of what comes from the folder, Windows also leaves out an entry
+// when one before it gives the same rights to at least as much.
 func unrepeated(aces []ace) []ace {
 	out := make([]ace, 0, len(aces))
 	for _, a := range aces {
 		allows := slices.Contains([]byte{typeAllow, typeAllowCompound, typeAllowObject, typeAllowCondition, typeAllowObjectCond}, a[0])
-		if !allows || !slices.ContainsFunc(out, a.same) {
+		if !allows || !slices.ContainsFunc(out, func(b ace) bool { return a.same(b) || a.coveredBy(b) }) {
 			out = append(out, a)
 		}
 	}
 	return out
+}
+
+// coveredBy reports whether a and b come from the folder and differ only in that b is for more.
+func (a ace) coveredBy(b ace) bool {
+	a, b = a.settled(), b.settled()
+	if !a.inherited() || !b.inherited() || !slices.Equal(a.with(0, true, a.mask()), b.with(0, true, b.mask())) {
+		return false
+	}
+	wide, narrow := b.scope(), a.scope()
+	here := wide&NotHere == 0 || narrow&NotHere != 0
+	below := narrow&Everything&^wide == 0
+	deeper := narrow&Everything == 0 || wide&Once == 0 || narrow&Once != 0
+	return here && below && deeper
 }
 
 func sameAces(a, b []ace) bool { return slices.EqualFunc(unrepeated(a), unrepeated(b), ace.same) }

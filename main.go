@@ -109,7 +109,7 @@ func openTUI(host, path string) error {
 	return tui.Run(os.Stdout, os.Environ(), tui.Options{
 		Store: files,
 		Root:  os.Geteuid() == 0,
-		Newer: newer, Update: update(),
+		Newer: newer, Update: update(), ChangeVersion: changeVersion(),
 		Start: tui.Target{Host: host, Path: path},
 		Leave: leave(),
 		Areas: areas(parts{files: files, secrets: secrets, unsaved: unsaved, copies: copies, device: local.New(), root: sudo.Device{}, hosts: connections{hosts},
