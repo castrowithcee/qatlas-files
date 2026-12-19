@@ -31,6 +31,7 @@ const fakeSudo = `#!/bin/sh
 log='LOG'
 echo "$*" >>"$log/calls"
 if [ "$1" = -n ]; then [ -e "$log/nopasswd" ]; exit; fi
+echo $$ >>"$log/started"
 prompt=$4; shift 7
 if [ -e "$log/strange" ]; then
 	printf 'Verification code: ' >&2
@@ -39,6 +40,7 @@ fi
 if [ ! -e "$log/nopasswd" ] || [ -e "$log/liar" ]; then
 	echo 'We trust you have received the usual lecture.' >&2
 	tries=0
+	if [ -e "$log/busy" ]; then printf %s "$prompt" >&2; while : >"$log/late"; do :; done; fi
 	while printf %s "$prompt" >&2; read -r got; do
 		echo "$got" >>"$log/sent"
 		if [ "$got" = "$(cat "$log/password")" ]; then break; fi
@@ -100,7 +102,13 @@ func newDevice(t *testing.T, length time.Duration, behaves ...string) *device {
 		return d.answer(q)
 	}, func() {})
 	d.files = d.keeper.FS("", locked{local.New()}, Device{})
-	t.Cleanup(d.keeper.Close)
+	t.Cleanup(func() {
+		d.keeper.Close()
+		// Close does not wait, and what still runs writes into the folder that goes next.
+		for _, pid := range strings.Fields(d.read("started")) {
+			d.gone(d.number(pid))
+		}
+	})
 	return d
 }
 
@@ -148,9 +156,11 @@ func (d *device) refused(err, why error) {
 }
 
 // pid is the running service.
-func (d *device) pid() int {
+func (d *device) pid() int { d.Helper(); return d.number(strings.TrimSpace(d.read("pid"))) }
+
+func (d *device) number(text string) int {
 	d.Helper()
-	pid, err := strconv.Atoi(strings.TrimSpace(d.read("pid")))
+	pid, err := strconv.Atoi(text)
 	if err != nil {
 		d.Fatal(err)
 	}
@@ -445,12 +455,14 @@ func TestOneQuestionForEveryoneWaiting(t *testing.T) {
 }
 
 func TestQuestionGoesWithTheLastOneWaiting(t *testing.T) {
-	d := newDevice(t, time.Hour)
+	d := newDevice(t, time.Hour, "busy")
 	asking, gone := make(chan struct{}), make(chan struct{})
 	d.keeper.Attach(func(ctx context.Context, _ Question) ([]byte, error) {
 		close(asking)
 		<-ctx.Done()
 		close(gone)
+		// The busy program outlives the test for a moment, which the cleanup has to bear.
+		time.Sleep(30 * time.Millisecond)
 		return nil, ctx.Err()
 	}, func() {})
 	ctx, leave := context.WithCancel(t.Context())
