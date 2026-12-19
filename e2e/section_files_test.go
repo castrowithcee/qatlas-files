@@ -3,6 +3,7 @@ package e2e
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -16,6 +17,12 @@ func sectionFiles(t *testing.T, s *scenario) {
 	changeFiles(t, c, s, work, func(name string) bool { _, err := os.Lstat(filepath.Join(work, name)); return err == nil })
 	if target, err := os.Readlink(filepath.Join(work, "link")); err != nil || filepath.ToSlash(target) != "outer/in ner" {
 		t.Errorf("the link leads to %q, %v", target, err)
+	}
+	if runtime.GOOS == "windows" {
+		term := c.start(t, s.qfiles, "/")
+		term.waitFor("C:/") // the drives stand above everything
+		term.send("q")
+		term.exit(0)
 	}
 }
 
