@@ -169,6 +169,8 @@ func fileScreens() []screen {
 		page("compare", nil, "space", "down", "space", "="), window("compare/search", nil, "space", "down", "space", "=", "/"),
 		page("comparefolders", alike, "u", "space", "up", "space", "="),
 		window("comparefolders/side", alike, "u", "space", "up", "space", "=", "down", "down", "down", "down", "down", "c"),
+		page("usage", nil, "u", "end", "%"), page("usage/below", nil, "u", "end", "%", "down", "enter"),
+		page("usage/closed", func(w *world) { w.at("", "/") }, "%"),
 		page("viewer", nil, "W"), page("viewer/found", nil, "W", "/", "'line", "enter"),
 		window("viewer/search", open(viewer.Kind), "/"), window("viewer/go", open(viewer.Kind), "g"),
 		page("output", nil, "!", "'print", "enter"), page("output/running", nil, "!", "'wait", "enter"), window("output/run", nil, "!"),

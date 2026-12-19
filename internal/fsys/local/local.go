@@ -157,6 +157,8 @@ func (f *FS) info(name string, st fs.FileInfo) fsys.Info {
 	if sys, ok := st.Sys().(*syscall.Stat_t); ok {
 		info.UID, info.GID = int(sys.Uid), int(sys.Gid)
 		info.User, info.Group = f.users.name(info.UID), f.groups.name(info.GID)
+		const block = 512 // whatever the file system has
+		info.Disk = fsys.Disk{Known: true, Used: int64(sys.Blocks) * block, Device: uint64(sys.Dev), Inode: uint64(sys.Ino), Links: uint64(sys.Nlink)}
 	}
 	return info
 }

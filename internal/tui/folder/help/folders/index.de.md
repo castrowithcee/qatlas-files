@@ -9,7 +9,7 @@ keywords: [Dateien, Spalten, Sortieren, Auswahl, Vorschau, Host, Pfad, versteckt
 - {folder.back} und {folder.forward} gehen durch die besuchten Ordner.
 - {folder.go} fragt nach einem Pfad, siehe unten.
 - {back} bricht das Laden eines Ordners ab. Sind Einträge ausgewählt, hebt es zuerst die Auswahl auf und geht erst beim nächsten Mal zurück.
-- {reload} liest den Ordner noch einmal.
+- {reload} liest den Ordner noch einmal. `%` zeigt, was darin den Platz belegt.
 
 # Pfad öffnen
 

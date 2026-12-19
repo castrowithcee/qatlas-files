@@ -53,6 +53,8 @@ func checkList(k *kit) {
 			k.Errorf("%q changed at %v in the list and at %v alone", got.Name, got.ModTime, want.ModTime)
 		}
 		got.ModTime, want.ModTime = time.Time{}, time.Time{}
+		// A file system may still settle where it puts what was just written.
+		got.Disk.Used, want.Disk.Used = 0, 0
 		if got != want {
 			k.Errorf("the list says %+v, Lstat %+v", got, want)
 		}
@@ -182,6 +184,28 @@ func checkInfo(k *kit) {
 	k.ok(err)
 	if !open.Version().Same(info.Version()) || open.Name != "file" {
 		k.Errorf("the open file is %+v, the path %+v", open, info)
+	}
+}
+
+// checkDisk is for the ways that know it. The others leave it empty.
+func checkDisk(k *kit) {
+	one, other := k.stat(k.write("one", "12345")), k.stat(k.write("other", "12345"))
+	if !one.Disk.Known {
+		if one.Disk != (fsys.Disk{}) || other.Disk != one.Disk {
+			k.Errorf("%+v and %+v tell something without knowing it", one.Disk, other.Disk)
+		}
+		return
+	}
+	if one.Disk.Links != 1 || one.Disk.Device != other.Disk.Device || one.Disk.Inode == other.Disk.Inode || one.Disk.Used < 0 {
+		k.Errorf("two files are %+v and %+v", one.Disk, other.Disk)
+	}
+	if k.Link == nil {
+		return
+	}
+	k.ok(k.Link(k.path("one"), k.path("again")))
+	one, again := k.stat(k.path("one")), k.stat(k.path("again"))
+	if again.Disk.Links != 2 || again.Disk.Device != one.Disk.Device || again.Disk.Inode != one.Disk.Inode {
+		k.Errorf("a file and its hard link are %+v and %+v", one.Disk, again.Disk)
 	}
 }
 

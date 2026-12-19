@@ -117,6 +117,18 @@ func (d *Deletion) Run(ctx context.Context, p *jobs.Progress) error {
 	return d.forGood(ctx, files, none, p)
 }
 
+// Gone returns the paths that are no longer there, and whether one of them is in the trash.
+func (d *Deletion) Gone() (paths []string, trashed bool) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	for _, p := range outermost(d.spec.Paths) {
+		if !slices.Contains(d.open, p) {
+			paths = append(paths, p)
+		}
+	}
+	return paths, len(d.done) > 0
+}
+
 // leave takes name off the list. The caller holds the lock.
 func (d *Deletion) leave(name string) {
 	d.open = slices.DeleteFunc(slices.Clone(d.open), func(p string) bool { return p == name })
