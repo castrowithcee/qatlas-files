@@ -3,10 +3,10 @@ Qatlas Files
 ────────────────────────────────────────────────────────────
    ◆ shop ×  [↺ shop ×]  ▾                                  
 (place)
-  COMMIT    NACHRICHT                AUTOR  ZEIT            
-  ──────────────────────────────────────────────────────────
-> bab5a4db  (HEAD -> main) raise t…  Test   2026-01-02 03:04
-  c7fba448  first                    Test   2026-01-01 00:00
+      COMMIT    NACHRICHT            AUTOR  ZEIT            
+      ──────────────────────────────────────────────────────
+> [ ] bab5a4db  (HEAD -> main) rai…  Test   2026-01-02 03:04
+  [ ] c7fba448  first                Test   2026-01-01 00:00
                                                             
                                                             
                                                             
@@ -20,5 +20,5 @@ Qatlas Files
                                                             
                                                             
                                                             
-[ enter Auswählen ] [ / Suchen ] [ esc Zurück ] [ m Menü ]  
-[ k Aktionen ] [ : Befehle ] [ ? Hilfe ] [ q Beenden ]      
+[ enter Auswählen ] [ = Vergleichen ] [ space Umschalten ]  
+[ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]         

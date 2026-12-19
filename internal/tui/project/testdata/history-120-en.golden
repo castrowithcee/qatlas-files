@@ -3,10 +3,10 @@ Qatlas Files
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    ◆ shop ×  [↺ shop ×]  ▾                                                                                              
 (place)
-  COMMIT    MESSAGE                          AUTHOR  TIME                                                               
-  ───────────────────────────────────────────────────────────────────                                                   
-> bab5a4db  (HEAD -> main) raise the answer  Test    2026-01-02 03:04                                                   
-  c7fba448  first                            Test    2026-01-01 00:00                                                   
+      COMMIT    MESSAGE                          AUTHOR  TIME                                                           
+      ───────────────────────────────────────────────────────────────────                                               
+> [ ] bab5a4db  (HEAD -> main) raise the answer  Test    2026-01-02 03:04                                               
+  [ ] c7fba448  first                            Test    2026-01-01 00:00                                               
                                                                                                                         
                                                                                                                         
                                                                                                                         
@@ -20,5 +20,5 @@ Qatlas Files
                                                                                                                         
                                                                                                                         
                                                                                                                         
-[ enter choose ] [ / search ] [ esc back ] [ R reload ] [ G project ] [ $ shell ] [ ! run ] [ t new tab ]               
-[ ctrl+] close tab ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]                          ↑ up  ↓ down
+[ enter choose ] [ = compare ] [ space toggle ] [ / search ] [ esc back ] [ R reload ] [ G project ] [ $ shell ]        
+[ ! run ] [ t new tab ] [ ctrl+] close tab ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]  ↑ up  ↓ down

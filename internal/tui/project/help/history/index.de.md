@@ -7,6 +7,7 @@ keywords: [Git, Verlauf, Log, Commits, Autor, Nachricht]
 - {project.history} listet in einem Projekt die Commits des markierten Repositorys, die neuesten zuerst. Branches und Tags stehen vor der Nachricht.
 - Ältere Commits laden, sobald die Markierung dem Ende der Liste nahe kommt. {search} durchsucht die geladenen.
 - {reload} liest die Liste neu.
+- {toggle} kreuzt einen Commit an, und {project.compare} vergleicht zwei angekreuzte oder einen mit dem aktuellen Stand. Siehe die Seite zum Vergleichen von Commits und Branches.
 
 # Ein Commit
 

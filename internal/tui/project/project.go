@@ -20,11 +20,13 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
 
-// The kinds of the tabs: the changes of a project, the comparison of one file and the commits of a repository.
+// The kinds of the tabs: the changes of a project, the comparison of one file, the commits of a repository and the
+// comparison of two states of it.
 const (
 	Kind        tui.Kind = "project"
 	KindDiff    tui.Kind = "diff"
 	KindHistory tui.Kind = "history"
+	KindRange   tui.Kind = "range"
 )
 
 // ActOpen opens the project of the shown folder.
@@ -65,6 +67,8 @@ type area struct {
 	shell *tui.Shell
 	// next is what the comparison shows that opens next.
 	next subject
+	// span is the comparison of two states that opens next.
+	span span
 	// commits are the repositories in which a commit runs.
 	commits map[*Tab]string
 	// exchanges are the last exchanges with a remote by repository.
@@ -80,9 +84,10 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 				{Kind: Kind, Icon: icons.Stack, Single: true, Pin: tui.PinPlace, Open: a.open},
 				{Kind: KindDiff, Icon: icons.FileDiff, Open: a.openDiff},
 				{Kind: KindHistory, Icon: icons.Clock, Single: true, Pin: tui.PinPlace, Open: a.openHistory},
+				{Kind: KindRange, Icon: icons.FileDiff, Open: a.openRange},
 			},
 			Actions: a.actions(),
-			Keys:    editorKeys(),
+			Keys:    append(editorKeys(), rangeKeys()...),
 			Texts:   texts(),
 			Help:    tui.HelpPages(helpFiles),
 			Work:    a.work,
@@ -130,7 +135,7 @@ func (a *area) actions() []tui.Action {
 	again := reload
 	again.Pages, again.Ready = []string{string(KindDiff)}, nil
 	again.Run = func(t tui.Tab) tea.Cmd { return t.(*diffTab).load() }
-	return slices.Concat(a.lineActions(), a.exchangeActions(), a.historyActions(), []tui.Action{
+	return slices.Concat(a.lineActions(), a.exchangeActions(), a.historyActions(), a.rangeActions(), []tui.Action{
 		{Action: letter(ActOpen, "G", textOpen, textExplainOpen), Command: "project changes", Aliases: []string{"git status", "git"}, Does: kit.CommandGo,
 			Priority: 8, Writes: true, Ready: needsFolder, Run: a.openAround},
 		stage,
@@ -214,6 +219,8 @@ type subject struct {
 	staged     bool
 	// commit is the one that made the change to parent, both empty for a change that is in none.
 	commit, parent string
+	// ranged says that parent is not the one before commit, but the other state of a comparison.
+	ranged bool
 }
 
 func (s subject) path() string { return path.Join(s.root, s.change.Path) }

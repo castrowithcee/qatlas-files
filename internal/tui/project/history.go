@@ -107,7 +107,7 @@ func (t *historyTab) build() {
 	t.list, t.broken = kit.NewList(kit.ListSpec{
 		Columns: []kit.Column{{Title: textColumnCommit}, {Title: textColumnSubject, Flex: true}, {Title: textColumnAuthor, Optional: true, Dimmed: true},
 			{Title: textColumnWhen, Optional: true, Dimmed: true}},
-		Keys: tui.ListKeys(), Empty: textNoCommit,
+		Keys: tickKeys(), Ticks: true, Empty: textNoCommit,
 	}, t.area.shell.Keys(KindHistory), t.area.shell.Text())
 	t.fill()
 	if t.broken == nil {

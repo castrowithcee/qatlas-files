@@ -200,6 +200,7 @@ func projectScreens() []screen {
 	return []screen{
 		page("project", nil, "G"), page("project/commit", nil, "G", "K", "'  a message that is far too long for a narrow terminal"), page("diff", nil, "G", "down", "down", "enter"),
 		page("history", nil, "G", "h"), page("history/commit", nil, "G", "h", "enter"), window("history/message", plain, "h", "enter", "i"),
+		page("range", nil, "G", "h", "space", "down", "space", "="), page("range/branches", plain, "B", "down", "ctrl+r"),
 		window("project/branches", plain, "B"), window("project/branch", plain, "n"),
 		window("project/switch", refuses("checkout"), "B", "down", "enter"), window("project/refused", refuses("fetch"), "F"),
 		window("project/discard", plain, "end", "d"), window("project/errors", noTrash, "end", "space", "up", "up", "space", "d", "y"),

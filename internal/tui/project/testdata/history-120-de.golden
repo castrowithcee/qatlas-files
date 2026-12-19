@@ -3,10 +3,10 @@ Qatlas Files
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    ◆ shop ×  [↺ shop ×]  ▾                                                                                              
 (place)
-  COMMIT    NACHRICHT                        AUTOR  ZEIT                                                                
-  ──────────────────────────────────────────────────────────────────                                                    
-> bab5a4db  (HEAD -> main) raise the answer  Test   2026-01-02 03:04                                                    
-  c7fba448  first                            Test   2026-01-01 00:00                                                    
+      COMMIT    NACHRICHT                        AUTOR  ZEIT                                                            
+      ──────────────────────────────────────────────────────────────────                                                
+> [ ] bab5a4db  (HEAD -> main) raise the answer  Test   2026-01-02 03:04                                                
+  [ ] c7fba448  first                            Test   2026-01-01 00:00                                                
                                                                                                                         
                                                                                                                         
                                                                                                                         
@@ -20,5 +20,5 @@ Qatlas Files
                                                                                                                         
                                                                                                                         
                                                                                                                         
-[ enter Auswählen ] [ / Suchen ] [ esc Zurück ] [ R Neu laden ] [ G Projekt ] [ $ Shell ] [ ! Befehl ] [ t Neuer Tab ]  
-[ ctrl+] Tab schließen ] [ m Menü ] [ k Aktionen ] [ : Befehle ] [ ? Hilfe ] [ q Beenden ]              ↑ Hoch  ↓ Runter
+[ enter Auswählen ] [ = Vergleichen ] [ space Umschalten ] [ / Suchen ] [ esc Zurück ] [ R Neu laden ] [ G Projekt ]    
+[ $ Shell ] [ ! Befehl ] [ t Neuer Tab ] [ m Menü ] [ k Aktionen ] [ : Befehle ] [ ? Hilfe ] [ q Beenden ]              

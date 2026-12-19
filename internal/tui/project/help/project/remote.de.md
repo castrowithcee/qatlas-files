@@ -5,6 +5,7 @@ keywords: [Git, Branch, wechseln, neuer Branch, Fetch, Pull, Push, Remote, Upstr
 # Branches
 
 - {project.branches} listet die Branches hier und auf dem Remote. {enter} wechselt zum markierten, und ein Branch vom Remote bekommt hier einen, der ihm folgt. {back} schließt die Liste.
+- {project.compare.branch} vergleicht den markierten Branch mit dem, der ausgecheckt ist. Siehe die Seite zum Vergleichen von Commits und Branches.
 - {new} fragt nach einem Namen. {enter} legt den Branch am letzten Commit an und wechselt dorthin.
 - Geänderte Dateien kommen mit. Ginge bei einem Wechsel eine Änderung verloren, lehnt Git ab, und ein Hinweis nennt die Dateien und was Git sagte. {back} schließt ihn.
 
