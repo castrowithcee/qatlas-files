@@ -7,6 +7,7 @@ import (
 	"io"
 	"io/fs"
 	"sync"
+	"time"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
@@ -19,9 +20,11 @@ type serving struct {
 	ctx    context.Context
 	cancel context.CancelFunc
 	out    reply
-	// blocks takes the block that the call has asked for; the lock of the server covers asked.
+	// blocks takes the block that the call has asked for; the lock of the server covers asked and waits.
 	blocks chan block
 	asked  bool
+	// waits is since when the call waits for the client, zero while it does not.
+	waits time.Time
 }
 
 type handler func(c *serving) error
@@ -215,7 +218,7 @@ func (r *content) pull(p []byte, off int64) (int, error) {
 		return 0, err
 	}
 	c.mu.Lock()
-	c.asked = true
+	c.asked, c.waits = true, time.Now()
 	c.mu.Unlock()
 	if err := c.send(kindWant, c.id, want{Offset: off, Size: int64(len(p))}); err != nil {
 		return 0, err

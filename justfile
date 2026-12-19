@@ -30,3 +30,7 @@ size-update:
 # Writes the golden screens again; check the diff afterwards.
 snap-update:
     @SNAP_UPDATE=1 {{run}} go test -count=1 -run Golden ./internal/tui/...
+
+# Writes the objects that put windows.manifest into qfiles.exe.
+manifest-update:
+    @{{run}} go test -count=1 -run '^TestManifest$' . -update

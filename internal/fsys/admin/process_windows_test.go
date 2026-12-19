@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -19,30 +20,44 @@ import (
 
 	"golang.org/x/sys/windows"
 
+	"github.com/castrowithcee/qatlas-kit/localipc"
+
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
-// The test program plays every part itself: the process with more rights, the one that asks without them, another program
-// of the same user, and one that only waits for the end of its input.
+// The test program plays every part itself. The process with more rights never gets as far as TestMain, see package admin.
 const (
+	// partAsking asks without more rights, partThief is another program of the same user, and partIdle only waits for the
+	// end of its input.
 	partAsking = "as-asking"
 	partThief  = "as-thief"
 	partIdle   = "as-idle"
+	// partGuest comes for the files without a look at who offers them, and partListener offers a channel of its own.
+	partGuest    = "as-guest"
+	partListener = "as-listener"
+	// partWithdrawn looks for a library before and after it has withdrawn.
+	partWithdrawn = "as-withdrawn"
 )
 
 func TestMain(m *testing.M) {
-	args := os.Args[1:]
-	switch {
-	case Serving(args):
-		os.Exit(Serve(args, os.Stderr))
-	case len(args) == 2 && args[0] == partAsking:
-		asking(args[1])
-	case len(args) > 1 && args[0] == partThief:
-		thief(args[1:])
-	case len(args) == 1 && args[0] == partIdle:
+	if len(os.Args) < 2 {
+		os.Exit(m.Run())
+	}
+	switch args := os.Args[2:]; os.Args[1] {
+	case partAsking:
+		asking(args[0])
+	case partThief:
+		thief(args)
+	case partIdle:
 		_, _ = io.Copy(io.Discard, os.Stdin)
+	case partGuest:
+		guest(args)
+	case partListener:
+		listener()
+	case partWithdrawn:
+		withdrawn(args[0])
 	default:
 		os.Exit(m.Run())
 	}
@@ -84,8 +99,10 @@ type child struct {
 	cmd  *exec.Cmd
 	in   io.WriteCloser
 	gone chan struct{}
-	mu   sync.Mutex
-	said bytes.Buffer
+	// process is what Windows gives the program that has shown its window.
+	process windows.Handle
+	mu      sync.Mutex
+	said    bytes.Buffer
 }
 
 func (c *child) Write(p []byte) (int, error) {
@@ -115,6 +132,11 @@ func run(t *testing.T, program string, args []string, prepare func(*exec.Cmd)) (
 	if err := c.cmd.Start(); err != nil {
 		return nil, err
 	}
+	// The process may end at any time, and its number then means nothing.
+	var dup error
+	err = c.cmd.Process.WithHandle(func(h uintptr) {
+		dup = windows.DuplicateHandle(windows.CurrentProcess(), windows.Handle(h), windows.CurrentProcess(), &c.process, whoAccess, false, 0)
+	})
 	go func() { _ = c.cmd.Wait(); close(c.gone) }()
 	t.Cleanup(func() {
 		select {
@@ -126,8 +148,9 @@ func run(t *testing.T, program string, args []string, prepare func(*exec.Cmd)) (
 		if t.Failed() {
 			t.Logf("process %d, %.60q, ended with %v and said:\n%s", c.pid(), args, c.cmd.ProcessState, c.text())
 		}
+		_ = windows.CloseHandle(c.process)
 	})
-	return c, nil
+	return c, errors.Join(err, dup)
 }
 
 func (c *child) pid() uint32 { return uint32(c.cmd.Process.Pid) }
@@ -141,17 +164,27 @@ func (c *child) ends(when string) {
 	}
 }
 
-// handle is what Windows gives the program that has shown its window.
-func (c *child) handle() (windows.Handle, error) {
-	return windows.OpenProcess(whoAccess, false, c.pid())
+// says wants the process to have ended for want and no other reason.
+func (c *child) says(want string) {
+	c.Helper()
+	if code := c.cmd.ProcessState.ExitCode(); code == 0 || !strings.Contains(c.text(), want) {
+		c.Errorf("it ended with %d and said %q, want %q", code, c.text(), want)
+	}
+}
+
+// handle is another one for process, which the caller closes.
+func (c *child) handle() (h windows.Handle, err error) {
+	err = windows.DuplicateHandle(windows.CurrentProcess(), c.process, windows.CurrentProcess(), &h, 0, false, windows.DUPLICATE_SAME_ACCESS)
+	return h, err
 }
 
 // window stands in for the window of Windows with a person who agrees.
 type window struct {
 	*testing.T
-	// change makes something else of the start.
-	change func(program string, args []string) (string, []string)
-	server *child
+	// change makes something else of the start, and prepare of the process.
+	change  func(program string, args []string) (string, []string)
+	prepare func(*exec.Cmd)
+	server  *child
 }
 
 func (w *window) launch(program string, args []string) (windows.Handle, error) {
@@ -159,7 +192,7 @@ func (w *window) launch(program string, args []string) (windows.Handle, error) {
 		program, args = w.change(program, args)
 	}
 	var err error
-	if w.server, err = run(w.T, program, args, nil); err != nil {
+	if w.server, err = run(w.T, program, args, w.prepare); err != nil {
 		return 0, err
 	}
 	return w.server.handle()
@@ -294,4 +327,56 @@ func thief(pids []string) {
 			fmt.Printf("%s: %s: %v\n", text, right.name, err)
 		}
 	}
+}
+
+// guest takes the secret and connects, as the process with more rights does, but never looks at who is there.
+func guest(args []string) {
+	err := func() error {
+		i, err := invited(args)
+		if err != nil {
+			return err
+		}
+		parent, err := i.asker()
+		if err != nil {
+			return err
+		}
+		secret, err := takeSecret(parent, windows.Handle(i.key))
+		if err != nil {
+			return err
+		}
+		conn, err := endpoint(i.name).DialWith(context.Background(), localipc.DialOptions{CrossVersion: &localipc.CrossVersion{Secret: secret}})
+		if err != nil {
+			return err
+		}
+		_, err = io.Copy(io.Discard, conn)
+		return err
+	}()
+	fmt.Fprintln(os.Stderr, "the guest ends with", err)
+}
+
+// listener reads the name of a channel and the secret for it, offers it and tells who came.
+func listener() {
+	var name, text string
+	_, err := fmt.Scanln(&name, &text)
+	secret, hexErr := hex.DecodeString(text)
+	l, listenErr := endpoint(name).ListenWith(localipc.ListenOptions{CrossVersion: &localipc.CrossVersion{Secret: secret}})
+	if err := errors.Join(err, hexErr, listenErr); err != nil {
+		fmt.Println("failed", err)
+		return
+	}
+	fmt.Println("listening")
+	conn, err := l.Accept()
+	fmt.Println("came", err)
+	if err == nil {
+		_, _ = io.Copy(io.Discard, conn)
+	}
+}
+
+// withdrawn says what Windows answers when this process looks for library, which lies beside the program but is none.
+func withdrawn(library string) {
+	_, before := windows.LoadLibrary(library)
+	err := withdraw()
+	_, after := windows.LoadLibrary(library)
+	fmt.Println(before != nil && before != windows.ERROR_MOD_NOT_FOUND, err, after == windows.ERROR_MOD_NOT_FOUND)
+	fmt.Fprintln(os.Stderr, "before:", before, "after:", after)
 }

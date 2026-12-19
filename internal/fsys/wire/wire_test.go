@@ -320,8 +320,8 @@ func TestEndsInTheMiddle(t *testing.T) {
 // TestTimeIsOver lets the client finish what it does when its time ends, and does not wait for it to close.
 func TestTimeIsOver(t *testing.T) {
 	for name, c := range map[string]struct {
-		// busy is when a call that began at once gets its last content, 0 for no call, and more how long after it another
-		// one begins.
+		// busy is how long the system holds up a call that began at once, 0 for no call, and more how long after it
+		// another one begins.
 		busy, more, want time.Duration
 	}{
 		"nothing runs":      {0, 0, time.Minute},
@@ -333,16 +333,20 @@ func TestTimeIsOver(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
 				f := memfs.New()
 				start, s := time.Now(), serve(t, f, time.Minute)
+				f.Before = func(_ context.Context, op fsys.Op, _ string) error {
+					if op == fsys.OpSpace {
+						time.Sleep(c.busy)
+					}
+					return nil
+				}
 				if c.busy > 0 {
-					content := newSlow()
-					time.AfterFunc(c.busy, func() { close(content.release) })
-					if err := s.Create(t.Context(), memfs.HomeDir+"/new", 0o600, content); err != nil {
+					if _, err := s.Space(t.Context(), "/"); err != nil {
 						t.Error(err)
 					}
 				}
 				if c.more > 0 {
 					time.Sleep(c.more)
-					if _, err := s.Stat(t.Context(), memfs.HomeDir+"/new"); err != nil {
+					if _, err := s.Stat(t.Context(), "/"); err != nil {
 						t.Error(err)
 					}
 				}
@@ -354,6 +358,100 @@ func TestTimeIsOver(t *testing.T) {
 					t.Errorf("it ended with %v", err)
 				}
 			})
+		})
+	}
+}
+
+// endsWith wants the server of why to end after about want because its time was over.
+func endsWith(t *testing.T, why <-chan error, start time.Time, want time.Duration) {
+	t.Helper()
+	if err := <-why; !errors.Is(err, ErrOver) {
+		t.Errorf("it ended with %v", err)
+	}
+	if got := time.Since(start); got < want || got > want+2*quietTime+endTime {
+		t.Errorf("it ended after %v, want about %v", got, want)
+	}
+}
+
+// TestClientThatHangs has clients that keep the connection after their time and do nothing any more.
+func TestClientThatHangs(t *testing.T) {
+	const limit = 2 * time.Minute
+	t.Run("in its content", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			f, start := memfs.New(), time.Now()
+			s, content, result := serve(t, f, limit), newSlow(), make(chan error)
+			time.Sleep(limit - peerTime/2)
+			go func() { result <- s.Create(t.Context(), memfs.HomeDir+"/new", 0o600, content) }()
+			endsWith(t, s.why, start, limit+peerTime/2)
+			if entries, err := fsys.Entries(t.Context(), f, memfs.HomeDir); err != nil || len(entries) != 0 {
+				t.Errorf("left %v, %v", entries, err)
+			}
+			close(content.release)
+			if err := <-result; !errors.Is(err, fsys.ErrDisconnected) {
+				t.Errorf("got %v", err)
+			}
+		})
+	})
+	t.Run("before a reply", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			start, r := time.Now(), greeting(t, memfs.New())
+			r.send(kindBegin, 0, begin{Limit: limit})
+			if _, err := r.receive(); err != nil {
+				t.Fatal(err)
+			}
+			r.send(kindCall, 1, request{Call: callHome})
+			endsWith(t, r.why, start, limit)
+		})
+	})
+}
+
+// stuck has files that the system does not let go of.
+type stuck struct {
+	*memfs.FS
+	release chan struct{}
+}
+
+func (s stuck) Open(ctx context.Context, name string) (fsys.File, error) {
+	f, err := s.FS.Open(ctx, name)
+	return stuckFile{f, s.release}, err
+}
+
+type stuckFile struct {
+	fsys.File
+	release chan struct{}
+}
+
+func (s stuckFile) Close() error { <-s.release; return s.File.Close() }
+func (s stuckFile) ReadAt(context.Context, []byte, int64) (int, error) {
+	<-s.release
+	return 0, io.EOF
+}
+
+// TestSystemThatHangs ends nevertheless, whether a call or the close of a file does not come back.
+func TestSystemThatHangs(t *testing.T) {
+	for _, reads := range []bool{false, true} {
+		synctest.Test(t, func(t *testing.T) {
+			files := stuck{memfs.New(), make(chan struct{})}
+			if err := files.Create(t.Context(), memfs.HomeDir+"/file", 0o600, strings.NewReader("x")); err != nil {
+				t.Fatal(err)
+			}
+			s, start := serve(t, files, 0), time.Now()
+			f, err := s.Open(t.Context(), memfs.HomeDir+"/file")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if reads {
+				go func() { _, _ = f.ReadAt(t.Context(), make([]byte, 1), 0) }()
+				synctest.Wait()
+			}
+			_ = s.Close()
+			if err := <-s.why; !errors.Is(err, io.EOF) {
+				t.Errorf("it ended with %v", err)
+			}
+			if got := time.Since(start); got != endTime {
+				t.Errorf("it ended after %v, want %v", got, endTime)
+			}
+			close(files.release)
 		})
 	}
 }

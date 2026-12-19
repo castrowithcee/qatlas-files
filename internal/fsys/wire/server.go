@@ -30,13 +30,18 @@ const (
 	// quietTime is how long no call runs before the end after the time of the server is over. Calls of one operation
 	// follow each other faster.
 	quietTime = 5 * time.Second
+	// peerTime is how long a call counts as running after that while it waits for the client alone.
+	peerTime = time.Minute
 )
 
 // Serve answers the calls on conn until the other end closes it, ctx ends or the time that the client gave is over, and
 // returns which of these it was; io.EOF is the first one. What runs then ends as with its context. After its time the
 // server still lets calls finish that the client makes, until none has run for quietTime: the client takes no new work
-// then, and the server only makes sure that it ends even if the client does not close the connection. Afterwards conn is
-// closed. A call that the system holds up for too long is left behind with the files that are open.
+// then, and the server only makes sure that it ends even if the client does not close the connection. A call that waits for
+// peerTime for the client does not count, so a client that hangs does not hold it up.
+//
+// Serve returns within endTime after any of these. What the system still holds up then is left behind: calls, files and
+// conn. The caller ends the process.
 func Serve(ctx context.Context, conn io.ReadWriteCloser, files Files) error {
 	ctx, end := context.WithCancelCause(ctx)
 	s := &server{link: link{conn: conn}, files: files, ctx: ctx, end: end,
@@ -51,11 +56,18 @@ func Serve(ctx context.Context, conn io.ReadWriteCloser, files Files) error {
 	}()
 	<-ctx.Done()
 	s.hello.Stop()
-	finished := s.finish()
-	_ = conn.Close()
-	<-read
-	if finished {
-		s.closeAll() // It would wait for a call that the system does not let go of.
+	cleaned := make(chan struct{})
+	go func() {
+		defer close(cleaned)
+		s.finish()
+		_ = conn.Close()
+		<-read
+		s.closeAll()
+	}()
+	select {
+	case <-cleaned:
+	case <-time.After(endTime):
+		go func() { _ = conn.Close() }()
 	}
 	return context.Cause(ctx)
 }
@@ -153,10 +165,19 @@ func (s *server) watch(start time.Time, limit time.Duration) {
 func (s *server) untilQuiet() time.Duration {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if len(s.calls) > 0 {
-		return quietTime
+	for _, c := range s.calls {
+		if c.waits.IsZero() || time.Since(c.waits) < peerTime {
+			return quietTime
+		}
 	}
 	return quietTime - time.Since(s.quiet)
+}
+
+// waitsForPeer notes that c goes on only with the client.
+func (c *serving) waitsForPeer() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.waits = time.Now()
 }
 
 // begin starts a call, whose number must not belong to one that still runs.
@@ -195,6 +216,7 @@ func (s *server) run(c *serving, handler handler) {
 		return
 	}
 	c.out.Failure = failureOf(handlerOps[c.Call], c.Path, err)
+	c.waitsForPeer()
 	if err := s.send(kindReply, c.id, c.out); errors.Is(err, errTooLong) {
 		_ = s.send(kindReply, c.id, reply{Failure: failureOf(handlerOps[c.Call], c.Path, err)})
 	}
@@ -235,25 +257,20 @@ func (s *server) deliver(m message) error {
 	if !c.asked || len(b.Data) > blockSize {
 		return fmt.Errorf("%w: content nobody asked for", ErrMessage)
 	}
-	c.asked = false
+	c.asked, c.waits = false, time.Time{}
 	c.blocks <- b // has room, because there is one block for each question
 	return nil
 }
 
-// finish waits for the calls, which have lost their context, and lets no new one begin. It reports whether all have ended.
-func (s *server) finish() bool {
+// finish waits for the calls, which have lost their context, and lets no new one begin.
+func (s *server) finish() {
 	s.mu.Lock()
 	s.idle = make(chan struct{})
 	if len(s.calls) == 0 {
 		close(s.idle)
 	}
 	s.mu.Unlock()
-	select {
-	case <-s.idle:
-		return true
-	case <-time.After(endTime):
-		return false
-	}
+	<-s.idle
 }
 
 func (s *server) closeAll() {

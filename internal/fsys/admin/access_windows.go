@@ -10,6 +10,8 @@ import (
 const (
 	// allAccess is PROCESS_ALL_ACCESS.
 	allAccess = 0x1fffff
+	// askerAccess also lets the user end qfiles.
+	askerAccess = whoAccess | windows.PROCESS_TERMINATE
 	// whoAccess lets others see who a process is and wait for its end.
 	whoAccess = windows.PROCESS_QUERY_LIMITED_INFORMATION | windows.SYNCHRONIZE
 )
@@ -20,6 +22,14 @@ func ownUser() (*windows.SID, error) {
 		return nil, err
 	}
 	return user.User.Sid.Copy()
+}
+
+// Guard keeps other programs of this user out of this process from now on where it may ask for more rights later. Who gets a
+// handle of it before keeps that, so it comes as early as possible. Open does not go on without it.
+func Guard() {
+	if Available() == nil {
+		_ = restrict(askerAccess)
+	}
 }
 
 // restrict leaves the programs of this user that have no more rights no more than access to this process. Administrators

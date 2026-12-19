@@ -30,6 +30,8 @@ Windows tells you there which program wants these rights. Look at it before you 
 
 A second process of qfiles without a window, which only reads and changes files for the qfiles that started it, and ends with it. No editor, no command and no search ever gets these rights.
 
+qfiles cannot keep these rights from a harmful program that already runs under your account and controls qfiles. The same goes for sudo on other systems.
+
 # When it does not work
 
 - **Your account is no administrator:** qfiles names this as the reason and does not ask. Agreeing with the password of another account does not help, since qfiles takes only the rights of your own.

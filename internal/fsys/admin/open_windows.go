@@ -34,12 +34,10 @@ func open(ctx context.Context, limit time.Duration, launch launcher) (*wire.Clie
 		return nil, failed(err)
 	}
 	defer o.close()
-	process, err := o.launch(ctx, launch)
-	if err != nil {
+	if err := o.launch(ctx, launch); err != nil {
 		return nil, err
 	}
-	defer func() { _ = windows.CloseHandle(process) }()
-	conn, err := o.meet(ctx, process)
+	conn, err := o.meet(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -64,6 +62,17 @@ type offer struct {
 	// keyEnd is where the secret can be read once.
 	keyEnd   windows.Handle
 	listener net.Listener
+	// answer brings the process once the person has answered. It is nil before the question and after the answer.
+	answer <-chan launched
+	// process is the one with more rights, 0 where there is none, and met says that it has come.
+	process windows.Handle
+	met     bool
+}
+
+// launched is what a launcher returns.
+type launched struct {
+	process windows.Handle
+	err     error
 }
 
 func newOffer() (_ *offer, err error) {
@@ -74,7 +83,7 @@ func newOffer() (_ *offer, err error) {
 		}
 	}()
 	// Before there is anything to take from this process.
-	if err := restrict(whoAccess | windows.PROCESS_TERMINATE); err != nil {
+	if err := restrict(askerAccess); err != nil {
 		return nil, err
 	}
 	if err := o.holdProgram(); err != nil {
@@ -92,7 +101,11 @@ func newOffer() (_ *offer, err error) {
 	if o.keyEnd, err = keep(secret); err != nil {
 		return nil, err
 	}
-	o.invitation = invitation{name: rand.Text(), pid: windows.GetCurrentProcessId(), user: user.String(), key: uint32(o.keyEnd)}
+	born, err := startOf(windows.CurrentProcess())
+	if err != nil {
+		return nil, err
+	}
+	o.invitation = invitation{name: rand.Text(), pid: windows.GetCurrentProcessId(), born: born, user: user.String(), key: uint32(o.keyEnd)}
 	o.listener, err = endpoint(o.name).ListenWith(localipc.ListenOptions{CrossVersion: &localipc.CrossVersion{Secret: secret}})
 	return o, err
 }
@@ -144,11 +157,30 @@ func (o *offer) holdProgram() error {
 	return err
 }
 
+// close gives everything back. A process that nobody waits for any more may still come for the secret, as long as the window
+// is open and after it. Until that one has ended its arguments keep their meaning: the number of the handle does not become
+// that of something else, and the file is still the same.
 func (o *offer) close() {
 	if o.listener != nil {
 		_ = o.listener.Close()
 	}
-	for _, h := range []windows.Handle{o.file, o.keyEnd} {
+	if o.met || o.answer == nil && o.process == 0 {
+		o.release()
+		return
+	}
+	go func() {
+		if o.answer != nil {
+			o.process = (<-o.answer).process
+		}
+		if o.process != 0 {
+			_, _ = windows.WaitForSingleObject(o.process, uint32(2*meetTime/time.Millisecond))
+		}
+		o.release()
+	}()
+}
+
+func (o *offer) release() {
+	for _, h := range []windows.Handle{o.file, o.keyEnd, o.process} {
 		if h != 0 {
 			_ = windows.CloseHandle(h)
 		}
@@ -156,34 +188,27 @@ func (o *offer) close() {
 }
 
 // launch waits for the answer of the person. A process that comes after the end of ctx finds nobody and ends.
-func (o *offer) launch(ctx context.Context, start launcher) (windows.Handle, error) {
-	type result struct {
-		process windows.Handle
-		err     error
-	}
-	answer := make(chan result, 1)
+func (o *offer) launch(ctx context.Context, start launcher) error {
+	answer := make(chan launched, 1)
+	o.answer = answer
 	go func() {
 		process, err := start(o.program, o.args())
-		answer <- result{process, err}
+		answer <- launched{process, err}
 	}()
 	waiting, cancel := context.WithTimeoutCause(ctx, windowTime, ErrTimeout)
 	defer cancel()
 	select {
 	case r := <-answer:
-		return r.process, r.err
+		o.answer, o.process = nil, r.process
+		return r.err
 	case <-waiting.Done():
-		go func() {
-			if r := <-answer; r.err == nil {
-				_ = windows.CloseHandle(r.process)
-			}
-		}()
-		return 0, context.Cause(waiting)
+		return context.Cause(waiting)
 	}
 }
 
-// meet waits until process connects and proves who it is. Nobody else can connect afterwards.
-func (o *offer) meet(ctx context.Context, process windows.Handle) (net.Conn, error) {
-	pid, err := windows.GetProcessId(process)
+// meet waits until the process connects and proves who it is. Nobody else can connect afterwards.
+func (o *offer) meet(ctx context.Context) (net.Conn, error) {
+	pid, err := windows.GetProcessId(o.process)
 	if err != nil {
 		return nil, failed(err)
 	}
@@ -194,8 +219,8 @@ func (o *offer) meet(ctx context.Context, process windows.Handle) (net.Conn, err
 	late := time.AfterFunc(meetTime, func() { end(ErrTimeout) })
 	defer late.Stop()
 	watching.Go(func() {
-		if waitFor(ctx, process) {
-			end(reasonOf(process))
+		if waitFor(ctx, o.process) {
+			end(reasonOf(o.process))
 		}
 	})
 	defer context.AfterFunc(ctx, func() { _ = o.listener.Close() })()
@@ -203,6 +228,7 @@ func (o *offer) meet(ctx context.Context, process windows.Handle) (net.Conn, err
 		conn, err := o.listener.Accept()
 		if err == nil {
 			if err = check(conn, pid); err == nil {
+				o.met = true
 				return conn, o.listener.Close()
 			}
 			_ = conn.Close()
@@ -218,6 +244,8 @@ func (o *offer) meet(ctx context.Context, process windows.Handle) (net.Conn, err
 	}
 }
 
+var errOther = errors.New("it is another process")
+
 // check is for both ends: the process at the other end is the one with the number pid, which the caller holds open, and
 // runs the program of this one as the same user.
 func check(conn net.Conn, pid uint32) error {
@@ -226,7 +254,7 @@ func check(conn net.Conn, pid uint32) error {
 	}
 	peer, err := localipc.PeerPID(conn)
 	if err == nil && peer != int(pid) {
-		err = errors.New("it is another process")
+		err = errOther
 	}
 	if err != nil {
 		return &localipc.PeerError{PID: peer, Err: err}

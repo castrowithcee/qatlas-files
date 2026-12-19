@@ -59,10 +59,7 @@ import (
 const cleanupTime = 10 * time.Second
 
 func main() {
-	// This comes first: such a process has more rights, so nothing from outside may reach anything else of qfiles in it.
-	if admin.Serving(os.Args[1:]) {
-		os.Exit(admin.Serve(os.Args[1:], os.Stderr))
-	}
+	// The process with administrator rights on Windows never comes here, see package admin.
 	if ssh.Helping() {
 		os.Exit(ssh.Help(os.Args[1:], os.Stdout))
 	}
@@ -74,6 +71,7 @@ func main() {
 }
 
 func openTUI(host, path string) error {
+	admin.Guard()
 	dir, err := store.Dir()
 	if err != nil {
 		return err
