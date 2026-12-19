@@ -54,6 +54,7 @@ type counterpart struct {
 	conns   map[net.Conn]bool
 	running map[*exec.Cmd]bool
 	logins  int
+	tries   int
 	said    strings.Builder
 }
 
@@ -113,6 +114,18 @@ func gitShell() string {
 		}
 	}
 	return ""
+}
+
+// where is the home directory as the shell names it. That of Git has several names for some directories.
+func (c *counterpart) where() string {
+	c.Helper()
+	cmd := exec.Command(c.shell, "-c", "pwd -P")
+	cmd.Dir = c.home
+	out, err := cmd.Output()
+	if err != nil {
+		c.Fatal(err)
+	}
+	return strings.TrimSuffix(string(out), "\n")
 }
 
 func exists(path string) bool {
@@ -214,6 +227,7 @@ func (c *counterpart) accept() {
 		}
 		c.mu.Lock()
 		c.conns[conn] = true
+		c.tries++
 		c.mu.Unlock()
 		c.serving.Go(func() {
 			c.serve(conn)
@@ -230,6 +244,13 @@ func (c *counterpart) open() int {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return len(c.conns)
+}
+
+// connections is how many connections there have been, also without a login.
+func (c *counterpart) connections() int {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.tries
 }
 
 func (c *counterpart) counted() int {
@@ -333,7 +354,8 @@ func (c *counterpart) session(ch ssh.Channel, requests <-chan *ssh.Request) {
 			name = string(r.Payload[4:])
 			c.note("%s of %d bytes", r.Type, len(name))
 		}
-		_ = r.Reply(name != "", nil)
+		// Its commands get no terminal, which ssh cannot tell.
+		_ = r.Reply(name != "" || r.Type == "pty-req", nil)
 		if name == "" {
 			continue
 		}
@@ -348,7 +370,7 @@ func (c *counterpart) session(ch ssh.Channel, requests <-chan *ssh.Request) {
 			code = c.run(ch, exec.Command(sftpServer()), "")
 		} else {
 			served := &memory{files}
-			err := sftp.NewRequestServer(ch, sftp.Handlers{FileGet: served, FilePut: served, FileCmd: served, FileList: served},
+			err := sftp.NewRequestServer(&hiding{ReadWriteCloser: ch}, sftp.Handlers{FileGet: served, FilePut: served, FileCmd: served, FileList: served},
 				sftp.WithStartDirectory(memfs.HomeDir)).Serve()
 			c.note("files ended: %v", err)
 		}
@@ -363,7 +385,9 @@ func (c *counterpart) run(ch ssh.Channel, cmd *exec.Cmd, env string) int {
 	cmd.SysProcAttr, cmd.Dir = ownSession(), c.home
 	cmd.Env = append(os.Environ(), "HOME="+c.home, "SHELL=/bin/sh", env)
 	if runtime.GOOS == "windows" {
-		cmd.Env = append(cmd.Env, "PATH="+filepath.Dir(c.shell)+";"+os.Getenv("PATH"))
+		cmd.Env = append(cmd.Env, "PATH="+filepath.Dir(c.shell)+";"+os.Getenv("PATH"),
+			// A login shell of Git stays in its directory only with this.
+			"CHERE_INVOKING=1")
 	}
 	cmd.Stdout, cmd.Stderr, cmd.WaitDelay = ch, ch.Stderr(), 5*time.Second
 	in, err := cmd.StdinPipe()

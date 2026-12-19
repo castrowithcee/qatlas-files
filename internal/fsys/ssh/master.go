@@ -97,11 +97,14 @@ func (t *tail) String() string {
 	return string(t.kept)
 }
 
-// environment is the one of qfiles with env in place of its own way to ask.
+// environment is the one of qfiles with env in place of its own way to ask. Without a helper ssh asks at its terminal.
 func environment(helper string, env []string) []string {
 	out := slices.DeleteFunc(os.Environ(), func(e string) bool {
 		return strings.HasPrefix(e, "SSH_ASKPASS") || strings.HasPrefix(e, channelEnv)
 	})
+	if helper == "" {
+		return append(out, "SSH_ASKPASS_REQUIRE=never")
+	}
 	out = append(out, env...)
 	// Before OpenSSH 8.4 only DISPLAY and a missing terminal make ssh ask through the helper.
 	if os.Getenv("DISPLAY") == "" {

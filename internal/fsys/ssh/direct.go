@@ -29,8 +29,6 @@ type direct struct {
 	files *session
 	// fresh holds files until someone takes it.
 	fresh chan *session
-	// idle are the shells that wait for a command.
-	idle chan *session
 	// logins lets in one after another, so that the person gets one question at a time.
 	logins chan struct{}
 
@@ -39,12 +37,19 @@ type direct struct {
 	end      context.CancelCauseFunc
 	mu       sync.Mutex
 	sessions sync.WaitGroup
-	ended    chan struct{}
+
+	// idle are the shells that wait for a command, and busy counts those that have one. freed closes as soon as
+	// a command ends, and a new channel takes its place.
+	idle  []*session
+	busy  int
+	freed chan struct{}
+
+	ended chan struct{}
 }
 
 func (p *Pool) startDirect(ctx context.Context, program, name string, set Settings) (*direct, error) {
 	d := &direct{pool: p, host: name, program: program, set: set, config: p.configured(), fresh: make(chan *session, 1),
-		idle: make(chan *session, maxOwnCommands), logins: make(chan struct{}, 1), ended: make(chan struct{})}
+		freed: make(chan struct{}), logins: make(chan struct{}, 1), ended: make(chan struct{})}
 	d.life, d.end = context.WithCancelCause(context.Background())
 	if err := d.separateJumps(); err != nil {
 		return nil, &Error{Host: name, Kind: ErrConnect, Detail: err.Error()}
@@ -116,20 +121,24 @@ func (d *direct) separateJumps() error {
 // open starts an ssh and returns it once greet has heard from the host. flags come before the host, command after it.
 // The caller holds the turn for logins.
 func (d *direct) open(ctx context.Context, s *session, flags []string, command string, greet func() error) error {
+	if err := d.hopeless(ctx); err != nil {
+		return err
+	}
+	err := unasked(ctx, d.logIn(ctx, s, flags, command, greet))
+	d.pool.remember(ctx, d.host, s.asked, err)
+	return err
+}
+
+func (d *direct) logIn(ctx context.Context, s *session, flags []string, command string, greet func() error) error {
 	ctx, decline := context.WithCancelCause(ctx)
 	defer decline(nil)
 	defer context.AfterFunc(d.life, func() { decline(context.Cause(d.life)) })()
-	g, err := d.pool.equip(ctx, d.program, d.host, d.set, decline)
+	g, err := d.pool.equip(ctx, d.program, d.host, d.set, d.asker(ctx, s), decline)
 	if err != nil {
 		return &Error{Host: d.host, Kind: ErrConnect, Detail: err.Error()}
 	}
 	defer g.close()
-	args := slices.Concat(d.config, []string{"-T", "-x"})
-	for _, option := range unshared {
-		args = append(args, "-o", option)
-	}
-	args = slices.Concat(args, g.options, flags, destination(d.host), []string{command})
-	if err := d.begin(s, newProcess(d.host, d.program, args, g.env)); err != nil {
+	if err := d.begin(s, newProcess(d.host, d.program, d.arguments(g, append([]string{"-T"}, flags...), command), g.env)); err != nil {
 		return err
 	}
 	ready, odd := make(chan struct{}), make(chan error, 1)
@@ -164,6 +173,30 @@ func (d *direct) open(ctx context.Context, s *session, flags []string, command s
 		}
 	}
 	return err
+}
+
+// arguments are those of an ssh that logs in itself. flags come before the host, command after it.
+func (d *direct) arguments(g *gear, flags []string, command string) []string {
+	args := slices.Concat(d.config, []string{"-x"}, flags)
+	for _, option := range unshared {
+		args = append(args, "-o", option)
+	}
+	return slices.Concat(args, g.options, destination(d.host), []string{command})
+}
+
+// asker puts the questions of the login of s for ctx to the person.
+func (d *direct) asker(ctx context.Context, s *session) Asker {
+	return func(asking context.Context, q Question) ([]byte, error) {
+		// The other kinds come just once.
+		if q.Kind == Secret || q.Kind == Notice {
+			s.asked = true
+		}
+		if fsys.IsQuiet(ctx) {
+			return nil, fsys.ErrUnasked
+		}
+		q.More = d.files != nil
+		return d.pool.ask(asking, q)
+	}
 }
 
 // begin runs s as a part of the connection.
@@ -281,25 +314,25 @@ func (g *greeted) Read(p []byte) (int, error) {
 	return n, err
 }
 
-// shell returns a session for commands, one that waits where there is one.
+// shell returns a session for commands, one that waits where there is one. It goes to back or, for another use, to lose.
 func (d *direct) shell(ctx context.Context) (*session, error) {
 	for {
-		select {
-		case s := <-d.idle:
-			if s.alive() {
-				return s, nil
+		s, busy, freed := d.take()
+		if s != nil {
+			return s, nil
+		}
+		logins := d.logins
+		if why := d.hopeless(ctx); why != nil {
+			if !busy {
+				return nil, why
 			}
-			continue
-		default:
+			logins = nil
 		}
 		select {
-		case s := <-d.idle:
-			if s.alive() {
-				return s, nil
-			}
-		case d.logins <- struct{}{}:
+		case logins <- struct{}{}:
 			defer func() { <-d.logins }()
 			return d.openShell(ctx)
+		case <-freed:
 		case <-ctx.Done():
 			return nil, context.Cause(ctx)
 		case <-d.life.Done():
@@ -308,10 +341,28 @@ func (d *direct) shell(ctx context.Context) (*session, error) {
 	}
 }
 
+// take returns a shell that waits, or nil. Then busy says that others have a command, and freed closes with the next
+// change of that.
+func (d *direct) take() (s *session, busy bool, freed <-chan struct{}) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	for len(d.idle) > 0 {
+		s, d.idle = d.idle[0], d.idle[1:]
+		if s.alive() {
+			d.busy++
+			return s, true, nil
+		}
+	}
+	return nil, d.busy > 0, d.freed
+}
+
 func (d *direct) openShell(ctx context.Context) (*session, error) {
 	s := newShell()
 	err := d.open(ctx, s, nil, shellLine(s.script()), s.greet)
 	if err == nil {
+		d.mu.Lock()
+		defer d.mu.Unlock()
+		d.busy++
 		return s, nil
 	}
 	// With 255 ssh itself has failed. Any other code comes from the host.
@@ -324,9 +375,29 @@ func (d *direct) openShell(ctx context.Context) (*session, error) {
 
 // back takes a shell that has ended its command.
 func (d *direct) back(s *session) {
-	select {
-	case d.idle <- s:
-	default:
+	d.mu.Lock()
+	keep := s.alive() && len(d.idle) < maxOwnCommands
+	if keep {
+		d.idle = append(d.idle, s)
+	}
+	d.mu.Unlock()
+	d.lose()
+	if !keep {
 		s.discard()
 	}
+}
+
+// lose is for a shell that takes no command any more.
+func (d *direct) lose() {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	d.busy--
+	close(d.freed)
+	d.freed = make(chan struct{})
+}
+
+func (d *direct) hopeless(ctx context.Context) error {
+	d.pool.mu.Lock()
+	defer d.pool.mu.Unlock()
+	return d.pool.hopeless(ctx, d.host)
 }

@@ -29,6 +29,10 @@ func TestMain(m *testing.M) {
 	if Helping() {
 		os.Exit(Help(os.Args[1:], os.Stdout))
 	}
+	if program := os.Getenv(programEnv); program != "" {
+		runAtTerminal(program)
+		os.Exit(0)
+	}
 	if host := os.Getenv(keepEnv); host != "" {
 		p, err := NewPool()
 		if err == nil {

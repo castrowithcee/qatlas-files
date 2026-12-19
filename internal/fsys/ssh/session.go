@@ -120,10 +120,11 @@ func (h *Host) Serve(ctx context.Context) (io.ReadWriteCloser, error) {
 // user write may come before its output. The host closes the input when the connection ends.
 func (h *Host) Start(ctx context.Context, script string, said io.Writer) (io.ReadWriteCloser, error) {
 	if h.pool.ownLogins {
-		_, s, err := h.shell(ctx)
+		d, s, err := h.shell(ctx)
 		if err != nil {
 			return nil, err
 		}
+		d.lose()
 		return s.become(script, said), nil
 	}
 	args, err := h.session(ctx, nil, shellLine(script))

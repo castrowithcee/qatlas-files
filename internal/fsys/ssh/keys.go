@@ -25,6 +25,9 @@ type Login interface {
 	Public() []string
 	// Serve speaks the protocol of the ssh-agent until conn ends.
 	Serve(conn net.Conn)
+	// Prepare asks now for what Serve may need of the person, which then asks nothing. It is for a login during which the
+	// interface has no terminal.
+	Prepare()
 }
 
 // AttachKeys names what offers more keys. It comes before the first Connect.
@@ -32,6 +35,7 @@ func (p *Pool) AttachKeys(k Keys) { p.keys = k }
 
 // agentSocket is the running agent of one login.
 type agentSocket struct {
+	login   Login
 	options []string
 	// env replaces the socket in the environment of ssh, empty for leaving it.
 	env    string
@@ -56,7 +60,7 @@ func (p *Pool) serveKeys(ctx context.Context, program, host, base string, set *S
 		stop()
 		return nil, nil
 	}
-	a := &agentSocket{stop: stop}
+	a := &agentSocket{login: login, stop: stop}
 	path := agentPath(base)
 	l, err := listenAgent(path)
 	if err != nil {
@@ -76,7 +80,7 @@ func (p *Pool) serveKeys(ctx context.Context, program, host, base string, set *S
 		// The ssh for a jump host reads its own configuration, and it only passes a connection on.
 		a.env = path
 	}
-	a.serving.Go(func() { a.accept(ctx, login) })
+	a.serving.Go(func() { a.accept(ctx) })
 	if set.onlyFiles {
 		if err := a.nameKeys(base, set.files, login.Public()); err != nil {
 			a.close()
@@ -86,7 +90,7 @@ func (p *Pool) serveKeys(ctx context.Context, program, host, base string, set *S
 	return a, nil
 }
 
-func (a *agentSocket) accept(ctx context.Context, login Login) {
+func (a *agentSocket) accept(ctx context.Context) {
 	for {
 		conn, err := a.listen.Accept()
 		if err != nil {
@@ -99,7 +103,7 @@ func (a *agentSocket) accept(ctx context.Context, login Login) {
 		a.serving.Go(func() {
 			defer conn.Close()
 			defer context.AfterFunc(ctx, func() { _ = conn.Close() })()
-			login.Serve(conn)
+			a.login.Serve(conn)
 		})
 	}
 }

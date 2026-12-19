@@ -369,6 +369,18 @@ func TestNoticeGoesWithItsReason(t *testing.T) {
 	<-gone
 }
 
+// TestNoticeNobodyAskedFor has a touch that only a call in the background needs.
+func TestNoticeNobodyAskedFor(t *testing.T) {
+	if !ownWay {
+		t.Skip("a shared connection asks once")
+	}
+	c := newClient(t, func(context.Context, Question) ([]byte, error) { return nil, nil })
+	c.is(c.pool.Connect(fsys.Quiet(t.Context()), "touch"), fsys.ErrUnasked)
+	if got := c.questions(); len(got) != 0 {
+		t.Errorf("asked %+v", got)
+	}
+}
+
 func TestFailures(t *testing.T) {
 	c := newClient(t, nil)
 	err := c.connect("changed")

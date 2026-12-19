@@ -52,7 +52,7 @@ type looked struct {
 
 // look asks for what surrounds dir. The list is usable meanwhile.
 func look(ctx context.Context, files fsys.FS, dir string, answer looked) tea.Cmd {
-	ctx = fsys.OwnRights(ctx)
+	ctx = fsys.Quiet(fsys.OwnRights(ctx))
 	return func() tea.Msg {
 		answer.project, answer.found = projects.Find(ctx, files, dir)
 		if answer.project.Git {

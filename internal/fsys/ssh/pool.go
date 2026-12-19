@@ -2,11 +2,14 @@ package ssh
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strconv"
 	"sync"
+
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
 
 // Pool holds the connections to all hosts. It is safe for concurrent use.
@@ -22,12 +25,15 @@ type Pool struct {
 	// keys offers more keys, nil for none.
 	keys Keys
 
-	mu      sync.Mutex
-	dir     string
-	logins  int
-	hosts   map[string]*host
-	closed  bool
-	running sync.WaitGroup
+	mu     sync.Mutex
+	dir    string
+	logins int
+	hosts  map[string]*host
+	// refusals are the logins not to try again, and asking the hosts that want an answer for each; see remember.
+	refusals map[refusal]error
+	asking   map[string]bool
+	closed   bool
+	running  sync.WaitGroup
 }
 
 type host struct {
@@ -65,7 +71,7 @@ func NewPool() (*Pool, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Pool{program: "ssh", helper: self, ownLogins: ownLogins, hosts: map[string]*host{}, changed: func(string) {},
+	return &Pool{program: "ssh", helper: self, ownLogins: ownLogins, hosts: map[string]*host{}, refusals: map[refusal]error{}, asking: map[string]bool{}, changed: func(string) {},
 		ask: func(context.Context, Question) ([]byte, error) { return nil, ErrDeclined }}, nil
 }
 
@@ -92,19 +98,23 @@ func (p *Pool) Session(host string) any {
 }
 
 // Connect returns once host is connected, at once where it already is. Callers that come during a login wait for the
-// same one, so the person is asked once. The login ends when the last of them gives up.
+// same one, so the person is asked once. The login ends when the last of them gives up. Where every session logs in
+// itself, a call of fsys.Quiet asks nothing, and who may be asked then tries again.
 func (p *Pool) Connect(ctx context.Context, name string) error {
 	if err := CheckHost(name); err != nil {
 		return err
 	}
 	for {
-		l, joined, err := p.join(name)
+		l, joined, err := p.join(ctx, name)
 		if l == nil {
 			return err
 		}
 		select {
 		case <-l.done:
-			if joined {
+			if joined && (fsys.IsQuiet(ctx) || !errors.Is(l.err, fsys.ErrUnasked)) {
+				if l.err != nil {
+					p.remember(ctx, name, false, l.err)
+				}
 				return l.err
 			}
 		case <-ctx.Done():
@@ -118,7 +128,7 @@ func (p *Pool) Connect(ctx context.Context, name string) error {
 
 // join returns the login to wait for, a new one where none runs, or nil where there is nothing to wait for. joined is
 // false for a login that is being given up.
-func (p *Pool) join(name string) (l *login, joined bool, err error) {
+func (p *Pool) join(ctx context.Context, name string) (l *login, joined bool, err error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if p.closed {
@@ -133,10 +143,17 @@ func (p *Pool) join(name string) (l *login, joined bool, err error) {
 	case h.state == Connected && h.link.alive():
 		return nil, false, nil
 	case h.login == nil:
-		ctx, cancel := context.WithCancelCause(context.Background())
+		if err := p.hopeless(ctx, name); err != nil {
+			return nil, false, err
+		}
+		run := context.Background()
+		if p.ownLogins && fsys.IsQuiet(ctx) {
+			run = fsys.Quiet(run)
+		}
+		run, cancel := context.WithCancelCause(run)
 		h.login = &login{cancel: cancel, done: make(chan struct{})}
 		h.link, h.state, h.err = nil, Connecting, nil
-		p.running.Go(func() { p.keep(ctx, name, h) })
+		p.running.Go(func() { p.keep(run, name, h) })
 	case h.login.waiting == 0:
 		return h.login, false, nil
 	}
@@ -204,7 +221,7 @@ func (p *Pool) logIn(ctx context.Context, name string, decline func(error)) (con
 		}
 		return d, nil
 	}
-	g, err := p.equip(ctx, program, name, set, decline)
+	g, err := p.equip(ctx, program, name, set, p.ask, decline)
 	if err != nil {
 		return nil, &Error{Host: name, Kind: ErrConnect, Detail: err.Error()}
 	}
@@ -238,22 +255,26 @@ type gear struct {
 	keys  *agentSocket
 }
 
-// equip prepares a login, also its questions and keys. close comes once ssh has logged in or ended.
-func (p *Pool) equip(ctx context.Context, program, name string, set Settings, decline func(error)) (*gear, error) {
+// equip prepares a login, also its questions and keys. ask is nil for an ssh that asks at its terminal. close comes once
+// ssh has logged in or ended.
+func (p *Pool) equip(ctx context.Context, program, name string, set Settings, ask Asker, decline func(error)) (*gear, error) {
 	base, err := p.nextPath()
 	if err != nil {
 		return nil, err
 	}
-	asks, err := newQuestions(base, name, p.ask, decline)
-	if err != nil {
-		return nil, err
+	g := &gear{base: base, env: environment("", nil)}
+	if ask != nil {
+		if g.asks, err = newQuestions(base, name, ask, decline); err != nil {
+			return nil, err
+		}
+		g.env = environment(p.helper, g.asks.env)
 	}
 	keys, err := p.serveKeys(ctx, program, name, base, &set)
 	if err != nil {
-		asks.close()
+		g.close()
 		return nil, err
 	}
-	g := &gear{base: base, options: set.options(), env: environment(p.helper, asks.env), agent: set.agent, asks: asks, keys: keys}
+	g.options, g.agent, g.keys = set.options(), set.agent, keys
 	if keys != nil {
 		g.options, g.env = append(g.options, keys.options...), withAgent(g.env, keys.env)
 	}

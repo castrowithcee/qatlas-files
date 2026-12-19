@@ -20,6 +20,8 @@ type session struct {
 	in  io.WriteCloser
 	out *io.PipeReader
 
+	// asked says that its login wanted an answer of the person.
+	asked bool
 	// version is the first answer of an SFTP service.
 	version []byte
 
@@ -417,15 +419,13 @@ func (h *Host) runInShell(ctx context.Context, c fsys.Command) (int, error) {
 			d.back(s)
 		}
 		return fail(nil, ctx.Err())
-	case errors.Is(err, errNoCommands):
+	case errors.Is(err, errNoCommands), errors.Is(err, fsys.ErrUnasked):
 		return fail(nil, err)
 	case err != nil:
 		return fail(fsys.ErrDisconnected, err)
 	}
 	code, err := s.run(ctx, script, c)
-	if s.alive() {
-		d.back(s)
-	}
+	d.back(s)
 	switch {
 	case ctx.Err() != nil:
 		return fail(nil, ctx.Err())

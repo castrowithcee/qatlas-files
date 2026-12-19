@@ -2,6 +2,7 @@ package hosts
 
 import (
 	"maps"
+	"runtime"
 
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
@@ -26,6 +27,7 @@ const (
 	textDeclined   kit.TextID = "hosts.why.declined"
 	textLogin      kit.TextID = "hosts.why.login"
 	textLost       kit.TextID = "hosts.why.lost"
+	textUnasked    kit.TextID = "hosts.why.unasked"
 	textFailed     kit.TextID = "hosts.why.failed"
 
 	textOtherTitle kit.TextID = "hosts.other.title"
@@ -36,6 +38,7 @@ const (
 	textAbout      kit.TextID = "hosts.ask.about"
 	textKept       kit.TextID = "hosts.ask.kept"
 	textWrong      kit.TextID = "hosts.ask.wrong"
+	textOften      kit.TextID = "hosts.ask.often"
 	textNotice     kit.TextID = "hosts.ask.notice"
 	textTrustTitle kit.TextID = "hosts.trust.title"
 	textTrustAsk   kit.TextID = "hosts.trust.ask"
@@ -53,7 +56,26 @@ func texts() i18n.Catalogs[kit.TextID] {
 	for lang, more := range installTexts() {
 		maps.Copy(out[lang], more)
 	}
+	if runtime.GOOS == "windows" {
+		for lang, own := range windowsTexts() {
+			maps.Copy(out[lang], own)
+		}
+	}
 	return out
+}
+
+// windowsTexts say where Windows keeps its ssh.
+func windowsTexts() i18n.Catalogs[kit.TextID] {
+	return i18n.Catalogs[kit.TextID]{
+		i18n.English: {
+			textNoProgram:  "This device has no ssh. Install the optional feature OpenSSH Client to reach other hosts: Settings, Optional features. This device works without it.",
+			textOldProgram: "The ssh of this device is too old. Update Windows, or install the optional feature OpenSSH Client again: Settings, Optional features. qfiles needs OpenSSH 8.4 or later to reach other hosts.",
+		},
+		i18n.German: {
+			textNoProgram:  "Auf diesem Gerät fehlt ssh. Installiere das optionale Feature OpenSSH-Client, um andere Hosts zu erreichen: Einstellungen, Optionale Features. Dieses Gerät geht auch ohne.",
+			textOldProgram: "Das ssh dieses Geräts ist zu alt. Aktualisiere Windows, oder installiere das optionale Feature OpenSSH-Client neu: Einstellungen, Optionale Features. Für andere Hosts braucht qfiles OpenSSH 8.4 oder neuer.",
+		},
+	}
 }
 
 func english() map[kit.TextID]string {
@@ -77,6 +99,7 @@ func english() map[kit.TextID]string {
 		textDeclined: "You cancelled the login to %s.",
 		textLogin:    "%s refused the login.",
 		textLost:     "The connection to %s is lost.",
+		textUnasked:  "%s wants another login. qfiles asks for it once something you do there needs it.",
 		textFailed:   "qfiles cannot connect to %s.",
 
 		textOtherTitle: "Other host",
@@ -87,6 +110,7 @@ func english() map[kit.TextID]string {
 		textAbout:      "For the connection to %s.",
 		textKept:       "Only ssh gets what you type. qfiles does not keep it.",
 		textWrong:      "The last answer was wrong.",
+		textOften:      "On Windows, qfiles logs in again for more work on a host, so a password is asked more than once. With a key in the vault or the ssh-agent it is not.",
 		textNotice:     "ssh waits for you",
 		textTrustTitle: "New host",
 		textTrustAsk:   "Trust this new host key?",
@@ -121,6 +145,7 @@ func german() map[kit.TextID]string {
 		textDeclined: "Du hast die Anmeldung an %s abgebrochen.",
 		textLogin:    "%s hat die Anmeldung abgelehnt.",
 		textLost:     "Die Verbindung zu %s ist abgebrochen.",
+		textUnasked:  "%s verlangt eine weitere Anmeldung. qfiles fragt danach, sobald etwas sie braucht, das du dort tust.",
 		textFailed:   "qfiles kann sich nicht mit %s verbinden.",
 
 		textOtherTitle: "Anderer Host",
@@ -131,6 +156,7 @@ func german() map[kit.TextID]string {
 		textAbout:      "Für die Verbindung zu %s.",
 		textKept:       "Nur ssh bekommt deine Eingabe. qfiles speichert sie nicht.",
 		textWrong:      "Die letzte Eingabe war falsch.",
+		textOften:      "Unter Windows meldet sich qfiles für weitere Arbeit auf einem Host erneut an, deshalb fragt er öfter nach dem Passwort. Mit einem Schlüssel im Tresor oder im ssh-agent fragt er nicht.",
 		textNotice:     "ssh wartet auf dich",
 		textTrustTitle: "Neuer Host",
 		textTrustAsk:   "Diesem neuen Host-Schlüssel vertrauen?",

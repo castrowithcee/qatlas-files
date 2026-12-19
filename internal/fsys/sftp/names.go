@@ -2,6 +2,7 @@ package sftp
 
 import (
 	"context"
+	"errors"
 	"slices"
 	"strconv"
 	"strings"
@@ -87,12 +88,15 @@ func (f *FS) learnNames(ctx context.Context, c *conn, infos []fsys.Info) {
 	if len(users)+len(groups) == 0 {
 		return
 	}
+	// A listing is there without the names, so nobody is asked for them.
+	ctx = fsys.Quiet(ctx)
 	u, g := map[int]string{}, map[int]string{}
+	var userErr, groupErr error
 	var both sync.WaitGroup
-	both.Go(func() { f.lookUp(ctx, "passwd", "user", "uid", users, u) })
-	both.Go(func() { f.lookUp(ctx, "group", "group", "gid", groups, g) })
+	both.Go(func() { userErr = f.lookUp(ctx, "passwd", "user", "uid", users, u) })
+	both.Go(func() { groupErr = f.lookUp(ctx, "group", "group", "gid", groups, g) })
 	both.Wait()
-	if ctx.Err() == nil {
+	if ctx.Err() == nil && !errors.Is(errors.Join(userErr, groupErr), fsys.ErrUnasked) {
 		c.names.learn(u, g)
 	}
 }
@@ -102,16 +106,16 @@ const askNames = `database=$1 kind=$2 number=$3; shift 3
 if command -v getent >/dev/null 2>&1; then exec getent "$database" "$@"; fi
 for id; do dscacheutil -q "$kind" -a "$number" "$id"; done`
 
-func (f *FS) lookUp(ctx context.Context, database, kind, number string, ids []int, names map[int]string) {
+func (f *FS) lookUp(ctx context.Context, database, kind, number string, ids []int, names map[int]string) error {
 	if len(ids) == 0 {
-		return
+		return nil
 	}
 	args := []string{"sh", "-c", askNames, "sh", database, kind, number}
 	for _, id := range ids {
 		args, names[id] = append(args, strconv.Itoa(id)), ""
 	}
 	var out strings.Builder
-	_, _ = f.Run(ctx, fsys.Command{Args: args, Stdout: &out})
+	_, err := f.Run(ctx, fsys.Command{Args: args, Stdout: &out})
 	known := func(id, name string) {
 		if n, err := strconv.Atoi(id); err == nil {
 			if _, asked := names[n]; asked {
@@ -130,4 +134,5 @@ func (f *FS) lookUp(ctx context.Context, database, kind, number string, ids []in
 			known(cols[2], cols[0])
 		}
 	}
+	return err
 }

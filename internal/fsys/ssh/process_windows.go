@@ -55,6 +55,17 @@ func startTied(cmd *exec.Cmd) (*tie, error) {
 	return t, nil
 }
 
+// startAtTerminal runs cmd at the terminal of qfiles and returns what comes after its end. It shares the console, so it
+// gets the keys while qfiles reads none.
+func startAtTerminal(cmd *exec.Cmd) (release func(), err error) {
+	cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: windows.CREATE_SUSPENDED}
+	t, err := startTied(cmd)
+	if err != nil {
+		return nil, err
+	}
+	return t.release, nil
+}
+
 // take puts the waiting process into the job and lets it run.
 func (t *tie) take(pid uint32) error {
 	process, err := windows.OpenProcess(windows.PROCESS_SET_QUOTA|windows.PROCESS_TERMINATE, false, pid)

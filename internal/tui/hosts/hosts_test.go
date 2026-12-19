@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -191,9 +192,15 @@ func TestListOpensHosts(t *testing.T) {
 func TestListSaysWhatIsMissing(t *testing.T) {
 	s := start(t, &fake{available: ssh.ErrNoProgram}, list, 80, 24)
 	s.WaitFor("This device has no ssh")
+	if runtime.GOOS == "windows" {
+		s.Has("OpenSSH Client")
+	}
 	s.Has("Your SSH configuration names no host")
 	s = start(t, &fake{available: ssh.ErrOldProgram}, list, 80, 24)
 	s.WaitFor("The ssh of this device is too old")
+	if runtime.GOOS == "windows" {
+		s.Has("OpenSSH Client")
+	}
 	s = start(t, &fake{names: []string{"web1"}, err: errors.New("conf.d/a: permission denied")}, list, 80, 24)
 	s.WaitFor("conf.d/a: permission denied")
 	s.Has("web1")
@@ -220,6 +227,12 @@ func TestTabExplainsAFailure(t *testing.T) {
 	s.WaitFor("Hosts]")
 }
 
+func TestTabExplainsALoginNobodyAskedFor(t *testing.T) {
+	f := &fake{fail: &ssh.Error{Host: "web1", Kind: fsys.ErrUnasked}}
+	s := start(t, f, web1, 100, 24)
+	s.WaitFor("web1 wants another login")
+}
+
 func TestPassword(t *testing.T) {
 	f := &fake{question: ssh.Question{Text: "Welcome\nme@web1's password:", Again: true}}
 	s := start(t, f, web1, 100, 24)
@@ -230,6 +243,32 @@ func TestPassword(t *testing.T) {
 	s.Press("enter")
 	if got := <-f.answers; got != "hunter2" {
 		t.Errorf("got %q", got)
+	}
+}
+
+// TestPasswordAgain explains once why a connected host asks.
+func TestPasswordAgain(t *testing.T) {
+	f := &fake{}
+	s := start(t, f, web1, 100, 30)
+	for _, c := range []struct{ more, explains bool }{{false, false}, {true, true}, {true, false}} {
+		got := make(chan error, 1)
+		go func() {
+			_, err := f.ask(t.Context(), ssh.Question{Host: "web1", Text: "me@web1's password:", More: c.more})
+			got <- err
+		}()
+		s.WaitFor("me@web1's password:")
+		if c.explains {
+			s.Has("logs in again", "With a key in the vault")
+		} else {
+			s.Lacks("logs in again")
+		}
+		s.Press("enter")
+		if err := <-got; err != nil {
+			t.Error(err)
+		}
+		for strings.Contains(s.Text(), "password:") {
+			s.Receive()
+		}
 	}
 }
 

@@ -125,6 +125,7 @@ func TestRealPassword(t *testing.T) {
 		want = 3
 	}
 	if len(got) != want || got[0].Again || !got[1].Again || got[0].Kind != Secret || got[want-1].Again != !ownWay ||
+		got[0].More || got[1].More || got[want-1].More != ownWay ||
 		!strings.Contains(got[0].Text, "password") {
 		t.Errorf("asked %+v, want %d questions", got, want)
 	}
@@ -280,10 +281,14 @@ func TestRealEndWithAKilledProgram(t *testing.T) {
 }
 
 // ring is an agent with one key.
-type ring struct{ agent.Agent }
+type ring struct {
+	agent.Agent
+	prepared *atomic.Int32
+}
 
 func (r ring) For(context.Context, []string, string) Login { return r }
 func (r ring) Public() []string                            { return nil }
+func (r ring) Prepare()                                    { r.prepared.Add(1) }
 func (r ring) Serve(conn net.Conn)                         { _ = agent.ServeAgent(r.Agent, conn) }
 
 // ring puts the key of the user into an agent and takes the file away.
@@ -293,7 +298,7 @@ func (c *counterpart) ring() ring {
 	if err != nil {
 		c.Fatal(err)
 	}
-	r := ring{agent.NewKeyring()}
+	r := ring{agent.NewKeyring(), &atomic.Int32{}}
 	if err := r.Add(agent.AddedKey{PrivateKey: key}); err != nil {
 		c.Fatal(err)
 	}
@@ -310,9 +315,17 @@ func TestRealVaultKey(t *testing.T) {
 	// The ssh to a jump host finds the agent of the login in its environment.
 	t.Setenv("SSH_AUTH_SOCK", "")
 	v := c.visit(c.use("Host far\nProxyJump near\nHost *\nIdentityAgent SSH_AUTH_SOCK\n"), nil)
-	v.pool.AttachKeys(c.ring())
+	r := c.ring()
+	v.pool.AttachKeys(r)
 	v.works("web")
 	v.works("far")
+	if r.prepared.Load() != 0 {
+		t.Error("a login that can ask later has asked before")
+	}
+	v.atTerminal("far", t.TempDir())
+	if ownWay != (r.prepared.Load() == 1) {
+		t.Errorf("prepared %d times for a terminal", r.prepared.Load())
+	}
 }
 
 // TestRealAgent logs in with a key of the ssh-agent that the environment names.
@@ -392,8 +405,7 @@ func TestRealContractInMemory(t *testing.T) {
 		switch check {
 		case "run", "run_failing", "run_cancelled":
 			files, dir := shellFiles(t.TempDir())
-			_, home := shellFiles(c.home)
-			return fsystest.Target{FS: mixed{files, h, home}, Dir: dir}
+			return fsystest.Target{FS: mixed{files, h, c.where()}, Dir: dir}
 		case "directories":
 			t.Skip("the counterpart does not get the permissions of a new directory")
 		case "permissions":

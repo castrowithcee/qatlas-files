@@ -46,6 +46,10 @@ func startTied(cmd *exec.Cmd) (*tie, error) {
 	return &tie{group: cmd.Process.Pid, life: w}, nil
 }
 
+// startAtTerminal runs cmd at the terminal of qfiles and returns what comes after its end. The end of the terminal ends
+// it, as it does every program there.
+func startAtTerminal(cmd *exec.Cmd) (release func(), err error) { return func() {}, cmd.Start() }
+
 // quit and kill reach ssh with everything it started.
 func (t *tie) quit() { _ = syscall.Kill(-t.group, syscall.SIGTERM) }
 func (t *tie) kill() { _ = syscall.Kill(-t.group, syscall.SIGKILL) }
