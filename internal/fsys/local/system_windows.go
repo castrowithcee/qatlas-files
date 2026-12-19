@@ -19,9 +19,9 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
 
-// Can leaves out commands, owners and permissions, which this way does not reach on Windows yet.
+// Can leaves out commands, which this way does not reach on Windows yet, and owners and permissions as Unix has them.
 func (f *FS) Can(c fsys.Capability) bool {
-	return c == fsys.CanSpace || c == fsys.CanSymlink || c == fsys.WindowsNames
+	return c == fsys.CanSpace || c == fsys.CanSymlink || c == fsys.WindowsNames || c == fsys.CanSecurity
 }
 
 // known is a failure this package finds before the system does.
@@ -260,7 +260,8 @@ func systemKind(err error) error {
 		return nil
 	}
 	switch no {
-	case windows.ERROR_ACCESS_DENIED, windows.ERROR_PRIVILEGE_NOT_HELD, windows.ERROR_WRITE_PROTECT, windows.ERROR_LOGON_FAILURE:
+	case windows.ERROR_ACCESS_DENIED, windows.ERROR_PRIVILEGE_NOT_HELD, windows.ERROR_WRITE_PROTECT, windows.ERROR_LOGON_FAILURE,
+		windows.ERROR_INVALID_OWNER:
 		return fsys.ErrPermission
 	case windows.ERROR_FILE_NOT_FOUND, windows.ERROR_PATH_NOT_FOUND, windows.ERROR_INVALID_DRIVE, windows.ERROR_DIRECTORY,
 		windows.ERROR_CANT_RESOLVE_FILENAME, windows.ERROR_BAD_NETPATH, windows.ERROR_BAD_NET_NAME:
@@ -359,5 +360,5 @@ func (f *FS) info(name string, st fs.FileInfo) fsys.Info {
 		}
 	}
 	return fsys.Info{Name: name, Size: st.Size(), Mode: mode, ModTime: st.ModTime(), UID: -1, GID: -1,
-		Hidden: hasAttribute(st, windows.FILE_ATTRIBUTE_HIDDEN)}
+		Hidden: hasAttribute(st, windows.FILE_ATTRIBUTE_HIDDEN), Attributes: attributesOf(st)}
 }

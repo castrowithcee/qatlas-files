@@ -1,0 +1,40 @@
+Qatlas Files                                                                                        
+  [▱ Files]  ⊡ Jobs   ↺ Unsaved   ✲ Settings                                                        
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  [▱ Users · pc ×]  ▾                                                                               
+  pc / C: / Users                                          │ me                                     
+        NAME ▲  SIZE  MODIFIED          RIGHTS    OWNER    │                                        
+        ───────────────────────────────────────────────────│ Kind        folder                     
+> [ ]   me/           2026-05-17 09:30  --- full  HOST\user│ Modified    2026-05-17 09:30:00        
+                                                           │ Attributes  -                          
+                                                           │ Owner       HOST\user                  
+                                                           │ Rights      full                       
+                                                           │ Inherits    yes, from the folder       
+                                                           │ Access      allow NT AUTHORITY\SYSTEM… 
+                                                           │             allow BUILTIN\Administrat… 
+                  ╔═ Permissions and owner ══════════════════════════════════════╗T\user: full, in… 
+                  ║ ⚠ Change 3 entries?                                          ║                  
+                  ║                                                              ║                  
+                  ║ Folders: 1, files: 2. Undo takes it back.                    ║                  
+                  ║ Attributes on: hidden                                        ║                  
+                  ║ Inheritance: off, drop entries                               ║                  
+                  ║ New entry: allow read: BUILTIN\Users                         ║                  
+                  ║                                                              ║                  
+                  ║ [ apply ]  [ cancel ]                                        ║                  
+                  ║ y apply  esc cancel                                          ║                  
+                  ╚══════════════════════════════════════════════════════════════╝                  
+                                                           │                                        
+                                                           │                                        
+                                                           │                                        
+                                                           │                                        
+                                                           │                                        
+                                                           │                                        
+                                                           │                                        
+                                                           │                                        
+  0 selected · range · clear selection · sort: name        │                                        
+  ▲ ascending · [x] folders first · [ ] hidden entries     │                                        
+  columns                                                  │                                        
+  --- full HOST\user                                       │                                        
+Counting the entries…                                                                               
+[ n new ] [ r rename ] [ c copy ] [ d delete ] [ / search ] [ N new folder ] [ x cut ]              
+[ C duplicate ] [ a attributes ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]      
