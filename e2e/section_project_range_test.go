@@ -18,14 +18,14 @@ func compareBranches(t *testing.T, s *scenario, c *client, at string, sh func(st
 		t.Fatalf("%v\n%s", err, out)
 	}
 	term := c.start(t, s.qfiles, at)
-	term.waitFor("git: main")
+	term.waitNext("git: main")
 	term.send("G")
-	term.waitFor("Everything is committed.")
+	term.waitNext("Everything is committed.")
 	term.send("B")
-	term.waitFor("feature")
-	term.send("\x1b[B\x12") // down to the first other branch, then ctrl+r
-	term.waitFor("since the common base")
-	term.waitFor("added.txt")
+	term.waitNext("feature work") // the marked row, as the branches are sorted by name
+	term.send("\x12")
+	term.waitNext("since the common base")
+	term.waitNext("added.txt")
 	// The redraw writes only what changed, so each step waits for a name that is new on the screen.
 	term.send(":")
 	term.waitNext("ommand")
