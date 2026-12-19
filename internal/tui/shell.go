@@ -30,6 +30,9 @@ type Options struct {
 	Newer func(context.Context) (string, error)
 	// Update looks for the release to install when the person asks for it; nil in a build that cannot update.
 	Update func(context.Context) (Release, error)
+	// ChangeVersion lists the releases a person may change to. It fails with ErrDevelopmentBuild or ErrNoNetwork where
+	// that is the reason; nil only where no list is wired.
+	ChangeVersion func(context.Context) (VersionList, error)
 	// Start is the first tab. An empty kind is the first kind of the first area.
 	Start Target
 	// Leave, where not nil, hears at the end which local folder was active last. The calling shell goes there.
@@ -159,7 +162,7 @@ func newShell(opts Options, term Terminal) (*Shell, error) {
 
 // register takes what the areas bring, the frame first.
 func (s *Shell) register() error {
-	areas := []Area{s.frameArea(), s.updateArea(), {Texts: keyTexts()}, {Texts: pinTexts()}}
+	areas := []Area{s.frameArea(), s.updateArea(), {Texts: keyTexts()}, {Texts: pinTexts()}, {Texts: versionTexts()}}
 	for _, build := range s.opts.Areas {
 		areas = append(areas, build(s))
 	}

@@ -66,6 +66,59 @@ func updateInside(t *testing.T, dir string) {
 	if got := mustRun(t, "", qfiles, "version"); strings.TrimSpace(got) != "qfiles v0.1.1" {
 		t.Fatalf("after the update: %q", got)
 	}
+	changeVersionInside(t, c, dir, qfiles)
+}
+
+// changeVersionInside goes from v0.1.1 to the older v0.1.0 from the interface, runs it, and goes to a newer release.
+// The release left behind is not offered on the way.
+func changeVersionInside(t *testing.T, c *client, dir, qfiles string) {
+	t.Helper()
+	start := func(releases ...string) *terminal {
+		args := []string{"serve", filepath.Join(dir, "trusted")}
+		for _, v := range releases {
+			args = append(args, v+"="+filepath.Join(dir, v))
+		}
+		args = append(args, "--", qfiles, filepath.Join(c.home, "work"))
+		term := c.start(t, filepath.Join(dir, "fakerelease"), args...)
+		term.waitFor("inner")
+		return term
+	}
+	version := func(want string) {
+		t.Helper()
+		if got := mustRun(t, "", qfiles, "version"); strings.TrimSpace(got) != "qfiles "+want {
+			t.Fatalf("version is %q, want %s", got, want)
+		}
+	}
+
+	term := start("v0.1.1", "v0.1.0")
+	term.send(":")
+	term.waitNext("ommand")
+	term.send("change version\r")
+	term.waitNext("installed") // the list is filled
+	term.send("\x1b[B\r")      // from the installed v0.1.1 to v0.1.0
+	term.answer("Change qfiles from v0.1.1 to v0.1.0?", "y")
+	term.answer("is installed and runs from the next start on", "\x1b")
+	term.waitNext("inner")
+	term.send("q")
+	term.exit(0)
+	version("v0.1.0")
+
+	// v0.1.0 runs, and v0.1.1 is not offered again.
+	term = start("v0.1.1", "v0.1.0")
+	term.send("U")
+	term.waitNext("v0.1.1 is skipped")
+	term.send("q")
+	term.exit(0)
+
+	term = start("v0.1.2", "v0.1.1", "v0.1.0")
+	term.waitNext("v0.1.2 is out")
+	term.send("U")
+	term.answer("Update qfiles from v0.1.0 to v0.1.2?", "y")
+	term.answer("is installed and runs from the next start on", "\x1b")
+	term.waitNext("inner")
+	term.send("q")
+	term.exit(0)
+	version("v0.1.2")
 }
 
 // sectionUpdateHosts does the same on every host, as a user without sudo.
@@ -107,7 +160,7 @@ func buildReleases(t *testing.T) string {
 	build("fakerelease", module+"/e2e/fakerelease", "")
 	key := strings.TrimSpace(mustRun(t, "", filepath.Join(dir, "fakerelease"), "key", filepath.Join(dir, "trusted")))
 	mustRun(t, "", filepath.Join(dir, "fakerelease"), "key", filepath.Join(dir, "foreign"))
-	for _, v := range []string{"v0.1.0", "v0.1.1"} {
+	for _, v := range []string{"v0.1.0", "v0.1.1", "v0.1.2"} {
 		build(v, module, "-X "+module+"/internal/cli.version="+v+" -X '"+module+"/internal/release.testKey="+key+"'")
 	}
 	return dir
