@@ -38,6 +38,25 @@ func Update() func(context.Context) (Release, error) {
 	}
 }
 
+// unkept is the error of an installation that is done but could not remember the release it left. It alone tells the
+// interface that "update migrate" would not help.
+type unkept struct{ error }
+
+func (e unkept) Unwrap() error { return e.error }
+
+// Unkept marks the error for the interface.
+func (unkept) Unkept() {}
+
+func withUnkept(unfinished, kept error) error {
+	switch {
+	case kept == nil:
+		return unfinished
+	case unfinished == nil:
+		return unkept{kept}
+	}
+	return errors.Join(unfinished, kept)
+}
+
 // installQuietly installs target without a word on the terminal, which belongs to the interface. What the transitions
 // say goes into the error.
 func installQuietly(ctx context.Context, updater *selfupdate.Client, target selfupdate.Target) (unfinished, err error) {
@@ -52,7 +71,7 @@ func installQuietly(ctx context.Context, updater *selfupdate.Client, target self
 	updater.TransitionStderr = &said
 	unfinished, err = installRelease(context.WithoutCancel(ctx), updater, prepared)
 	if err == nil {
-		unfinished = errors.Join(unfinished, rememberLeft(version, prepared.Version()))
+		unfinished = withUnkept(unfinished, rememberLeft(version, prepared.Version()))
 	}
 	if text := bytes.TrimSpace(said.Bytes()); len(text) > 0 {
 		if unfinished != nil {

@@ -2,6 +2,7 @@ package tui
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -28,7 +29,7 @@ const installTime = 10 * time.Second
 type updating struct {
 	// busy says that a search or an installation runs, or that its question is open. installing names the release
 	// while it is installed, and installed once it is.
-	busy                  bool
+	busy, looking         bool
 	installing, installed string
 	stop                  context.CancelFunc
 	// done closes when the installation has ended.
@@ -38,7 +39,7 @@ type updating struct {
 func (s *Shell) updateArea() Area {
 	return Area{
 		Actions: []Action{{Action: Standard(kit.ActionUpdate), Command: "update", Does: kit.CommandDo,
-			Ready: s.needsUpdater, Run: func(Tab) tea.Cmd { return s.findUpdate() }}},
+			Ready: s.needsUpdater, Run: func(Tab) tea.Cmd { return s.findUpdate() }}, s.changeVersionAction()},
 		Texts: updateTexts(),
 		Work:  s.updateWork,
 	}
@@ -72,7 +73,7 @@ func (s *Shell) findUpdate() tea.Cmd {
 			s.updateFailed(err)
 		case found.Version == "":
 			s.update.busy = false
-			s.Notify(kit.MessageResult, s.text.Lookup(textUpToDate, found.Installed))
+			s.Notify(kit.MessageResult, s.upToDate(found))
 		default:
 			return s.offerUpdate(ctx, found)
 		}
@@ -91,11 +92,19 @@ func (s *Shell) offerUpdate(ctx context.Context, r Release) tea.Cmd {
 			s.update.busy = false
 			return nil
 		}
-		return s.install(ctx, r)
+		return s.install(ctx, r, textUpdateNext)
 	})
 }
 
-func (s *Shell) install(ctx context.Context, r Release) tea.Cmd {
+func (s *Shell) upToDate(r Release) string {
+	if r.Skipped != "" {
+		return s.text.Lookup(textUpdateSkipped, r.Installed, r.Skipped)
+	}
+	return s.text.Lookup(textUpToDate, r.Installed)
+}
+
+// install installs r. next tells what to do after a failure.
+func (s *Shell) install(ctx context.Context, r Release, next kit.TextID) tea.Cmd {
 	done := make(chan struct{})
 	s.update.installing, s.update.done = r.Version, done
 	s.Notify(kit.MessageStatus, s.text.Lookup(textUpdateRuns, r.Version))
@@ -106,23 +115,33 @@ func (s *Shell) install(ctx context.Context, r Release) tea.Cmd {
 	}, func() tea.Cmd {
 		s.update.busy, s.update.installing = false, ""
 		if err != nil {
-			s.updateFailed(err)
+			s.failed(textUpdateFailed, next, err)
 			return nil
 		}
 		s.update.installed, s.newer = r.Version, ""
 		p := Prompt{Screen: "update/done", Title: textUpdateTitle, Question: s.text.Lookup(textUpdated, r.Version), Notice: true}
-		if unfinished != nil {
+		var left unkept
+		onlyUnkept := errors.As(unfinished, &left)
+		switch {
+		case onlyUnkept:
+			p.Question, p.Details = s.text.Lookup(textUpdateUnkept, r.Version, r.Installed), []string{unfinished.Error()}
+		case unfinished != nil:
 			p.Question, p.Details = s.text.Lookup(textUpdateUnfinished, r.Version), []string{unfinished.Error(), s.text.Lookup(textUpdateMigrate)}
-		} else {
+		default:
 			p.Details = []string{s.text.Lookup(textUpdateGoOn)}
 		}
 		return s.surprise(p, func(answer) tea.Cmd { return nil })
 	})
 }
 
-func (s *Shell) updateFailed(err error) {
-	s.surprise(Prompt{Screen: "update/failed", Title: textUpdateTitle, Question: s.text.Lookup(textUpdateFailed), Notice: true,
-		Details: []string{err.Error(), s.text.Lookup(textUpdateNext)}}, func(answer) tea.Cmd { return nil })
+// unkept is the error of an installation that could not remember the release it left for an older one.
+type unkept interface{ Unkept() }
+
+func (s *Shell) updateFailed(err error) { s.failed(textUpdateFailed, textUpdateNext, err) }
+
+func (s *Shell) failed(question, next kit.TextID, err error) {
+	s.surprise(Prompt{Screen: "update/failed", Title: textUpdateTitle, Question: s.text.Lookup(question), Notice: true,
+		Details: []string{err.Error(), s.text.Lookup(next)}}, func(answer) tea.Cmd { return nil })
 }
 
 // surprise shows p like a prompt of background work: it takes no key that was meant for something else.
@@ -167,6 +186,8 @@ const (
 	textUpdated          kit.TextID = "files.update.done"
 	textUpdateGoOn       kit.TextID = "files.update.goon"
 	textUpdateUnfinished kit.TextID = "files.update.unfinished"
+	textUpdateUnkept     kit.TextID = "files.update.unkept"
+	textUpdateSkipped    kit.TextID = "files.update.skipped"
 	textUpdateMigrate    kit.TextID = "files.update.migrate"
 	textUpdateFailed     kit.TextID = "files.update.failed"
 	textUpdateNext       kit.TextID = "files.update.next"
@@ -188,6 +209,8 @@ func updateTexts() i18n.Catalogs[kit.TextID] {
 			textUpdated:          "qfiles %s is installed and runs from the next start on.",
 			textUpdateGoOn:       "You can go on working in this one.",
 			textUpdateUnfinished: "qfiles %s is installed, but it has not taken over all data of the old version.",
+			textUpdateUnkept:     "qfiles %s is installed, but it could not remember that you left %s. An update may offer that version again.",
+			textUpdateSkipped:    "qfiles %s is up to date. %s is skipped: 'change version' installs it.",
 			textUpdateMigrate:    "Run 'qfiles update migrate' in a shell to retry.",
 			textUpdateFailed:     "The update failed.",
 			textUpdateNext:       "The installation is unchanged unless the reason says otherwise. Fix the cause, then press {update} again.",
@@ -206,6 +229,8 @@ func updateTexts() i18n.Catalogs[kit.TextID] {
 			textUpdated:          "qfiles %s ist installiert und gilt ab dem nächsten Start.",
 			textUpdateGoOn:       "Du kannst hier weiterarbeiten.",
 			textUpdateUnfinished: "qfiles %s ist installiert, hat aber nicht alle Daten der alten Version übernommen.",
+			textUpdateUnkept:     "qfiles %s ist installiert, konnte sich aber nicht merken, dass du %s verlassen hast. Eine Aktualisierung kann diese Version erneut anbieten.",
+			textUpdateSkipped:    "qfiles %s ist aktuell. %s ist übersprungen: 'change version' installiert sie.",
 			textUpdateMigrate:    "Führe 'qfiles update migrate' in einer Shell aus, um es erneut zu versuchen.",
 			textUpdateFailed:     "Die Aktualisierung ist fehlgeschlagen.",
 			textUpdateNext:       "Die Installation ist unverändert, wenn der Grund nichts anderes sagt. Behebe die Ursache und drücke dann erneut {update}.",

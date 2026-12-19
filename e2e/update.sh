@@ -1,6 +1,6 @@
 #!/bin/sh
 # Installs qfiles as the current user with the one-liner and updates it, against the fake release server.
-# Usage: update.sh <folder>   with fakerelease, the programs v0.1.0 and v0.1.1 and the folders trusted and foreign.
+# Usage: update.sh <folder>   with fakerelease, the programs v0.1.0, v0.1.1 and v0.1.2 and the folders trusted and foreign.
 set -eu
 
 fail() {
@@ -13,6 +13,13 @@ serve() {
 	key=$1
 	shift
 	"$dir/fakerelease" serve "$dir/$key" "v0.1.1=$dir/v0.1.1" "v0.1.0=$dir/v0.1.0" -- "$@"
+}
+
+# serve_newer is serve with v0.1.2 on top.
+serve_newer() {
+	key=$1
+	shift
+	"$dir/fakerelease" serve "$dir/$key" "v0.1.2=$dir/v0.1.2" "v0.1.1=$dir/v0.1.1" "v0.1.0=$dir/v0.1.0" -- "$@"
 }
 
 installed() {
@@ -45,3 +52,10 @@ case $out in *"up to date"*) ;; *) fail "the second update said: $out" ;; esac
 
 serve trusted "$qfiles" update --version v0.1.0 --yes || fail "the return to v0.1.0 failed"
 installed v0.1.0 "after the return"
+
+# v0.1.1 is left behind now: it is not offered again, a newer release is.
+out=$(serve trusted "$qfiles" update --check) || fail "update --check after the return failed"
+case $out in *"v0.1.1 is skipped"*) ;; *) fail "the skipped release was not named: $out" ;; esac
+out=$(serve_newer trusted "$qfiles" update --check) || fail "update --check with a newer release failed"
+case $out in *"can be updated to v0.1.2"*) ;; *) fail "the newer release was not offered: $out" ;; esac
+installed v0.1.0 "after the checks"
