@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"path/filepath"
 	"slices"
+	"strings"
 )
 
 // DatabaseFile is the name of the database in the folder of Open.
@@ -21,7 +22,11 @@ func SchemaVersion() int {
 // StoredSchema is the version of the schema of the database in dir as it is now, 0 where there is none or
 // only a damaged one. It reads only and never migrates.
 func StoredSchema(dir string) (int, error) {
-	dsn := (&url.URL{Scheme: "file", Path: filepath.ToSlash(filepath.Join(dir, DatabaseFile)), RawQuery: "mode=ro&_pragma=busy_timeout(5000)"}).String()
+	path := filepath.ToSlash(filepath.Join(dir, DatabaseFile))
+	if !strings.HasPrefix(path, "/") {
+		path = "/" + path // a drive would else be read as the host of the address
+	}
+	dsn := (&url.URL{Scheme: "file", Path: path, RawQuery: "mode=ro&_pragma=busy_timeout(5000)"}).String()
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
 		return 0, err
