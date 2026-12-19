@@ -62,10 +62,14 @@ func (t *Tab) delete() tea.Cmd {
 	for _, name := range paths {
 		places[fsys.Location{Host: host, Path: path.Dir(name)}] = true
 	}
-	work := fileops.NewDeletion(fileops.DeleteSpec{Host: host, Paths: paths, Connect: t.opts.Connect, Journal: t.opts.Journal, Ask: t.askNoTrash()})
-	what := namer(t.shell, paths)
-	t.start(jobs.Spec{Title: func() string { return t.text(textDeleteTitle, what()) }, Hosts: []string{host}, Run: work.Run}, places)
+	work := fileops.NewDeletion(fileops.DeleteSpec{Host: host, Paths: paths, Connect: t.opts.Connect, Journal: t.opts.Journal, Ask: AskNoTrash(t.shell)})
+	t.start(jobs.Spec{Title: func() string { return DeleteTitle(t.shell, paths) }, Hosts: []string{host}, Run: work.Run}, places)
 	return tea.Batch(p.leave(paths), p.unselect())
+}
+
+// DeleteTitle is the title of a job that deletes paths.
+func DeleteTitle(s *tui.Shell, paths []string) string {
+	return s.Text().Lookup(textDeleteTitle, namer(s, paths)())
 }
 
 // leave moves the mark to the next entry that is not in paths, or to the one before.
@@ -112,9 +116,8 @@ func namer(s *tui.Shell, paths []string) func() string {
 // maxNamed is how many paths a question lists.
 const maxNamed = 8
 
-// askNoTrash asks before anything is deleted for good.
-func (t *Tab) askNoTrash() fileops.AskNoTrash {
-	shell := t.shell
+// AskNoTrash asks before anything is deleted for good. The area of this package brings the texts.
+func AskNoTrash(shell *tui.Shell) fileops.AskNoTrash {
 	return func(ctx context.Context, n fileops.NoTrash) (bool, error) {
 		text := shell.Text()
 		p := tui.Prompt{Screen: "folder/notrash", Title: textNoTrashTitle, Question: text.Lookup(textNoTrash, namer(shell, n.Paths)(), noTrashReason(shell, n.Why)),
@@ -169,7 +172,7 @@ func (t *Tab) askUndo() tea.Cmd {
 	}
 	p.Title, p.Yes = textUndoTitle, textUndo
 	return t.shell.Confirm(p, func() tea.Cmd {
-		work := fileops.NewUndo(fileops.UndoSpec{Record: rec, Connect: t.opts.Connect, Journal: t.opts.Journal, Ask: t.askNoTrash()})
+		work := fileops.NewUndo(fileops.UndoSpec{Record: rec, Connect: t.opts.Connect, Journal: t.opts.Journal, Ask: AskNoTrash(t.shell)})
 		places, hosts := undoPlaces(rec, top)
 		t.start(jobs.Spec{Title: func() string { return t.text(textUndoJob, t.text(kindTexts[rec.Kind]), what()) }, Hosts: hosts, Run: work.Run}, places)
 		return nil
