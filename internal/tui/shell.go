@@ -44,6 +44,8 @@ type Terminal struct {
 	Charset kit.CharsetMode
 	// Tmux says that the output passes through tmux.
 	Tmux bool
+	// Windows says that it is the console of Windows.
+	Windows bool
 	// Environ is the environment of the terminal in the form of os.Environ.
 	Environ []string
 }

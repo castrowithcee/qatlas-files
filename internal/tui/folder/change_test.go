@@ -5,8 +5,6 @@ import (
 	"strings"
 	"testing"
 
-	tea "charm.land/bubbletea/v2"
-
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
@@ -59,9 +57,7 @@ func TestRenaming(t *testing.T) {
 	must(t, f.Mkdir(t.Context(), "/srv/line\nbreak", 0o755))
 	s := start(t, hosts{"": f}, 100, 30, tui.Target{Path: "/srv/data/report 2026.csv"})
 	s.Press("r")
-	s.Send(tea.KeyPressMsg{Code: tea.KeyLeftShift, Mod: tea.ModShift}) // held for a capital
-	s.Send(tea.KeyPressMsg{Code: 's', Text: "s", Mod: tea.ModNumLock})
-	s.Type("um")
+	s.Type("sum")
 	s.Press("enter")
 	s.Has("> [ ]   sum.csv")
 	s.Press("r", "left", "right")

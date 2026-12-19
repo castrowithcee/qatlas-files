@@ -121,20 +121,12 @@ func (s *Shell) dispatch(msg tea.Msg) tea.Cmd {
 	return nil
 }
 
-// heldOnly reports whether k is a key that does nothing alone, such as shift. The console of Windows tells of it before
-// the letter it is held for.
-func heldOnly(k tea.Key) bool {
-	held := func(code rune) bool { return code >= tea.KeyLeftShift && code <= tea.KeyIsoLevel5Shift }
-	return k.Text == "" && (held(k.Code) || held(k.BaseCode))
-}
-
-// press takes a key without what the console of Windows adds to it.
+// press takes a key, unless it is the zero that the console of Windows sends for a shift held down before a letter. It
+// reads as ctrl+space and would end the state in which the first letter typed replaces a name.
 func (s *Shell) press(msg tea.KeyPressMsg) tea.Cmd {
-	if heldOnly(msg.Key()) {
+	if s.term.Windows && msg.Code == tea.KeySpace && msg.Mod == tea.ModCtrl {
 		return nil
 	}
-	// The locks that are on are in the text already.
-	msg.Mod &^= tea.ModCapsLock | tea.ModNumLock | tea.ModScrollLock
 	return s.key(msg)
 }
 

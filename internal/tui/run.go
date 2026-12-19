@@ -4,6 +4,7 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"runtime"
 	"strings"
 	"time"
 
@@ -17,7 +18,7 @@ import (
 // are a terminal.
 func Run(out io.Writer, environ []string, opts Options) error {
 	m, err := New(opts, Terminal{
-		Profile: kit.DetectColorProfile(out, environ), Charset: kit.DetectCharsetMode(environ), Tmux: insideTmux(environ), Environ: environ,
+		Profile: kit.DetectColorProfile(out, environ), Charset: kit.DetectCharsetMode(environ), Tmux: insideTmux(environ), Windows: runtime.GOOS == "windows", Environ: environ,
 	})
 	if err != nil {
 		return err

@@ -4,8 +4,11 @@ import (
 	"strings"
 	"testing"
 
+	tea "charm.land/bubbletea/v2"
+
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
+	"github.com/castrowithcee/qatlas-files/internal/tui/tuitest"
 )
 
 // windowsHost has the drives C: and D: with a few files.
@@ -56,4 +59,16 @@ func TestNamesForWindows(t *testing.T) {
 	s.Type("fine.txt")
 	s.Press("enter")
 	s.Has("> [ ]   fine.txt")
+}
+
+// TestCapitalReplacesTheName types a letter as the console of Windows sends it: the shift comes first, as a zero.
+func TestCapitalReplacesTheName(t *testing.T) {
+	term := tuitest.Plain
+	term.Windows = true
+	s := startAt(t, term, hosts{"": windowsHost(t)}, tuitest.Store(t, t.TempDir()), 120, 30, tui.Target{Path: "/C:/Users/me/notes.txt"})
+	s.Press("r")
+	s.Send(tea.KeyPressMsg{Code: tea.KeySpace, Mod: tea.ModCtrl})
+	s.Type("New")
+	s.Press("enter")
+	s.Has("> [ ]   New.txt")
 }
