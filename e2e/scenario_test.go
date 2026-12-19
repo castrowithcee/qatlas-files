@@ -9,25 +9,29 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
 // section is one part of the scenario. A section with hosts runs only on Linux, where the containers are.
 type section struct {
 	name  string
 	hosts bool
+	// later is for what qfiles cannot do on Windows yet.
+	later bool
 	run   func(*testing.T, *scenario)
 }
 
 // register lists the sections in the order they run.
 var register = []section{
 	{name: "basics", run: sectionBasics},
-	{name: "git", run: sectionGit},
+	{name: "git", later: true, run: sectionGit},
 	{name: "git-hosts", hosts: true, run: sectionGitHosts},
-	{name: "project", run: sectionProject},
+	{name: "project", later: true, run: sectionProject},
 	{name: "project-hosts", hosts: true, run: sectionProjectHosts},
-	{name: "clone", run: sectionClone},
+	{name: "clone", later: true, run: sectionClone},
 	{name: "clone-hosts", hosts: true, run: sectionCloneHosts},
-	{name: "sync", run: sectionSync},
+	{name: "sync", later: true, run: sectionSync},
 	{name: "sync-hosts", hosts: true, run: sectionSyncHosts},
 	{name: "hosts", hosts: true, run: sectionHosts},
 	{name: "ssh", hosts: true, run: sectionSSH},
@@ -35,7 +39,7 @@ var register = []section{
 	{name: "sftp", hosts: true, run: sectionSFTP},
 	{name: "sudo", hosts: true, run: sectionSudo},
 	{name: "files", run: sectionFiles},
-	{name: "shell", run: sectionShell},
+	{name: "shell", later: true, run: sectionShell},
 	{name: "shell-hosts", hosts: true, run: sectionShellHosts},
 	{name: "copy", run: sectionCopy},
 	{name: "copy-hosts", hosts: true, run: sectionCopyHosts},
@@ -43,7 +47,7 @@ var register = []section{
 	{name: "archive-hosts", hosts: true, run: sectionArchiveHosts},
 	{name: "checksum", run: sectionChecksum},
 	{name: "checksum-hosts", hosts: true, run: sectionChecksumHosts},
-	{name: "trash", run: sectionTrash},
+	{name: "trash", later: true, run: sectionTrash},
 	{name: "trash-hosts", hosts: true, run: sectionTrashHosts},
 	{name: "permissions", hosts: true, run: sectionPermissions},
 	{name: "search", run: sectionSearch},
@@ -54,11 +58,11 @@ var register = []section{
 	{name: "compare", hosts: true, run: sectionCompare},
 	{name: "editor", run: sectionEditor},
 	{name: "editor-hosts", hosts: true, run: sectionEditorHosts},
-	{name: "external", run: sectionExternal},
+	{name: "external", later: true, run: sectionExternal},
 	{name: "external-hosts", hosts: true, run: sectionExternalHosts},
 	{name: "recovery", run: sectionRecovery},
 	{name: "recovery-hosts", hosts: true, run: sectionRecoveryHosts},
-	{name: "update", run: sectionUpdate},
+	{name: "update", later: true, run: sectionUpdate},
 	{name: "update-hosts", hosts: true, run: sectionUpdateHosts},
 }
 
@@ -101,6 +105,9 @@ func TestScenario(t *testing.T) {
 		t.Run(sec.name, func(t *testing.T) {
 			if sec.hosts && !containers {
 				t.Skip("the hosts run only on Linux")
+			}
+			if sec.later {
+				testwait.NotOnWindows(t, "qfiles cannot do this on Windows yet")
 			}
 			sec.run(t, s)
 		})

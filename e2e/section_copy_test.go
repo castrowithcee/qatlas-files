@@ -12,12 +12,14 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
-// makeTree fills the folder $1/tree with 2,000 files in 40 folders, links and a few special cases.
+// makeTree fills the folder $1/tree with 2,000 files in 40 folders, links and a few special cases. The shell on Windows
+// is slow, so there are 200 files there, and it makes no link that leads nowhere.
 const makeTree = `set -eu
 mkdir -p "$1/tree" && cd "$1/tree"
 d=0; while [ $d -lt 40 ]; do mkdir "folder $d"; d=$((d+1)); done
-i=0; while [ $i -lt 2000 ]; do echo "content of $i" >"folder $((i%40))/file-$i.txt"; i=$((i+1)); done
-ln -s "../folder 1/file-1.txt" "folder 2/link"; ln -s /nowhere broken
+n=2000; [ -z "${MSYS-}" ] || n=200
+i=0; while [ $i -lt $n ]; do echo "content of $i" >"folder $((i%40))/file-$i.txt"; i=$((i+1)); done
+ln -s "../folder 1/file-1.txt" "folder 2/link"; [ -n "${MSYS-}" ] || ln -s /nowhere broken
 mkdir empty; : >nothing; head -c 5000000 /dev/zero | tr '\0' x >"größe.bin"
 echo 'exit 0' >run.sh; chmod 750 run.sh; chmod 700 "folder 3"
 : >old; touch -t 202601020304 nothing "folder 4"; touch -t 202601020305 old`
@@ -53,7 +55,7 @@ func localPlace(t *testing.T, c *client, parent string) place {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = os.RemoveAll(dir) })
-	return place{at: dir, dir: dir, sh: func(script, dir string) (string, error) { return c.run(t, "", "/bin/sh", "-c", script, "sh", dir) }}
+	return place{at: dir, dir: dir, sh: func(script, dir string) (string, error) { return c.sh(t, script, dir) }}
 }
 
 // transfer brings the tree from one place to another at the terminal, key being "c" to copy or "x" to move.

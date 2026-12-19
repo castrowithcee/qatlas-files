@@ -9,7 +9,7 @@ import (
 // so that the preview of the folder tab shows no name the search is about.
 const searchTree = `set -eu
 mkdir -p "$1/w/a" "$1/w/some folder" "$1/w/node_modules" "$1/w/repo/build" && cd "$1/w"
-ln -s .. "some folder/up"; : >"some folder/größe needle-one.txt"; : >"$(printf 'line\nbreak')"
+ln -s .. "some folder/up"; : >"some folder/größe needle-one.txt"; [ -n "${MSYS-}" ] || : >"$(printf 'line\nbreak')"
 : >node_modules/needle-dependency.js; cd repo; git init -q; echo build/ >.gitignore; : >build/needle-built.o; : >main.go`
 
 // searchIn finds a file below the place at the terminal and opens its folder.

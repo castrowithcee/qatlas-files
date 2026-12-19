@@ -39,10 +39,7 @@ func newClient(t *testing.T, h *hosts) *client {
 	}
 	t.Cleanup(func() { _ = os.RemoveAll(home) })
 	bin := filepath.Join(home, "bin")
-	c := &client{home: home, env: []string{
-		"HOME=" + home, "PATH=" + bin + ":/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
-		"SHELL=/bin/sh", "TERM=xterm-256color", "LANG=C.UTF-8", "TZ=UTC",
-	}}
+	c := &client{home: home, env: append([]string{"HOME=" + home, "SHELL=/bin/sh", "TERM=xterm-256color", "LANG=C.UTF-8", "TZ=UTC"}, systemEnv(home, bin)...)}
 	if h != nil {
 		c.setUpSSH(t, h, bin)
 	}
@@ -99,6 +96,12 @@ func (c *client) run(t *testing.T, stdin, name string, args ...string) (string, 
 	return runCommand(t, c.env, stdin, name, args...)
 }
 
+// sh runs a script in the shell of the tests, which the runner has on Windows as well.
+func (c *client) sh(t *testing.T, script string, args ...string) (string, error) {
+	t.Helper()
+	return c.run(t, "", shell(t), append([]string{"-c", script, "sh"}, args...)...)
+}
+
 // terminal is a program at a pseudo-terminal. Its methods fail the test instead of returning an error.
 type terminal struct {
 	t    *testing.T
@@ -142,6 +145,14 @@ func (p *terminal) waitNext(text string) {
 	})
 	if err != nil {
 		p.t.Fatalf("waiting for %q: %v\n%q", text, err, p.term.Output()[p.read:])
+	}
+}
+
+// until waits for what the program does beside its output.
+func (p *terminal) until(what string, done func() bool) {
+	p.t.Helper()
+	if err := p.term.WaitFor(testwait.Scaled(stepTimeout), func(string) bool { return done() }); err != nil {
+		p.t.Fatalf("waiting for %s: %v\n%q", what, err, p.term.Output())
 	}
 }
 
