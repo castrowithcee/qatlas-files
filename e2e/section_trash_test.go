@@ -107,7 +107,7 @@ func (b bin) check(t *testing.T, c *client, s *scenario) {
 	term.send("\x1ay")
 	b.waitTree(t, want)
 	b.waitTrash(t, false)
-	term.waitNext("Done")
+	term.waitNext("undo:") // the console of Windows does not write "Done" again where it stands
 	term.send("q")
 	term.exit(0)
 
@@ -117,7 +117,7 @@ func (b bin) check(t *testing.T, c *client, s *scenario) {
 	term.send("b")
 	b.waitTree(t, want)
 	b.waitTrash(t, false)
-	term.waitNext("Done")
+	term.waitNext("store") // of "restore", which shares letters with "delete" before it
 	term.send("q")
 	term.exit(0)
 
@@ -126,11 +126,13 @@ func (b bin) check(t *testing.T, c *client, s *scenario) {
 	term.waitNext("Lies in")
 	if b.recycled != nil {
 		term.send("dy") // the rest of the Recycle Bin belongs to the user
+		b.waitTrash(t, false)
+		term.waitNext("The trash is empty.")
 	} else {
 		term.send("Ey")
+		b.waitTrash(t, false)
+		term.waitNext("Done")
 	}
-	b.waitTrash(t, false)
-	term.waitNext("Done")
 	term.send("q")
 	term.exit(0)
 	if b.recycled != nil {
