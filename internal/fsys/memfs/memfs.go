@@ -42,7 +42,7 @@ type FS struct {
 	// Lacks holds what this way does not offer.
 	Lacks map[fsys.Capability]bool
 	// Windows makes it like one of Windows: fsys.WindowsNames, though it refuses no name by itself, and no
-	// fsys.CanRights, fsys.CanRun and owners.
+	// fsys.CanRights, fsys.CanRun and owners. It keeps the rights of Windows, but they stop nobody.
 	Windows bool
 	// SizesOnly leaves fsys.Info.Disk empty, as a remote way does.
 	SizesOnly bool
@@ -66,6 +66,8 @@ type node struct {
 	target   string
 	children map[string]*node
 	links    int
+	// security is nil until somebody asks, and always on a host without Windows.
+	security *fsys.Security
 }
 
 // New returns a host with an empty home directory and 1 GiB of room.
@@ -280,6 +282,8 @@ func (f *FS) info(n *node, name string) fsys.Info {
 	}
 	if f.Windows {
 		info.UID, info.GID, info.User, info.Group = -1, -1, "", ""
+		info.Attributes = n.rights().Attributes
+		info.Hidden = info.Attributes&fsys.HiddenEntry != 0
 	}
 	return info
 }

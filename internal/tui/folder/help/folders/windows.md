@@ -12,6 +12,7 @@ keywords: [Windows, drive, share, network, hidden, read-only]
 # What differs
 
 - Entries that Windows hides count as hidden, as do those whose name begins with a dot. An `r` before a name marks a read-only file.
+- The rights column shows the attributes as `R` (read-only), `H` (hidden) and `S` (system), with a `-` for each that is not set, then what you may do: read, modify, full or none. The owner column shows the owner by name. Both are read for the rows on the screen, so they fill in a moment. A `?` stands for rights that qfiles could not read. The preview adds the access list: who may or may not do what, and which entries come from the folder. {folder.attributes} changes all of it, as the page about permissions on Windows tells.
 - A name that Windows does not allow, such as `CON` or one with a `:`, is refused with the reason, also while copying from another host.
 - A file that another program keeps to itself cannot be opened or changed until that program closes it.
-- Some things qfiles cannot do on a Windows device yet, only on other hosts: permissions and owners, the rights of an administrator, the shell, commands and Git. They say so.
+- Some things qfiles cannot do on a Windows device yet, only on other hosts: the rights of an administrator, the shell, commands and Git. They say so.

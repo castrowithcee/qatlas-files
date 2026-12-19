@@ -138,6 +138,7 @@ func (p *pane) entry(info fsys.Info) kit.FileEntry {
 		return e
 	}
 	e := entry(info, p.me)
+	p.rightsCells(&e, info)
 	if mark, word := p.gitState(info.Name); word != "" && (word != textGitIgnored || e.Mark.Sign == "") {
 		e.Mark = mark
 	}

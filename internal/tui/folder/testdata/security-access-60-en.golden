@@ -1,0 +1,24 @@
+Qatlas Files                                                
+  [▱ Files]  ⊡ Jobs   ↺ Unsaved   ✲ Settings                
+────────────────────────────────────────────────────────────
+  …                                                         
+Access list                                                 
+              ╭────────────────────────────────────────────╮
+  Inheritance │ stays on                                 ▾ │
+              ╰────────────────────────────────────────────╯
+              ╔════════════════════════════════════════════╗
+> Entry       ║ allow read: HOST\other                   ▾ ║
+              ╚════════════════════════════════════════════╝
+              Stays as it is until you choose something     
+              else.                                         
+              ╭────────────────────────────────────────────╮
+  Entry       │ allow special: BUILTIN\Users (only what… ▾ │
+              ╰────────────────────────────────────────────╯
+              ╭────────────────────────────────────────────╮
+  Inherited   │ allow full: NT AUTHORITY\SYSTEM          ▾ │
+              ╰────────────────────────────────────────────╯
+  …                                                         
+                                                            
+                                                            
+[ F2 apply ]  [ esc cancel ]                                
+[ enter choose ] [ F2 apply ] [ k actions ]   tab next field
