@@ -81,6 +81,7 @@ type Shell struct {
 	// iconList is what icons holds, and images the pictures on the screen.
 	iconList []kit.Icon
 	images   []tea.Image
+	pics     pictures
 
 	keys *kit.Keymap
 	text kit.Translator

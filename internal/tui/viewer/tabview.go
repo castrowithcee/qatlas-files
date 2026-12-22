@@ -22,9 +22,7 @@ func (t *Tab) Draw(r tui.Room) (string, []kit.Target) {
 	say := ""
 	switch {
 	case t.page.ex != nil:
-		// The line at the bottom takes one.
-		t.page.resize(r.Width, max(r.Height-len(lines)-1, 1))
-		lines = append(lines, t.page.draw(r.Styles)...)
+		lines = t.content(r, lines)
 		if t.page.ex.Info.Size == 0 {
 			say = t.text(textEmpty)
 		}
@@ -50,6 +48,24 @@ func (t *Tab) Draw(r tui.Room) (string, []kit.Target) {
 	return strings.Join(lines, "\n"), []kit.Target{{Rect: kit.Rect{Width: r.Width, Height: r.Height}, Zone: kit.ZoneRows}}
 }
 
+// content adds the picture or the part of the file.
+func (t *Tab) content(r tui.Room, lines []string) []string {
+	// The line at the bottom takes one.
+	height := max(r.Height-len(lines)-1, 1)
+	if t.picture != nil && !t.bytes {
+		above, full := t.picture.draw(t.shell, r.Styles, t.shell.Text(), t.shell.Hosts(), max(r.Width-2, 1), height)
+		for _, line := range above {
+			lines = append(lines, " "+line)
+		}
+		if full {
+			return lines
+		}
+		height = max(height-len(above), 1)
+	}
+	t.page.resize(r.Width, height)
+	return append(lines, t.page.draw(r.Styles)...)
+}
+
 // reason is err as a sentence, or in several lines.
 func (t *Tab) reason(err error) string {
 	return fileinfo.Reason(t.shell.Text(), t.shell.Hosts(), err)
@@ -65,6 +81,9 @@ func (t *Tab) status() string {
 	p := &t.page
 	if p.ex == nil {
 		return ""
+	}
+	if t.pictured() {
+		return t.picture.caption() + "   " + fileinfo.Size(p.ex.Info.Size)
 	}
 	what := t.language
 	switch {
