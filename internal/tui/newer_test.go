@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/tuitest"
@@ -28,4 +29,23 @@ func TestNewerReleaseIsShownUntilTheEnd(t *testing.T) {
 			t.Errorf("%d columns, %q, %v: want %q in\n%s", c.width, c.answer, c.err, c.want, s.Text())
 		}
 	}
+}
+
+func TestAReleaseCandidateIsNamed(t *testing.T) {
+	u := &updater{version: "v0.2.0-rc.1"}
+	s, _ := start(t, tuitest.Plain, 100, 24, tui.Options{Update: u.update,
+		Newer: func(context.Context) (string, error) { return u.version, nil }})
+	s.Has("v0.2.0-rc.1 (release candidate) is out: U")
+	s.Press("U")
+	s.Has("to v0.2.0-rc.1 (release", "candidate)?")
+	s.Wait(time.Second)
+	s.Press("y")
+	s.Has("qfiles v0.2.0-rc.1 (release candidate) is installed")
+
+	german, _ := start(t, tuitest.Plain, 100, 24, tui.Options{Update: u.update,
+		Newer: func(context.Context) (string, error) { return u.version, nil }})
+	german.Command("language")
+	german.Has("v0.2.0-rc.1 (Vorabversion) ist da: U")
+	german.Press("U")
+	german.Has("auf v0.2.0-rc.1 (Vorabversion)", "Das Programm wird ersetzt.")
 }

@@ -399,7 +399,7 @@ func (s *Shell) marks() []kit.StatusMark {
 		}
 	}
 	if s.newer != "" {
-		out = append(out, kit.StatusMark{Kind: kit.StatusOK, Text: s.text.Lookup(textNewer, s.newer), Short: []string{s.newer}, NoGlyph: true, Action: kit.ActionUpdate})
+		out = append(out, kit.StatusMark{Kind: kit.StatusOK, Text: s.text.Lookup(textNewer, s.named(s.newer)), Short: []string{s.newer}, NoGlyph: true, Action: kit.ActionUpdate})
 	}
 	if s.opts.Root {
 		out = append(out, kit.StatusMark{Kind: kit.StatusWarn, Text: s.text.Lookup(textRoot), Short: []string{"root"}, Rank: kit.MarkAlways})
