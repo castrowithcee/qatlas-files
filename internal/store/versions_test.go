@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -80,5 +81,49 @@ func TestUpdatesFileKeepsTheSkippedRelease(t *testing.T) {
 	}
 	if u, _, err := s.Updates.Load(); err != nil || u.Skipped != "" {
 		t.Fatalf("cleared: %+v, %v", u, err)
+	}
+}
+
+// The channel and the skipped release share a file: saving one keeps the other and what another qfiles added.
+func TestUpdatesFileKeepsTheChannelBesideTheSkippedRelease(t *testing.T) {
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if u, _, err := s.Updates.Load(); err != nil || u.ReleaseCandidates() {
+		t.Fatalf("fresh: %+v, %v", u, err)
+	}
+	if err := os.WriteFile(s.Updates.Path(), []byte("skipped_release: v0.2.0\nlater: kept\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Updates.Update(func(u *Updates) error { u.Channel = ChannelReleaseCandidate; return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if u, _, err := s.Updates.Load(); err != nil || !u.ReleaseCandidates() || u.Skipped != "v0.2.0" {
+		t.Fatalf("channel saved: %+v, %v", u, err)
+	}
+	if err := s.Updates.Update(func(u *Updates) error { u.Skipped = ""; return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if u, _, err := s.Updates.Load(); err != nil || !u.ReleaseCandidates() {
+		t.Fatalf("skip cleared: %+v, %v", u, err)
+	}
+	if data, err := os.ReadFile(s.Updates.Path()); err != nil || !strings.Contains(string(data), "later: kept") {
+		t.Fatalf("%q, %v", data, err)
+	}
+}
+
+func TestAnUnknownOrUnreadableChannelIsStable(t *testing.T) {
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, text := range []string{"update_channel: nightly\n", "[: broken"} {
+		if err := os.WriteFile(s.Updates.Path(), []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if u, _, _ := s.Updates.Load(); u.ReleaseCandidates() {
+			t.Errorf("%q is not stable", text)
+		}
 	}
 }

@@ -44,7 +44,7 @@ func lossError(target string, lost []formats.Finding) error {
 	if len(lost) == 0 {
 		return nil
 	}
-	return fmt.Errorf("%s would lose %s; the installation is unchanged", target, holds(lost))
+	return fmt.Errorf("%s would lose %s; the installation is unchanged", named(target), holds(lost))
 }
 
 // holds names the data of findings in one phrase.
