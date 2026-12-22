@@ -95,65 +95,52 @@ func TestCommandsNeverLogIn(t *testing.T) {
 	}
 }
 
+// nextCalls are the ways to a session of its own.
+var nextCalls = map[string]func(t *testing.T, h *Host) error{
+	"command": func(t *testing.T, h *Host) error {
+		ran := filepath.Join(t.TempDir(), "ran")
+		code, err := h.Run(t.Context(), fsys.Command{Args: []string{"sh", "-c", "echo once >>" + ran + "; exit 3"}})
+		if got, _ := os.ReadFile(ran); code != 3 || string(got) != "once\n" {
+			t.Errorf("code %d, the command ran as %q", code, got)
+		}
+		return err
+	},
+	"files": func(t *testing.T, h *Host) error {
+		if sftpServer() == "" {
+			t.Skip("this device has no sftp-server")
+		}
+		files := sftp.New(h)
+		t.Cleanup(files.Close)
+		_, err := files.Stat(t.Context(), t.TempDir())
+		return err
+	},
+	"script": func(t *testing.T, h *Host) error {
+		s, err := h.Start(t.Context(), "echo ready", io.Discard)
+		if err != nil {
+			return err
+		}
+		defer s.Close()
+		if said, err := io.ReadAll(s); !strings.HasSuffix(string(said), "ready\n") {
+			t.Errorf("the script said %q, %v", said, err)
+		}
+		return nil
+	},
+}
+
 // TestNextCallWhileSSHIsEnding has an ssh that has lost its connection and still runs.
 func TestNextCallWhileSSHIsEnding(t *testing.T) {
 	if ownWay {
 		t.Skip("here no session depends on another ssh")
 	}
-	calls := map[string]func(t *testing.T, h *Host) error{
-		"command": func(t *testing.T, h *Host) error {
-			ran := filepath.Join(t.TempDir(), "ran")
-			code, err := h.Run(t.Context(), fsys.Command{Args: []string{"sh", "-c", "echo once >>" + ran + "; exit 3"}})
-			if got, _ := os.ReadFile(ran); code != 3 || string(got) != "once\n" {
-				t.Errorf("code %d, the command ran as %q", code, got)
-			}
-			return err
-		},
-		"files": func(t *testing.T, h *Host) error {
-			if sftpServer() == "" {
-				t.Skip("this device has no sftp-server")
-			}
-			files := sftp.New(h)
-			t.Cleanup(files.Close)
-			_, err := files.Stat(t.Context(), t.TempDir())
-			return err
-		},
-		"script": func(t *testing.T, h *Host) error {
-			s, err := h.Start(t.Context(), "echo ready", io.Discard)
-			if err != nil {
-				return err
-			}
-			defer s.Close()
-			if said, err := io.ReadAll(s); !strings.HasSuffix(string(said), "ready\n") {
-				t.Errorf("the script said %q, %v", said, err)
-			}
-			return nil
-		},
-	}
-	for name, call := range calls {
+	for name, call := range nextCalls {
 		for _, socket := range []string{lingerFile, leftFile} {
 			t.Run(name+"/"+socket, func(t *testing.T) {
 				t.Setenv("HOME", t.TempDir())
 				c := newClient(t, nil)
 				h := c.pool.Host("web1")
-				ended := make(chan error, 1)
-				input, end := io.Pipe()
-				defer end.Close()
-				go func() {
-					_, err := h.Run(t.Context(), fsys.Command{Args: []string{"sh", "-c", "echo up >" + filepath.Join(c.log, "up") + "; cat"}, Stdin: input})
-					ended <- err
-				}()
-				waitForFile(filepath.Join(c.log, "up"))
-				old := pidOf(c.pool, "web1")
 				c.touch(lingerFile)
 				c.touch(socket)
-				c.touch("cut")
-				if err := <-ended; !errors.Is(err, fsys.ErrDisconnected) {
-					t.Errorf("the command during the loss: %v", err)
-				}
-				if err := os.Remove(filepath.Join(c.log, "cut")); err != nil {
-					t.Fatal(err)
-				}
+				old := c.loseDuringCommand(h)
 				if err := call(t, h); err != nil {
 					t.Errorf("the next call: %v", err)
 				}
@@ -167,6 +154,28 @@ func TestNextCallWhileSSHIsEnding(t *testing.T) {
 			})
 		}
 	}
+}
+
+// loseDuringCommand ends the connection to h while a command runs, and returns the process that held it.
+func (c *client) loseDuringCommand(h *Host) int {
+	c.Helper()
+	ended := make(chan error, 1)
+	input, end := io.Pipe()
+	defer end.Close()
+	go func() {
+		_, err := h.Run(c.Context(), fsys.Command{Args: []string{"sh", "-c", "echo up >" + filepath.Join(c.log, "up") + "; cat"}, Stdin: input})
+		ended <- err
+	}()
+	waitForFile(filepath.Join(c.log, "up"))
+	held := pidOf(c.pool, h.name)
+	c.touch("cut")
+	if err := <-ended; !errors.Is(err, fsys.ErrDisconnected) {
+		c.Errorf("the command during the loss: %v", err)
+	}
+	if err := os.Remove(filepath.Join(c.log, "cut")); err != nil {
+		c.Fatal(err)
+	}
+	return held
 }
 
 // TestCloseEndsAReplacedConnection closes the pool right after a connection has taken the place of a lost one.
