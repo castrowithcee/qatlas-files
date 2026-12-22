@@ -74,7 +74,7 @@ func (s *Shell) findUpdate() tea.Cmd {
 			s.update.busy = false
 			s.updateFailed(err)
 		case found.Version == "":
-			s.update.busy = false
+			s.update.busy, s.newer = false, ""
 			s.Notify(kit.MessageResult, s.upToDate(found))
 		default:
 			return s.offerUpdate(ctx, found)

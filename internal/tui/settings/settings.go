@@ -60,8 +60,9 @@ func report(s *tui.Shell, files *store.Store) tea.Cmd {
 
 // state is everything the page shows.
 type state struct {
-	config store.Config
-	look   uiprefs.Prefs
+	config  store.Config
+	look    uiprefs.Prefs
+	updates store.Updates
 }
 
 // page is the open page.
@@ -69,18 +70,21 @@ type page struct {
 	shell *tui.Shell
 	files *store.Store
 	form  *kit.Form
-	// shown is what the form opened with, and seen the revision of config.yaml it came from.
-	shown state
-	seen  store.Revision
+	// shown is what the form opened with, seen the revision of config.yaml it came from and seenUpdates that of
+	// the file of the update channel.
+	shown       state
+	seen        store.Revision
+	seenUpdates store.Revision
 	// look are the fields of this device as the form opened with them.
 	look []kit.FormField
 	// broken is why the form cannot be built, which is a mistake in this package.
 	broken error
 }
 
-func (p *page) read() (state, store.Revision, error) {
-	config, rev, err := p.files.Config.Load()
-	return state{config, p.shell.Preferences()}, rev, err
+func (p *page) read() (now state, config, updates store.Revision, err error) {
+	c, config, err := p.files.Config.Load()
+	u, updates, uerr := p.files.Updates.Load()
+	return state{c, p.shell.Preferences(), u}, config, updates, errors.Join(err, uerr)
 }
 
 // load fills the form with what the files hold now.
@@ -90,7 +94,7 @@ func (p *page) load() {
 	if p.form != nil {
 		focus = p.form.Focused()
 	}
-	p.shown, p.seen, err = p.read()
+	p.shown, p.seen, p.seenUpdates, err = p.read()
 	p.build()
 	if p.form != nil {
 		p.form.Focus(focus)
@@ -114,7 +118,8 @@ func (p *page) follow() {
 	if p.form == nil || p.form.Changed() || p.form.Open() {
 		return
 	}
-	if now, rev, err := p.read(); rev != p.seen || err == nil && !reflect.DeepEqual(now, p.shown) {
+	now, rev, updates, err := p.read()
+	if rev != p.seen || updates != p.seenUpdates || err == nil && !reflect.DeepEqual(now, p.shown) {
 		p.load()
 	}
 }
@@ -127,7 +132,7 @@ func (p *page) save() tea.Cmd {
 	if !reflect.DeepEqual(next.config, p.shown.config) {
 		err := p.files.Config.UpdateFrom(p.seen, func(c *store.Config) error { *c = next.config; return nil })
 		if errors.Is(err, store.ErrChanged) {
-			return p.askReload()
+			return p.askReload(p.files.Config.Path())
 		}
 		if err != nil {
 			p.problem("", err.Error(), textFixFile)
@@ -135,6 +140,17 @@ func (p *page) save() tea.Cmd {
 		}
 		p.shown.config = next.config
 		_, p.seen, _ = p.files.Config.Load()
+	}
+	if next.updates != p.shown.updates {
+		// Only the channel: qfiles itself writes the rest of this file.
+		err := p.files.Updates.UpdateFrom(p.seenUpdates, func(u *store.Updates) error { u.Channel = next.updates.Channel; return nil })
+		if errors.Is(err, store.ErrChanged) {
+			return p.askReload(p.files.Updates.Path())
+		}
+		if err != nil {
+			p.problem("", err.Error(), textFixFile)
+			return nil
+		}
 	}
 	cmd, err := p.shell.SetPreferences(next.look)
 	p.load()
@@ -147,10 +163,10 @@ func (p *page) save() tea.Cmd {
 }
 
 // askReload is the answer to a file that changed while someone typed here: it never wins silently.
-func (p *page) askReload() tea.Cmd {
+func (p *page) askReload(path string) tea.Cmd {
 	text := p.shell.Text()
 	return p.shell.Confirm(tui.Prompt{
-		Screen: "settings/changed", Title: textConflictTitle, Question: text.Lookup(textConflict, p.files.Config.Path()),
+		Screen: "settings/changed", Title: textConflictTitle, Question: text.Lookup(textConflict, path),
 		Consequence: text.Lookup(textConflictThen), Yes: textReload, Danger: true,
 	}, func() tea.Cmd { p.load(); return nil })
 }

@@ -49,3 +49,13 @@ func TestAReleaseCandidateIsNamed(t *testing.T) {
 	german.Press("U")
 	german.Has("auf v0.2.0-rc.1 (Vorabversion)", "Das Programm wird ersetzt.")
 }
+
+func TestNewerReleaseGoesWhereTheSearchFindsNone(t *testing.T) {
+	u := &updater{}
+	s, _ := start(t, tuitest.Plain, 100, 24, tui.Options{Update: u.update,
+		Newer: func(context.Context) (string, error) { return "v0.2.0-rc.1", nil }})
+	s.Has("is out: U")
+	s.Press("U")
+	s.Has("is up to date.")
+	s.Lacks("is out")
+}

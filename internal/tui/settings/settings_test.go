@@ -268,3 +268,70 @@ func TestPicturesShowWhereTheTerminalDrawsThem(t *testing.T) {
 		t.Error("pictures show although they are off")
 	}
 }
+
+// toChannel goes to the last field, where going down stops.
+func toChannel(s *tuitest.Screen) {
+	for range 20 {
+		s.Press("down")
+	}
+}
+
+func TestUpdateChannelOfThisDevice(t *testing.T) {
+	files := tuitest.Store(t, t.TempDir())
+	s := start(t, files, 40, 24)
+	s.Command("settings")
+	toChannel(s)
+	s.Has("channel", "stable", "This device only.", "Release candidates may", "have bugs.", "newer stable one.")
+	s.Press("f2")
+	s.Has("Nothing has changed here.")
+	if _, err := os.Stat(files.Updates.Path()); err == nil {
+		t.Error("a file without a choice")
+	}
+
+	// A file changed outside is read again, and saving another field leaves it as it is.
+	const byHand = "skipped_release: v9.0.0\nupdate_channel: nightly\n"
+	write(t, files.Updates.Path(), byHand)
+	s.Press("pgup", "down")
+	clear(s)
+	s.Type("15")
+	s.Press("f2")
+	s.Has("Settings saved.")
+	if b, _ := os.ReadFile(files.Updates.Path()); string(b) != byHand {
+		t.Errorf("the file became %q", b)
+	}
+
+	saved := func(channel string) {
+		t.Helper()
+		got, _, err := files.Updates.Load()
+		if want := (store.Updates{Skipped: "v9.0.0", Channel: channel}); err != nil || got != want {
+			t.Errorf("got %+v, %v, want %+v", got, err, want)
+		}
+	}
+	toChannel(s)
+	s.Press("right", "f2")
+	s.Has("release candidates")
+	saved(store.ChannelReleaseCandidate)
+
+	// A change outside while a choice waits is never overwritten.
+	s.Press("right")
+	write(t, files.Updates.Path(), "skipped_release: v9.0.0\nupdate_channel: release-candidate # mine\n")
+	s.Press("f2")
+	s.Has("updates.yaml", "Read it again?")
+	s.Press("y")
+	saved(store.ChannelReleaseCandidate)
+	s.Press("right", "f2")
+	saved(store.ChannelStable)
+
+	write(t, files.Updates.Path(), "update_channel: [\n")
+	s.Press("right", "f2")
+	s.Has("updates.yaml:1:", "Correct the")
+	if b, _ := os.ReadFile(files.Updates.Path()); string(b) != "update_channel: [\n" {
+		t.Errorf("the file became %q", b)
+	}
+
+	german := start(t, tuitest.Store(t, t.TempDir()), 40, 24)
+	german.Command("language")
+	german.Command("settings")
+	toChannel(german)
+	german.Has("Update-Kanal", "stabil", "Nur für dieses", "Fehler", "stabilen.")
+}
