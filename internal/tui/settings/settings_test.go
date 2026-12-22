@@ -276,6 +276,17 @@ func toChannel(s *tuitest.Screen) {
 	}
 }
 
+// hasWrapped finds texts wherever the lines break, which depends on the length of the temporary path.
+func hasWrapped(t *testing.T, s *tuitest.Screen, texts ...string) {
+	t.Helper()
+	joined := func(text string) string { return strings.Join(strings.Fields(text), "") }
+	for _, want := range texts {
+		if !strings.Contains(joined(s.Text()), joined(want)) {
+			t.Fatalf("the screen lacks %q:\n%s", want, s.Text())
+		}
+	}
+}
+
 func TestUpdateChannelOfThisDevice(t *testing.T) {
 	files := tuitest.Store(t, t.TempDir())
 	s := start(t, files, 40, 24)
@@ -316,7 +327,7 @@ func TestUpdateChannelOfThisDevice(t *testing.T) {
 	s.Press("right")
 	write(t, files.Updates.Path(), "skipped_release: v9.0.0\nupdate_channel: release-candidate # mine\n")
 	s.Press("f2")
-	s.Has("updates.yaml", "Read it again?")
+	hasWrapped(t, s, "updates.yaml", "Read it again?")
 	s.Press("y")
 	saved(store.ChannelReleaseCandidate)
 	s.Press("right", "f2")
@@ -324,7 +335,7 @@ func TestUpdateChannelOfThisDevice(t *testing.T) {
 
 	write(t, files.Updates.Path(), "update_channel: [\n")
 	s.Press("right", "f2")
-	s.Has("updates.yaml:1:", "Correct the")
+	hasWrapped(t, s, "updates.yaml:1:", "Correct the file.")
 	if b, _ := os.ReadFile(files.Updates.Path()); string(b) != "update_channel: [\n" {
 		t.Errorf("the file became %q", b)
 	}
