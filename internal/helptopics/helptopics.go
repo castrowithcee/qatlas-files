@@ -46,6 +46,9 @@ More help:
 const files = `qfiles keeps its own files in ~/.qatlas/files, or in the folder named by
 QFILES_DIR.
 
+Snippets, the stored commands that & lists, are in ~/.qatlas/snippets.yaml,
+which the tools of the series share, or in the folder of QFILES_DIR.
+
 To edit and synchronise yourself:
 - config.yaml: settings, also on the settings page of qfiles
 - favorites.yaml: bookmarks with host, path, kind (folder or file), name, tags

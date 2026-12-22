@@ -18,6 +18,8 @@ const (
 	users        = "S-1-5-32-545"
 	known        = "S-1-5-11"
 	anonymous    = "S-1-5-7"
+	network      = "S-1-5-2"
+	batch        = "S-1-5-3"
 	creatorOwner = "S-1-3-0"
 	genericAll   = 0x10000000
 )
@@ -209,6 +211,11 @@ func checkPassedOn(k *kit) {
 		{SID: users, Mask: winacl.Read.Mask(false), Scope: winacl.Everything},
 		// Many drives pass this on as well. In a folder it gives what the entry above already does.
 		{SID: users, Mask: 0xa0000000, Scope: winacl.Everything | winacl.NotHere},
+		// The same the other way round, and an entry with a part of the rights.
+		{SID: network, Mask: 0xa0000000, Scope: winacl.Everything | winacl.NotHere},
+		{SID: network, Mask: winacl.Read.Mask(false), Scope: winacl.Everything},
+		{SID: batch, Mask: winacl.Read.Mask(false), Scope: winacl.Everything},
+		{SID: batch, Mask: 0x1, Scope: winacl.Everything},
 		{SID: creatorOwner, Mask: genericAll, Scope: winacl.Everything | winacl.NotHere},
 		{SID: known, Mask: 0xe0010000, Scope: winacl.Everything | winacl.NotHere},
 		{SID: known, Mask: 0x4},

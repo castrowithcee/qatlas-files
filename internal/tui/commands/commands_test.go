@@ -17,6 +17,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
+	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/testwait"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/commands"
@@ -46,18 +47,32 @@ func exec(c tea.ExecCommand, done tea.ExecCallback) tea.Cmd {
 	return func() tea.Msg { return done(c.Run()) }
 }
 
+// screenWith is a screen with the store behind it and the place of its snippets.
+type screenWith struct {
+	*tuitest.Screen
+	keep *store.Store
+	file string
+}
+
 func start(t *testing.T, files fsys.FS, dir string, shell func(host, dir string) (tea.ExecCommand, error), async bool) *tuitest.Screen {
+	t.Helper()
+	s, _ := startKeeping(t, files, dir, shell, async)
+	return s
+}
+
+func startKeeping(t *testing.T, files fsys.FS, dir string, shell func(host, dir string) (tea.ExecCommand, error), async bool) (*tuitest.Screen, *store.Store) {
 	t.Helper()
 	connect := func(context.Context, string) (fsys.FS, error) { return files, nil }
 	keep := tuitest.Store(t, t.TempDir())
 	opts := tui.Options{Store: keep, Leave: func(string) {}, Start: tui.Target{Path: dir}, Areas: []func(*tui.Shell) tui.Area{
 		folder.Area(folder.Options{Connect: connect, View: keep.FolderView}),
 		commands.Area(commands.Options{Connect: connect, Exec: exec,
+			Snippets: keep.Snippets, Draft: keep.SnippetDraft, Forget: keep.Forget,
 			Shell: func(_ context.Context, host, dir string) (tea.ExecCommand, error) { return shell(host, dir) }})}}
 	if async {
-		return tuitest.NewAsync(t, tuitest.Plain, 80, 24, opts)
+		return tuitest.NewAsync(t, tuitest.Plain, 80, 24, opts), keep
 	}
-	return tuitest.New(t, tuitest.Plain, 80, 24, opts)
+	return tuitest.New(t, tuitest.Plain, 80, 24, opts), keep
 }
 
 func host(t *testing.T) *memfs.FS {
