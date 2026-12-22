@@ -194,6 +194,9 @@ func (s *Shell) key(msg tea.KeyPressMsg) tea.Cmd {
 			return s.run(id)
 		}
 	}
+	if id, ok := s.shortcutFor(msg); ok {
+		return s.run(id)
+	}
 	return s.toTab(msg)
 }
 

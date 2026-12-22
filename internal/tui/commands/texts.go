@@ -40,6 +40,13 @@ const (
 	textReplaceAsk      kit.TextID = "commands.replace.ask"
 	textReplaceThen     kit.TextID = "commands.replace.then"
 	textReplaceYes      kit.TextID = "commands.replace.yes"
+	textKeyTag          kit.TextID = "commands.key.tag"
+	textKeyOfSnippet    kit.TextID = "commands.key.snippet"
+	textKeysTitle       kit.TextID = "commands.keys.title"
+	textKeysRefused     kit.TextID = "commands.keys.refused"
+	textKeyGone         kit.TextID = "commands.key.gone"
+	textKeyUnread       kit.TextID = "commands.key.unread"
+	textKeyNotHere      kit.TextID = "commands.key.nothere"
 
 	textExplainFollow kit.TextID = "commands.explain.follow"
 	textExplainNext   kit.TextID = "commands.explain.next"
