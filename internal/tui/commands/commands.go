@@ -56,6 +56,9 @@ type area struct {
 	shell *tui.Shell
 	// next is the command the tab shows that opens next.
 	next job
+	// keys are the keys of the snippets that act, and keyOf has them by the name of the snippet.
+	keys  []tui.Shortcut
+	keyOf map[string]string
 }
 
 // job is a command with everything needed to run it again.
@@ -90,10 +93,12 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 				{Action: again, Command: "run again", Does: kit.CommandDo, Priority: 1, Ready: needsEnd,
 					Run: func(t tui.Tab) tea.Cmd { return t.(*output).start() }},
 			},
-			Entries: a.entries,
-			Keys:    append(outputKeys(), cancelKey()),
-			Texts:   withPicker(texts()),
-			Help:    tui.Pages(tui.HelpPages(helpFiles), snippetpick.HelpPages()),
+			Entries:   a.entries,
+			Shortcuts: func() []tui.Shortcut { return a.keys },
+			Start:     a.startKeys,
+			Keys:      append(outputKeys(), cancelKey()),
+			Texts:     withPicker(withKeyTexts(texts())),
+			Help:      tui.Pages(tui.HelpPages(helpFiles), snippetpick.HelpPages()),
 		}
 	}
 }

@@ -1,0 +1,129 @@
+package commands_test
+
+import (
+	"os"
+	"slices"
+	"testing"
+
+	"github.com/castrowithcee/qatlas-kit/snippets"
+)
+
+const keyed = `version: 1
+snippets:
+  - name: Count Lines
+    command: wc -l {}
+    keys: {qfiles: "1", other: x}
+  - name: Second
+    command: echo second
+    keys: {qfiles: "1"}
+  - name: Held
+    command: echo held
+    keys: {qfiles: r}
+  - name: Reserved
+    command: echo reserved
+    keys: {qfiles: k}
+  - name: Forbidden
+    command: echo forbidden
+    keys: {qfiles: f1}
+  - name: Nonsense
+    command: echo nonsense
+    keys: {qfiles: abc}
+  - name: Logs only
+    command: gzip {}
+    files: "*.log"
+    keys: {qfiles: "2"}
+`
+
+func startKeys(t *testing.T, text string) (*screenWith, func() []string) {
+	t.Helper()
+	s, ran := snippetScreen(t, text)
+	return s, func() []string { return ran.Args }
+}
+
+func TestSnippetKeys(t *testing.T) {
+	s, args := startKeys(t, keyed)
+	s.Has("Snippet keys", "Second: The key 1 belongs to the snippet Count Lines.", "Held: The key r belongs to the action",
+		"Reserved:", "Forbidden:", "Nonsense:")
+	s.Press("esc")
+	s.Press("k")
+	s.Press("/")
+	s.Type("count")
+	s.Has("1", "Count Lines", "Runs this snippet")
+	s.Press("esc", "esc")
+	s.Press("&")
+	s.Has("key 1")
+	s.Lacks("key k", "key r")
+	s.Press("esc")
+
+	s.Press("2")
+	s.Has("The snippet Logs only does not fit the selected entries.")
+	if args() != nil {
+		t.Errorf("ran %q", args())
+	}
+	s.Press("1")
+	if want := []string{"sh", "-c", `wc -l "$@"`, "sh", "/srv/-rf"}; !slices.Equal(args(), want) {
+		t.Errorf("ran %q, want %q", args(), want)
+	}
+}
+
+func TestSnippetKeyReadsAnew(t *testing.T) {
+	s, args := startKeys(t, "version: 1\nsnippets:\n  - name: Gone\n    command: echo gone\n    keys: {qfiles: \"1\"}\n")
+	must(t, os.WriteFile(s.file, []byte("version: 1\nsnippets: []\n"), 0o600))
+	s.Press("1")
+	s.Has("The snippet Gone no longer has this key.")
+	if args() != nil {
+		t.Errorf("ran %q", args())
+	}
+}
+
+func TestSnippetKeysInABrokenCollection(t *testing.T) {
+	s, _ := startKeys(t, "version: [\n")
+	s.Has("-rf")
+}
+
+func TestSnippetKeyInTheForm(t *testing.T) {
+	s, args := startKeys(t, `version: 1
+snippets:
+  - name: Old
+    command: echo old
+    keys: {qfiles: "1", other: x}
+  - name: Taken
+    command: echo taken
+    keys: {qfiles: "2"}
+`)
+	save := func(name, key string) {
+		s.Press("!")
+		s.Type("echo new")
+		s.Press("f2")
+		s.Type(name)
+		for range 6 {
+			s.Press("tab")
+		}
+		s.Type(key)
+		s.Press("f2")
+	}
+	save("Old", "2")
+	s.Has("Not saved", "The key 2 belongs to the snippet Taken.")
+	s.Press("esc")
+	s.Has("The key that uses the snippet", "2_")
+	if got := stored(t, s); got[0].Command != "echo old" {
+		t.Errorf("stored %+v", got)
+	}
+	s.Press("esc")
+
+	// Its own key is no collision, and the key of another tool stays.
+	save("Old", "1")
+	s.Press("y")
+	s.Has("Saved the snippet Old.")
+	want := snippets.Snippet{Name: "Old", Command: "echo new", Keys: map[string]string{"qfiles": "1", "other": "x"}}
+	if got := stored(t, s)[0]; got.Command != want.Command || got.Keys["qfiles"] != "1" || got.Keys["other"] != "x" || len(got.Tags) != 0 {
+		t.Errorf("stored %+v, want %+v", got, want)
+	}
+
+	// A new key acts at once.
+	save("Fresh", "3")
+	s.Press("3")
+	if len(args()) < 3 || args()[2] != "echo new" {
+		t.Errorf("ran %q", args())
+	}
+}

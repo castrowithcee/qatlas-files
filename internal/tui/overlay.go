@@ -112,6 +112,13 @@ func (s *Shell) openActions() tea.Cmd {
 		keys, close = table, kit.ActionActionsF4
 	}
 	here, everywhere := s.overviewRows(keys, typing)
+	if !typing {
+		with, rows, err := s.shortcutRows(keys)
+		if err != nil {
+			return s.show(nil, err)
+		}
+		keys, here = with, append(here, rows...)
+	}
 	o, err := kit.NewActionOverview(kit.ActionOverviewSpec{Screen: here, Everywhere: everywhere, CloseOutside: true, Keys: overviewKeys(close)}, keys, s.text)
 	return s.show(actionsOverlay{ActionOverview: o, s: s, keys: keys}, err)
 }
