@@ -27,7 +27,7 @@ func (h *Host) terminal(ctx context.Context, line string) (Terminal, error) {
 		}
 		return d.terminal(ctx, line)
 	}
-	args, err := h.session(ctx, []string{"-t"}, line)
+	_, args, err := h.session(ctx, []string{"-t"}, line)
 	if err != nil {
 		return nil, err
 	}
