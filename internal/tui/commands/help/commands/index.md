@@ -24,6 +24,7 @@ A snippet is a command stored under a name, with tags and, if you like, a file n
 - `{}` stands for the selected entries as above. A name in double braces in the command asks for a value before the run. A snippet that asks first shows the command with its values.
 - A snippet with a pattern appears only where every selected entry matches it.
 - To save one, press {save} in the question of {command.run}. A name in double braces outside quotes becomes a value to ask for, and inside quotes the form refuses it. A name that exists is replaced only after a question.
+- A snippet can have a key of its own, given in the field of the form: a character or a function key that no action of qfiles has. In a folder, pressing it runs the snippet as choosing it in the list does, and {keys} and {command.snippets} show it. A key that is taken, reserved or unusable, or that another snippet holds, is named when qfiles starts or when you save, and that snippet stays in the list without it. Keys for other tools stay as they are.
 - The snippets are in `~/.qatlas/snippets.yaml`, which the tools of the series share, or in the folder named by QFILES_DIR. A file that cannot be read or that a newer version wrote is never written.
 
 # Going to the last folder

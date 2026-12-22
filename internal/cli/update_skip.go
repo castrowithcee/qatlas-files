@@ -3,6 +3,8 @@ package cli
 import (
 	"fmt"
 
+	"github.com/castrowithcee/qatlas-kit/selfupdate"
+
 	"github.com/castrowithcee/qatlas-files/internal/release"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 )
@@ -19,18 +21,29 @@ func openUpdates() (*store.File[store.Updates], error) {
 	return files.Updates, nil
 }
 
-// skippedRelease is the release that a person left for an older one, which qfiles does not offer. It is "" where there
-// is none and where the file cannot be read, so that an update is not held back for it.
-func skippedRelease() string {
+// loadUpdates is what the device remembers about updates. It is empty where the file cannot be read, so that an update
+// is not held back for it and only stable releases are taken.
+func loadUpdates() store.Updates {
 	file, err := openUpdates()
 	if err != nil {
-		return ""
+		return store.Updates{}
 	}
 	updates, _, err := file.Load()
 	if err != nil {
-		return ""
+		return store.Updates{}
 	}
-	return updates.Skipped
+	return updates
+}
+
+// skippedRelease is the release that a person left for an older one, which qfiles does not offer, or "".
+func skippedRelease() string { return loadUpdates().Skipped }
+
+// updateChannel is the channel the person chose for this device.
+func updateChannel() selfupdate.Channel {
+	if loadUpdates().ReleaseCandidates() {
+		return selfupdate.ChannelPrerelease
+	}
+	return selfupdate.ChannelStable
 }
 
 // rememberLeft saves what an installation of installed, which left the release left, means for the skipped release.

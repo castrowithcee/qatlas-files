@@ -57,7 +57,7 @@ func (m Model) Init() tea.Cmd {
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	cmd := m.Take(msg)
 	m.Draw()
-	return m, cmd
+	return m, tea.Batch(cmd, m.s.pics.take())
 }
 
 // Take is Update without the drawing. Only tests split the two, to draw once for many messages.
@@ -194,6 +194,9 @@ func (s *Shell) key(msg tea.KeyPressMsg) tea.Cmd {
 			return s.run(id)
 		}
 	}
+	if id, ok := s.shortcutFor(msg); ok {
+		return s.run(id)
+	}
 	return s.toTab(msg)
 }
 
@@ -304,6 +307,7 @@ func (s *Shell) tooSmall() bool { return s.width < minWidth || s.height < minHei
 // draw draws the screen once. The mouse map is off where the mouse is switched off and where the terminal is too
 // small.
 func (s *Shell) draw() {
+	defer s.pics.begin()()
 	s.sized = s.Active()
 	if s.tooSmall() {
 		s.images = nil
@@ -399,7 +403,7 @@ func (s *Shell) marks() []kit.StatusMark {
 		}
 	}
 	if s.newer != "" {
-		out = append(out, kit.StatusMark{Kind: kit.StatusOK, Text: s.text.Lookup(textNewer, s.newer), Short: []string{s.newer}, NoGlyph: true, Action: kit.ActionUpdate})
+		out = append(out, kit.StatusMark{Kind: kit.StatusOK, Text: s.text.Lookup(textNewer, s.named(s.newer)), Short: []string{s.newer}, NoGlyph: true, Action: kit.ActionUpdate})
 	}
 	if s.opts.Root {
 		out = append(out, kit.StatusMark{Kind: kit.StatusWarn, Text: s.text.Lookup(textRoot), Short: []string{"root"}, Rank: kit.MarkAlways})

@@ -407,7 +407,7 @@ func (a *aside) beside(styles kit.Styles, s *tui.Shell, rows []string, list, wid
 	if width == 0 {
 		return rows
 	}
-	beside := a.Draw(styles, s.Text(), s.Hosts(), width-1, height)
+	beside := a.Draw(s, styles, s.Text(), s.Hosts(), width-1, height)
 	border := "│"
 	if styles.Charset() == kit.CharsetASCII {
 		border = "|"

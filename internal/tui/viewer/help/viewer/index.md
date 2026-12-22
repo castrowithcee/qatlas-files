@@ -18,6 +18,14 @@ screens: [viewer, viewer/found, viewer/search, viewer/go]
 - Control characters never reach your terminal. They show as text, such as `\x1b`.
 - {info} shows size, time, rights and owner.
 
+# Pictures
+
+- PNG, JPEG, GIF and WebP files show as a picture, told by their content and not by their name. Of an animated GIF the first frame shows, and a JPEG is turned as its camera recorded.
+- A picture needs a terminal that draws pictures, such as one that knows Kitty, iTerm2 or Sixel images, and pictures switched on in the settings. Without both, format and size in pixels show above the bytes.
+- {viewer.hex} changes between the picture and the bytes. A picture that loads can be stopped with {back}.
+- The preview beside a list shows the picture too. On another host it loads only small pictures by itself. For a larger one, open the file.
+- A picture above 40 million pixels or 32 MiB is not shown.
+
 # Searching
 
 - {search} asks for the text in a form that holds the last search. {save} searches from the top of the screen on, in the whole file, and an empty text ends the search. Upper and lower case are the same.

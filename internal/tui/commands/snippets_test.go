@@ -11,6 +11,7 @@ import (
 	"github.com/castrowithcee/qatlas-kit/snippets"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/store"
 )
 
 // snippetScreen is a screen over a memory host with entries, whose collection holds text; an empty text is none at all.
@@ -30,13 +31,14 @@ func snippetScreen(t *testing.T, text string) (s *screenWith, ran *fsys.Command)
 		return 0, err
 	}
 	s = &screenWith{}
-	s.Screen, s.keep = startKeeping(t, f, "/srv", nil, false)
-	file, err := s.keep.Snippets()
-	must(t, err)
-	s.file = file.Path()
-	if text != "" {
-		must(t, os.WriteFile(s.file, []byte(text), 0o600))
-	}
+	s.Screen, s.keep = startKeeping(t, f, "/srv", nil, false, func(keep *store.Store) {
+		file, err := keep.Snippets()
+		must(t, err)
+		s.file = file.Path()
+		if text != "" {
+			must(t, os.WriteFile(s.file, []byte(text), 0o600))
+		}
+	})
 	return s, ran
 }
 
