@@ -10,6 +10,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/castrowithcee/qatlas-kit/snippets"
+
 	"github.com/castrowithcee/qatlas-files/internal/command"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/testwait"
@@ -23,12 +25,15 @@ func TestScript(t *testing.T) {
 		`echo 'it''s' {}`:       `echo 'it''s' "$@"`,
 		`echo "a\"b" {}`:        `echo "a\"b" "$@"`,
 		"make":                  "make",
+		// Named placeholders belong to snippets, a typed line keeps them.
+		`docker ps --format '{{Names}}'`: `docker ps --format '{{Names}}'`,
+		"echo {{a}} {{{b}}} {{} {}}":     `echo {{a}} {{{b}}} {"$@" "$@"}`,
 	} {
 		if got, err := command.Script(line); err != nil || got != want {
 			t.Errorf("%s: got %s, %v", line, got, err)
 		}
 	}
-	for line, want := range map[string]error{"  ": command.ErrEmpty, `echo "{}"`: command.ErrQuoted, `echo 'a {}'`: command.ErrQuoted, "echo `ls {}`": command.ErrQuoted} {
+	for line, want := range map[string]error{"  ": command.ErrEmpty, `echo "{}"`: snippets.ErrQuoted, `echo 'a {}'`: snippets.ErrQuoted, "echo `ls {}`": snippets.ErrQuoted} {
 		if _, err := command.Script(line); !errors.Is(err, want) {
 			t.Errorf("%s: got %v", line, err)
 		}
