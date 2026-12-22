@@ -40,7 +40,7 @@ const (
 	// may be changed at all and are what a copy on another host gets, and UID and GID are -1.
 	CanRights
 	// WindowsNames is a limit: the way makes only entries with a name that Windows allows, see CheckName. A host with
-	// it runs Windows.
+	// it runs Windows, so its commands are not those of Unix.
 	WindowsNames
 	// CanSecurity is Reader.Security, Reader.Identity, Reader.Accounts and Writer.SetSecurity, which only Windows has.
 	CanSecurity
@@ -123,9 +123,14 @@ type Runner interface {
 	Run(ctx context.Context, cmd Command) (int, error)
 }
 
+// PowerShell as the program of a Command is the one of a host with WindowsNames: PowerShell 7 where it has that, else
+// Windows PowerShell.
+const PowerShell = "powershell"
+
 // Command is one program call. No shell reads Args, so they need no quoting.
 type Command struct {
-	// Args holds the program, looked up in the PATH of the host unless it has a slash, and its arguments.
+	// Args holds the program, looked up in the PATH of the host unless it has a slash, and its arguments. The program env
+	// with settings and the option -u works on every host.
 	Args []string
 	// Dir is the working directory; empty means the home directory.
 	Dir string

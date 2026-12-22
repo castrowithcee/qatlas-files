@@ -2,6 +2,7 @@ package e2e
 
 import (
 	"errors"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -25,7 +26,7 @@ git init -q code`
 // sectionGit proves that the list shows what git says and that a pinned project is kept.
 func sectionGit(t *testing.T, s *scenario) {
 	c := newClient(t, nil)
-	if out, err := c.run(t, "", "/bin/sh", "-c", "cd '"+c.home+"' && "+gitScript); err != nil {
+	if out, err := c.sh(t, `cd "$1" && `+gitScript, c.home); err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
 	term := c.start(t, s.qfiles, filepath.Join(c.home, "ops"))
@@ -41,8 +42,8 @@ func sectionGit(t *testing.T, s *scenario) {
 	term.waitFor("Pinned: ops")
 	term.send("q")
 	term.exit(0)
-	out, err := c.run(t, "", "/bin/cat", filepath.Join(c.home, ".qatlas/files/projects.yaml"))
-	if want := "version: 1\nprojects:\n  - path: ~/ops\n"; err != nil || out != want {
+	out, err := os.ReadFile(filepath.Join(c.home, ".qatlas/files/projects.yaml"))
+	if want := "version: 1\nprojects:\n  - path: ~/ops\n"; err != nil || string(out) != want {
 		t.Errorf("projects.yaml holds %q, want %q, %v", out, want, err)
 	}
 }

@@ -36,11 +36,8 @@ func cloneActions() []tui.Action {
 	clone := kit.Action{ID: actClone, Level: kit.LevelLetter, DefaultKeys: []string{"@"}, Help: textCloneRepo, Explain: textExplainClone, Pages: []string{string(Kind)}}
 	return []tui.Action{{Action: clone, Command: "clone repository", Aliases: []string{"git clone"}, Does: kit.CommandDo,
 		Ready: func(t tui.Tab) kit.TextID {
-			switch p := t.(*Tab).here(); {
-			case p.browser == nil:
+			if t.(*Tab).here().browser == nil {
 				return textNotOpen
-			case p.files.Can(fsys.WindowsNames) && !p.files.Can(fsys.CanRun):
-				return tui.TextNotOnWindows
 			}
 			return ""
 		},
@@ -196,7 +193,7 @@ func (c *cloneForm) check(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]
 	default:
 		wrong[fieldURL] = text(textCloneForms)
 	}
-	if store.CheckCloneDir(values[fieldPath].Text) != nil {
+	if store.CheckCloneDir(fsys.Typed(c.host, values[fieldPath].Text)) != nil {
 		wrong[fieldPath] = text(textCloneNoDir)
 	}
 	if c.taken != "" && c.target(values) == c.taken && wrong[fieldName] == "" {
@@ -206,7 +203,7 @@ func (c *cloneForm) check(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]
 }
 
 func (c *cloneForm) target(values map[kit.FieldID]kit.FormValue) string {
-	return path.Join(fsys.ExpandHome(c.home, values[fieldPath].Text), values[fieldName].Text)
+	return path.Join(fsys.ExpandHome(c.home, fsys.Typed(c.host, values[fieldPath].Text)), values[fieldName].Text)
 }
 
 // look starts the clone, or asks again where the target is taken.

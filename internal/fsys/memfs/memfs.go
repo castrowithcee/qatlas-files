@@ -42,7 +42,7 @@ type FS struct {
 	// Lacks holds what this way does not offer.
 	Lacks map[fsys.Capability]bool
 	// Windows makes it like one of Windows: fsys.WindowsNames, though it refuses no name by itself, and no
-	// fsys.CanRights, fsys.CanRun and owners. It keeps the rights of Windows, but they stop nobody.
+	// fsys.CanRights and owners. It keeps the rights of Windows, but they stop nobody.
 	Windows bool
 	// SizesOnly leaves fsys.Info.Disk empty, as a remote way does.
 	SizesOnly bool

@@ -34,12 +34,12 @@ func TestDrivesAreFolders(t *testing.T) {
 	s.Has("this device / D:", "This folder is empty.")
 }
 
-func TestWhatWindowsLacksSaysSo(t *testing.T) {
+func TestRightsAndCloneOnWindows(t *testing.T) {
 	s := start(t, hosts{"": windowsHost(t)}, 120, 30, tui.Target{Path: "/C:/Users/me/notes.txt"})
 	s.Lacks("rw-")
 	s.Has("r closed.txt")
 	s.Press("@")
-	s.Has("qfiles cannot do this on Windows yet.")
+	s.Has("Clone a repository", "~/repos")
 }
 
 func TestOtherSystemsHaveNoRecycleBin(t *testing.T) {

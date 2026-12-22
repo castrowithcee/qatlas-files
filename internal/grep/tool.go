@@ -29,6 +29,10 @@ func choose(ctx context.Context, t Tree, q Query) (tool, error) {
 		}
 		return tool{}, newHits(q).bad()
 	}
+	if t.Files.Can(fsys.WindowsNames) {
+		// It has no xargs.
+		return tool{}, newHits(q).bad()
+	}
 	rg := tool{name: "rg", args: rgArgs(q), output: rgOutput}
 	err := rg.try(ctx, t)
 	if !errors.Is(err, fsys.ErrNotExist) && !errors.Is(err, fsys.ErrPermission) {
