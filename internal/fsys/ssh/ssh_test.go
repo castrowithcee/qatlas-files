@@ -203,6 +203,8 @@ func serveSessions(args []string) int {
 		fmt.Fprintln(os.Stderr, err)
 		return 255
 	}
+	lose := make(chan struct{})
+	go acceptSessions(l, lose)
 	ended := make(chan os.Signal, 1)
 	signal.Notify(ended, syscall.SIGTERM)
 	go func() {
@@ -216,10 +218,24 @@ func serveSessions(args []string) int {
 	linger := has(lingerFile)
 	l.(*net.UnixListener).SetUnlinkOnClose(!has(leftFile))
 	_ = l.Close()
+	close(lose)
 	if linger {
 		<-ended
 	}
 	return 255
+}
+
+// acceptSessions holds every connection until its other side or lose ends it. Without that the few that macOS keeps
+// waiting would soon be too many.
+func acceptSessions(l net.Listener, lose <-chan struct{}) {
+	for {
+		conn, err := l.Accept()
+		if err != nil {
+			return
+		}
+		go func() { <-lose; _ = conn.Close() }()
+		go func() { _, _ = io.Copy(io.Discard, conn); _ = conn.Close() }()
+	}
 }
 
 // newClient answers every question with answer, or with errors.New("no") where it is nil.
