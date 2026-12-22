@@ -85,3 +85,6 @@ func ArchiveNameFor(version, goos, goarch string) string {
 	}
 	return fmt.Sprintf("%s_%s_%s_%s.tar.gz", Program, version, goos, goarch)
 }
+
+// Candidate reports whether version, such as v1.2.3-rc.1, is a release candidate.
+func Candidate(version string) bool { return strings.Contains(version, "-") }

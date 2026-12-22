@@ -1,7 +1,7 @@
 ---
 title: Settings and files
 order: 2
-keywords: [settings, sudo, editor, theme, language, icons, pictures, mouse, footer, yaml]
+keywords: [settings, sudo, editor, theme, language, icons, pictures, mouse, footer, update channel, release candidate, yaml]
 screens: [settings, settings/edited, settings/changed]
 ---
 # Settings
@@ -22,6 +22,7 @@ These are kept for this device only and work as soon as they are saved:
 - **Pictures:** whether icons show as pictures where the terminal can draw them. The tabs always show characters.
 - **Mouse:** off leaves clicks and the selection of text to the terminal. Every action has a key as well.
 - **Footer:** whether the keys at the bottom may take one or two lines.
+- **Update channel:** stable, the default, or release candidates as well, which may contain errors. It counts from the next search for a new version. Going back to stable never installs an older version: the installed one stays until a newer stable release is out. `qfiles update --version` and `change version` do not depend on it.
 
 # When the file changed meanwhile
 

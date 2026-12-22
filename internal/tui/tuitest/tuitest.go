@@ -264,6 +264,17 @@ func (s *Screen) Mouse() bool { return s.model.View().MouseMode != tea.MouseMode
 // Pictures counts the pictures on the screen.
 func (s *Screen) Pictures() int { return len(s.model.View().Images) }
 
+// Photos are the pictures on the screen that are no icons.
+func (s *Screen) Photos() []tea.Image {
+	var out []tea.Image
+	for _, im := range s.model.View().Images {
+		if im.Width != 2 || im.Height != 1 { // icons take two cells of one line
+			out = append(out, im)
+		}
+	}
+	return out
+}
+
 // Has fails unless the screen shows every text.
 func (s *Screen) Has(texts ...string) {
 	s.t.Helper()

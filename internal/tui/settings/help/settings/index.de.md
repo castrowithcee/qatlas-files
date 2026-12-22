@@ -1,6 +1,6 @@
 ---
 title: Einstellungen und Dateien
-keywords: [Einstellungen, sudo, Editor, Theme, Sprache, Symbole, Bilder, Maus, Fußzeile, YAML]
+keywords: [Einstellungen, sudo, Editor, Theme, Sprache, Symbole, Bilder, Maus, Fußzeile, Update-Kanal, Vorabversion, YAML]
 ---
 # Einstellungen
 
@@ -20,6 +20,7 @@ Diese gelten nur für dieses Gerät und wirken, sobald sie gespeichert sind:
 - **Bilder:** ob Symbole als Bilder erscheinen, wo das Terminal sie zeichnen kann. Die Tabs zeigen immer Zeichen.
 - **Maus:** aus überlässt Klicks und das Markieren von Text dem Terminal. Jede Aktion hat auch eine Taste.
 - **Fußzeile:** ob die Tasten unten eine oder zwei Zeilen belegen dürfen.
+- **Update-Kanal:** stabil, das ist voreingestellt, oder auch Vorabversionen, die Fehler enthalten können. Er gilt ab der nächsten Suche nach einer neuen Version. Ein Rückwechsel auf stabil installiert nie eine ältere Version: Die installierte bleibt, bis ein neueres stabiles Release erscheint. `qfiles update --version` und `change version` hängen nicht von ihm ab.
 
 # Wenn sich die Datei inzwischen geändert hat
 

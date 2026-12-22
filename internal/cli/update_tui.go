@@ -9,10 +9,10 @@ import (
 	"github.com/castrowithcee/qatlas-kit/selfupdate"
 )
 
-// Release is the newest stable release as the interface offers it. Version is empty where this program is up to date.
+// Release is the newest release of the update channel as the interface offers it. Version is empty where this program is up to date.
 type Release struct {
 	Installed, Version string
-	// Skipped is the newest stable release where it is not offered, because a person left it for an older one. Version
+	// Skipped is the newest release where it is not offered, because a person left it for an older one. Version
 	// is empty then. Change version still installs it.
 	Skipped string
 	// Others counts the other running processes of qfiles, or is negative where they cannot be counted.
