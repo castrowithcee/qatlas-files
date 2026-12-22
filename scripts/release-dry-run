@@ -31,4 +31,6 @@ done
 # The installer verifies the signature and the checksum before it installs.
 HOME=$PWD/$work QFILES_INSTALL_BASE_URL=file://$PWD/$work/releases sh "$dist/install.sh" "$version"
 [ "$("$work/.local/bin/qfiles" version)" = "qfiles $version" ]
+[ "$(readlink "$work/.local/bin/qsn")" = qfiles ]
+[ "$(readlink "$work/.local/bin/qsnip")" = qfiles ]
 printf 'release-dry-run: ok, four signed archives of %s\n' "$version"

@@ -22,6 +22,8 @@ type Release struct {
 	// Install verifies and installs the release. unfinished is why the new program, although installed, has not brought
 	// all its data up to date. Ending the context stops only what has changed nothing yet.
 	Install func(context.Context) (unfinished, err error)
+	// Taken names, after Install, the short names beside the program that something else has.
+	Taken func() []string
 }
 
 // installTime is how long the end of the program waits for an installation that has begun to change files.
@@ -119,9 +121,13 @@ func (s *Shell) install(ctx context.Context, r Release, next kit.TextID) tea.Cmd
 	s.update.installing, s.update.done = r.Version, done
 	s.Notify(kit.MessageStatus, s.text.Lookup(textUpdateRuns, s.named(r.Version)))
 	var unfinished, err error
+	var taken []string
 	return s.Background(func() {
 		defer close(done)
 		unfinished, err = r.Install(ctx)
+		if err == nil && r.Taken != nil {
+			taken = r.Taken()
+		}
 	}, func() tea.Cmd {
 		s.update.busy, s.update.installing = false, ""
 		if err != nil {
@@ -139,6 +145,9 @@ func (s *Shell) install(ctx context.Context, r Release, next kit.TextID) tea.Cmd
 			p.Question, p.Details = s.text.Lookup(textUpdateUnfinished, s.named(r.Version)), []string{unfinished.Error(), s.text.Lookup(textUpdateMigrate)}
 		default:
 			p.Details = []string{s.text.Lookup(textUpdateGoOn)}
+		}
+		for _, name := range taken {
+			p.Details = append(p.Details, s.text.Lookup(textUpdateTaken, name))
 		}
 		return s.surprise(p, func(answer) tea.Cmd { return nil })
 	})
@@ -199,6 +208,7 @@ const (
 	textUpdateUnkept     kit.TextID = "files.update.unkept"
 	textUpdateSkipped    kit.TextID = "files.update.skipped"
 	textUpdateMigrate    kit.TextID = "files.update.migrate"
+	textUpdateTaken      kit.TextID = "files.update.taken"
 	textUpdateFailed     kit.TextID = "files.update.failed"
 	textUpdateNext       kit.TextID = "files.update.next"
 	textUpdateDev        kit.TextID = "files.update.dev"
@@ -223,6 +233,7 @@ func updateTexts() i18n.Catalogs[kit.TextID] {
 			textUpdateUnkept:     "qfiles %s is installed, but it could not remember that you left %s. An update may offer that version again.",
 			textUpdateSkipped:    "qfiles %s is up to date. %s is skipped: 'change version' installs it.",
 			textUpdateMigrate:    "Run 'qfiles update migrate' in a shell to retry.",
+			textUpdateTaken:      "%s stays as it is: something else has that name.",
 			textUpdateFailed:     "The update failed.",
 			textUpdateNext:       "The installation is unchanged unless the reason says otherwise. Fix the cause, then press {update} again.",
 			textUpdateDev:        "A development build cannot update itself. Install a release first.",
@@ -244,6 +255,7 @@ func updateTexts() i18n.Catalogs[kit.TextID] {
 			textUpdateUnkept:     "qfiles %s ist installiert, konnte sich aber nicht merken, dass du %s verlassen hast. Eine Aktualisierung kann diese Version erneut anbieten.",
 			textUpdateSkipped:    "qfiles %s ist aktuell. %s ist übersprungen: 'change version' installiert sie.",
 			textUpdateMigrate:    "Führe 'qfiles update migrate' in einer Shell aus, um es erneut zu versuchen.",
+			textUpdateTaken:      "%s bleibt unverändert: Der Name ist schon vergeben.",
 			textUpdateFailed:     "Die Aktualisierung ist fehlgeschlagen.",
 			textUpdateNext:       "Die Installation ist unverändert, wenn der Grund nichts anderes sagt. Behebe die Ursache und drücke dann erneut {update}.",
 			textUpdateDev:        "Ein Entwicklungsbuild kann sich nicht aktualisieren. Installiere zuerst ein Release.",

@@ -31,6 +31,8 @@ const (
 	// MigrateCommand is the second word of "update migrate <previous version>", with which every update starts the
 	// transitions of the new program. Every older installation calls it, so it never changes.
 	MigrateCommand = "migrate"
+	// LinksCommand is the second word of "update links", the step after an installation in release.json.
+	LinksCommand = "links"
 	// DefaultAPI is the GitHub API base of Repository.
 	DefaultAPI = "https://api.github.com/repos/" + Repository
 )
