@@ -3,7 +3,10 @@ package e2e
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
+
+	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
 // sectionShell opens a shell in the shown folder, comes back to the list, and lets the calling shell follow at the end.
@@ -46,6 +49,61 @@ func sectionShell(t *testing.T, s *scenario) {
 	runSnippet(term, "")
 	term.send("q")
 	term.exit(0)
+
+	snipFromShell(t, s)
+}
+
+// snipFromShell picks a snippet with qfiles snip and, inside tmux, with qsn. Each runs in the folder of the caller.
+func snipFromShell(t *testing.T, s *scenario) {
+	c := newClient(t, nil)
+	for _, dir := range []string{".qatlas", "bin", "here"} {
+		if err := os.MkdirAll(filepath.Join(c.home, dir), 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeFile(t, filepath.Join(c.home, ".qatlas", "snippets.yaml"),
+		"version: 1\nsnippets:\n  - name: where\n    command: echo ran in ${PWD##*/}; exit 7\n", 0o600)
+	for _, name := range []string{"qfiles", "qsn"} {
+		if err := os.Symlink(s.qfiles, filepath.Join(c.home, "bin", name)); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	term := c.start(t, "/bin/sh", "-c", `cd "$HOME/here" && exec "$HOME/bin/qfiles" snip whe`)
+	term.waitFor("enter choose")
+	term.send("\r")
+	term.waitFor("use line")
+	term.send("\r")
+	term.waitFor("ran in here")
+	term.exit(7)
+
+	// Without tmux this fails instead of leaving a part out: the runners install it.
+	socket := filepath.Join(c.home, "tmux")
+	tmux := func(args ...string) string {
+		t.Helper()
+		out, err := c.run(t, "", "tmux", append([]string{"-S", socket, "-f", "/dev/null"}, args...)...)
+		if err != nil {
+			t.Fatalf("tmux %q: %v\n%s", args, err, out)
+		}
+		return out
+	}
+	tmux("new-session", "-d", "-x", "100", "-y", "30",
+		`cd "$HOME/here" && "$HOME/bin/qsn" whe; echo "ended with $?."; exec sleep 600`)
+	t.Cleanup(func() { _, _ = c.run(t, "", "tmux", "-S", socket, "kill-server") })
+	shows := func(text string) {
+		t.Helper()
+		var screen string
+		testwait.Until(t, stepTimeout, text+" in tmux", func() bool {
+			screen = tmux("capture-pane", "-p")
+			return strings.Contains(screen, text)
+		})
+	}
+	shows("enter choose")
+	tmux("send-keys", "Enter")
+	shows("use line")
+	tmux("send-keys", "Enter")
+	shows("ran in here")
+	shows("ended with 7.")
 }
 
 // keepSnippet gives c a collection with one snippet, which counts the entries it gets.

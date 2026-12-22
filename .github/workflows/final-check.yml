@@ -48,8 +48,8 @@ jobs:
       - name: Install just and the shells of the tests
         run: |
           case "$RUNNER_OS" in
-            Linux) sudo apt-get update -q && sudo apt-get install -y -q just zsh fish ;;
-            macOS) brew install just fish ;;
+            Linux) sudo apt-get update -q && sudo apt-get install -y -q just zsh fish tmux ;;
+            macOS) brew install just fish tmux ;;
             Windows) choco install just --no-progress -y ;;
           esac
       - name: Dependencies

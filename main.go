@@ -14,6 +14,8 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"golang.org/x/term"
 
+	"github.com/castrowithcee/qatlas-kit/snippets"
+
 	"github.com/castrowithcee/qatlas-files/internal/accounts"
 	"github.com/castrowithcee/qatlas-files/internal/archives"
 	"github.com/castrowithcee/qatlas-files/internal/cli"
@@ -62,10 +64,15 @@ func main() {
 		os.Exit(ssh.Help(os.Args[1:], os.Stdout))
 	}
 	var open cli.Open
+	var pick cli.Pick
 	if term.IsTerminal(int(os.Stdin.Fd())) && term.IsTerminal(int(os.Stdout.Fd())) {
-		open = openTUI
+		open, pick = openTUI, pickSnippet
 	}
-	os.Exit(cli.Run(os.Args[1:], os.Stdout, os.Stderr, open))
+	os.Exit(cli.Run(cli.Args(os.Args[0], os.Args[1:]), os.Stdout, os.Stderr, open, pick))
+}
+
+func pickSnippet(all []snippets.Snippet, loadErr error, filter string) (string, bool, error) {
+	return commands.Pick(os.Stdin, os.Stdout, os.Environ(), all, loadErr, filter)
 }
 
 func openTUI(host, path string) error {

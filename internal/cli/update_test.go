@@ -32,7 +32,7 @@ func TestMain(m *testing.M) {
 			_, _ = f.WriteString(strings.Join(os.Args[1:], " ") + "\n")
 			_ = f.Close()
 		}
-		os.Exit(Run(os.Args[1:], os.Stdout, os.Stderr, nil))
+		os.Exit(Run(os.Args[1:], os.Stdout, os.Stderr, nil, nil))
 	}
 	os.Exit(m.Run())
 }
