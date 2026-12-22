@@ -2,10 +2,13 @@ package ssh
 
 import (
 	"context"
+	"errors"
+	"net"
 	"os"
 	"slices"
 	"strings"
 	"sync"
+	"syscall"
 )
 
 // master is the ssh that holds the connection to a host. The socket appears once the login has succeeded.
@@ -27,6 +30,19 @@ func startMaster(program, host string, g *gear, config ...string) (*master, erro
 }
 
 func (m *master) gone() <-chan struct{} { return m.ended }
+
+// alive asks the socket as well: ssh gives it up before its sessions end, and may itself take a while to end after that.
+// A socket that an ssh left behind refuses.
+func (m *master) alive() bool {
+	if !m.process.alive() {
+		return false
+	}
+	c, err := net.Dial("unix", m.socket)
+	if err == nil {
+		_ = c.Close()
+	}
+	return !errors.Is(err, syscall.ENOENT) && !errors.Is(err, syscall.ECONNREFUSED)
+}
 
 // up reports whether the connection takes sessions.
 func (m *master) up() bool {

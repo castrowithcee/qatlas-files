@@ -71,23 +71,24 @@ func (h *Host) shell(ctx context.Context) (*direct, *session, error) {
 	}
 }
 
-// session connects and returns the arguments of ssh for a session over the connection.
-func (h *Host) session(ctx context.Context, flags []string, command string) ([]string, error) {
+// session connects and returns the arguments of ssh for a session over the connection it returns.
+func (h *Host) session(ctx context.Context, flags []string, command string) (*master, []string, error) {
 	if err := h.pool.Connect(ctx, h.name); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	return h.over(append(flags, "--", "host", command)...)
+	m, _ := h.pool.link(h.name).(*master)
+	args, err := h.over(m, append(flags, "--", "host", command)...)
+	return m, args, err
 }
 
-// over returns the arguments of ssh for rest over the present connection. It reads no configuration, since the
+// over returns the arguments of ssh for rest over the connection m, nil for none. It reads no configuration, since the
 // connection has it already, and never logs in itself: without the connection it fails.
-func (h *Host) over(rest ...string) ([]string, error) {
+func (h *Host) over(m *master, rest ...string) ([]string, error) {
 	program, err := h.pool.lookUp(h.name)
 	if err != nil {
 		return nil, err
 	}
-	m, ok := h.pool.link(h.name).(*master)
-	if !ok {
+	if m == nil {
 		return nil, &Error{Host: h.name, Kind: fsys.ErrDisconnected}
 	}
 	args := []string{program, "-F", "none", "-T", "-S", strings.ReplaceAll(m.socket, "%", "%%"),
@@ -107,7 +108,7 @@ func (h *Host) Serve(ctx context.Context) (io.ReadWriteCloser, error) {
 		}
 		return d.serve(ctx)
 	}
-	args, err := h.session(ctx, []string{"-s"}, "sftp")
+	_, args, err := h.session(ctx, []string{"-s"}, "sftp")
 	if err != nil {
 		return nil, err
 	}
@@ -127,7 +128,7 @@ func (h *Host) Start(ctx context.Context, script string, said io.Writer) (io.Rea
 		d.lose()
 		return s.become(script, said), nil
 	}
-	args, err := h.session(ctx, nil, shellLine(script))
+	_, args, err := h.session(ctx, nil, shellLine(script))
 	if err != nil {
 		return nil, err
 	}
@@ -177,12 +178,13 @@ func (h *Host) Run(ctx context.Context, c fsys.Command) (int, error) {
 	if h.pool.ownLogins {
 		return h.runInShell(ctx, c)
 	}
-	args, err := h.session(ctx, nil, line)
+	m, args, err := h.session(ctx, nil, line)
 	if err != nil && ctx.Err() == nil {
 		return fail(fsys.ErrDisconnected, err)
 	}
 	code := 0
 	if err == nil {
+		r.over = m
 		code, err = r.run(ctx, fsys.Command{Args: args, Stdin: c.Stdin, Stdout: &r.out, Stderr: c.Stderr})
 	}
 	if ctx.Err() != nil {
@@ -202,7 +204,7 @@ func (r *remoteRun) result(ctx context.Context, code int, err error) (int, error
 		code, out.Kind, out.Err = 0, own.Kind, own.Err
 	case err != nil:
 		return 0, err
-	case code == 255 && !r.host.reachable(ctx):
+	case code == 255 && !r.host.reachable(ctx, r.over):
 		code, out.Kind = 0, fsys.ErrDisconnected
 	case !r.out.found():
 		code, out.Err = 0, errNoCommands
@@ -231,6 +233,8 @@ var errNoCommands = errors.New("the host runs no commands for this user")
 type remoteRun struct {
 	host *Host
 	name string
+	// over is the connection it runs over. The host may have another one by the time it ends.
+	over *master
 	out  start
 }
 
@@ -269,7 +273,8 @@ func (r *remoteRun) end() {
 		return
 	}
 	pid := r.out.pid()
-	args, err := r.host.over("-n", "--", "host", fmt.Sprintf(
+	m, _ := r.host.pool.link(r.host.name).(*master)
+	args, err := r.host.over(m, "-n", "--", "host", fmt.Sprintf(
 		"exec /bin/sh -c 'kill -TERM -%[1]d; i=0; while kill -0 -%[1]d && [ $i -lt %[2]d ]; do i=$((i+1)); sleep 1; done; kill -KILL -%[1]d' >/dev/null 2>&1",
 		pid, int(killDelay.Seconds())))
 	if err == nil {
@@ -277,9 +282,9 @@ func (r *remoteRun) end() {
 	}
 }
 
-// reachable reports whether the connection still stands, which an exit code of 255 leaves open.
-func (h *Host) reachable(ctx context.Context) bool {
-	args, err := h.over("-O", "check", "--", "host")
+// reachable reports whether the connection m still stands, which an exit code of 255 leaves open.
+func (h *Host) reachable(ctx context.Context, m *master) bool {
+	args, err := h.over(m, "-O", "check", "--", "host")
 	if err != nil {
 		return false
 	}

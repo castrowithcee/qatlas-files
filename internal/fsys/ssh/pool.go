@@ -143,6 +143,10 @@ func (p *Pool) join(ctx context.Context, name string) (l *login, joined bool, er
 	case h.state == Connected && h.link.alive():
 		return nil, false, nil
 	case h.login == nil:
+		if h.link != nil {
+			// What is left of it must not outlast the pool, which waits for its end.
+			go h.link.stop()
+		}
 		if err := p.hopeless(ctx, name); err != nil {
 			return nil, false, err
 		}
