@@ -98,7 +98,11 @@ func TestCoveredEntries(t *testing.T) {
 		{"for the folder too", line(t, "allow", 0x1b, maskRead, users), line(t, "allow", 0x10, maskRead, users), false},
 		{"for folders too", line(t, "allow", 0x11, maskRead, users), line(t, "allow", 0x13, maskRead, users), false},
 		{"further", line(t, "allow", 0x17, maskRead, users), line(t, "allow", 0x13, maskRead, users), false},
-		{"other rights", line(t, "allow", 0x13, maskRead, users), line(t, "allow", 0x10, maskModify, users), false},
+		{"more rights", line(t, "allow", 0x13, maskRead, users), line(t, "allow", 0x10, maskModify, users), false},
+		{"another right", line(t, "allow", 0x13, maskRead, users), line(t, "allow", 0x13, 0x2, users), false},
+		{"fewer rights", line(t, "allow", 0x13, maskRead, users), line(t, "allow", 0x13, 0x1, users), true},
+		{"fewer rights for more", line(t, "allow", 0x10, maskRead, users), line(t, "allow", 0x13, 0x1, users), false},
+		{"fewer rights denied", line(t, "deny", 0x13, maskRead, users), line(t, "deny", 0x13, 0x1, users), false},
 		{"another account", line(t, "allow", 0x13, maskRead, users), line(t, "allow", 0x10, maskRead, known), false},
 		{"a denial", line(t, "deny", 0x13, maskRead, users), line(t, "deny", 0x10, maskRead, users), false},
 		{"an own entry", line(t, "allow", 0x13, maskRead, users), line(t, "allow", 0, maskRead, users), false},
@@ -111,5 +115,37 @@ func TestCoveredEntries(t *testing.T) {
 	wide, narrow := line(t, "allow", 0x13, maskRead, users), line(t, "allow", 0x10, maskRead, users)
 	if Same(state(t, true, narrow, wide), state(t, true, wide)) {
 		t.Error("an entry counts for one before it")
+	}
+}
+
+// TestOverlappingEntries has entries of a folder that share a part. The lists are those that Windows makes.
+func TestOverlappingEntries(t *testing.T) {
+	fewer := state(t, true, line(t, "allow", 3, maskRead, users), line(t, "allow", 3, 0x1, users))
+	narrow := state(t, true, line(t, "allow", 0xb, 0xa0000000, users), line(t, "allow", 3, maskRead, users))
+	for _, c := range []struct {
+		name   string
+		above  fsys.Security
+		folder bool
+		want   string
+	}{
+		{"fewer rights in a folder", fewer, true, "0:13:1200a9:" + users},
+		{"fewer rights in a file", fewer, false, "0:10:1200a9:" + users},
+		{"less first in a folder", narrow, true, "0:10:1200a9:" + users + " 0:1b:a0000000:" + users + " 0:1b:1200a9:" + users},
+		{"less first in a file", narrow, false, "0:10:1200a9:" + users},
+	} {
+		if got := text(t, must[fsys.Security](t)(TakeOver(state(t, c.folder), c.above))); got != c.want {
+			t.Errorf("%s: got %s, want %s", c.name, got, c.want)
+		}
+	}
+	here, whole := line(t, "allow", 0x10, maskRead, users), line(t, "allow", 0x13, maskRead, users)
+	if !Same(state(t, true, here, whole), state(t, true, here, line(t, "allow", 0x1b, maskRead, users))) {
+		t.Error("the folder itself counts twice")
+	}
+	if Same(state(t, true, here, whole), state(t, true, here)) {
+		t.Error("what goes on to the rest is lost")
+	}
+	more := line(t, "allow", 0x13, maskModify, users)
+	if Same(state(t, true, here, more), state(t, true, here, line(t, "allow", 0x1b, maskModify, users))) {
+		t.Error("more rights in the folder itself are lost")
 	}
 }
