@@ -200,11 +200,11 @@ jobs:
       - name: Temporary folder
         if: runner.os == 'Windows'
         run: printf 'TMP=%s\nTEMP=%s\n' "$RUNNER_TEMP" "$RUNNER_TEMP" >>"$GITHUB_ENV"
-      - name: Install just
+      - name: Install just and tmux
         run: |
           case "$RUNNER_OS" in
-            Linux) sudo apt-get update -q && sudo apt-get install -y -q just ;;
-            macOS) brew install just ;;
+            Linux) sudo apt-get update -q && sudo apt-get install -y -q just tmux ;;
+            macOS) brew install just tmux ;;
             Windows) choco install just --no-progress -y ;;
           esac
       - name: Dependencies

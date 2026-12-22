@@ -64,6 +64,9 @@ func (f *FS) Run(ctx context.Context, c fsys.Command) (int, error) {
 	return code, nil
 }
 
+// Line runs line with sh in the present folder.
+func Line(line string) (*Terminal, error) { return NewTerminal([]string{"sh", "-c", line}, ""), nil }
+
 // Shell is the shell of the user in dir.
 func Shell(dir string) (*Terminal, error) {
 	return NewTerminal([]string{cmp.Or(os.Getenv("SHELL"), "/bin/sh")}, dir), nil

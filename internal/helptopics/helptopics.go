@@ -17,6 +17,10 @@ func All() []helptopics.Topic {
 		Name:  "shell",
 		Short: "How your shell goes to the last folder when qfiles ends",
 		Text:  shell,
+	}, {
+		Name:  "snippets",
+		Short: "How you run a stored command from your shell, with qfiles snip or qsn",
+		Text:  snippets,
 	}}
 }
 
@@ -35,8 +39,9 @@ machine.
 Tabs you have pinned open with every start, left of the place you asked for. Pin
 the active tab with the command "pin tab", which : finds.
 
-The command line only starts qfiles and looks after the program itself. It has
-no commands for files: use the tools of your shell for those.
+The command line only starts qfiles, runs a snippet (qfiles snip) and looks after
+the program itself. It has no commands for files: use the tools of your shell for
+those.
 
 More help:
 - qfiles --help: all commands and help topics
@@ -87,3 +92,22 @@ Add the line for your shell to its configuration:
 
 Open a new shell and start qfiles as before. Quit with Q instead of q to stay
 in the folder you came from.`
+
+const snippets = `qfiles snip [words...] opens a list of your snippets under the input line of the
+shell. It shows all of them, or those that the words filter, and typing filters
+on. The screen above stays as it is.
+
+Enter takes a snippet and asks for its values. The finished command then stands
+there to read and edit, and a second Enter runs it with sh in the current folder,
+with your terminal. The command stays above its output, and qfiles snip ends with
+the exit code of the command. Esc or Ctrl+C leaves without running anything and
+ends with 0.
+
+Nothing runs that you have not seen whole, so a snippet that asks first does not
+ask here. There is no selection of files: {} stands for nothing, and the pattern
+of a snippet does not filter.
+
+A program named qsn or qsnip does the same as qfiles snip, with the same
+arguments. A folder named snip opens with qfiles ./snip.
+
+The collection is the one that & lists in qfiles, see qfiles help files.`

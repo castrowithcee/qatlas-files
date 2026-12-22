@@ -19,6 +19,9 @@ func (f *FS) Run(ctx context.Context, c fsys.Command) (int, error) {
 	return 0, fsys.NotOnWindows(fsys.OpRun, name)
 }
 
+// Line runs nothing on Windows yet.
+func Line(line string) (*Terminal, error) { return nil, fsys.NotOnWindows(fsys.OpRun, "sh") }
+
 // Shell opens nothing on Windows yet.
 func Shell(dir string) (*Terminal, error) { return nil, fsys.NotOnWindows(fsys.OpRun, dir) }
 
