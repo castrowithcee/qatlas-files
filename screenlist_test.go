@@ -55,7 +55,7 @@ type windowSource struct {
 	takes map[string]int
 }
 
-// windowsNamed reads the code below dir: every tui.Prompt, tui.FormPrompt and tui.Pick says in its field Screen which
+// windowsNamed reads the code below dir: every tui.Prompt, tui.FormPrompt, tui.Pick and tui.Window says in its field Screen which
 // window it is, and every other window in its method screen. It returns the places by name.
 func windowsNamed(t *testing.T, dir string) map[string]string {
 	named := map[string]string{}
@@ -137,7 +137,7 @@ func isWindow(typ ast.Expr) bool {
 	if s, ok := typ.(*ast.SelectorExpr); ok && lastName(s.X) != "tui" {
 		return false
 	}
-	return slices.Contains([]string{"Prompt", "FormPrompt", "Pick"}, lastName(typ))
+	return slices.Contains([]string{"Prompt", "FormPrompt", "Pick", "Window"}, lastName(typ))
 }
 
 func isScreen(e ast.Expr) bool {

@@ -33,6 +33,40 @@ func sectionShell(t *testing.T, s *scenario) {
 	term.send("q")
 	term.waitFor("left in /work/inner.")
 	term.exit(0)
+
+	picked := filepath.Join(c.home, "picked")
+	if err := os.Mkdir(picked, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"one.txt", "two.txt"} {
+		writeFile(t, filepath.Join(picked, name), "", 0o600)
+	}
+	keepSnippet(t, c)
+	term = c.start(t, s.qfiles, picked)
+	runSnippet(term, "")
+	term.send("q")
+	term.exit(0)
+}
+
+// keepSnippet gives c a collection with one snippet, which counts the entries it gets.
+func keepSnippet(t *testing.T, c *client) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Join(c.home, ".qatlas"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, filepath.Join(c.home, ".qatlas", "snippets.yaml"),
+		"version: 1\nsnippets:\n  - name: tally\n    command: n=$#; echo $(hostname) counts $n; echo {}\n", 0o600)
+}
+
+// runSnippet selects both files of the shown folder and runs the snippet on them, on host where that has a name.
+func runSnippet(term *terminal, host string) {
+	term.waitFor("two.txt")
+	term.send(" \x1b[B ")
+	term.send("&")
+	term.waitFor("tally")
+	term.send("\r")
+	term.waitFor(host + " counts 2")
+	term.waitFor("Ended with code 0.")
 }
 
 // sectionShellHosts opens a shell on every host in the shown folder, over the connection of the tab, and runs a command
@@ -56,6 +90,14 @@ func sectionShellHosts(t *testing.T, s *scenario) {
 			term.send("echo $(hostname) has {}\r")
 			term.waitFor(h.name + " has " + work + "/")
 			term.waitFor("Ended with code 0.")
+			term.send("q")
+			term.exit(0)
+
+			h.run(t, "mkdir", work+"/picked")
+			h.run(t, "touch", work+"/picked/one.txt", work+"/picked/two.txt")
+			keepSnippet(t, c)
+			term = c.start(t, s.qfiles, h.name+":"+work+"/picked")
+			runSnippet(term, h.name)
 			term.send("q")
 			term.exit(0)
 		})

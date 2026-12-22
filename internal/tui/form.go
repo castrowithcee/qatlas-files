@@ -77,13 +77,11 @@ type formMsg struct {
 
 // AskForm shows p.
 func (s *Shell) AskForm(p FormPrompt) tea.Cmd {
-	keys := kit.FormKeys{Up: ActUp, Down: ActDown, Next: ActNext, Prev: ActPrevious, PageUp: ActPageUp, PageDown: ActPageDown,
-		Left: ActLeft, Right: ActRight, First: ActFirst, Last: ActLast, Enter: ActEnter, Toggle: ActToggle, Save: kit.ActionSave, Back: kit.ActionBack}
 	buttons := []kit.FormButton{{Action: kit.ActionSave, Label: p.Yes, Primary: true}, {Action: kit.ActionBack, Label: textCancel}}
 	if p.Button.Action != "" {
 		buttons = slices.Insert(buttons, 1, p.Button)
 	}
-	form, err := kit.NewForm(kit.FormSpec{Title: p.Title, Fields: p.Fields, Sections: p.Sections, Keys: keys, CloseOutside: true,
+	form, err := kit.NewForm(kit.FormSpec{Title: p.Title, Fields: p.Fields, Sections: p.Sections, Keys: FormKeys(), CloseOutside: true,
 		Buttons: buttons}, s.Keys(FormPage), s.text)
 	o := &formOverlay{Form: form, s: s, prompt: p, fresh: p.Replace > 0, stop: func() {}}
 	if cmd := s.show(o, err); err != nil {
