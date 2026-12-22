@@ -17,7 +17,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
-func TestScript(t *testing.T) {
+func TestTypedForSh(t *testing.T) {
 	for line, want := range map[string]string{
 		"wc -l {}":              `wc -l "$@"`,
 		"tar cf x.tar {} && ls": `tar cf x.tar "$@" && ls`,
@@ -29,12 +29,12 @@ func TestScript(t *testing.T) {
 		`docker ps --format '{{Names}}'`: `docker ps --format '{{Names}}'`,
 		"echo {{a}} {{{b}}} {{} {}}":     `echo {{a}} {{{b}}} {"$@" "$@"}`,
 	} {
-		if got, err := command.Script(line); err != nil || got != want {
-			t.Errorf("%s: got %s, %v", line, got, err)
+		if got, err := command.Typed(false, line, []string{"/a b"}); err != nil || !slices.Equal(got, []string{"sh", "-c", want, "sh", "/a b"}) {
+			t.Errorf("%s: got %q, %v", line, got, err)
 		}
 	}
 	for line, want := range map[string]error{"  ": command.ErrEmpty, `echo "{}"`: snippets.ErrQuoted, `echo 'a {}'`: snippets.ErrQuoted, "echo `ls {}`": snippets.ErrQuoted} {
-		if _, err := command.Script(line); !errors.Is(err, want) {
+		if _, err := command.Typed(false, line, nil); !errors.Is(err, want) {
 			t.Errorf("%s: got %v", line, err)
 		}
 	}
@@ -42,19 +42,24 @@ func TestScript(t *testing.T) {
 
 func run(t *testing.T, ctx context.Context, dir, line string, paths ...string) (string, int, error) {
 	t.Helper()
-	script, err := command.Script(line)
+	call, err := command.Typed(false, line, paths)
 	if err != nil {
 		t.Fatal(err)
 	}
 	out := command.NewOutput()
-	code, err := command.Run(ctx, local.New(), dir, script, paths, out)
+	code, err := command.Run(ctx, local.New(), dir, call, out)
+	return text(out), code, err
+}
+
+// text is everything in out, which has ended.
+func text(out *command.Output) string {
 	var all []string
 	for more := true; more; {
 		var lines []string
 		lines, more = out.Take()
 		all = append(all, lines...)
 	}
-	return strings.Join(all, "\n"), code, err
+	return strings.Join(all, "\n")
 }
 
 // TestHardNames hands over names a shell would take apart, run or read as an option.

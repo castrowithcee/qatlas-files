@@ -18,7 +18,6 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/store"
-	"github.com/castrowithcee/qatlas-files/internal/testwait"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/commands"
 	"github.com/castrowithcee/qatlas-files/internal/tui/folder"
@@ -157,6 +156,25 @@ func TestCommandOnTheSelection(t *testing.T) {
 	s.Has("a b.txt")
 }
 
+func TestCommandOnWindows(t *testing.T) {
+	f := host(t)
+	f.Windows = true
+	var ran []string
+	f.Command = func(_ context.Context, c fsys.Command) (int, error) { ran = c.Args; return 0, nil }
+	s := start(t, f, "/srv", nil, false)
+	s.Press("!")
+	s.Type(`Write-Output "{}"`)
+	s.Press("enter")
+	s.Has("Write {} without quotes")
+	s.Press("!")
+	s.Type("Write-Output {}")
+	s.Press("enter")
+	s.Has("$ Write-Output {}", "Ended with code 0.")
+	if !slices.Contains(ran, fsys.PowerShell) || slices.Contains(ran, "sh") || strings.Contains(strings.Join(ran, " "), "-rf") {
+		t.Errorf("ran %q", ran)
+	}
+}
+
 func TestQuotedPlaceholderIsRefused(t *testing.T) {
 	s := start(t, host(t), "/srv", nil, false)
 	s.Press("!")
@@ -167,12 +185,12 @@ func TestQuotedPlaceholderIsRefused(t *testing.T) {
 
 // TestStop runs a real command that does not end by itself.
 func TestStop(t *testing.T) {
-	testwait.NotOnWindows(t, testwait.NoCommands)
 	dir := t.TempDir()
 	must(t, os.WriteFile(filepath.Join(dir, "entry.txt"), nil, 0o600))
-	s := start(t, local.New(), dir, nil, true)
+	s := start(t, local.New(), fsys.ParsePath(dir), nil, true)
 	s.WaitFor("entry.txt")
 	s.Press("!")
+	// PowerShell knows both words as well.
 	s.Type("echo begun; sleep 600")
 	s.Press("enter")
 	s.WaitFor("begun")

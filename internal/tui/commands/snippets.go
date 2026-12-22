@@ -14,6 +14,7 @@ import (
 	"github.com/castrowithcee/qatlas-kit/snippets/snippetpick"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-files/internal/command"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
 
@@ -127,8 +128,12 @@ func (a *area) pick(t tui.Tab, all []snippets.Snippet, loadErr error, name strin
 		return nil
 	}
 	run := func() tea.Cmd {
+		if at.Windows {
+			a.shell.Notify(kit.MessageError, a.text(tui.TextNotOnWindows))
+			return nil
+		}
 		r, _ := picker.Result()
-		a.next = job{host: at.Host, dir: at.Dir, title: r.Snippet.Name, line: r.Line, script: r.Script, args: r.Args}
+		a.next = job{host: at.Host, dir: at.Dir, title: r.Snippet.Name, line: r.Line, call: command.Sh(r.Script, r.Args)}
 		return a.start(at)
 	}
 	if name != "" {

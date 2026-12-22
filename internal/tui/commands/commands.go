@@ -63,11 +63,11 @@ type area struct {
 
 // job is a command with everything needed to run it again.
 type job struct {
-	host, dir, line, script string
+	host, dir, line string
 	// title names the tab in place of the first word of the line.
 	title string
-	// args are what the script gets.
-	args []string
+	// call is what runs, made by the package command.
+	call []string
 }
 
 // Area returns the area for o.
@@ -169,15 +169,18 @@ func (a *area) ask(t tui.Tab) tea.Cmd {
 	return a.shell.AskText(tui.Prompt{Screen: "output/run", Title: textRunTitle, Question: question, Details: names, Input: true, Yes: textRunYes,
 		Also: kit.Answer{Action: kit.ActionSave, Label: textSaveSnippet}, AlsoThen: a.save},
 		func(line string) tea.Cmd {
-			script, err := command.Script(line)
+			call, err := command.Typed(at.Windows, line, at.Selected)
 			switch {
 			case errors.Is(err, command.ErrEmpty):
+				return nil
+			case errors.Is(err, command.ErrTooMany):
+				a.shell.Notify(kit.MessageError, a.text(textTooMany))
 				return nil
 			case err != nil:
 				a.shell.Notify(kit.MessageError, a.text(textQuoted))
 				return nil
 			}
-			a.next = job{host: at.Host, dir: at.Dir, line: line, script: script, args: at.Selected}
+			a.next = job{host: at.Host, dir: at.Dir, line: line, call: call}
 			return a.start(at)
 		})
 }

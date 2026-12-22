@@ -6,7 +6,7 @@ screens: [output, output/running, output/run]
 ---
 # Shell
 
-{shell} opens your shell in the shown folder, on the host of the tab. Leave it with `exit`, and qfiles is back as it was and reads the folder again.
+{shell} opens your shell in the shown folder, on the host of the tab. On a Windows device that is PowerShell 7, or Windows PowerShell where there is no newer one. Leave it with `exit`, and qfiles is back as it was and reads the folder again.
 
 # A command on the selection
 
@@ -16,6 +16,16 @@ screens: [output, output/running, output/run]
 - The line runs through `sh`, so pipes and `&&` work. It cannot ask you anything, use {shell} for that.
 - While the command runs, {back} stops it. When it has ended, the last line shows the exit code and {command.again} runs it once more.
 - Commands run with the rights of the user who is logged in, never with those of sudo.
+
+# Commands on a Windows device
+
+There the line runs through the same PowerShell as above, without your profile. On every other host it stays `sh`.
+
+- `{}` hands over every entry as an argument of its own here as well. Many cmdlets take only one path that way. For several entries write `Write-Output {} | ForEach-Object { Get-Item -LiteralPath $_ }`.
+- A cmdlet takes a path with `[` or `]` for a pattern that can mean other files. With such a name qfiles runs it only where the line says `-LiteralPath`, as in `Remove-Item -LiteralPath {}`.
+- `cmd.exe` and its scripts, the `.cmd` and `.bat` files, would read a name with `&`, `^` or `%` as a part of the command. qfiles does not start them with one.
+- Stopping a command ends every program it has started.
+- Snippets do not run there yet.
 
 # Snippets
 

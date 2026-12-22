@@ -4,7 +4,7 @@ keywords: [Shell, Terminal, Befehl, Ausgabe, cd, Snippets]
 ---
 # Shell
 
-{shell} öffnet deine Shell im angezeigten Ordner, auf dem Host des Tabs. Verlasse sie mit `exit`, dann ist qfiles wieder da wie zuvor und liest den Ordner neu.
+{shell} öffnet deine Shell im angezeigten Ordner, auf dem Host des Tabs. Auf einem Gerät mit Windows ist das PowerShell 7 oder, wo es keine neuere gibt, Windows PowerShell. Verlasse sie mit `exit`, dann ist qfiles wieder da wie zuvor und liest den Ordner neu.
 
 # Ein Befehl auf die Auswahl
 
@@ -14,6 +14,16 @@ keywords: [Shell, Terminal, Befehl, Ausgabe, cd, Snippets]
 - Die Zeile läuft über `sh`, also gehen auch Pipes und `&&`. Sie kann dich nichts fragen, dafür gibt es {shell}.
 - Solange der Befehl läuft, bricht {back} ihn ab. Ist er beendet, zeigt die letzte Zeile den Exitcode, und {command.again} führt ihn noch einmal aus.
 - Befehle laufen mit den Rechten des angemeldeten Nutzers, nie mit denen von sudo.
+
+# Befehle auf einem Gerät mit Windows
+
+Dort läuft die Zeile über dieselbe PowerShell wie oben, ohne dein Profil. Auf jedem anderen Host bleibt es `sh`.
+
+- `{}` übergibt auch hier jeden Eintrag als eigenes Argument. Viele Cmdlets nehmen so nur einen Pfad. Für mehrere Einträge schreibe `Write-Output {} | ForEach-Object { Get-Item -LiteralPath $_ }`.
+- Ein Cmdlet hält einen Pfad mit `[` oder `]` für ein Muster, das andere Dateien meinen kann. Mit einem solchen Namen führt qfiles es nur aus, wenn in der Zeile `-LiteralPath` steht, wie in `Remove-Item -LiteralPath {}`.
+- `cmd.exe` und seine Skripte, die Dateien `.cmd` und `.bat`, läsen einen Namen mit `&`, `^` oder `%` als Teil des Befehls. Mit einem solchen Namen startet qfiles sie nicht.
+- Das Abbrechen eines Befehls beendet jedes Programm, das er gestartet hat.
+- Snippets laufen dort noch nicht.
 
 # Snippets
 

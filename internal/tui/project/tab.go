@@ -191,7 +191,7 @@ func (t *Tab) Workplace() (tui.Workplace, bool) {
 	if t.files == nil {
 		return tui.Workplace{}, false
 	}
-	out := tui.Workplace{Host: t.at.Host, Dir: t.at.Path}
+	out := tui.Workplace{Host: t.at.Host, Dir: t.at.Path, Windows: t.files.Can(fsys.WindowsNames)}
 	if t.shellAt != "" {
 		out.Dir = t.shellAt
 		return out, true
