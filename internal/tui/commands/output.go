@@ -1,6 +1,7 @@
 package commands
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"path"
@@ -110,7 +111,7 @@ func (o *output) start() tea.Cmd {
 		if err != nil {
 			return ended{run: run, err: err}
 		}
-		code, err := command.Run(ctx, files, job.dir, job.script, job.paths, out)
+		code, err := command.Run(ctx, files, job.dir, job.script, job.args, out)
 		return ended{run: run, code: code, err: err}
 	}
 	return o.area.shell.For(o, tea.Batch(work, take(ctx, run, out)))
@@ -134,7 +135,7 @@ func take(ctx context.Context, run int, out *command.Output) tea.Cmd {
 
 func (o *output) Info() tui.Info {
 	title, _, _ := strings.Cut(strings.TrimSpace(o.job.line), " ")
-	return tui.Info{Target: tui.Target{Kind: Kind, Host: o.job.host, Path: o.job.dir}, Title: path.Base(title), Place: o.job.dir, Note: o.note}
+	return tui.Info{Target: tui.Target{Kind: Kind, Host: o.job.host, Path: o.job.dir}, Title: cmp.Or(o.job.title, path.Base(title)), Place: o.job.dir, Note: o.note}
 }
 
 // Selected is the folder the command ran in, for a new tab.

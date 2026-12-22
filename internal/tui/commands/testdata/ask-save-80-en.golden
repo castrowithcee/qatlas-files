@@ -1,0 +1,24 @@
+Qatlas Files                                                                    
+  [▱ Files]                                                                     
+────────────────────────────────────────────────────────────────────────────────
+  [▱ srv ×]  ▾                                                                  
+  this device / srv                                                             
+        NAME ▲   SIZE  MODIFIED          RIGHTS     OWNER                       
+        ─────────────────────────────────────────────────                       
+> [ ]   ╔═ Run a command ══════════════════════════════════════════════╗        
+  [ ]   ║ Command in /srv. {} stands for the selected entries (1),     ║        
+  [ ]   ║ each as an argument of its own.                              ║        
+  [ ]   ║ /srv/-rf                                                     ║        
+        ║                                                              ║        
+        ║ du -sh {}_                                                   ║        
+        ║                                                              ║        
+        ║ [ enter run ]  [ save as snippet ]  [ cancel ]               ║        
+        ║ enter run  F2 save as snippet  esc cancel                    ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
+  0 selected · range · clear selection · sort: name · ▲ ascending               
+  [x] folders first · [ ] hidden entries · columns                              
+  rw-r--r-- user:user  0 B                                                      
+[ n new ] [ e edit ] [ r rename ] [ c copy ] [ d delete ] [ / search ]          
+[ N new folder ] [ x cut ] [ m menu ] [ k actions ] [ ? help ] [ q quit ]       

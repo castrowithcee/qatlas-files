@@ -21,6 +21,9 @@ func HelpPages(files embed.FS) fs.FS {
 	return pages
 }
 
+// Pages shows the help folders of several sources, such as a part of the kit with pages of its own, as one.
+func Pages(sets ...fs.FS) fs.FS { return helpSet(sets) }
+
 // helpSet shows the topics of the frame and of every area as one folder.
 type helpSet []fs.FS
 

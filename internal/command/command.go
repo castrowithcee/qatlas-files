@@ -29,9 +29,9 @@ func Script(line string) (string, error) {
 	return strings.ReplaceAll(script, "\x00", ""), err
 }
 
-// Run runs script, which Script made, in dir with the absolute paths and returns its exit code. The output goes to out
-// while the command runs. It ends with ctx.
-func Run(ctx context.Context, files fsys.FS, dir, script string, paths []string, out *Output) (int, error) {
+// Run runs script, which Script or a snippet made, in dir with args, such as the absolute paths of the entries, and
+// returns its exit code. The output goes to out while the command runs. It ends with ctx.
+func Run(ctx context.Context, files fsys.FS, dir, script string, args []string, out *Output) (int, error) {
 	defer out.End()
-	return files.Run(ctx, fsys.Command{Args: append([]string{"sh", "-c", script, "sh"}, paths...), Dir: dir, Stdout: out, Stderr: out})
+	return files.Run(ctx, fsys.Command{Args: append([]string{"sh", "-c", script, "sh"}, args...), Dir: dir, Stdout: out, Stderr: out})
 }

@@ -21,6 +21,27 @@ func Snippets() (*snippets.File, error) {
 	return snippets.New(snippetsIn(dir))
 }
 
+// Snippets returns the collection for the folder of s, which is that of Snippets for the folder of qfiles.
+func (s *Store) Snippets() (*snippets.File, error) { return snippets.New(snippetsIn(s.dir)) }
+
+// SnippetDraft returns a private collection of its own for what a form saves before it goes into the shared one, and
+// drop, which removes it.
+func (s *Store) SnippetDraft() (draft *snippets.File, drop func(), err error) {
+	dir, err := os.MkdirTemp(s.Local(), "snippet-*")
+	if err != nil {
+		return nil, nil, err
+	}
+	drop = func() { _ = os.RemoveAll(dir) }
+	draft, err = snippets.New(filepath.Join(dir, SnippetsName))
+	if err != nil {
+		drop()
+	}
+	return draft, drop, err
+}
+
+// Forget empties a draft, so that the form can save into it once more.
+func (s *Store) Forget(draft *snippets.File) error { return os.Remove(draft.Path()) }
+
 // snippetsIn is the place of the collection for the folder dir: beside the usual folder, ~/.qatlas, and inside one that
 // DirEnv or a test chose, so that neither ever touches the real collection.
 func snippetsIn(dir string) string {

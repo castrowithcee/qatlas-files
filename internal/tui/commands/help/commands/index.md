@@ -1,7 +1,7 @@
 ---
 title: Shell and commands
 order: 4
-keywords: [shell, terminal, command, run, output, cd]
+keywords: [shell, terminal, command, run, output, cd, snippets]
 screens: [output, output/running, output/run]
 ---
 # Shell
@@ -16,6 +16,15 @@ screens: [output, output/running, output/run]
 - The line runs through `sh`, so pipes and `&&` work. It cannot ask you anything, use {shell} for that.
 - While the command runs, {back} stops it. When it has ended, the last line shows the exit code and {command.again} runs it once more.
 - Commands run with the rights of the user who is logged in, never with those of sudo.
+
+# Snippets
+
+A snippet is a command stored under a name, with tags and, if you like, a file name pattern. {command.snippets} lists the snippets, filters them as you type and runs the chosen one in the shown folder, on the host of the tab, just like {command.run}. The command search also finds each snippet by its name.
+
+- `{}` stands for the selected entries as above. A name in double braces in the command asks for a value before the run. A snippet that asks first shows the command with its values.
+- A snippet with a pattern appears only where every selected entry matches it.
+- To save one, press {save} in the question of {command.run}. A name in double braces outside quotes becomes a value to ask for, and inside quotes the form refuses it. A name that exists is replaced only after a question.
+- The snippets are in `~/.qatlas/snippets.yaml`, which the tools of the series share, or in the folder named by QFILES_DIR. A file that cannot be read or that a newer version wrote is never written.
 
 # Going to the last folder
 
