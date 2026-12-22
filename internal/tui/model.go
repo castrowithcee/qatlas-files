@@ -57,7 +57,7 @@ func (m Model) Init() tea.Cmd {
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	cmd := m.Take(msg)
 	m.Draw()
-	return m, cmd
+	return m, tea.Batch(cmd, m.s.pics.take())
 }
 
 // Take is Update without the drawing. Only tests split the two, to draw once for many messages.
@@ -304,6 +304,7 @@ func (s *Shell) tooSmall() bool { return s.width < minWidth || s.height < minHei
 // draw draws the screen once. The mouse map is off where the mouse is switched off and where the terminal is too
 // small.
 func (s *Shell) draw() {
+	defer s.pics.begin()()
 	s.sized = s.Active()
 	if s.tooSmall() {
 		s.images = nil
