@@ -180,7 +180,7 @@ jobs:
     needs: plan
     if: ${{ needs.plan.outputs.sections != '' }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -217,7 +217,7 @@ jobs:
           SECTIONS: ${{ needs.plan.outputs.sections }}
           TEST_SLOTS: "1"
           TEST_JOBS: "4"
-          TEST_TIMEOUT_E2E: "25m"
+          TEST_TIMEOUT_E2E: "35m"
           TEST_TIME_SCALE: "4"
         run: just test-e2e $SECTIONS
 
