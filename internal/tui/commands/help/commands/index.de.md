@@ -22,6 +22,7 @@ Ein Snippet ist ein Befehl, gespeichert unter einem Namen, mit Tags und auf Wuns
 - `{}` steht wie oben für die ausgewählten Einträge. Ein Name in doppelten geschweiften Klammern im Befehl fragt vor dem Ausführen nach einem Wert. Ein Snippet, das erst fragt, zeigt den Befehl mit seinen Werten.
 - Ein Snippet mit Muster erscheint nur, wo alle ausgewählten Einträge dazu passen.
 - Zum Speichern drücke {save} in der Frage von {command.run}. Ein Name in doppelten geschweiften Klammern ohne Anführungszeichen wird zu einem Wert, nach dem gefragt wird, in Anführungszeichen lehnt das Formular es ab. Ein vorhandener Name wird erst nach Rückfrage ersetzt.
+- Ein Snippet kann eine eigene Taste haben, die du im Formular einträgst: ein Zeichen oder eine Funktionstaste, die keine Aktion von qfiles hat. In einem Ordner führt sie das Snippet aus wie die Auswahl in der Liste, und {keys} und {command.snippets} zeigen sie. Eine belegte, reservierte oder unbrauchbare Taste und eine, die ein anderes Snippet hat, nennt qfiles beim Start oder beim Speichern, und dieses Snippet bleibt ohne Taste in der Liste. Tasten für andere Werkzeuge bleiben erhalten.
 - Die Snippets stehen in `~/.qatlas/snippets.yaml`, die sich die Werkzeuge der Serie teilen, oder im Ordner aus QFILES_DIR. Eine Datei, die sich nicht lesen lässt oder die eine neuere Version geschrieben hat, wird nie geschrieben.
 
 # In den letzten Ordner wechseln

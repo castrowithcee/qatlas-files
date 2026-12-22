@@ -102,6 +102,16 @@ func (a *area) entries(t tui.Tab) []tui.Entry {
 	return out
 }
 
+// marked names the key of a snippet among its tags, in the copy the picker gets.
+func (a *area) marked(all []snippets.Snippet) []snippets.Snippet {
+	for i, s := range all {
+		if key := a.keyOf[s.Name]; key != "" {
+			all[i].Tags = append(slices.Clone(s.Tags), a.text(textKeyTag, a.shell.Keys(tui.FormPage).KeyNameLabel(key)))
+		}
+	}
+	return all
+}
+
 // pick shows the picker for the folder of t. With the name of a snippet it takes that at once, as a choice in the list
 // would, and the window opens only for what the snippet asks.
 func (a *area) pick(t tui.Tab, all []snippets.Snippet, loadErr error, name string) tea.Cmd {
@@ -110,7 +120,7 @@ func (a *area) pick(t tui.Tab, all []snippets.Snippet, loadErr error, name strin
 	keys.Search = ""
 	picker, err := snippetpick.New(snippetpick.Spec{
 		Keys:     snippetpick.Keys{List: keys, Confirm: tui.ActConfirm, Cancel: actCancel},
-		Snippets: fitting(all, at.Selected), Err: loadErr, Entries: at.Selected, Save: kit.ActionSave,
+		Snippets: a.marked(fitting(all, at.Selected)), Err: loadErr, Entries: at.Selected, Save: kit.ActionSave,
 	}, a.shell.Keys(tui.FormPage), a.shell.Text())
 	if err != nil {
 		a.shell.Notify(kit.MessageError, err.Error())
@@ -148,7 +158,7 @@ func (a *area) save(line string) tea.Cmd {
 	draft, drop, err := a.Draft()
 	var form *snippetpick.SaveForm
 	if err == nil {
-		form, err = snippetpick.NewSaveForm(snippetpick.SaveSpec{Keys: tui.FormKeys(), File: draft, Command: line},
+		form, err = snippetpick.NewSaveForm(snippetpick.SaveSpec{Keys: tui.FormKeys(), File: draft, Command: line, Tool: tool},
 			a.shell.Keys(tui.FormPage), a.shell.Text())
 		if err != nil {
 			drop()
@@ -169,9 +179,22 @@ func (a *area) save(line string) tea.Cmd {
 			a.shell.Notify(kit.MessageError, a.text(textNotSavedWhy, err.Error()))
 			return nil
 		}
+		if key := normalKey(s.Keys[tool]); key != "" {
+			if why := a.keyProblem(s.Name, key); why != "" {
+				return a.notSaved(why)
+			}
+			s.Keys[tool] = key
+		}
 		return a.keep(s, done)
 	}})
 	return nil
+}
+
+// notSaved says why over the form, which stays open.
+func (a *area) notSaved(why string) tea.Cmd {
+	// A notification would be hidden where the form fills the screen.
+	return a.shell.Confirm(tui.Prompt{Screen: "snippets/save", Title: textNotSavedTitle, Question: a.text(textNotSaved),
+		Details: []string{why}, Notice: true}, func() tea.Cmd { return nil })
 }
 
 // keep writes s into the collection and runs done once it is there. Where the name is in use, it asks first.
@@ -185,11 +208,12 @@ func (a *area) keep(s snippets.Snippet, done func()) tea.Cmd {
 	}
 	finish := func(err error) tea.Cmd {
 		if err != nil {
-			// A notification would be hidden where the form fills the screen.
-			return a.shell.Confirm(tui.Prompt{Screen: "snippets/save", Title: textNotSavedTitle, Question: a.text(textNotSaved),
-				Details: []string{err.Error()}, Notice: true}, func() tea.Cmd { return nil })
+			return a.notSaved(err.Error())
 		}
 		done()
+		if all, err := a.load(); err == nil {
+			a.assign(all)
+		}
 		a.shell.Notify(kit.MessageStatus, a.text(textSaved, s.Name))
 		return nil
 	}
@@ -202,7 +226,14 @@ func (a *area) keep(s snippets.Snippet, done func()) tea.Cmd {
 		func() tea.Cmd {
 			return finish(write(snippets.Change(s.Name, func(old *snippets.Snippet) error {
 				// The keys of other tools are not in the form.
-				keys := old.Keys
+				keys := maps.Clone(old.Keys)
+				delete(keys, tool)
+				if len(s.Keys) > 0 {
+					if keys == nil {
+						keys = map[string]string{}
+					}
+					maps.Copy(keys, s.Keys)
+				}
 				*old = s
 				old.Keys = keys
 				return nil

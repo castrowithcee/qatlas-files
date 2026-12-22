@@ -62,6 +62,9 @@ type Area struct {
 	// Entries, where not nil, are the further commands of the command search. It runs on the event loop each time that
 	// opens, with the active tab, which is nil while none is open.
 	Entries func(Tab) []Entry
+	// Shortcuts, where not nil, returns the keys of the person's own, each of which passed KeyTaken and none of which
+	// is there twice. It runs on the event loop with every key and must not wait.
+	Shortcuts func() []Shortcut
 	// Texts are English and German.
 	Texts i18n.Catalogs[kit.TextID]
 	// Help holds one folder of Markdown pages per topic, as HelpPages returns it; nil for none.
@@ -215,6 +218,9 @@ func (s *Shell) Do(id kit.ActionID) tea.Cmd { return s.run(id) }
 
 // run does what a key, a click or a command asked for. An action of no area is a key the active tab reads.
 func (s *Shell) run(id kit.ActionID) tea.Cmd {
+	if cmd, ok := s.runShortcut(id); ok {
+		return cmd
+	}
 	a, ok := s.action(id)
 	if !ok && id == kit.ActionBack && s.page.tab != nil {
 		return s.back()

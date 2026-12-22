@@ -67,6 +67,8 @@ type Shell struct {
 	areaMarks []func() (kit.StatusMark, bool)
 	// entries are the Entries of the areas.
 	entries []func(Tab) []Entry
+	// shortcutSources are the Shortcuts of the areas.
+	shortcutSources []func() []Shortcut
 	// works are the Work of every area, some nil.
 	works []func() []string
 	texts i18n.Catalogs[kit.TextID]
@@ -166,7 +168,7 @@ func newShell(opts Options, term Terminal) (*Shell, error) {
 
 // register takes what the areas bring, the frame first.
 func (s *Shell) register() error {
-	areas := []Area{s.frameArea(), s.updateArea(), {Texts: keyTexts()}, {Texts: pinTexts()}, {Texts: versionTexts()}}
+	areas := []Area{s.frameArea(), s.updateArea(), {Texts: keyTexts()}, {Texts: pinTexts()}, {Texts: versionTexts()}, {Texts: shortcutTexts()}}
 	for _, build := range s.opts.Areas {
 		areas = append(areas, build(s))
 	}
@@ -191,6 +193,9 @@ func (s *Shell) register() error {
 		s.works = append(s.works, area.Work)
 		if area.Entries != nil {
 			s.entries = append(s.entries, area.Entries)
+		}
+		if area.Shortcuts != nil {
+			s.shortcutSources = append(s.shortcutSources, area.Shortcuts)
 		}
 		if area.Start != nil {
 			s.starts = append(s.starts, area.Start)

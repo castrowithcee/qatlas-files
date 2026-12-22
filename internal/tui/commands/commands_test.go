@@ -60,10 +60,14 @@ func start(t *testing.T, files fsys.FS, dir string, shell func(host, dir string)
 	return s
 }
 
-func startKeeping(t *testing.T, files fsys.FS, dir string, shell func(host, dir string) (tea.ExecCommand, error), async bool) (*tuitest.Screen, *store.Store) {
+func startKeeping(t *testing.T, files fsys.FS, dir string, shell func(host, dir string) (tea.ExecCommand, error), async bool,
+	prepare ...func(*store.Store)) (*tuitest.Screen, *store.Store) {
 	t.Helper()
 	connect := func(context.Context, string) (fsys.FS, error) { return files, nil }
 	keep := tuitest.Store(t, t.TempDir())
+	for _, p := range prepare {
+		p(keep)
+	}
 	opts := tui.Options{Store: keep, Leave: func(string) {}, Start: tui.Target{Path: dir}, Areas: []func(*tui.Shell) tui.Area{
 		folder.Area(folder.Options{Connect: connect, View: keep.FolderView}),
 		commands.Area(commands.Options{Connect: connect, Exec: exec,
