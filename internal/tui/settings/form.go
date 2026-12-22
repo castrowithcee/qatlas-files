@@ -24,6 +24,10 @@ const (
 	fieldSuggest  kit.FieldID = "suggest"
 	fieldVault    kit.FieldID = "vault"
 	fieldFile     kit.FieldID = "file"
+	fieldChannel  kit.FieldID = "channel"
+
+	channelStable     kit.ChoiceID = store.ChannelStable
+	channelCandidates kit.ChoiceID = store.ChannelReleaseCandidate
 
 	everyOperation kit.ChoiceID = "every"
 	someMinutes    kit.ChoiceID = "minutes"
@@ -68,9 +72,15 @@ func (p *page) spec() (kit.FormSpec, error) {
 	}
 	// qfiles always starts with the files.
 	p.look = slices.DeleteFunc(look, func(f kit.FormField) bool { return f.ID == uiprefs.FieldStart })
+	channel := channelStable
+	if p.shown.updates.ReleaseCandidates() {
+		channel = channelCandidates
+	}
+	fields = append(append(fields, p.look...), kit.FormField{ID: fieldChannel, Section: device, Kind: kit.FieldChoice, Label: textChannel, Hint: textChannelHint,
+		Value: kit.FormValue{Choice: channel}, Choices: []kit.Choice{{ID: channelStable, Label: textChannelStable}, {ID: channelCandidates, Label: textChannelCandidates}}})
 	return kit.FormSpec{
 		Sections: []kit.FormSection{{ID: general, Title: textGeneral}, {ID: device, Title: textDevice}},
-		Fields:   append(fields, p.look...),
+		Fields:   fields,
 		Keys: kit.FormKeys{Up: tui.ActUp, Down: tui.ActDown, Next: tui.ActNext, Prev: tui.ActPrevious, PageUp: tui.ActPageUp, PageDown: tui.ActPageDown,
 			Left: tui.ActLeft, Right: tui.ActRight, First: tui.ActFirst, Last: tui.ActLast, Enter: tui.ActEnter, Toggle: tui.ActToggle,
 			Save: kit.ActionSave, Back: kit.ActionBack},
@@ -123,6 +133,10 @@ func (p *page) entered() (state, bool) {
 		wrong(fieldVault, textMinutesWrong, textVaultHint)
 	}
 	next.config.VaultMinutes = minutes
+	// An unknown value already reads as stable, so only another choice rewrites it.
+	if choice := values[fieldChannel].Choice; (choice == channelCandidates) != p.shown.updates.ReleaseCandidates() {
+		next.updates.Channel = string(choice)
+	}
 	// Something else may have changed the look meanwhile, so only what was chosen here counts.
 	for _, f := range p.look {
 		if values[f.ID].Choice == f.Value.Choice {
@@ -179,6 +193,11 @@ const (
 	textVault         kit.TextID = "settings.vault"
 	textVaultHint     kit.TextID = "settings.vault.hint"
 	textFile          kit.TextID = "settings.file"
+
+	textChannel           kit.TextID = "settings.channel"
+	textChannelHint       kit.TextID = "settings.channel.hint"
+	textChannelStable     kit.TextID = "settings.channel.stable"
+	textChannelCandidates kit.TextID = "settings.channel.candidates"
 )
 
 func texts() i18n.Catalogs[kit.TextID] {
@@ -202,7 +221,9 @@ func texts() i18n.Catalogs[kit.TextID] {
 			textSuggest: "Found projects", textSuggestHint: "Whether qfiles offers once to pin a project it finds.",
 			textSuggestYes: "offer to pin", textSuggestNo: "say nothing",
 			textVault: "Vault (minutes)", textVaultHint: "Locks after 0 to 1440 minutes without use; 0 keeps it open until qfiles ends.",
-			textFile: "File",
+			textFile:    "File",
+			textChannel: "Update channel", textChannelStable: "stable", textChannelCandidates: "release candidates",
+			textChannelHint: "This device only. Release candidates may have bugs. Stable keeps your version until a newer stable one.",
 		},
 		i18n.German: {
 			textName: "Einstellungen", textExplainOpen: "Öffnet die Einstellungen von qfiles.", textExplainSave: "Speichert die Einstellungen.",
@@ -223,7 +244,9 @@ func texts() i18n.Catalogs[kit.TextID] {
 			textSuggest: "Gefundene Projekte", textSuggestHint: "Ob qfiles einmal anbietet, ein gefundenes Projekt anzuheften.",
 			textSuggestYes: "Anheften anbieten", textSuggestNo: "nichts sagen",
 			textVault: "Tresor (Minuten)", textVaultHint: "Sperrt nach 0 bis 1440 Minuten ohne Nutzung, 0 lässt ihn offen, bis qfiles endet.",
-			textFile: "Datei",
+			textFile:    "Datei",
+			textChannel: "Update-Kanal", textChannelStable: "stabil", textChannelCandidates: "Vorabversionen",
+			textChannelHint: "Nur für dieses Gerät. Vorabversionen können Fehler enthalten. Bei stabil bleibt deine Version bis zu einer neueren stabilen.",
 		},
 	}
 }

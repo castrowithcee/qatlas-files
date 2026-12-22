@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"net"
-	"strings"
 
 	"github.com/castrowithcee/qatlas-kit/selfupdate"
 
@@ -93,7 +92,7 @@ func withInstalled(entries []selfupdate.Entry) []selfupdate.Entry {
 			break
 		}
 	}
-	own := selfupdate.Entry{Version: version, Prerelease: strings.Contains(version, "-"), Current: true}
+	own := selfupdate.Entry{Version: version, Prerelease: release.Candidate(version), Current: true}
 	return append(entries[:at:at], append([]selfupdate.Entry{own}, entries[at:]...)...)
 }
 
