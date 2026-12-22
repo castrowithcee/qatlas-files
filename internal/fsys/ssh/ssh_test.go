@@ -178,6 +178,13 @@ func askpass(prompt, hint string) (string, error) {
 	return strings.TrimSuffix(string(out), "\n"), err
 }
 
+// These files in the folder of logEnv let the ssh of a lost connection run on until something ends it. leftFile also
+// lets it leave its socket behind.
+const (
+	lingerFile = "linger"
+	leftFile   = "left"
+)
+
 // serveSessions listens at the socket as the master does, until the file "cut" ends the connection. With a login for
 // every session it is the session.
 func serveSessions(args []string) int {
@@ -205,7 +212,13 @@ func serveSessions(args []string) int {
 	if <-ended == syscall.SIGHUP {
 		fmt.Fprintln(os.Stderr, "Timeout, server web1 not responding.")
 	}
+	has := func(name string) bool { return exists(filepath.Join(os.Getenv(logEnv), name)) }
+	linger := has(lingerFile)
+	l.(*net.UnixListener).SetUnlinkOnClose(!has(leftFile))
 	_ = l.Close()
+	if linger {
+		<-ended
+	}
 	return 255
 }
 
