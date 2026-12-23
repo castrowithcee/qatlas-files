@@ -61,7 +61,7 @@ const (
 
 	textNotAdmin     kit.TextID = "file.admin.account"
 	textNoWindow     kit.TextID = "file.admin.nowindow"
-	textOtherUser    kit.TextID = "file.admin.otheruser"
+	textNoProgram    kit.TextID = "file.admin.program"
 	textNoAnswer     kit.TextID = "file.admin.noanswer"
 	textWindowFailed kit.TextID = "file.admin.failed"
 )
@@ -135,9 +135,9 @@ func windowsTexts() i18n.Catalogs[kit.TextID] {
 			textNameCharacter: `On Windows a name must not hold < > : " / \ | ? * or control characters.`,
 			textNameLength:    "This name is too long for Windows.",
 			textNoAdmin:       "You have no permission for this, and qfiles cannot get administrator rights on another host with Windows yet.",
-			textNotAdmin:      "You have no permission for this, and your account has no administrator rights on this device.",
+			textNotAdmin:      "You have no permission for this, and Windows gave no administrator rights: the account that agreed has none, or Windows does not ask for them on this device.",
 			textNoWindow:      "You have no permission for this, and Windows cannot ask for administrator rights here: a session over SSH, for example, has no place for its window.",
-			textOtherUser:     "You have no permission for this, and another account agreed in the window of Windows. qfiles takes only the administrator rights of your own account.",
+			textNoProgram:     "You have no permission for this, and the account that agreed in the window of Windows cannot open the program file of qfiles. Install qfiles on a drive of this device instead of one in the network.",
 			textNoAnswer:      "You have no permission for this, and the window of Windows got no answer in time. Try again.",
 			textWindowFailed:  "You have no permission for this, and qfiles could not get administrator rights: %s",
 		},
@@ -149,9 +149,9 @@ func windowsTexts() i18n.Catalogs[kit.TextID] {
 			textNameCharacter: `Unter Windows darf ein Name weder < > : " / \ | ? * noch Steuerzeichen enthalten.`,
 			textNameLength:    "Dieser Name ist für Windows zu lang.",
 			textNoAdmin:       "Dir fehlt dafür das Recht, und auf einem anderen Host mit Windows kann qfiles noch keine Administratorrechte holen.",
-			textNotAdmin:      "Dir fehlt dafür das Recht, und dein Konto hat auf diesem Gerät keine Administratorrechte.",
+			textNotAdmin:      "Dir fehlt dafür das Recht, und Windows hat keine Administratorrechte gegeben: Das Konto, das zugestimmt hat, hat keine, oder Windows fragt auf diesem Gerät nicht danach.",
 			textNoWindow:      "Dir fehlt dafür das Recht, und Windows kann hier nicht nach Administratorrechten fragen: In einer SSH-Sitzung etwa gibt es keinen Platz für sein Fenster.",
-			textOtherUser:     "Dir fehlt dafür das Recht, und im Fenster von Windows hat ein anderes Konto zugestimmt. qfiles nimmt nur die Administratorrechte deines eigenen Kontos.",
+			textNoProgram:     "Dir fehlt dafür das Recht, und das Konto, das im Fenster von Windows zugestimmt hat, kann die Programmdatei von qfiles nicht öffnen. Installiere qfiles auf einem Laufwerk dieses Geräts statt auf einem im Netz.",
 			textNoAnswer:      "Dir fehlt dafür das Recht, und das Fenster von Windows bekam nicht rechtzeitig eine Antwort. Versuche es noch einmal.",
 			textWindowFailed:  "Dir fehlt dafür das Recht, und qfiles konnte keine Administratorrechte bekommen: %s",
 		},
@@ -206,7 +206,7 @@ func sudoReason(text kit.Translator, err error) string {
 	}
 	for kind, id := range map[error]kit.TextID{sudo.ErrWrong: textSudoWrong, sudo.ErrNotAllowed: textSudoNotAllowed,
 		sudo.ErrNoSudo: textNoSudo, sudo.ErrNoServer: textNoServer, fsys.ErrNotOnWindows: textNoAdmin,
-		admin.ErrNotAdmin: textNotAdmin, admin.ErrNoWindow: textNoWindow, admin.ErrOtherUser: textOtherUser, admin.ErrTimeout: textNoAnswer} {
+		admin.ErrNotAdmin: textNotAdmin, admin.ErrNoWindow: textNoWindow, admin.ErrNoProgram: textNoProgram, admin.ErrTimeout: textNoAnswer} {
 		if errors.Is(e, kind) {
 			return text.Lookup(id)
 		}

@@ -5,7 +5,7 @@ import (
 	"crypto/rand"
 	"errors"
 	"fmt"
-	"net"
+	"io"
 	"sync"
 	"time"
 
@@ -59,9 +59,10 @@ type offer struct {
 	program string
 	// file is open so that nobody replaces or renames it.
 	file windows.Handle
-	// keyEnd is where the secret can be read once.
-	keyEnd   windows.Handle
-	listener net.Listener
+	// secret can be read once from keyEnd.
+	secret  []byte
+	keyEnd  windows.Handle
+	channel *channel
 	// answer brings the process once the person has answered. It is nil before the question and after the answer.
 	answer <-chan launched
 	// process is the one with more rights, 0 where there is none, and met says that it has come.
@@ -82,36 +83,31 @@ func newOffer() (_ *offer, err error) {
 			o.close()
 		}
 	}()
+	user, err := ownUser()
+	if err != nil {
+		return nil, err
+	}
 	// Before there is anything to take from this process.
-	if err := restrict(askerAccess); err != nil {
+	if err := restrict(user, askerAccess); err != nil {
 		return nil, err
 	}
 	if err := o.holdProgram(); err != nil {
 		return nil, err
 	}
-	user, err := ownUser()
-	if err != nil {
+	o.secret = make([]byte, secretSize)
+	if _, err := rand.Read(o.secret); err != nil {
 		return nil, err
 	}
-	secret := make([]byte, localipc.MinSecretSize)
-	defer clear(secret)
-	if _, err := rand.Read(secret); err != nil {
-		return nil, err
-	}
-	if o.keyEnd, err = keep(secret); err != nil {
+	if o.keyEnd, err = keep(o.secret); err != nil {
 		return nil, err
 	}
 	born, err := startOf(windows.CurrentProcess())
 	if err != nil {
 		return nil, err
 	}
-	o.invitation = invitation{name: rand.Text(), pid: windows.GetCurrentProcessId(), born: born, user: user.String(), key: uint32(o.keyEnd)}
-	o.listener, err = endpoint(o.name).ListenWith(localipc.ListenOptions{CrossVersion: &localipc.CrossVersion{Secret: secret}})
+	o.invitation = invitation{name: rand.Text(), pid: windows.GetCurrentProcessId(), born: born, user: user, key: uint32(o.keyEnd)}
+	o.channel, err = newChannel(o.name, user)
 	return o, err
-}
-
-func endpoint(name string) localipc.Endpoint {
-	return localipc.Endpoint{PipePrefix: "qfiles-admin-", SocketBase: name, ErrorName: "channel for administrator rights"}
 }
 
 // keep puts secret into a pipe without a name and returns the end to read it from.
@@ -161,8 +157,9 @@ func (o *offer) holdProgram() error {
 // is open and after it. Until that one has ended its arguments keep their meaning: the number of the handle does not become
 // that of something else, and the file is still the same.
 func (o *offer) close() {
-	if o.listener != nil {
-		_ = o.listener.Close()
+	clear(o.secret)
+	if o.channel != nil {
+		o.channel.close()
 	}
 	if o.met || o.answer == nil && o.process == 0 {
 		o.release()
@@ -207,7 +204,7 @@ func (o *offer) launch(ctx context.Context, start launcher) error {
 }
 
 // meet waits until the process connects and proves who it is. Nobody else can connect afterwards.
-func (o *offer) meet(ctx context.Context) (net.Conn, error) {
+func (o *offer) meet(ctx context.Context) (io.ReadWriteCloser, error) {
 	pid, err := windows.GetProcessId(o.process)
 	if err != nil {
 		return nil, failed(err)
@@ -223,43 +220,31 @@ func (o *offer) meet(ctx context.Context) (net.Conn, error) {
 			end(reasonOf(o.process))
 		}
 	})
-	defer context.AfterFunc(ctx, func() { _ = o.listener.Close() })()
-	for {
-		conn, err := o.listener.Accept()
-		if err == nil {
-			if err = check(conn, pid); err == nil {
-				o.met = true
-				return conn, o.listener.Close()
-			}
-			_ = conn.Close()
-		}
-		var peer *localipc.PeerError
-		switch {
-		case ctx.Err() != nil:
-			return nil, context.Cause(ctx)
-		case !errors.As(err, &peer) || peer.PID == int(pid):
-			return nil, failed(err)
-		}
-		// Somebody else was there, which must not keep the right one out.
+	if err = o.channel.accept(ctx, pid); err == nil {
+		err = checkServer(o.process)
 	}
-}
-
-var errOther = errors.New("it is another process")
-
-// check is for both ends: the process at the other end is the one with the number pid, which the caller holds open, and
-// runs the program of this one as the same user.
-func check(conn net.Conn, pid uint32) error {
-	if err := localipc.VerifyPeer(conn); err != nil {
-		return err
+	switch {
+	case ctx.Err() != nil:
+		return nil, context.Cause(ctx)
+	case err != nil:
+		return nil, failed(err)
 	}
-	peer, err := localipc.PeerPID(conn)
-	if err == nil && peer != int(pid) {
-		err = errOther
+	conn := o.channel.conn()
+	stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
+	err = proveAsAsker(conn, o.secret)
+	if stop() && err == nil {
+		o.met = true
+		return conn, nil
 	}
-	if err != nil {
-		return &localipc.PeerError{PID: peer, Err: err}
+	_ = conn.Close()
+	if errors.Is(err, io.EOF) {
+		// The other end has left, and its process says why.
+		<-ctx.Done()
 	}
-	return nil
+	if ctx.Err() != nil {
+		return nil, context.Cause(ctx)
+	}
+	return nil, failed(err)
 }
 
 // waitFor reports whether process ended before ctx did.
@@ -281,8 +266,11 @@ func reasonOf(process windows.Handle) error {
 	if err := windows.GetExitCodeProcess(process, &code); err != nil {
 		return failed(err)
 	}
-	if code == codeOtherUser {
-		return ErrOtherUser
+	switch code {
+	case codeNotAdmin:
+		return failed(ErrNotAdmin)
+	case codeNoProgram:
+		return ErrNoProgram
 	}
 	return failed(fmt.Errorf("it ended with the code %d", code))
 }

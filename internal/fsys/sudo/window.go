@@ -40,7 +40,7 @@ func windowError(err error) error {
 	case errors.Is(err, admin.ErrDeclined):
 		return ErrDeclined
 	}
-	for _, kind := range []error{admin.ErrNotAdmin, admin.ErrNoWindow, admin.ErrOtherUser, admin.ErrTimeout} {
+	for _, kind := range []error{admin.ErrNotAdmin, admin.ErrNoWindow, admin.ErrNoProgram, admin.ErrTimeout} {
 		if errors.Is(err, kind) {
 			return &Error{Kind: kind}
 		}

@@ -3,12 +3,12 @@ Qatlas Files
 ────────────────────────────────────────────────────────────────────────────────
   [▱ user · web1 ×]  ▾                                                          
   web1 / home / user                                                            
-  This folder is empty.                                                         
-        ╔═ Administrator rights ═══════════════════════════════════════╗        
+  This f╔═ Administrator rights ═══════════════════════════════════════╗        
         ║ ⚠ Go on with administrator rights on this device?            ║        
         ║                                                              ║        
-        ║ Windows then opens a window of its own and asks once more.   ║        
-        ║ Agree there if the program is qfiles.                        ║        
+        ║ Windows then opens a window of its own and asks once more,   ║        
+        ║ or for an administrator account. Agree there if the program  ║        
+        ║ is qfiles.                                                   ║        
         ║ You have no permission for this:                             ║        
         ║ /C:/Program Files/Tool/settings.ini                          ║        
         ║ The rights then stay open for 5 min.                         ║        

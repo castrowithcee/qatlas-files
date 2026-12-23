@@ -20,8 +20,6 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/castrowithcee/qatlas-kit/localipc"
-
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/testwait"
@@ -29,8 +27,8 @@ import (
 
 // The test program plays every part itself. The process with more rights never gets as far as TestMain, see package admin.
 const (
-	// partAsking asks without more rights, partThief is another program of the same user, and partIdle only waits for the
-	// end of its input.
+	// partAsking asks without more rights, partThief is another program without them, and partIdle only waits for the end of
+	// its input.
 	partAsking = "as-asking"
 	partThief  = "as-thief"
 	partIdle   = "as-idle"
@@ -47,7 +45,7 @@ func TestMain(m *testing.M) {
 	}
 	switch args := os.Args[2:]; os.Args[1] {
 	case partAsking:
-		asking(args[0])
+		asking(args)
 	case partThief:
 		thief(args)
 	case partIdle:
@@ -86,6 +84,13 @@ func must(t *testing.T, err error) {
 	}
 }
 
+func system(t *testing.T) string {
+	t.Helper()
+	dir, err := windows.GetSystemDirectory()
+	must(t, err)
+	return dir
+}
+
 func self(t *testing.T) string {
 	t.Helper()
 	name, err := os.Executable()
@@ -99,7 +104,7 @@ type child struct {
 	cmd  *exec.Cmd
 	in   io.WriteCloser
 	gone chan struct{}
-	// process is what Windows gives the program that has shown its window.
+	// process has every right.
 	process windows.Handle
 	mu      sync.Mutex
 	said    bytes.Buffer
@@ -119,6 +124,23 @@ func (c *child) text() string {
 
 // run starts a process that ends with the test at the latest and shows what it said where the test fails.
 func run(t *testing.T, program string, args []string, prepare func(*exec.Cmd)) (*child, error) {
+	return runBy(t, func(cmd *exec.Cmd) (process windows.Handle, wait func(), err error) {
+		if err := cmd.Start(); err != nil {
+			return 0, nil, err
+		}
+		// The process may end at any time, and its number then means nothing.
+		var dup error
+		err = cmd.Process.WithHandle(func(h uintptr) {
+			dup = windows.DuplicateHandle(windows.CurrentProcess(), windows.Handle(h), windows.CurrentProcess(), &process, 0, false, windows.DUPLICATE_SAME_ACCESS)
+		})
+		return process, func() { _ = cmd.Wait() }, errors.Join(err, dup)
+	}, program, args, prepare)
+}
+
+// starter starts cmd and returns its process and what waits for its end and all that it says.
+type starter func(cmd *exec.Cmd) (process windows.Handle, wait func(), err error)
+
+func runBy(t *testing.T, start starter, program string, args []string, prepare func(*exec.Cmd)) (*child, error) {
 	c := &child{T: t, cmd: exec.Command(program, args...), gone: make(chan struct{})}
 	c.cmd.Stderr = c
 	in, err := c.cmd.StdinPipe()
@@ -129,31 +151,41 @@ func run(t *testing.T, program string, args []string, prepare func(*exec.Cmd)) (
 	if prepare != nil {
 		prepare(c.cmd)
 	}
-	if err := c.cmd.Start(); err != nil {
+	process, wait, err := start(c.cmd)
+	if err != nil {
 		return nil, err
 	}
-	// The process may end at any time, and its number then means nothing.
-	var dup error
-	err = c.cmd.Process.WithHandle(func(h uintptr) {
-		dup = windows.DuplicateHandle(windows.CurrentProcess(), windows.Handle(h), windows.CurrentProcess(), &c.process, whoAccess, false, 0)
-	})
-	go func() { _ = c.cmd.Wait(); close(c.gone) }()
+	c.process = process
+	go func() { wait(); close(c.gone) }()
 	t.Cleanup(func() {
 		select {
 		case <-c.gone:
 		default:
-			_ = c.cmd.Process.Kill()
+			c.kill()
 			<-c.gone
 		}
 		if t.Failed() {
-			t.Logf("process %d, %.60q, ended with %v and said:\n%s", c.pid(), args, c.cmd.ProcessState, c.text())
+			t.Logf("process %d, %.60q, ended with %d and said:\n%s", c.pid(), args, c.code(), c.text())
 		}
 		_ = windows.CloseHandle(c.process)
 	})
-	return c, errors.Join(err, dup)
+	return c, nil
 }
 
-func (c *child) pid() uint32 { return uint32(c.cmd.Process.Pid) }
+func (c *child) pid() uint32 {
+	c.Helper()
+	pid, err := windows.GetProcessId(c.process)
+	must(c.T, err)
+	return pid
+}
+
+func (c *child) kill() { _ = windows.TerminateProcess(c.process, 1) }
+
+func (c *child) code() (code uint32) {
+	c.Helper()
+	must(c.T, windows.GetExitCodeProcess(c.process, &code))
+	return code
+}
 
 func (c *child) ends(when string) {
 	c.Helper()
@@ -167,14 +199,14 @@ func (c *child) ends(when string) {
 // says wants the process to have ended for want and no other reason.
 func (c *child) says(want string) {
 	c.Helper()
-	if code := c.cmd.ProcessState.ExitCode(); code == 0 || !strings.Contains(c.text(), want) {
+	if code := c.code(); code == 0 || !strings.Contains(c.text(), want) {
 		c.Errorf("it ended with %d and said %q, want %q", code, c.text(), want)
 	}
 }
 
-// handle is another one for process, which the caller closes.
+// handle is what Windows gives the program that has shown its window. The caller closes it.
 func (c *child) handle() (h windows.Handle, err error) {
-	err = windows.DuplicateHandle(windows.CurrentProcess(), c.process, windows.CurrentProcess(), &h, 0, false, windows.DUPLICATE_SAME_ACCESS)
+	err = windows.DuplicateHandle(windows.CurrentProcess(), c.process, windows.CurrentProcess(), &h, whoAccess, false, 0)
 	return h, err
 }
 
@@ -218,7 +250,11 @@ func describe(token windows.Token) string {
 	return fmt.Sprintf("elevated %v, elevation type %s, level %s, mandatory policy %s", token.IsElevated(), number(windows.TokenElevationType), level, number(windows.TokenMandatoryPolicy))
 }
 
-var createRestrictedToken = windows.NewLazySystemDLL("advapi32.dll").NewProc("CreateRestrictedToken")
+var (
+	advapi32                = windows.NewLazySystemDLL("advapi32.dll")
+	createRestrictedToken   = advapi32.NewProc("CreateRestrictedToken")
+	createProcessWithLogonW = advapi32.NewProc("CreateProcessWithLogonW")
+)
 
 // usualRights is the token of this user as it is without the window of Windows: the group of the administrators only takes
 // rights away, there are no privileges, and the level is the medium one.
@@ -237,13 +273,15 @@ func usualRights(t *testing.T) windows.Token {
 	}
 	t.Cleanup(func() { _ = token.Close() })
 
-	user, err := ownUser()
+	name, err := ownUser()
+	must(t, err)
+	user, err := windows.StringToSid(name)
 	must(t, err)
 	owner := struct{ sid *windows.SID }{user}
 	if err := windows.SetTokenInformation(token, windows.TokenOwner, (*byte)(unsafe.Pointer(&owner)), uint32(unsafe.Sizeof(owner))); err != nil {
 		t.Fatalf("the owner of what it makes: %v", err)
 	}
-	sd, err := windows.SecurityDescriptorFromString("D:(A;;GA;;;" + user.String() + ")(A;;GA;;;SY)")
+	sd, err := windows.SecurityDescriptorFromString("D:(A;;GA;;;" + name + ")(A;;GA;;;SY)")
 	must(t, err)
 	list, _, err := sd.DACL()
 	must(t, err)
@@ -276,12 +314,17 @@ func runUsual(t *testing.T, args []string, prepare func(*exec.Cmd)) *child {
 	return c
 }
 
-// asking is qfiles without more rights. It tells the test each step in a line. The test is its window: it starts the other
-// process and puts the handle of that into this one, as the service of Windows does.
-func asking(dir string) {
+// asking is qfiles without more rights, for the time args[1]. It tells the test each step in a line. The test is its window: it
+// starts the other process and puts the handle of that into this one, as the service of Windows does.
+func asking(args []string) {
 	fmt.Println("me", describe(windows.GetCurrentProcessToken()), "available:", Available())
+	limit, err := time.ParseDuration(args[1])
+	if err != nil {
+		fmt.Println("failed", err)
+		return
+	}
 	in := bufio.NewScanner(os.Stdin)
-	files, err := open(context.Background(), 0, func(_ string, args []string) (windows.Handle, error) {
+	files, err := open(context.Background(), limit, func(_ string, args []string) (windows.Handle, error) {
 		fmt.Println("start", strings.Join(args, " "))
 		if !in.Scan() {
 			return 0, errors.New("the test is gone")
@@ -294,7 +337,13 @@ func asking(dir string) {
 		return
 	}
 	fmt.Println("open")
-	at := fsys.ParsePath(dir)
+	if limit > 0 {
+		<-files.Done()
+		_, err := files.Stat(context.Background(), "/")
+		fmt.Println("over", err)
+		return
+	}
+	at := fsys.ParsePath(args[0])
 	fmt.Println("plain", local.New().Create(context.Background(), at+"/plain", 0o600, strings.NewReader("x")))
 	fmt.Println("admin", files.Create(context.Background(), at+"/admin", 0o600, strings.NewReader("content")))
 	content := io.MultiReader(strings.NewReader("half"), readFunc(func([]byte) (int, error) {
@@ -308,9 +357,17 @@ type readFunc func(p []byte) (int, error)
 
 func (f readFunc) Read(p []byte) (int, error) { return f(p) }
 
-// thief is another program of the same user. It says for each process whether it can do more with it than look at it.
-func thief(pids []string) {
-	for _, text := range pids {
+// thief is another program without more rights. It says whether it can open the channel args[0], and for each process of the rest
+// whether it can do more with it than look at it.
+func thief(args []string) {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	pipe, err := dial(ctx, args[0])
+	if err == nil {
+		_ = windows.CloseHandle(pipe)
+	}
+	fmt.Printf("channel: open: %v\n", err)
+	for _, text := range args[1:] {
 		pid, _ := strconv.ParseUint(text, 10, 32)
 		for _, right := range []struct {
 			name string
@@ -326,7 +383,26 @@ func thief(pids []string) {
 			}
 			fmt.Printf("%s: %s: %v\n", text, right.name, err)
 		}
+		for _, right := range []struct {
+			name string
+			bit  uint32
+		}{{"look at the token", windows.TOKEN_QUERY}, {"take the token", windows.TOKEN_DUPLICATE}, {"change the token", windows.WRITE_DAC}} {
+			fmt.Printf("%s: %s: %v\n", text, right.name, openToken(uint32(pid), right.bit))
+		}
 	}
+}
+
+func openToken(pid, access uint32) error {
+	h, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = windows.CloseHandle(h) }()
+	var token windows.Token
+	if err := windows.OpenProcessToken(h, access, &token); err != nil {
+		return err
+	}
+	return token.Close()
 }
 
 // guest takes the secret and connects, as the process with more rights does, but never looks at who is there.
@@ -344,8 +420,12 @@ func guest(args []string) {
 		if err != nil {
 			return err
 		}
-		conn, err := endpoint(i.name).DialWith(context.Background(), localipc.DialOptions{CrossVersion: &localipc.CrossVersion{Secret: secret}})
+		pipe, err := dial(context.Background(), i.name)
 		if err != nil {
+			return err
+		}
+		conn := os.NewFile(uintptr(pipe), "")
+		if err := proveAsServer(conn, secret); err != nil {
 			return err
 		}
 		_, err = io.Copy(io.Discard, conn)
@@ -359,17 +439,19 @@ func listener() {
 	var name, text string
 	_, err := fmt.Scanln(&name, &text)
 	secret, hexErr := hex.DecodeString(text)
-	l, listenErr := endpoint(name).ListenWith(localipc.ListenOptions{CrossVersion: &localipc.CrossVersion{Secret: secret}})
-	if err := errors.Join(err, hexErr, listenErr); err != nil {
+	user, userErr := ownUser()
+	if err := errors.Join(err, hexErr, userErr); err != nil {
+		fmt.Println("failed", err)
+		return
+	}
+	c, err := newChannel(name, user)
+	if err != nil {
 		fmt.Println("failed", err)
 		return
 	}
 	fmt.Println("listening")
-	conn, err := l.Accept()
-	fmt.Println("came", err)
-	if err == nil {
-		_, _ = io.Copy(io.Discard, conn)
-	}
+	fmt.Println("came", c.wait(context.Background()))
+	fmt.Println("proved", proveAsAsker(c.conn(), secret))
 }
 
 // withdrawn says what Windows answers when this process looks for library, which lies beside the program but is none.

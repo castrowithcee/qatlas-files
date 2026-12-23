@@ -181,10 +181,10 @@ func TestNoAdministratorRights(t *testing.T) {
 	}{
 		"no to qfiles":     {no: true, say: denied + "."},
 		"no to Windows":    {answer: sudo.ErrDeclined, say: denied + "."},
-		"another account":  {answer: &sudo.Error{Kind: admin.ErrOtherUser}, say: "another account agreed"},
+		"no program":       {answer: &sudo.Error{Kind: admin.ErrNoProgram}, say: "cannot open the program file of qfiles"},
 		"no answer":        {answer: &sudo.Error{Kind: admin.ErrTimeout}, say: "got no answer in time"},
 		"something else":   {answer: &sudo.Error{Kind: admin.ErrFailed, Detail: "the disk is broken"}, say: "could not get administrator rights: the disk is broken"},
-		"no administrator": {lacks: &sudo.Error{Kind: admin.ErrNotAdmin}, say: "your account has no administrator rights"},
+		"no administrator": {answer: &sudo.Error{Kind: admin.ErrNotAdmin}, say: "Windows gave no administrator rights"},
 		"no window":        {lacks: &sudo.Error{Kind: admin.ErrNoWindow}, say: "a session over SSH, for example, has no place"},
 		"elevated":         {lacks: sudo.ErrRoot, elevated: true, say: denied + "."},
 	} {

@@ -10,7 +10,7 @@ func TestInvitation(t *testing.T) {
 	if got, err := invited(want.args()); err != nil || got != want {
 		t.Errorf("got %+v, %v", got, err)
 	}
-	for i, wrong := range map[int][]string{0: {"", "--files"}, 1: {""}, 2: {"", "0", "-1", "4294967296", "x"}, 3: {"", "0", "-1", "x"}, 4: {""}, 5: {"", "0", "-1", "4294967295", "x"}} {
+	for i, wrong := range map[int][]string{0: {"", "--files"}, 1: {"", "a", `A\B`, "A/B", "A.", "A B"}, 2: {"", "0", "-1", "4294967296", "x"}, 3: {"", "0", "-1", "x"}, 4: {""}, 5: {"", "0", "-1", "4294967295", "x"}} {
 		for _, text := range wrong {
 			args := want.args()
 			args[i] = text

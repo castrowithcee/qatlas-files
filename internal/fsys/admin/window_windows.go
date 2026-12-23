@@ -2,6 +2,7 @@ package admin
 
 import (
 	"errors"
+	"fmt"
 	"runtime"
 	"strings"
 	"syscall"
@@ -22,45 +23,16 @@ var (
 	shellExecuteEx           = shell32.NewProc("ShellExecuteExW")
 )
 
-// Available returns nil where Open can show the window of Windows, and otherwise ErrElevated, ErrNotAdmin or ErrNoWindow.
+// Available returns nil where Open can show the window of Windows, and otherwise ErrElevated or ErrNoWindow. An account that
+// is no administrator can get the rights as well: the window then wants another account.
 func Available() error {
-	token := windows.GetCurrentProcessToken()
 	switch {
-	case token.IsElevated():
+	case windows.GetCurrentProcessToken().IsElevated():
 		return ErrElevated
-	case !heldBack(token):
-		return ErrNotAdmin
 	case !hasDesktop():
 		return ErrNoWindow
 	}
 	return nil
-}
-
-// limited is TokenElevationTypeLimited: Windows keeps another token with more rights for the same user.
-const limited = 3
-
-// heldBack reports whether the user is an administrator from whom Windows keeps these rights until the person agrees.
-func heldBack(token windows.Token) bool {
-	var kind, size uint32
-	if err := windows.GetTokenInformation(token, windows.TokenElevationType, (*byte)(unsafe.Pointer(&kind)), uint32(unsafe.Sizeof(kind)), &size); err != nil || kind != limited {
-		return false
-	}
-	// Some other groups have rights that are held back as well.
-	admins, err := windows.CreateWellKnownSid(windows.WinBuiltinAdministratorsSid)
-	if err != nil {
-		return false
-	}
-	groups, err := token.GetTokenGroups()
-	if err != nil {
-		return false
-	}
-	defer runtime.KeepAlive(groups)
-	for _, g := range groups.AllGroups() {
-		if g.Sid.Equals(admins) {
-			return true
-		}
-	}
-	return false
 }
 
 // hasDesktop reports whether a person can see what this process shows. Services have none, and neither have the programs
@@ -69,6 +41,9 @@ func hasDesktop() bool {
 	var session uint32
 	if err := windows.ProcessIdToSessionId(windows.GetCurrentProcessId(), &session); err != nil || session == 0 {
 		return false
+	}
+	if user32.Load() != nil {
+		return false // It does not load into a process that may not use the desktop.
 	}
 	const (
 		uoiFlags = 1 // UOI_FLAGS
@@ -155,6 +130,13 @@ func windowError(err error) error {
 		return ErrNoWindow
 	case errors.Is(err, windows.ERROR_TIMEOUT):
 		return ErrTimeout
+	}
+	// This process has the file open, so it is there.
+	for _, unseen := range []error{windows.ERROR_FILE_NOT_FOUND, windows.ERROR_PATH_NOT_FOUND, windows.ERROR_BAD_NETPATH,
+		windows.ERROR_BAD_NET_NAME, windows.ERROR_NETWORK_ACCESS_DENIED, windows.ERROR_LOGON_FAILURE} {
+		if errors.Is(err, unseen) {
+			return fmt.Errorf("%w: %w", ErrNoProgram, err)
+		}
 	}
 	return failed(err)
 }

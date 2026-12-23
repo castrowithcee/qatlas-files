@@ -5,13 +5,13 @@ Qatlas Files
     weitermachen? Host: dieses Gerät.   
                                         
   Danach öffnet Windows ein eigenes     
-  Fenster und fragt noch einmal. Stimme 
+  Fenster und fragt noch einmal oder    
+  nach einem Administratorkonto. Stimme 
   dort zu, wenn das Programm qfiles ist.
   Dir fehlt das Recht hierfür:          
   /C:/Program Files/Tool/settings.ini   
   Die Rechte bleiben dann offen, bis    
   qfiles endet.                         
-                                        
                                         
                                         
                                         
