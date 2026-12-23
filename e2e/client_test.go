@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -108,6 +109,14 @@ type terminal struct {
 	term *ptytest.Terminal
 	// read is how much of the output waitNext has passed.
 	read int
+}
+
+// programFile is the file of a program of this name on this system.
+func programFile(name string) string {
+	if runtime.GOOS == "windows" {
+		return name + ".exe"
+	}
+	return name
 }
 
 // start runs a program, given by its path or its name in the bin folder of the client, at a terminal.
