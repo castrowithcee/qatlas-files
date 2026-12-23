@@ -223,7 +223,7 @@ func TestWindowError(t *testing.T) {
 		}
 	}
 	for err, want := range map[error]error{admin.ErrElevated: ErrRoot, admin.ErrDeclined: ErrDeclined, admin.ErrNotAdmin: admin.ErrNotAdmin, admin.ErrNoWindow: admin.ErrNoWindow,
-		admin.ErrOtherUser: admin.ErrOtherUser, admin.ErrTimeout: admin.ErrTimeout, errors.New("something else"): admin.ErrFailed} {
+		admin.ErrNoProgram: admin.ErrNoProgram, admin.ErrTimeout: admin.ErrTimeout, errors.New("something else"): admin.ErrFailed} {
 		if got := windowError(err); !errors.Is(got, want) {
 			t.Errorf("%v became %v", err, got)
 		}

@@ -10,8 +10,6 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/castrowithcee/qatlas-kit/localipc"
-
 	"github.com/castrowithcee/qatlas-files/internal/fsys/admin/first"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/wire"
@@ -20,7 +18,8 @@ import (
 // The exit codes of the process with more rights.
 const (
 	codeFailed    = 1
-	codeOtherUser = 3
+	codeNotAdmin  = 3
+	codeNoProgram = 4
 )
 
 func init() {
@@ -33,14 +32,16 @@ func init() {
 // which nobody sees but a test.
 func answer(args []string, said io.Writer) int {
 	err := serve(args, said)
-	switch {
-	case err == nil:
+	if err == nil {
 		return 0
-	case errors.Is(err, ErrOtherUser):
-		_, _ = fmt.Fprintln(said, err)
-		return codeOtherUser
 	}
 	_, _ = fmt.Fprintln(said, "qfiles:", err)
+	switch {
+	case errors.Is(err, ErrNotAdmin):
+		return codeNotAdmin
+	case errors.Is(err, errProgram):
+		return codeNoProgram
+	}
 	return codeFailed
 }
 
@@ -52,25 +53,24 @@ func serve(args []string, said io.Writer) error {
 	if err := withdraw(); err != nil {
 		return err
 	}
-	user, err := ownUser()
-	if err != nil {
+	if err := isAdmin(windows.GetCurrentProcessToken()); err != nil {
 		return err
 	}
-	if user.String() != i.user {
-		return ErrOtherUser
+	// The access lists below take this text, so it must be a user and nothing else.
+	user, err := windows.StringToSid(i.user)
+	if err != nil {
+		return errInvitation
 	}
-	if admin, err := hasRights(); err != nil || !admin {
-		return errors.Join(errNoMore, err)
-	}
+	i.user = user.String()
 	// No step below may hold up the end, whatever the other side does.
 	late := time.AfterFunc(meetTime, func() { os.Exit(codeFailed) })
 	defer late.Stop()
-	if err := restrict(whoAccess); err != nil {
+	if err := restrict(i.user, whoAccess); err != nil {
 		return err
 	}
-	if err := showUser(); err != nil {
+	if err := showToken(i.user); err != nil {
 		// The process that asks refuses this one if it cannot read it.
-		_, _ = fmt.Fprintln(said, "qfiles: the user may stay unknown:", err)
+		_, _ = fmt.Fprintln(said, "qfiles: the rights may stay unknown:", err)
 	}
 	parent, err := i.asker()
 	if err != nil {
@@ -96,20 +96,7 @@ func serve(args []string, said io.Writer) error {
 	return nil
 }
 
-var (
-	errNoMore = errors.New("there are no more rights than before")
-	errGone   = errors.New("it has ended, and another one has its number")
-)
-
-// hasRights reports whether the group of the administrators gives this process its rights, instead of only taking some away.
-func hasRights() (bool, error) {
-	admins, err := windows.CreateWellKnownSid(windows.WinBuiltinAdministratorsSid)
-	if err != nil {
-		return false, err
-	}
-	member, err := windows.Token(0).IsMember(admins)
-	return member && windows.GetCurrentProcessToken().IsElevated(), err
-}
+var errGone = errors.New("it has ended, and another one has its number")
 
 // asker opens the process that asked, and no other one that has got its number meanwhile.
 func (i invitation) asker() (windows.Handle, error) {
@@ -170,20 +157,30 @@ func withdraw() error {
 
 // connect goes to the process that asked, which parent keeps from ending unnoticed, and proves that it is the right one.
 func (i invitation) connect(parent windows.Handle) (conn io.ReadWriteCloser, err error) {
+	// Whoever starts this process chooses the handle as well, so the program comes first.
+	if err := sameProgram(parent); err != nil {
+		return nil, err
+	}
 	secret, err := takeSecret(parent, windows.Handle(i.key))
 	if err != nil {
 		return nil, fmt.Errorf("the secret: %w", err)
 	}
 	defer clear(secret)
-	ctx, cancel := context.WithTimeout(context.Background(), meetTime)
+	ctx, cancel := context.WithTimeoutCause(context.Background(), meetTime, ErrTimeout)
 	defer cancel()
-	c, err := endpoint(i.name).DialWith(ctx, localipc.DialOptions{CrossVersion: &localipc.CrossVersion{Secret: secret}})
+	pipe, err := dial(ctx, i.name)
 	if err != nil {
 		return nil, err
 	}
-	if err := check(c, i.pid); err != nil {
-		_ = c.Close()
+	if err := i.checkAsker(pipe, parent); err != nil {
+		_ = windows.CloseHandle(pipe)
 		return nil, err
+	}
+	c := os.NewFile(uintptr(pipe), pipePath(i.name))
+	stop := context.AfterFunc(ctx, func() { _ = c.Close() })
+	if err := proveAsServer(c, secret); err != nil || !stop() {
+		_ = c.Close()
+		return nil, errors.Join(err, context.Cause(ctx))
 	}
 	return c, nil
 }
@@ -198,7 +195,7 @@ func takeSecret(parent, key windows.Handle) ([]byte, error) {
 	if kind, err := windows.GetFileType(own); err != nil || kind != windows.FILE_TYPE_PIPE {
 		return nil, errors.Join(errors.New("there is none"), err)
 	}
-	secret := make([]byte, localipc.MinSecretSize)
+	secret := make([]byte, secretSize)
 	var n uint32
 	if err := windows.ReadFile(own, secret, &n, nil); err != nil {
 		return nil, err

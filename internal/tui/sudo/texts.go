@@ -104,7 +104,7 @@ func windowsTexts() i18n.Catalogs[kit.TextID] {
 		i18n.English: {
 			textTitleWindow:     "Administrator rights",
 			textAskWindow:       "Go on with administrator rights on %s?",
-			textWindowThen:      "Windows then opens a window of its own and asks once more. Agree there if the program is qfiles.",
+			textWindowThen:      "Windows then opens a window of its own and asks once more, or for an administrator account. Agree there if the program is qfiles.",
 			textGoOn:            "go on",
 			textForOne + on:     "The rights then hold for this operation only.",
 			textForMinutes + on: "The rights then stay open for %d min.",
@@ -124,7 +124,7 @@ func windowsTexts() i18n.Catalogs[kit.TextID] {
 		i18n.German: {
 			textTitleWindow:     "Administratorrechte",
 			textAskWindow:       "Mit Administratorrechten weitermachen? Host: %s.",
-			textWindowThen:      "Danach öffnet Windows ein eigenes Fenster und fragt noch einmal. Stimme dort zu, wenn das Programm qfiles ist.",
+			textWindowThen:      "Danach öffnet Windows ein eigenes Fenster und fragt noch einmal oder nach einem Administratorkonto. Stimme dort zu, wenn das Programm qfiles ist.",
 			textGoOn:            "Weiter",
 			textForOne + on:     "Die Rechte gelten dann nur für diese Operation.",
 			textForMinutes + on: "Die Rechte bleiben dann %d min offen.",

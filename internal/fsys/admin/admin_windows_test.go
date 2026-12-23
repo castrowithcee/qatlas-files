@@ -3,14 +3,15 @@ package admin
 import (
 	"bufio"
 	"context"
+	"crypto/rand"
 	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
-	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -94,7 +95,8 @@ func TestRefused(t *testing.T) {
 		"another channel":      {argument(1, is("OTHER")), ErrFailed, windows.ERROR_FILE_NOT_FOUND.Error()},
 		"another process":      {argument(2, is(strconv.Itoa(int(idle.pid())))), ErrFailed, errGone.Error()},
 		"a later start":        {argument(3, later), ErrFailed, errGone.Error()},
-		"another user":         {argument(4, is("S-1-5-18")), ErrOtherUser, ErrOtherUser.Error()},
+		"another user":         {argument(4, is("S-1-5-18")), ErrFailed, errUser.Error()},
+		"more than a user":     {argument(4, func(user string) string { return user + ")(A;;GA;;;WD" }), ErrFailed, errInvitation.Error()},
 	} {
 		t.Run(name, func(t *testing.T) {
 			w := &window{T: t, change: c.change}
@@ -124,29 +126,29 @@ func refuses(t *testing.T, launch launcher, want error) error {
 func TestNoMoreRights(t *testing.T) {
 	needAdmin(t)
 	var server *child
-	refuses(t, func(_ string, args []string) (windows.Handle, error) {
+	err := refuses(t, func(_ string, args []string) (windows.Handle, error) {
 		server = runUsual(t, args, nil)
 		return server.handle()
 	}, ErrFailed)
+	if !errors.Is(err, ErrNotAdmin) {
+		t.Errorf("got %v, want %v", err, ErrNotAdmin)
+	}
 	server.ends("after a refusal")
-	server.says(errNoMore.Error())
+	server.says(ErrNotAdmin.Error())
 }
 
-// accept takes the next one who proves the secret of o, whoever that is.
-func accept(t *testing.T, o *offer) net.Conn {
+// comes waits for the next one on the channel of o, whoever that is.
+func comes(t *testing.T, o *offer) {
 	t.Helper()
-	late := time.AfterFunc(testwait.Scaled(patient), func() { _ = o.listener.Close() })
-	defer late.Stop()
-	conn, err := o.listener.Accept()
-	must(t, err)
-	t.Cleanup(func() { _ = conn.Close() })
-	return conn
+	ctx, cancel := context.WithTimeout(t.Context(), testwait.Scaled(patient))
+	defer cancel()
+	must(t, o.channel.wait(ctx))
 }
 
 // TestOtherProgram has a copy of the program file at either end, and wants the other one to refuse it alone.
 func TestOtherProgram(t *testing.T) {
 	needAdmin(t)
-	const reason = "it runs another program"
+	reason := errProgram.Error()
 	program := filepath.Join(t.TempDir(), "copy.exe")
 	copyFile(t, self(t), program)
 	t.Run("the one that asks", func(t *testing.T) {
@@ -162,29 +164,72 @@ func TestOtherProgram(t *testing.T) {
 		defer o.close()
 		server, err := run(t, program, o.args(), nil)
 		must(t, err)
-		accept(t, o)
+		comes(t, o)
 		server.ends("with another program")
 		server.says(reason)
 	})
 }
 
-// TestCheck looks at the right process and wants another number to be refused.
+// TestCheck has each end look at the right process and at others, one thing wrong at a time.
 func TestCheck(t *testing.T) {
 	needAdmin(t)
 	o, err := newOffer()
 	must(t, err)
 	defer o.close()
-	server, err := run(t, self(t), o.args(), nil)
+	pipe, err := dial(t.Context(), o.name)
 	must(t, err)
-	idle, err := run(t, self(t), []string{partIdle}, nil)
+	defer func() { _ = windows.CloseHandle(pipe) }()
+	program := filepath.Join(t.TempDir(), "copy.exe")
+	copyFile(t, self(t), program)
+	foreign, err := run(t, program, []string{partIdle}, nil)
 	must(t, err)
-	conn := accept(t, o)
-	if err := check(conn, server.pid()); err != nil {
-		t.Errorf("the right one: %v", err)
+	usual := runUsual(t, []string{partIdle}, nil)
+
+	other, somebody := o.invitation, o.invitation
+	other.pid, somebody.user = foreign.pid(), "S-1-5-18"
+	me := windows.CurrentProcess()
+	for name, c := range map[string]struct{ got, want error }{
+		"the one that asks":           {o.checkAsker(pipe, me), nil},
+		"another number":              {other.checkAsker(pipe, me), errOther},
+		"another user":                {somebody.checkAsker(pipe, me), errUser},
+		"another program that asks":   {o.checkAsker(pipe, foreign.process), errProgram},
+		"the one with more rights":    {checkServer(me), nil},
+		"another program with rights": {checkServer(foreign.process), errProgram},
+		"the usual rights":            {checkServer(usual.process), ErrNotAdmin},
+	} {
+		if !errors.Is(c.got, c.want) {
+			t.Errorf("%s: got %v, want %v", name, c.got, c.want)
+		}
 	}
-	if err := check(conn, idle.pid()); err == nil || !strings.Contains(err.Error(), errOther.Error()) {
-		t.Errorf("another one: %v", err)
+}
+
+// TestOnlyEnd wants nobody to add an end to the pipe of another one or to take its name, and the pipe to be for this device alone.
+func TestOnlyEnd(t *testing.T) {
+	user, err := ownUser()
+	must(t, err)
+	c, err := newChannel("ONLY"+rand.Text(), user)
+	must(t, err)
+	defer c.close()
+	if again, err := newChannel(c.name, user); err == nil {
+		again.close()
+		t.Error("the name can be taken again")
 	}
+	// Somebody else would not ask to be the first.
+	at, err := windows.UTF16PtrFromString(pipePath(c.name))
+	must(t, err)
+	second, err := windows.CreateNamedPipe(at, windows.PIPE_ACCESS_DUPLEX, windows.PIPE_TYPE_BYTE, windows.PIPE_UNLIMITED_INSTANCES, 0, 0, 0, nil)
+	if err == nil {
+		_ = windows.CloseHandle(second)
+		t.Error("the name has a second end")
+	}
+	at, err = windows.UTF16PtrFromString(`\\localhost\pipe\` + strings.TrimPrefix(pipePath(c.name), `\\.\pipe\`))
+	must(t, err)
+	h, err := windows.CreateFile(at, clientAccess, 0, nil, windows.OPEN_EXISTING, 0, 0)
+	if err == nil {
+		_ = windows.CloseHandle(h)
+		t.Error("it takes somebody from the network")
+	}
+	t.Logf("over the network: %v", err)
 }
 
 // TestOtherListener has another process of the same program that knows the secret and takes the place of the one that asks.
@@ -209,7 +254,10 @@ func TestOtherListener(t *testing.T) {
 		l.next("listening")
 		t.Cleanup(func() {
 			if got := l.next("came"); got != "<nil>" {
-				t.Errorf("the other listener got %s", got)
+				t.Errorf("nobody came to the other listener: %s", got)
+			}
+			if got := l.next("proved"); got == "<nil>" {
+				t.Error("the process with more rights has proved the secret to the other listener")
 			}
 		})
 		return program, i.args()
@@ -298,11 +346,9 @@ func TestStranger(t *testing.T) {
 	needAdmin(t)
 	w := &window{T: t}
 	connect := func(name string) (windows.Handle, error) {
-		path, err := endpoint(name).Path()
+		at, err := windows.UTF16PtrFromString(pipePath(name))
 		must(t, err)
-		at, err := windows.UTF16PtrFromString(path)
-		must(t, err)
-		return windows.CreateFile(at, windows.GENERIC_READ|windows.GENERIC_WRITE, 0, nil, windows.OPEN_EXISTING, 0, 0)
+		return windows.CreateFile(at, clientAccess, 0, nil, windows.OPEN_EXISTING, 0, 0)
 	}
 	talked := make(chan error, 1)
 	files, err := open(t.Context(), 0, func(program string, args []string) (windows.Handle, error) {
@@ -336,20 +382,11 @@ func TestStranger(t *testing.T) {
 	}
 }
 
-// talk says the first words of the right process and goes on as if it had proved the secret. It wants no answer to that.
+// talk says the first words of the right process and wants no answer to that.
 func talk(h windows.Handle) error {
-	const nonce, proof = 32, 32
 	var n uint32
-	if err := windows.WriteFile(h, make([]byte, nonce), &n, nil); err != nil {
-		return fmt.Errorf("the first words: %w", err)
-	}
-	for got := 0; got < nonce+proof; got += int(n) {
-		if err := windows.ReadFile(h, make([]byte, nonce+proof-got), &n, nil); err != nil {
-			return fmt.Errorf("the proof of the other side: %w", err)
-		}
-	}
-	// The connection may be gone before all of this is written.
-	_ = windows.WriteFile(h, make([]byte, proof+512), &n, nil)
+	// The other side may have ended the connection before all of this is written.
+	_ = windows.WriteFile(h, make([]byte, nonceSize), &n, nil)
 	if err := windows.ReadFile(h, make([]byte, 1), &n, nil); err == nil {
 		return fmt.Errorf("the other side answers with %d bytes", n)
 	}
@@ -366,15 +403,15 @@ func TestNobodyAsked(t *testing.T) {
 	must(t, err)
 	must(t, gone.in.Close())
 	gone.ends("without input")
-	me := invitation{name: "NOBODY", pid: windows.GetCurrentProcessId(), born: 1, user: user.String(), key: 1000000}
+	me := invitation{name: "NOBODY", pid: windows.GetCurrentProcessId(), born: 1, user: user, key: 1000000}
 	ended := me
 	ended.pid = gone.pid()
 	for _, args := range [][]string{{first.Mark}, {first.Mark, "--help"}, me.args()[:5], me.args(), ended.args()} {
 		c, err := run(t, self(t), args, nil)
 		must(t, err)
 		c.ends("although nobody asked")
-		if c.cmd.ProcessState.ExitCode() != codeFailed {
-			t.Errorf("%q ended with %v: %s", args, c.cmd.ProcessState, c.text())
+		if c.code() == 0 {
+			t.Errorf("%q ended as if somebody had: %s", args, c.text())
 		}
 	}
 }
@@ -431,7 +468,7 @@ func TestEndsAfterItsTime(t *testing.T) {
 
 func gone(t *testing.T, files *wire.Client, server *child) {
 	t.Helper()
-	if code := server.cmd.ProcessState.ExitCode(); code != 0 {
+	if code := server.code(); code != 0 {
 		t.Errorf("it ended with %d", code)
 	}
 	if _, err := files.Stat(t.Context(), "/"); !errors.Is(err, fsys.ErrDisconnected) {
@@ -449,7 +486,7 @@ func empty(t *testing.T, dir string) {
 func TestWindowAnswers(t *testing.T) {
 	for from, want := range map[error]error{
 		windows.ERROR_CANCELLED: ErrDeclined, windows.ERROR_REQUIRES_INTERACTIVE_WINDOWSTATION: ErrNoWindow, windows.ERROR_TIMEOUT: ErrTimeout,
-		windows.ERROR_ACCESS_DENIED: ErrFailed,
+		windows.ERROR_ACCESS_DENIED: ErrFailed, windows.ERROR_PATH_NOT_FOUND: ErrNoProgram, windows.ERROR_LOGON_FAILURE: ErrNoProgram,
 	} {
 		_, err := open(t.Context(), 0, func(string, []string) (windows.Handle, error) { return 0, windowError(from) })
 		if !errors.Is(err, want) || want == ErrFailed && !errors.Is(err, from) {
@@ -481,23 +518,50 @@ func TestLateAnswer(t *testing.T) {
 	w.server.says(windows.ERROR_FILE_NOT_FOUND.Error())
 }
 
-// TestAcrossLevels has a process with the usual rights that asks one with all rights, as qfiles does behind the window. It
-// keeps other programs of the user out of both, writes where the user may not, and then crashes.
+// TestAcrossLevels has a process with the usual rights that asks one with all rights, as qfiles does behind the window.
 func TestAcrossLevels(t *testing.T) {
 	needAdmin(t)
 	t.Logf("the test: %s", describe(windows.GetCurrentProcessToken()))
+	dir := onlyFor(t, "")
+	a := newAsker(t, runUsual, dir, 0)
+	a.crosses(self(t), dir, runUsual)
+}
+
+// onlyFor is a folder for administrators, the system and whom more names.
+func onlyFor(t *testing.T, more string) string {
+	t.Helper()
 	dir := t.TempDir()
-	sd, err := windows.SecurityDescriptorFromString("D:P(A;OICI;FA;;;BA)(A;OICI;FA;;;SY)")
+	sd, err := windows.SecurityDescriptorFromString("D:P(A;OICI;FA;;;BA)(A;OICI;FA;;;SY)" + more)
 	must(t, err)
 	list, _, err := sd.DACL()
 	must(t, err)
 	must(t, windows.SetNamedSecurityInfo(dir, windows.SE_FILE_OBJECT, windows.DACL_SECURITY_INFORMATION|windows.PROTECTED_DACL_SECURITY_INFORMATION, nil, nil, list, nil))
+	return dir
+}
 
-	a := newAsker(t, dir)
+// crosses gives a the process with all rights. It keeps other programs out of both, those of the user of a, which same starts,
+// and those of anybody else. Then a writes to dir, where its user may not, and crashes.
+func (a *asker) crosses(program, dir string, same unelevated, others ...unelevated) {
+	a.Helper()
+	t := a.T
 	a.next("me")
-	server := a.answer()
+	args := a.asks()
+	pids := []uint32{a.pid()}
+	for _, start := range append(others, same) {
+		stolen(t, start, args[1], pids)
+	}
+	server := a.answer(program, args)
 	a.next("open")
-	stolen(t, a.pid(), server.pid())
+	pids = append(pids, server.pid())
+	looked := stolen(t, same, args[1], pids)
+	for _, right := range []string{"look", "look at the token"} {
+		if want := fmt.Sprintf("%d: %s: <nil>", server.pid(), right); !slices.Contains(looked, want) {
+			t.Errorf("the user that asks cannot %s", right)
+		}
+	}
+	for _, start := range others {
+		stolen(t, start, args[1], pids)
+	}
 	if got := a.next("plain"); !strings.Contains(got, fsys.ErrPermission.Error()) {
 		t.Errorf("without more rights: %s", got)
 	}
@@ -513,7 +577,7 @@ func TestAcrossLevels(t *testing.T) {
 		t.Errorf("while it writes there are %v, %v", entries, err)
 	}
 	a.keepChannel(server)
-	must(t, a.cmd.Process.Kill())
+	a.kill()
 	a.ends("although it was killed")
 	server.ends("after the one that asked has crashed")
 	empty(t, dir)
@@ -525,9 +589,15 @@ type asker struct {
 	lines *bufio.Scanner
 }
 
-func newAsker(t *testing.T, dir string) *asker {
+// unelevated starts a part of this program without more rights.
+type unelevated func(t *testing.T, args []string, prepare func(*exec.Cmd)) *child
+
+// newAsker asks for limit, and for the files of dir where that is 0.
+func newAsker(t *testing.T, start unelevated, dir string, limit time.Duration) *asker {
 	t.Helper()
-	return talkTo(t, func(prepare func(*exec.Cmd)) *child { return runUsual(t, []string{partAsking, dir}, prepare) })
+	return talkTo(t, func(prepare func(*exec.Cmd)) *child {
+		return start(t, []string{partAsking, dir, limit.String()}, prepare)
+	})
 }
 
 func talkTo(t *testing.T, start func(prepare func(*exec.Cmd)) *child) *asker {
@@ -569,7 +639,7 @@ func (a *asker) keepChannel(server *child) {
 // next returns the rest of the next line, which has to begin with want.
 func (a *asker) next(want string) string {
 	a.Helper()
-	late := time.AfterFunc(testwait.Scaled(patient), func() { _ = a.cmd.Process.Kill() })
+	late := time.AfterFunc(testwait.Scaled(patient), a.kill)
 	defer late.Stop()
 	if !a.lines.Scan() {
 		a.Fatalf("it said nothing instead of %q: %v", want, a.lines.Err())
@@ -582,41 +652,69 @@ func (a *asker) next(want string) string {
 	return rest
 }
 
-// answer starts the process that a wants and hands its handle over.
-func (a *asker) answer() *child {
+// asks returns the arguments for the process that a wants.
+func (a *asker) asks() []string {
 	a.Helper()
-	w := &window{T: a.T}
-	process, err := w.launch(self(a.T), strings.Fields(a.next("start")))
+	return strings.Fields(a.next("start"))
+}
+
+// answer starts program with args and says to a that this is the process it wants.
+func (a *asker) answer(program string, args []string) *child {
+	a.Helper()
+	server, err := run(a.T, program, args, nil)
 	must(a.T, err)
-	defer func() { _ = windows.CloseHandle(process) }()
+	a.gets(server)
+	return server
+}
+
+// gets tells a that server is the process it wants.
+func (a *asker) gets(server *child) {
+	a.Helper()
+	_, err := fmt.Fprintln(a.in, uint64(a.give(server.process, whoAccess)))
+	must(a.T, err)
+}
+
+// give puts another handle for h into a. An access of 0 stands for the one that h has.
+func (a *asker) give(h windows.Handle, access uint32) (there windows.Handle) {
+	a.Helper()
 	to, err := windows.OpenProcess(windows.PROCESS_DUP_HANDLE, false, a.pid())
 	must(a.T, err)
 	defer func() { _ = windows.CloseHandle(to) }()
-	var there windows.Handle
-	must(a.T, windows.DuplicateHandle(windows.CurrentProcess(), process, to, &there, 0, false, windows.DUPLICATE_SAME_ACCESS))
-	_, err = fmt.Fprintln(a.in, uint64(there))
-	must(a.T, err)
-	return w.server
+	var options uint32
+	if access == 0 {
+		options = windows.DUPLICATE_SAME_ACCESS
+	}
+	must(a.T, windows.DuplicateHandle(windows.CurrentProcess(), h, to, &there, access, false, options))
+	return there
 }
 
-// stolen lets another program with the usual rights look for a way into both processes.
-func stolen(t *testing.T, pids ...uint32) {
+// stolen has a program that start starts look for a way into the channel name, the process that asks and, behind that one in
+// pids, the one with all rights. It returns what the program said.
+func stolen(t *testing.T, start unelevated, name string, pids []uint32) []string {
 	t.Helper()
-	args := []string{partThief}
+	args := []string{partThief, name}
 	for _, pid := range pids {
 		args = append(args, strconv.Itoa(int(pid)))
 	}
 	var out strings.Builder
-	c := runUsual(t, args, func(cmd *exec.Cmd) { cmd.Stdout = &out })
+	c := start(t, args, func(cmd *exec.Cmd) { cmd.Stdout = &out })
 	c.ends("after it has looked")
-	t.Logf("another program of the user, for the one that asks and the one with all rights:\n%s", out.String())
+	t.Logf("another program, for the channel, the one that asks and the one with all rights:\n%s", out.String())
 	lines := strings.Split(strings.TrimSpace(out.String()), "\n")
-	if len(lines) != 8*len(pids) {
+	if len(lines) != 1+11*len(pids) {
 		t.Fatalf("%d lines", len(lines))
 	}
-	for _, line := range lines {
-		if allowed := strings.HasSuffix(line, ": <nil>"); allowed != strings.Contains(line, ": look: ") {
+	// Once the one with all rights has come, the pipe may turn everybody away for that.
+	busy := len(pids) > 1 && strings.Contains(lines[0], windows.ERROR_PIPE_BUSY.Error())
+	if !busy && !strings.Contains(lines[0], windows.ERROR_ACCESS_DENIED.Error()) {
+		t.Errorf("another program: %s", lines[0])
+	}
+	// The token of the one that asks has nothing that the other programs of its user do not have.
+	usual := fmt.Sprintf("%d: ", pids[0])
+	for _, line := range lines[1:] {
+		if strings.HasSuffix(line, ": <nil>") && !strings.Contains(line, ": look") && !(strings.HasPrefix(line, usual) && strings.Contains(line, " token: ")) {
 			t.Errorf("another program: %s", line)
 		}
 	}
+	return lines
 }
