@@ -18,6 +18,8 @@ import (
 	"github.com/castrowithcee/qatlas-kit/selfupdate"
 
 	"github.com/castrowithcee/qatlas-files/internal/formats"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
+	"github.com/castrowithcee/qatlas-files/internal/hostinstall"
 	"github.com/castrowithcee/qatlas-files/internal/release"
 )
 
@@ -38,12 +40,9 @@ func newUpdateClient() (*selfupdate.Client, error) {
 	if runtime.GOOS == "windows" && version != "dev" {
 		return nil, errNoWindows
 	}
-	exe, err := selfUpdateHost.executable()
+	exe, err := programPath()
 	if err != nil {
-		return nil, fmt.Errorf("cannot find the running program: %w", err)
-	}
-	if resolved, err := filepath.EvalSymlinks(exe); err == nil {
-		exe = resolved
+		return nil, err
 	}
 	return &selfupdate.Client{
 		RepositoryAPI:  strings.TrimRight(selfUpdateHost.api(), "/"),
@@ -61,6 +60,28 @@ func newUpdateClient() (*selfupdate.Client, error) {
 		TransitionArgs:   []string{"update", migrateCommand},
 		ValidateRollback: validateRollback,
 	}, nil
+}
+
+// programPath is the running program itself, also where a link such as a short name has started it.
+func programPath() (string, error) {
+	exe, err := selfUpdateHost.executable()
+	if err != nil {
+		return "", fmt.Errorf("cannot find the running program: %w", err)
+	}
+	if resolved, err := filepath.EvalSymlinks(exe); err == nil {
+		exe = resolved
+	}
+	return exe, nil
+}
+
+// linkShortNames makes qsn and qsnip beside a released program and returns those that something else has.
+func linkShortNames(ctx context.Context) []string {
+	exe, err := programPath()
+	// A build from source gets none, and Windows has no releases.
+	if err != nil || version == "dev" || runtime.GOOS == "windows" {
+		return nil
+	}
+	return hostinstall.LinkShortNames(ctx, local.New(), filepath.ToSlash(exe))
 }
 
 // manpageCompanions is the manpage of the release, installed beside the program where the installer put it:
@@ -132,7 +153,7 @@ func newUpdateCommand(program *cobracli.Program) *cobra.Command {
 	cmd.Flags().StringVar(&tag, "version", "", "Release to install, such as v1.2.3 or v1.2.3-rc.1; default: the newest release of the update channel")
 	cmd.Flags().BoolVar(&check, "check", false, "Report what would be installed, change nothing")
 	gate = program.AddGate(cmd, cobracli.Gates{Question: true})
-	cmd.AddCommand(newMigrateCommand(program))
+	cmd.AddCommand(newMigrateCommand(program), newLinksCommand())
 	return cmd
 }
 
