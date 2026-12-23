@@ -6,7 +6,7 @@
 ^(main\.go$|internal/(fsys/ssh|sshkeys|vault|tui/vault)/) keys
 ^(main\.go$|internal/(excerpt|fileops|fsys/(ssh|sftp|fsystest)|tui/viewer)/|internal/fsys/[a-z]*\.go$) sftp
 ^(main\.go$|internal/fsys/|internal/tui/(sudo/|folder/|prompt\.go$)) sudo
-^(e2e/(fakerelease/|hosts/|update\.sh$|section_update)|internal/(formats|release|releasefake|transitions)/|internal/cli/(change_version|update)|internal/tui/versions|go\.mod$) update update-hosts
+^(e2e/(fakerelease/|hosts/|update\.sh$|section_update)|internal/(formats|release|releasefake|transitions)/|internal/cli/(change_version|update)|internal/tui/(settings/|versions)|go\.mod$) update update-hosts
 ^(e2e/section_git|internal/(git|projects)/|internal/tui/folder/project) git git-hosts
 ^(e2e/section_project|main\.go$|internal/(git|projects|command|trash)/|internal/tui/(project|commands|diffview)/) project project-hosts
 ^(e2e/section_sync|main\.go$|internal/(git|projects|jobs|command)/|internal/tui/(project|jobs)/) sync sync-hosts
