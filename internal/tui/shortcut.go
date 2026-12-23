@@ -18,6 +18,8 @@ type Shortcut struct {
 	// Key is a key name as kit.KeyName returns it.
 	Key, Name string
 	Run       func(Tab) tea.Cmd
+	// Fits, where not nil, says whether the key acts in that folder.
+	Fits func(Workplace) bool
 }
 
 const (
@@ -83,12 +85,17 @@ func (s *Shell) shortcuts() []Shortcut {
 	if !ok {
 		return nil
 	}
-	if _, ok := w.Workplace(); !ok {
+	at, ok := w.Workplace()
+	if !ok {
 		return nil
 	}
 	var out []Shortcut
 	for _, source := range s.shortcutSources {
-		out = append(out, source()...)
+		for _, c := range source() {
+			if c.Fits == nil || c.Fits(at) {
+				out = append(out, c)
+			}
+		}
 	}
 	return out
 }

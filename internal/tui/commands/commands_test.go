@@ -62,6 +62,13 @@ func start(t *testing.T, files fsys.FS, dir string, shell func(host, dir string)
 func startKeeping(t *testing.T, files fsys.FS, dir string, shell func(host, dir string) (tea.ExecCommand, error), async bool,
 	prepare ...func(*store.Store)) (*tuitest.Screen, *store.Store) {
 	t.Helper()
+	return startOn(t, tuitest.Plain, files, dir, shell, async, prepare...)
+}
+
+// startOn is startKeeping at the terminal term.
+func startOn(t *testing.T, term tui.Terminal, files fsys.FS, dir string, shell func(host, dir string) (tea.ExecCommand, error), async bool,
+	prepare ...func(*store.Store)) (*tuitest.Screen, *store.Store) {
+	t.Helper()
 	connect := func(context.Context, string) (fsys.FS, error) { return files, nil }
 	keep := tuitest.Store(t, t.TempDir())
 	for _, p := range prepare {
@@ -73,9 +80,9 @@ func startKeeping(t *testing.T, files fsys.FS, dir string, shell func(host, dir 
 			Snippets: keep.Snippets, Draft: keep.SnippetDraft, Forget: keep.Forget,
 			Shell: func(_ context.Context, host, dir string) (tea.ExecCommand, error) { return shell(host, dir) }})}}
 	if async {
-		return tuitest.NewAsync(t, tuitest.Plain, 80, 24, opts), keep
+		return tuitest.NewAsync(t, term, 80, 24, opts), keep
 	}
-	return tuitest.New(t, tuitest.Plain, 80, 24, opts), keep
+	return tuitest.New(t, term, 80, 24, opts), keep
 }
 
 func host(t *testing.T) *memfs.FS {

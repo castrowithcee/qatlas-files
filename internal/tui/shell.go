@@ -137,6 +137,9 @@ type Shell struct {
 	ended chan struct{}
 }
 
+// Windows says that qfiles runs on a device with Windows.
+func (s *Shell) Windows() bool { return s.term.Windows }
+
 func newShell(opts Options, term Terminal) (*Shell, error) {
 	s := &Shell{opts: opts, term: term, kinds: map[Kind]KindSpec{}, mouse: kit.NewMouseMap(nil, false),
 		send: func(tea.Msg) {}, now: time.Now, ended: make(chan struct{})}

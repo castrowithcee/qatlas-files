@@ -12,6 +12,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/castrowithcee/qatlas-kit/snippets"
+
 	"github.com/castrowithcee/qatlas-files/internal/command"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
@@ -185,4 +187,63 @@ func TestPowerShellCodeAndBothStreams(t *testing.T) {
 			}
 		}
 	})
+}
+
+// TestPowerShellValuesStayOneArgument hands a value of a snippet to a program, both as a snippet of qfiles and as the
+// line of qfiles snip. Where PowerShell would take it apart, the program does not run.
+func TestPowerShellValuesStayOneArgument(t *testing.T) {
+	// Whether PowerShell before 7.3, or one told to be like it, would make several arguments of the value.
+	values := map[string]bool{
+		`a" "b`: true, `say "hi"`: true, `x y\`: true,
+		`x\`: false, "it's": false, "$(New-Item ran)": false, "a; New-Item ran": false, "-Recurse": false,
+	}
+	for name, powershell := range powerShells(t) {
+		t.Run(name, func(t *testing.T) {
+			dir, _ := entries(t)
+			for value, split := range values {
+				old := name == "Windows PowerShell"
+				handsOver(t, powershell, dir, "", value, split && old)
+				handsOver(t, powershell, dir, "$PSNativeCommandArgumentPassing = 'Legacy'; ", value, split)
+			}
+			if left, err := os.ReadDir(fsys.Native("", dir)); err != nil || len(left) != 0 {
+				t.Errorf("a value ran: %v, %v", left, err)
+			}
+		})
+	}
+}
+
+// handsOver runs set and this program with value in both ways of a snippet.
+func handsOver(t *testing.T, powershell, dir, set, value string, refused bool) {
+	t.Helper()
+	self, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	snippet := set + "$env:" + doesEnv + " = 'tell'; & '" + strings.ReplaceAll(self, "'", "''") + "' {{v}}"
+	v := snippets.Values{Named: map[string]string{"v": value}}
+	call, err := command.PowerShellSnippet(snippet, v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	line, _, err := snippets.LineFor(snippets.ShellPowerShell, snippet, v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	confirmed, err := command.PowerShellLine(line)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for what, call := range map[string][]string{"snippet " + set: call, "line " + set: confirmed} {
+		call[slices.Index(call, fsys.PowerShell)] = powershell
+		out := command.NewOutput()
+		code, err := command.Run(t.Context(), local.New(), dir, call, out)
+		got, want, wantCode := text(out), base64.StdEncoding.EncodeToString([]byte(value)), 3
+		ok := got == want
+		if refused {
+			wantCode, ok = 1, strings.Contains(got, "qfiles: this PowerShell")
+		}
+		if !ok || code != wantCode || err != nil {
+			t.Errorf("%s %q: got %q, %d, %v, refused %v", what, value, got, code, err, refused)
+		}
+	}
 }

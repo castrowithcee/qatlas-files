@@ -104,10 +104,15 @@ shell. It shows all of them, or those that the words filter, and typing filters
 on. The screen above stays as it is.
 
 Enter takes a snippet and asks for its values. The finished command then stands
-there to read and edit, and a second Enter runs it with sh in the current folder,
-with your terminal. The command stays above its output, and qfiles snip ends with
-the exit code of the command. Esc or Ctrl+C leaves without running anything and
-ends with 0.
+there to read and edit, and a second Enter runs it in the current folder, with
+your terminal. It runs with sh, on Windows with PowerShell without your profile.
+The command stays above its output, and qfiles snip ends with the exit code of
+the command. Esc or Ctrl+C leaves without running anything and ends with 0.
+
+The list holds the snippets for that shell: on Windows those marked for
+PowerShell, elsewhere all others. Windows PowerShell and PowerShell before 7.3
+would take a value with a quote for several arguments of a program, so such a
+line does not run there.
 
 Nothing runs that you have not seen whole, so a snippet that asks first does not
 ask here. There is no selection of files: {} stands for nothing, and the pattern

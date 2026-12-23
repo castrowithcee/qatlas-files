@@ -15,6 +15,7 @@ import (
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-files/internal/command"
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
 
@@ -70,11 +71,19 @@ func fitting(all []snippets.Snippet, entries []string) []snippets.Snippet {
 	return out
 }
 
-// offered reports whether the list of the picker holds s, which went through fitting.
-func offered(s snippets.Snippet) bool {
+// shellOf is the shell that runs the snippets at at.
+func shellOf(at tui.Workplace) string {
+	if at.Windows {
+		return snippets.ShellPowerShell
+	}
+	return snippets.ShellSh
+}
+
+// offered reports whether the list of the picker for shell holds s, which went through fitting.
+func offered(s snippets.Snippet, shell string) bool {
 	_, pattern := path.Match(s.Files, "")
 	_, _, placeholders := snippets.PlaceholdersFor(s.Shell, s.Command)
-	return s.ShellOf() == snippets.ShellSh && s.Files != noName && pattern == nil && placeholders == nil
+	return s.ShellOf() == shell && s.Files != noName && pattern == nil && placeholders == nil
 }
 
 // list shows the snippets for the folder of t.
@@ -95,7 +104,7 @@ func (a *area) entries(t tui.Tab) []tui.Entry {
 	}
 	var out []tui.Entry
 	for _, s := range fitting(all, at.Selected) {
-		if offered(s) {
+		if offered(s, shellOf(at)) {
 			out = append(out, tui.Entry{Of: actSnippets, Name: s.Name, Description: textExplainSnippet, Args: []any{s.Name, s.Command},
 				Run: func(t tui.Tab) tea.Cmd { return a.pick(t, all, nil, s.Name) }})
 		}
@@ -119,21 +128,37 @@ func (a *area) pick(t tui.Tab, all []snippets.Snippet, loadErr error, name strin
 	at, _ := workplace(t)
 	keys := tui.ListKeys()
 	keys.Search = ""
+	entries := at.Selected
+	if at.Windows {
+		// What the picker shows and hands to PowerShell is the way Windows writes a path.
+		entries = nil
+		for _, e := range at.Selected {
+			entries = append(entries, fsys.Native("", e))
+		}
+	}
 	picker, err := snippetpick.New(snippetpick.Spec{
 		Keys:     snippetpick.Keys{List: keys, Confirm: tui.ActConfirm, Cancel: actCancel},
-		Snippets: a.marked(fitting(all, at.Selected)), Err: loadErr, Entries: at.Selected, Save: kit.ActionSave,
+		Snippets: a.marked(fitting(all, entries)), Err: loadErr, Entries: entries, Save: kit.ActionSave, Shell: shellOf(at),
 	}, a.shell.Keys(tui.FormPage), a.shell.Text())
 	if err != nil {
 		a.shell.Notify(kit.MessageError, err.Error())
 		return nil
 	}
 	run := func() tea.Cmd {
-		if at.Windows {
-			a.shell.Notify(kit.MessageError, a.text(tui.TextNotOnWindows))
-			return nil
-		}
 		r, _ := picker.Result()
-		a.next = job{host: at.Host, dir: at.Dir, title: r.Snippet.Name, line: r.Line, call: command.Sh(r.Script, r.Args)}
+		call := command.Sh(r.Script, r.Args)
+		if at.Windows {
+			var err error
+			if call, err = command.PowerShellSnippet(r.Snippet.Command, r.Values); err != nil {
+				why := err.Error()
+				if errors.Is(err, command.ErrTooMany) {
+					why = a.text(textTooMany)
+				}
+				a.shell.Notify(kit.MessageError, why)
+				return nil
+			}
+		}
+		a.next = job{host: at.Host, dir: at.Dir, title: r.Snippet.Name, line: r.Line, call: call}
 		return a.start(at)
 	}
 	if name != "" {
@@ -157,13 +182,13 @@ func (a *area) pick(t tui.Tab, all []snippets.Snippet, loadErr error, name strin
 	return nil
 }
 
-// save shows the form that saves line as a snippet. The form writes into a draft of its own, so that a name in use
+// save shows the form that saves line as a snippet for shell. The form writes into a draft of its own, so that a name in use
 // can be replaced after a question, which the form itself refuses.
-func (a *area) save(line string) tea.Cmd {
+func (a *area) save(line, shell string) tea.Cmd {
 	draft, drop, err := a.Draft()
 	var form *snippetpick.SaveForm
 	if err == nil {
-		form, err = snippetpick.NewSaveForm(snippetpick.SaveSpec{Keys: tui.FormKeys(), File: draft, Command: line, Tool: tool},
+		form, err = snippetpick.NewSaveForm(snippetpick.SaveSpec{Keys: tui.FormKeys(), File: draft, Command: line, Shell: shell, Tool: tool},
 			a.shell.Keys(tui.FormPage), a.shell.Text())
 		if err != nil {
 			drop()
@@ -185,7 +210,7 @@ func (a *area) save(line string) tea.Cmd {
 			return nil
 		}
 		if key := normalKey(s.Keys[tool]); key != "" {
-			if why := a.keyProblem(s.Name, key); why != "" {
+			if why := a.keyProblem(s.Name, s.ShellOf(), key); why != "" {
 				return a.notSaved(why)
 			}
 			s.Keys[tool] = key

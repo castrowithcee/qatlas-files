@@ -16,4 +16,4 @@ keywords: [Windows, drive, share, network, hidden, read-only]
 - A name that Windows does not allow, such as `CON` or one with a `:`, is refused with the reason, also while copying from another host.
 - A file that another program keeps to itself cannot be opened or changed until that program closes it.
 - Commands run in PowerShell, as the page about the shell and commands tells. The state of Git comes from an installed Git for Windows.
-- Some things qfiles cannot do on a Windows device yet, only on other hosts: the rights of an administrator, snippets and opening a file in another program. They say so.
+- Some things qfiles cannot do on a Windows device yet, only on other hosts: the rights of an administrator and opening a file in another program. They say so.

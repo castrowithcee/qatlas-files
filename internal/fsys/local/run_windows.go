@@ -141,8 +141,18 @@ func (f family) quit()    { f.Kill() }
 func (f family) kill()    { f.Kill() }
 func (f family) release() { f.Close() }
 
-// Line runs nothing on Windows yet.
-func Line(line string) (*Terminal, error) { return nil, fsys.NotOnWindows(fsys.OpRun, "sh") }
+// Call is the program of args at the terminal, in the present folder. It takes a leading env as program does, and unlike
+// that one keeps the console of qfiles.
+func Call(args []string) (*Terminal, error) {
+	args, env := withEnv(args)
+	file, err := lookPath(args[0])
+	if err != nil {
+		return nil, startError(args[0], err)
+	}
+	cmd := exec.Command(file, args[1:]...)
+	cmd.Env = env
+	return &Terminal{cmd}, nil
+}
 
 // shellCall starts PowerShell for the user. Windows PowerShell takes brackets in the folder it starts in for a pattern and
 // begins elsewhere, so it goes there itself.

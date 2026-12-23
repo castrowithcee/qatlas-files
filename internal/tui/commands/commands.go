@@ -167,7 +167,8 @@ func (a *area) ask(t tui.Tab) tea.Cmd {
 		}
 	}
 	return a.shell.AskText(tui.Prompt{Screen: "output/run", Title: textRunTitle, Question: question, Details: names, Input: true, Yes: textRunYes,
-		Also: kit.Answer{Action: kit.ActionSave, Label: textSaveSnippet}, AlsoThen: a.save},
+		Also:     kit.Answer{Action: kit.ActionSave, Label: textSaveSnippet},
+		AlsoThen: func(line string) tea.Cmd { return a.save(line, shellOf(at)) }},
 		func(line string) tea.Cmd {
 			call, err := command.Typed(at.Windows, line, at.Selected)
 			switch {

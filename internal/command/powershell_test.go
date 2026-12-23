@@ -52,3 +52,21 @@ func TestTypedForPowerShell(t *testing.T) {
 		}
 	}
 }
+
+func TestPowerShellLine(t *testing.T) {
+	call, err := command.PowerShellLine("Write-Output 'SECRET'")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if call[0] != "env" || call[1] != "QFILES_LINE=Write-Output 'SECRET'" || slices.Contains(call, "-NonInteractive") ||
+		!strings.Contains(script(t, call), "Write-Output 'SECRET'\n") || strings.Contains(strings.Join(call[3:], " "), "SECRET") {
+		t.Errorf("got %q", call)
+	}
+	// The console the person goes on to use keeps its code page.
+	if strings.Contains(script(t, call), "OutputEncoding") {
+		t.Error("the line changes the encoding of the console")
+	}
+	if _, err := command.PowerShellLine(strings.Repeat("x", 40000)); !errors.Is(err, command.ErrTooMany) {
+		t.Errorf("got %v", err)
+	}
+}

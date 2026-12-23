@@ -34,18 +34,10 @@ func Typed(windows bool, line string, entries []string) ([]string, error) {
 		return Sh(strings.ReplaceAll(script, "\x00", ""), entries), nil
 	}
 	var native []string
-	// Entries the line does not ask for could only stand in its way.
-	if _, asks, _ := snippets.PlaceholdersFor(snippets.ShellPowerShell, line); asks {
-		for _, e := range entries {
-			native = append(native, fsys.Native("", e))
-		}
+	for _, e := range entries {
+		native = append(native, fsys.Native("", e))
 	}
-	// On a line of its own, so that an error of PowerShell shows nothing else.
-	args, env, err := snippets.PowerShell("\n"+line, snippets.Values{List: native})
-	if err != nil {
-		return nil, err
-	}
-	return PowerShell(args, env)
+	return PowerShellSnippet(line, snippets.Values{List: native})
 }
 
 // Sh is the call of a script for sh with its arguments, as snippets.Script makes them.

@@ -25,11 +25,14 @@ There the line runs through the same PowerShell as above, without your profile. 
 - A cmdlet takes a path with `[` or `]` for a pattern that can mean other files. With such a name qfiles runs it only where the line says `-LiteralPath`, as in `Remove-Item -LiteralPath {}`.
 - `cmd.exe` and its scripts, the `.cmd` and `.bat` files, would read a name with `&`, `^` or `%` as a part of the command. qfiles does not start them with one.
 - Stopping a command ends every program it has started.
-- Snippets do not run there yet.
+- Snippets marked for PowerShell run there, see below.
+- Windows PowerShell and PowerShell before 7.3 would take a value with a quote, or one with a space and a backslash at its end, for several arguments of a program. qfiles does not start the program then.
 
 # Snippets
 
 A snippet is a command stored under a name, with tags and, if you like, a file name pattern. {command.snippets} lists the snippets, filters them as you type and runs the chosen one in the shown folder, on the host of the tab, just like {command.run}. The command search also finds each snippet by its name.
+
+- Each snippet is written for one shell, chosen in the form: `sh` or PowerShell. On a Windows device, in its local folders, only PowerShell snippets appear, and they run in PowerShell. On other hosts and systems only the others appear. This goes for the list, the command search and the keys of snippets. Saving from {command.run} takes the shell of that folder.
 
 - `{}` stands for the selected entries as above. A name in double braces in the command asks for a value before the run. A snippet that asks first shows the command with its values.
 - A snippet with a pattern appears only where every selected entry matches it.
