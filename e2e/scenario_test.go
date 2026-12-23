@@ -66,7 +66,7 @@ var register = []section{
 	{name: "external-hosts", hosts: true, run: sectionExternalHosts},
 	{name: "recovery", run: sectionRecovery},
 	{name: "recovery-hosts", hosts: true, run: sectionRecoveryHosts},
-	{name: "update", later: true, run: sectionUpdate},
+	{name: "update", run: sectionUpdate},
 	{name: "update-hosts", hosts: true, run: sectionUpdateHosts},
 	{name: "install-hosts", hosts: true, run: sectionInstallHosts},
 }

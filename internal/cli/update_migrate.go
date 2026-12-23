@@ -24,9 +24,11 @@ func newLinksCommand() *cobra.Command {
 		Short:  "Make the short names qsn and qsnip beside the program",
 		Hidden: true,
 		Long: "links is run by the installer. It makes the links qsn and qsnip beside the program where they are missing or\n" +
-			"lead nowhere, and names those that something else has. A repeated run changes nothing more.",
+			"lead nowhere, on Windows also where they lead to an older program, and names those that something else has.\n" +
+			"There it also removes the older programs that an update moved aside. A repeated run changes nothing more.",
 		Args: cobra.NoArgs,
 		RunE: func(c *cobra.Command, _ []string) error {
+			cleanUp()
 			reportShortNames(c)
 			return nil
 		},
@@ -48,8 +50,8 @@ func newMigrateCommand(program *cobracli.Program) *cobra.Command {
 			"passes the version that was installed before as the optional argument. It runs every transition the log in\n" +
 			"the data directory does not name yet, in order, and reports each on standard error. If one fails, every\n" +
 			"transition of the run is taken back and the command ends with exit code 79, so that the update puts the\n" +
-			"previous program back. After the transitions it makes the links qsn and qsnip beside the program where they\n" +
-			"are missing or lead nowhere. A repeated run changes nothing more.",
+			"previous program back. After the transitions it makes the links qsn and qsnip beside the program as\n" +
+			"update links does. A repeated run changes nothing more.",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(c *cobra.Command, _ []string) error {
 			err := transitions.Run(c.Context(), version, c.ErrOrStderr())

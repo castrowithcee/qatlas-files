@@ -49,7 +49,7 @@ More help:
 - qfiles help <topic>: one help topic`
 
 const files = `qfiles keeps its own files in ~/.qatlas/files, or in the folder named by
-QFILES_DIR.
+QFILES_DIR. On Windows ~ is your user folder, such as C:\Users\me.
 
 Snippets, the stored commands that & lists, are in ~/.qatlas/snippets.yaml,
 which the tools of the series share, or in the folder of QFILES_DIR.
@@ -71,6 +71,11 @@ An entry without host is on this machine, and a path may begin with ~/. Comments
 and unknown keys stay when qfiles changes a file. A file that qfiles cannot
 read, or that a newer qfiles wrote, is never written: qfiles names the line and
 starts with the defaults.
+
+The program itself is elsewhere, on Windows in %LOCALAPPDATA%\Programs\qfiles\bin
+unless you chose another folder. Windows keeps a program while it runs, so what
+an update replaces stays there with .old in its name until the next start of
+qfiles or of qfiles update.
 
 Example for favorites.yaml:
 

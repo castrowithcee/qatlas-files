@@ -39,8 +39,10 @@ func (e *RefusedError) Unwrap() error { return e.Kind }
 // Platform is an operating system and an architecture, in the words of Go where it has releases.
 type Platform struct{ OS, Arch string }
 
-func (p Platform) String() string  { return p.OS + "/" + p.Arch }
-func (p Platform) supported() bool { return release.Supported(p.OS, p.Arch) }
+func (p Platform) String() string { return p.OS + "/" + p.Arch }
+
+// supported leaves out Windows, which has no shell for the installation.
+func (p Platform) supported() bool { return p.OS != "windows" && release.Supported(p.OS, p.Arch) }
 
 // platform reads what uname says.
 func platform(system, machine string) Platform {

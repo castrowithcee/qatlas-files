@@ -42,7 +42,7 @@ func leadsTo(t *testing.T, name, want, content string) {
 }
 
 func TestLinkShortNames(t *testing.T) {
-	testwait.NotOnWindows(t, "qfiles makes no short names there")
+	testwait.NotOnWindows(t, "the short names are hard links there, see TestHardName")
 	for _, c := range []struct {
 		name string
 		// was is what has the name qsn before: a link to this, or a file with this content.
@@ -90,7 +90,7 @@ func TestLinkShortNames(t *testing.T) {
 }
 
 func TestLinkShortNamesWithoutTheRightToWrite(t *testing.T) {
-	testwait.NotOnWindows(t, "qfiles makes no short names there")
+	testwait.NotOnWindows(t, "the short names are hard links there, see TestHardName")
 	if os.Geteuid() == 0 {
 		t.Skip("root writes everywhere")
 	}

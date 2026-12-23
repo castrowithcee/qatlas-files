@@ -49,6 +49,7 @@ const (
 	OpRemove      Op = "remove"
 	OpMkdir       Op = "make directory"
 	OpSymlink     Op = "link"
+	OpHardLink    Op = "hard link"
 	OpChmod       Op = "change mode"
 	OpChown       Op = "change owner"
 	OpSetModTime  Op = "set time"

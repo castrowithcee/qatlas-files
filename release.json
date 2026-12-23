@@ -1,7 +1,7 @@
 {
   "package": ".",
   "versionVariable": "github.com/castrowithcee/qatlas-files/internal/cli.version",
-  "targets": ["linux/amd64", "linux/arm64", "darwin/amd64", "darwin/arm64"],
+  "targets": ["linux/amd64", "linux/arm64", "darwin/amd64", "darwin/arm64", "windows/amd64", "windows/arm64"],
   "manpageCommand": ["go", "run", ".", "manpage", "--dir", "{dir}"],
   "installer": {
     "displayName": "Qatlas Files",

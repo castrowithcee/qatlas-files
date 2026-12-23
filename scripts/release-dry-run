@@ -27,10 +27,17 @@ ssh-keygen -q -Y sign -f "$work/key" -n "$namespace" "$dist/checksums.txt"
 for target in linux_amd64 linux_arm64 darwin_amd64 darwin_arm64; do
 	grep -q "  qfiles_${version}_$target.tar.gz\$" "$dist/checksums.txt"
 done
+for target in windows_amd64 windows_arm64; do
+	grep -q "  qfiles_${version}_$target.zip\$" "$dist/checksums.txt"
+	unzip -tq "$dist/qfiles_${version}_$target.zip" bin/qfiles.exe
+done
+# Only Windows can run this one. It has to be signed as well and to trust the key.
+grep -q '  install.ps1$' "$dist/checksums.txt"
+grep -qF "$(cut -d ' ' -f 2 "$work/key.pub")" "$dist/install.ps1"
 
 # The installer verifies the signature and the checksum before it installs.
 HOME=$PWD/$work QFILES_INSTALL_BASE_URL=file://$PWD/$work/releases sh "$dist/install.sh" "$version"
 [ "$("$work/.local/bin/qfiles" version)" = "qfiles $version" ]
 [ "$(readlink "$work/.local/bin/qsn")" = qfiles ]
 [ "$(readlink "$work/.local/bin/qsnip")" = qfiles ]
-printf 'release-dry-run: ok, four signed archives of %s\n' "$version"
+printf 'release-dry-run: ok, six signed archives of %s\n' "$version"

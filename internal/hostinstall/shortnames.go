@@ -10,15 +10,24 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
 
-// shortNames are the links beside the program that start its snippets.
+// shortNames are the links beside the program that start its snippets, on Windows with the ending of the program.
 var shortNames = []string{"qsn", "qsnip"}
 
 // seriesProgram is what the short names of another tool of the series lead to: a program beside them with such a name.
 var seriesProgram = regexp.MustCompile(`^q[a-z]+$`)
 
-// LinkShortNames makes the short names beside program that are missing or lead nowhere, and returns those that
-// something else has. It never fails: without the right to write there the names stay as they are.
+// LinkShortNames makes the short names beside program that are missing or lead nowhere, on Windows also those that lead
+// to an older program, and returns those that something else has. It never fails: without the right to write there the
+// names stay as they are.
 func LinkShortNames(ctx context.Context, files fsys.FS, program string) (taken []string) {
+	if device, ok := files.(hardLinker); ok && files.Can(fsys.WindowsNames) {
+		for _, short := range shortNames {
+			if name := hardName(ctx, device, program, short); name != "" {
+				taken = append(taken, name)
+			}
+		}
+		return taken
+	}
 	real, err := fsys.RealPath(ctx, files, program)
 	if err != nil || !files.Can(fsys.CanSymlink) {
 		return nil

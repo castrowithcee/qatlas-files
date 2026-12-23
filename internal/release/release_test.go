@@ -46,3 +46,18 @@ func TestAPIIgnoresEnvironmentInReleaseBuild(t *testing.T) {
 		t.Fatalf("test build ignored the environment: %q", got)
 	}
 }
+
+func TestArchiveNameFor(t *testing.T) {
+	for _, c := range []struct{ goos, goarch, want string }{
+		{"linux", "amd64", "qfiles_v1.2.3_linux_amd64.tar.gz"},
+		{"darwin", "arm64", "qfiles_v1.2.3_darwin_arm64.tar.gz"},
+		{"windows", "amd64", "qfiles_v1.2.3_windows_amd64.zip"},
+		{"windows", "arm64", "qfiles_v1.2.3_windows_arm64.zip"},
+		{"windows", "386", ""},
+		{"freebsd", "amd64", ""},
+	} {
+		if got := ArchiveNameFor("v1.2.3", c.goos, c.goarch); got != c.want {
+			t.Errorf("%s/%s: %q, want %q", c.goos, c.goarch, got, c.want)
+		}
+	}
+}
