@@ -1,11 +1,18 @@
 package commands_test
 
 import (
+	"archive/zip"
+	"bytes"
+	"context"
 	"os"
 	"slices"
 	"testing"
 
 	"github.com/castrowithcee/qatlas-kit/snippets"
+
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/archive"
+	"github.com/castrowithcee/qatlas-files/internal/store"
 )
 
 const keyed = `version: 1
@@ -73,6 +80,39 @@ func TestSnippetKeyReadsAnew(t *testing.T) {
 	s.Has("The snippet Gone no longer has this key.")
 	if args() != nil {
 		t.Errorf("ran %q", args())
+	}
+}
+
+func TestSnippetKeyInAnArchive(t *testing.T) {
+	f := host(t)
+	var packed bytes.Buffer
+	z := zip.NewWriter(&packed)
+	_, err := z.Create("readme")
+	must(t, err)
+	must(t, z.Close())
+	must(t, f.Create(t.Context(), "/srv/x.zip", 0o644, &packed))
+	var ran [][]string
+	f.Command = func(_ context.Context, c fsys.Command) (int, error) {
+		if slices.Contains(c.Args, "echo here") { // the folder runs commands of its own
+			ran = append(ran, c.Args)
+		}
+		return 0, nil
+	}
+	s, _ := startKeeping(t, archive.New(f), "/srv/x.zip/", nil, false, func(keep *store.Store) {
+		file, err := keep.Snippets()
+		must(t, err)
+		must(t, os.WriteFile(file.Path(), []byte("version: 1\nsnippets:\n  - name: Here\n    command: echo here\n    keys: {qfiles: \"1\"}\n"), 0o600))
+	})
+	s.Has("archive, read-only", "readme")
+	s.Press("1")
+	s.Has("This does not work in an archive")
+	if ran != nil {
+		t.Errorf("ran %q", ran)
+	}
+	// The same key acts outside the archive.
+	s.Press("u", "1")
+	if len(ran) != 1 {
+		t.Errorf("outside the archive ran %q", ran)
 	}
 }
 
