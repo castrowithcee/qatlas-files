@@ -18,6 +18,7 @@ import (
 	"github.com/castrowithcee/qatlas-kit/selfupdate"
 
 	"github.com/castrowithcee/qatlas-files/internal/formats"
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/hostinstall"
 	"github.com/castrowithcee/qatlas-files/internal/release"
@@ -33,13 +34,7 @@ var selfUpdateHost = struct {
 	executable func() (string, error)
 }{release.API, release.TrustedKeys, os.Executable}
 
-// errNoWindows stands in for an update until there are releases for Windows.
-var errNoWindows = errors.New("there are no releases of qfiles for Windows yet")
-
 func newUpdateClient() (*selfupdate.Client, error) {
-	if runtime.GOOS == "windows" && version != "dev" {
-		return nil, errNoWindows
-	}
 	exe, err := programPath()
 	if err != nil {
 		return nil, err
@@ -77,18 +72,31 @@ func programPath() (string, error) {
 // linkShortNames makes qsn and qsnip beside a released program and returns those that something else has.
 func linkShortNames(ctx context.Context) []string {
 	exe, err := programPath()
-	// A build from source gets none, and Windows has no releases.
-	if err != nil || version == "dev" || runtime.GOOS == "windows" {
+	// A build from source gets none.
+	if err != nil || version == "dev" {
 		return nil
 	}
-	return hostinstall.LinkShortNames(ctx, local.New(), filepath.ToSlash(exe))
+	taken := hostinstall.LinkShortNames(ctx, local.New(), fsys.ParsePath(exe))
+	for i, name := range taken {
+		taken[i] = fsys.Native("", name)
+	}
+	return taken
+}
+
+// cleanUp removes the programs that an earlier update or installation moved aside, because Windows keeps a program
+// while it runs. One that still runs stays until the next time.
+func cleanUp() {
+	if exe, err := programPath(); err == nil && version != "dev" {
+		_ = selfupdate.CleanupLeftovers(exe)
+	}
 }
 
 // manpageCompanions is the manpage of the release, installed beside the program where the installer put it:
-// <prefix>/bin/qfiles and <prefix>/share/man/man1. A program outside a bin folder has no known manpage place.
+// <prefix>/bin/qfiles and <prefix>/share/man/man1. A program outside a bin folder has no known manpage place, and
+// Windows has no manpages.
 func manpageCompanions(exe string) []selfupdate.Companion {
 	bin := filepath.Dir(exe)
-	if filepath.Base(bin) != "bin" {
+	if filepath.Base(bin) != "bin" || runtime.GOOS == "windows" {
 		return nil
 	}
 	man := filepath.Join(filepath.Dir(bin), "share", "man", "man1", filepath.Base(release.ManEntry))
@@ -125,6 +133,8 @@ const updateLong = "update installs the newest release of the update channel, or
 	"replaces the program and its manpage, and the newly installed program runs the transitions of its release for\n" +
 	"the stored state, each once. If one fails, it is taken back and the previous program is put back. With --check\n" +
 	"it only reports the installed version and the release it would install.\n" +
+	"On Windows there is no manpage, and what was running stays beside the program under a name with .old in it until\n" +
+	"the next start of the interface or of update.\n" +
 	"Before it installs an older release, it looks at the data stored on this device. What that release cannot read\n" +
 	"stays on the disk, and the question names it: the release runs without it. Where the change would lose data, it is\n" +
 	"refused and nothing changes.\n" +
@@ -158,6 +168,7 @@ func newUpdateCommand(program *cobracli.Program) *cobra.Command {
 }
 
 func runUpdate(c *cobra.Command, program *cobracli.Program, gate *cobracli.Gate, tag string, check bool) error {
+	cleanUp()
 	updater, target, skipped, err := findRelease(c.Context(), tag)
 	if err != nil {
 		var te *selfupdate.TargetError

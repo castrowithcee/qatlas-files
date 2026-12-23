@@ -43,6 +43,7 @@ func Run(args []string, stdout, stderr io.Writer, open Open, pick Pick) int {
 			if open == nil {
 				return needsTerminal(args[0])
 			}
+			cleanUp()
 			return open(host, path)
 		},
 	}

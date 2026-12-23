@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -13,17 +14,11 @@ import (
 
 	"github.com/castrowithcee/qatlas-kit/release/releasetest"
 	"github.com/castrowithcee/qatlas-kit/selfupdate"
-	"github.com/castrowithcee/qatlas-kit/transition"
 
 	"github.com/castrowithcee/qatlas-files/internal/releasefake"
 	"github.com/castrowithcee/qatlas-files/internal/store"
-	"github.com/castrowithcee/qatlas-files/internal/testwait"
 	"github.com/castrowithcee/qatlas-files/internal/transitions"
 )
-
-// programEnv makes the test binary act as the newly installed program: the self-update runs the program it just
-// installed, and here that program is a copy of the test binary.
-const programEnv = "QFILES_TEST_AS_PROGRAM"
 
 // leaveEnv makes this test program stand for qfiles under the function of shell-init.
 const leaveEnv = "QFILES_TEST_LEAVES"
@@ -38,13 +33,8 @@ func TestMain(m *testing.M) {
 		}
 		os.Exit(3)
 	}
-	if os.Getenv(programEnv) != "" {
-		// Log the arguments next to the program, as the kit's own tests do, then run the real command.
-		if f, err := os.OpenFile(os.Args[0]+".steps", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600); err == nil {
-			_, _ = f.WriteString(strings.Join(os.Args[1:], " ") + "\n")
-			_ = f.Close()
-		}
-		os.Exit(Run(os.Args[1:], os.Stdout, os.Stderr, nil, nil))
+	if log := os.Getenv(programEnv); log != "" {
+		os.Exit(actAsProgram(log))
 	}
 	os.Exit(m.Run())
 }
@@ -53,12 +43,11 @@ func TestMain(m *testing.M) {
 // by signer, from a fake release server. It returns the installed program.
 func updateEnv(t *testing.T, running string, signer ssh.Signer, trusted ssh.Signer, tags ...string) string {
 	t.Helper()
-	testwait.NotOnWindows(t, "there are no releases for Windows yet")
 	self, err := os.ReadFile(os.Args[0])
 	if err != nil {
 		t.Fatal(err)
 	}
-	exe := filepath.Join(t.TempDir(), "bin", "qfiles")
+	exe := filepath.Join(t.TempDir(), "bin", fileOf("qfiles"))
 	if err := os.MkdirAll(filepath.Dir(exe), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -77,7 +66,7 @@ func updateEnv(t *testing.T, running string, signer ssh.Signer, trusted ssh.Sign
 	version = running
 	t.Cleanup(func() { selfUpdateHost, version = oldHost, oldVersion })
 	t.Setenv(store.DirEnv, t.TempDir())
-	t.Setenv(programEnv, "1")
+	t.Setenv(programEnv, exe+".steps")
 	return exe
 }
 
@@ -111,6 +100,9 @@ func TestUpdateInstallsAndRunsTransitions(t *testing.T) {
 	// The new program ran the transition step with the previous version appended.
 	if got := steps(t, exe); got != "update migrate v0.1.0\n" {
 		t.Fatalf("transition step arguments %q", got)
+	}
+	if runtime.GOOS == "windows" {
+		return // without manpages
 	}
 	man, err := os.ReadFile(filepath.Join(filepath.Dir(exe), "..", "share", "man", "man1", "qfiles.1"))
 	if err != nil || !strings.Contains(string(man), "v0.1.1") {
@@ -258,11 +250,7 @@ func TestMigrateExitsRevertedWhenTakenBack(t *testing.T) {
 	t.Setenv(store.DirEnv, t.TempDir())
 	old := transitions.Register
 	t.Cleanup(func() { transitions.Register = old })
-	transitions.Register = []transition.Transition{{
-		ID:    "v0.1.0-fails",
-		Done:  func(context.Context, transition.Host) (bool, error) { return false, nil },
-		Apply: func(context.Context, transition.Host) error { return errors.New("boom") },
-	}}
+	transitions.Register = failing
 	if code, _, errOut := run(t, "update", "migrate", "v0.1.0"); code != selfupdate.ExitTransitionReverted {
 		t.Fatalf("code %d, stderr %q, want %d", code, errOut, selfupdate.ExitTransitionReverted)
 	}

@@ -61,8 +61,8 @@ func (fatal) Fatalf(f string, a ...any) { log.Fatalf(f, a...) }
 // Outside returns a testing.TB that ends the process on a failure, for the scenario helper.
 func Outside() testing.TB { return fatal{} }
 
-// New starts a server with the releases, newest first as GitHub lists them. Each archive holds the program and a
-// manpage, and install.sh trusts signer. It stops when the test ends.
+// New starts a server with the releases, newest first as GitHub lists them. Each archive holds the program and, but for
+// Windows, a manpage, and install.sh trusts signer. It stops when the test ends.
 func New(t testing.TB, signer ssh.Signer, releases ...Release) *Server {
 	t.Helper()
 	s := &Server{blobs: map[string][]byte{}, downloads: releasetest.NewServer(t)}
@@ -123,14 +123,17 @@ func build(t testing.TB, signer ssh.Signer, r Release) map[string][]byte {
 		t.Fatal(err)
 	}
 	assets := map[string][]byte{"install.sh": script}
-	for _, goos := range []string{"linux", "darwin"} {
+	for _, goos := range []string{"linux", "darwin", "windows"} {
 		for _, goarch := range []string{"amd64", "arm64"} {
 			if !r.Everywhere && (goos != runtime.GOOS || goarch != runtime.GOARCH) {
 				continue
 			}
 			name := release.ArchiveNameFor(r.Tag, goos, goarch)
-			assets[name] = releasetest.Archive(t, name, releasetest.File{Name: "bin/" + release.Program, Body: r.Program},
-				releasetest.File{Name: release.ManEntry, Body: []byte(".TH QFILES 1 " + r.Tag + "\n")})
+			files := []releasetest.File{{Name: "bin/" + release.Program, Body: r.Program}, {Name: release.ManEntry, Body: []byte(".TH QFILES 1 " + r.Tag + "\n")}}
+			if goos == "windows" {
+				files = []releasetest.File{{Name: "bin/" + release.Program + ".exe", Body: r.Program}}
+			}
+			assets[name] = releasetest.Archive(t, name, files...)
 		}
 	}
 	return releasetest.Release(t, signer, release.Namespace, release.SignatureAsset, assets)
