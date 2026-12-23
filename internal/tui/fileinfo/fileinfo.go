@@ -17,6 +17,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/admin"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/archive"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/sudo"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
@@ -57,6 +58,12 @@ const (
 	textNoServer       kit.TextID = "file.sudo.noserver"
 	textSudoFailed     kit.TextID = "file.sudo.failed"
 	textNoAdmin        kit.TextID = "file.sudo.windows"
+
+	textNotAdmin     kit.TextID = "file.admin.account"
+	textNoWindow     kit.TextID = "file.admin.nowindow"
+	textOtherUser    kit.TextID = "file.admin.otheruser"
+	textNoAnswer     kit.TextID = "file.admin.noanswer"
+	textWindowFailed kit.TextID = "file.admin.failed"
 )
 
 // Texts belong to every area that uses this package.
@@ -127,7 +134,12 @@ func windowsTexts() i18n.Catalogs[kit.TextID] {
 			textNameEnd:       "On Windows a name must not end with a dot or a space.",
 			textNameCharacter: `On Windows a name must not hold < > : " / \ | ? * or control characters.`,
 			textNameLength:    "This name is too long for Windows.",
-			textNoAdmin:       "You have no permission for this, and qfiles cannot get the rights of an administrator on Windows yet.",
+			textNoAdmin:       "You have no permission for this, and qfiles cannot get administrator rights on another host with Windows yet.",
+			textNotAdmin:      "You have no permission for this, and your account has no administrator rights on this device.",
+			textNoWindow:      "You have no permission for this, and Windows cannot ask for administrator rights here: a session over SSH, for example, has no place for its window.",
+			textOtherUser:     "You have no permission for this, and another account agreed in the window of Windows. qfiles takes only the administrator rights of your own account.",
+			textNoAnswer:      "You have no permission for this, and the window of Windows got no answer in time. Try again.",
+			textWindowFailed:  "You have no permission for this, and qfiles could not get administrator rights: %s",
 		},
 		i18n.German: {
 			textInUse:         "Ein anderes Programm hat es offen und lässt sonst niemanden heran. Schließe es dort und versuche es noch einmal.",
@@ -136,7 +148,12 @@ func windowsTexts() i18n.Catalogs[kit.TextID] {
 			textNameEnd:       "Unter Windows darf ein Name nicht mit einem Punkt oder Leerzeichen enden.",
 			textNameCharacter: `Unter Windows darf ein Name weder < > : " / \ | ? * noch Steuerzeichen enthalten.`,
 			textNameLength:    "Dieser Name ist für Windows zu lang.",
-			textNoAdmin:       "Dir fehlt dafür das Recht, und unter Windows kann qfiles noch keine Administratorrechte holen.",
+			textNoAdmin:       "Dir fehlt dafür das Recht, und auf einem anderen Host mit Windows kann qfiles noch keine Administratorrechte holen.",
+			textNotAdmin:      "Dir fehlt dafür das Recht, und dein Konto hat auf diesem Gerät keine Administratorrechte.",
+			textNoWindow:      "Dir fehlt dafür das Recht, und Windows kann hier nicht nach Administratorrechten fragen: In einer SSH-Sitzung etwa gibt es keinen Platz für sein Fenster.",
+			textOtherUser:     "Dir fehlt dafür das Recht, und im Fenster von Windows hat ein anderes Konto zugestimmt. qfiles nimmt nur die Administratorrechte deines eigenen Kontos.",
+			textNoAnswer:      "Dir fehlt dafür das Recht, und das Fenster von Windows bekam nicht rechtzeitig eine Antwort. Versuche es noch einmal.",
+			textWindowFailed:  "Dir fehlt dafür das Recht, und qfiles konnte keine Administratorrechte bekommen: %s",
 		},
 	}
 }
@@ -181,17 +198,21 @@ func NameText(err error) kit.TextID {
 	return ""
 }
 
-// sudoReason says why sudo did not help, or "" where it was not tried.
+// sudoReason says why there are no more rights, or "" where nobody tried to get them.
 func sudoReason(text kit.Translator, err error) string {
 	var e *sudo.Error
 	if !errors.As(err, &e) {
 		return ""
 	}
 	for kind, id := range map[error]kit.TextID{sudo.ErrWrong: textSudoWrong, sudo.ErrNotAllowed: textSudoNotAllowed,
-		sudo.ErrNoSudo: textNoSudo, sudo.ErrNoServer: textNoServer, fsys.ErrNotOnWindows: textNoAdmin} {
+		sudo.ErrNoSudo: textNoSudo, sudo.ErrNoServer: textNoServer, fsys.ErrNotOnWindows: textNoAdmin,
+		admin.ErrNotAdmin: textNotAdmin, admin.ErrNoWindow: textNoWindow, admin.ErrOtherUser: textOtherUser, admin.ErrTimeout: textNoAnswer} {
 		if errors.Is(e, kind) {
 			return text.Lookup(id)
 		}
+	}
+	if errors.Is(e, admin.ErrFailed) {
+		return text.Lookup(textWindowFailed, e.Detail)
 	}
 	return text.Lookup(textSudoFailed, e.Detail)
 }

@@ -106,7 +106,7 @@ func optionsFor(h hosts, files *store.Store, at tui.Target) tui.Options {
 
 func optionsWith(h hosts, files *store.Store, at tui.Target, journal *fileops.Journal, queue *jobs.Queue) tui.Options {
 	return tui.Options{Store: files, Start: at,
-		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: h.connect, View: files.FolderView, Projects: projects.Pins{Files: files}, Journal: journal, Jobs: queue}), jobstab.Area(queue), viewer.Area(viewer.Options{Connect: h.connect}), editor.Area(editor.Options{Connect: h.connect}), settings.Area(files)}}
+		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: h.connect, View: files.FolderView, Projects: projects.Pins{Files: files}, Journal: journal, Jobs: queue}), jobstab.Area(queue), viewer.Area(viewer.Options{Connect: h.connect}), editor.Area(editor.Options{Connect: h.connect}), settings.Area(files, false)}}
 }
 
 var data = tui.Target{Path: "/srv/data"}

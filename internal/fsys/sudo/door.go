@@ -3,12 +3,10 @@ package sudo
 import (
 	"context"
 	"errors"
-	"io"
 	"sync"
 	"time"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
-	"github.com/castrowithcee/qatlas-files/internal/fsys/sftp"
 )
 
 // door gives the rights on one host. The lock of the Keeper covers it.
@@ -16,7 +14,7 @@ type door struct {
 	keeper *Keeper
 	host   string
 	start  Starter
-	plain  fsys.Runner
+	plain  fsys.FS
 
 	// open takes new calls, nil where the next one has to ask.
 	open *session
@@ -28,12 +26,13 @@ type door struct {
 	operations map[*fsys.Operation]*session
 	// root says that the user is root.
 	root bool
+	// windows counts the windows of Windows that wait for an answer.
+	windows int
 }
 
 // session is one running service.
 type session struct {
-	files  *sftp.FS
-	stream io.Closer
+	files Service
 	// until is when it ends, zero for the end of the Keeper.
 	until time.Time
 	timer *time.Timer
@@ -68,7 +67,7 @@ func (d *door) enter(ctx context.Context, name string) (*session, error) {
 		case s == nil:
 			d.keeper.mu.Unlock()
 			return nil, ErrDeclined
-		case d.live[s]:
+		case d.running(s):
 			s.uses++
 			d.keeper.mu.Unlock()
 			return s, nil
@@ -127,9 +126,20 @@ func (d *door) refusal(ctx context.Context) error {
 	case d.keeper.closed:
 		return ErrDeclined
 	case d.root:
-		return errRoot
+		return ErrRoot
 	case fsys.IsQuiet(ctx):
 		return errQuiet
+	}
+	return d.lacks()
+}
+
+// lacks is why nobody has to be asked, since a yes would give no more rights. It is nil where one may.
+func (d *door) lacks() error {
+	if o, ok := d.start.(Opener); ok {
+		return o.Available()
+	}
+	if d.plain.Can(fsys.WindowsNames) {
+		return &Error{Kind: fsys.ErrNotOnWindows}
 	}
 	return nil
 }
@@ -187,20 +197,20 @@ func (d *door) remember(op *fsys.Operation, s *session) {
 func (d *door) begin(ctx context.Context, a *start, name string) {
 	defer a.cancel()
 	length := a.length
-	l := launch{starter: d.start, ask: func(ctx context.Context, password, again bool) ([]byte, error) {
-		return d.keeper.ask(ctx, Question{Host: d.host, Path: name, Password: password, Again: again, Length: length})
-	}}
-	stream, err := l.run(ctx)
+	_, window := d.start.(Opener)
+	service, err := d.serve(ctx, func(ctx context.Context, password, again bool) ([]byte, error) {
+		return d.keeper.ask(ctx, Question{Host: d.host, Path: name, Password: password, Again: again, Window: window, Length: length})
+	}, length)
 	d.keeper.mu.Lock()
 	if err == nil && (d.keeper.closed || a.waiting == 0) {
-		_ = stream.Close()
+		_ = service.Close()
 		err = ErrDeclined
 	}
 	if err == nil {
-		a.session = d.add(stream, length)
+		a.session = d.add(service, length)
 		a.session.uses = a.waiting
 	}
-	a.err, d.root = err, d.root || errors.Is(err, errRoot)
+	a.err, d.root = err, d.root || errors.Is(err, ErrRoot)
 	if d.starting == a {
 		d.starting = nil
 	}
@@ -210,14 +220,15 @@ func (d *door) begin(ctx context.Context, a *start, name string) {
 }
 
 // add takes a service that has just started.
-func (d *door) add(stream io.ReadWriteCloser, length time.Duration) *session {
-	s := &session{stream: stream}
-	s.files = sftp.New(&once{Runner: d.plain, stream: &watched{ReadWriteCloser: stream, lost: func() {
+func (d *door) add(service Service, length time.Duration) *session {
+	s := &session{files: service}
+	go func() {
+		<-service.Done()
 		d.keeper.mu.Lock()
 		d.drop(s)
 		d.keeper.mu.Unlock()
 		d.keeper.changed()
-	}}})
+	}()
 	d.live[s] = true
 	switch {
 	case length == OneOperation:
@@ -237,8 +248,21 @@ func (d *door) add(stream io.ReadWriteCloser, length time.Duration) *session {
 	return s
 }
 
+// running also notices a service that has ended just now, before its goroutine gets the lock.
+func (d *door) running(s *session) bool {
+	select {
+	case <-s.files.Done():
+		d.drop(s)
+	default:
+	}
+	return d.live[s]
+}
+
 // current is the open service, unless its time is over.
 func (d *door) current() *session {
+	if d.open != nil && !d.running(d.open) {
+		return nil
+	}
 	if s := d.open; s != nil && !s.until.IsZero() && !time.Now().Before(s.until) {
 		d.expire(s)
 	}
@@ -287,33 +311,5 @@ func (d *door) drop(s *session) {
 	if s.timer != nil {
 		s.timer.Stop()
 	}
-	_ = s.stream.Close()
-}
-
-// once hands the running service to sftp.FS, which cannot start another one.
-type once struct {
-	fsys.Runner
-	stream io.ReadWriteCloser
-}
-
-func (o *once) Serve(context.Context) (io.ReadWriteCloser, error) {
-	s := o.stream
-	if o.stream = nil; s == nil {
-		return nil, io.EOF
-	}
-	return s, nil
-}
-
-// watched tells when the service has ended by itself.
-type watched struct {
-	io.ReadWriteCloser
-	lost func()
-}
-
-func (w *watched) Read(p []byte) (int, error) {
-	n, err := w.ReadWriteCloser.Read(p)
-	if err != nil {
-		w.lost()
-	}
-	return n, err
+	_ = s.files.Close()
 }

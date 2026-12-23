@@ -14,6 +14,7 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/document"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/recovery"
+	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
 
 // keepEvery is how long a change waits at most before it is kept. Writing it takes a moment more.
@@ -164,7 +165,7 @@ func (t *Tab) notKept() string {
 	case t.slot == nil:
 		return ""
 	case t.homeless():
-		return t.say(textNoVault)
+		return t.say(tui.RightsText(t.doc.Files.Can(fsys.WindowsNames), textNoVault))
 	case t.failed != nil:
 		return t.say(textNotKept, oneLine(t.reason(t.failed)))
 	}

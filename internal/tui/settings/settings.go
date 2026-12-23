@@ -23,13 +23,14 @@ const Kind tui.Kind = "settings"
 var helpFiles embed.FS
 
 // Area returns the area for the files of s.
-func Area(files *store.Store) func(*tui.Shell) tui.Area {
+// windows says that this device has the rights of an administrator in place of sudo.
+func Area(files *store.Store, windows bool) func(*tui.Shell) tui.Area {
 	return func(s *tui.Shell) tui.Area {
 		save := tui.Standard(kit.ActionSave, Kind)
 		save.Explain = textExplainSave
 		return tui.Area{
 			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: icons.Settings, Page: &tui.Page{Key: "s", Command: "settings", Explain: textExplainOpen}, Open: func(tui.Target) (tui.Tab, tea.Cmd) {
-				p := &page{shell: s, files: files}
+				p := &page{shell: s, files: files, windows: windows}
 				p.load()
 				return p, nil
 			}}},
@@ -69,7 +70,9 @@ type state struct {
 type page struct {
 	shell *tui.Shell
 	files *store.Store
-	form  *kit.Form
+	// windows is that of Area.
+	windows bool
+	form    *kit.Form
 	// shown is what the form opened with, seen the revision of config.yaml it came from and seenUpdates that of
 	// the file of the update channel.
 	shown       state

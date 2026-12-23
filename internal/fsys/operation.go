@@ -54,8 +54,9 @@ func OwnRights(ctx context.Context) context.Context {
 // WithOwnRights reports whether ctx comes from OwnRights.
 func WithOwnRights(ctx context.Context) bool { return ctx.Value(rightsKey{}) == own }
 
-// AsRoot makes calls use the rights of root at once, where a way offers CanRoot. Other ways take no notice. Of OwnRights
-// and AsRoot the inner one counts.
+// AsRoot makes calls use the rights of root at once, where a way offers CanRoot. A way that could have them, but not for
+// this user or in this session, fails with the reason. Other ways take no notice. Of OwnRights and AsRoot the inner one
+// counts.
 func AsRoot(ctx context.Context) context.Context { return context.WithValue(ctx, rightsKey{}, root) }
 
 // WithRoot reports whether ctx comes from AsRoot.

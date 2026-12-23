@@ -636,7 +636,7 @@ func TestContentStaysAwayFromTheTerminal(t *testing.T) {
 func TestHelp(t *testing.T) {
 	f := device(t, map[string]string{conf: config})
 	opts := options(t, f, tui.Target{Path: conf})
-	opts.Areas = append(opts.Areas, settings.Area(opts.Store)) // its keys are in the help of folders
+	opts.Areas = append(opts.Areas, settings.Area(opts.Store, false)) // its keys are in the help of folders
 	s := tuitest.New(t, tuitest.Plain, 120, 60, opts)
 	s.Press("enter")
 	for _, want := range []string{"When the file has changed", "Wenn sich die Datei geändert hat"} {
