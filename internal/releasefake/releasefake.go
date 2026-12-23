@@ -116,6 +116,8 @@ func build(t testing.TB, signer ssh.Signer, r Release) map[string][]byte {
 		Program: release.Program, ReleasesURL: "https://github.com/" + release.Repository + "/releases",
 		Namespace: release.Namespace, SignatureAsset: release.SignatureAsset, TrustedKeys: []ssh.PublicKey{signer.PublicKey()},
 		Targets: []string{"linux/amd64", "linux/arm64", "darwin/amd64", "darwin/arm64"},
+		// As in release.json.
+		PostInstall: []string{"update", release.LinksCommand},
 	})
 	if err != nil {
 		t.Fatal(err)

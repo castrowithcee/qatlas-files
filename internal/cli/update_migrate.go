@@ -2,6 +2,7 @@ package cli
 
 import (
 	"errors"
+	"fmt"
 
 	"github.com/spf13/cobra"
 
@@ -11,8 +12,32 @@ import (
 	"github.com/castrowithcee/qatlas-kit/selfupdate"
 	"github.com/castrowithcee/qatlas-kit/transition"
 
+	"github.com/castrowithcee/qatlas-files/internal/release"
 	"github.com/castrowithcee/qatlas-files/internal/transitions"
 )
+
+// newLinksCommand is the step after an installation. It stays apart from migrate, which writes into the home folder: an
+// installation for every user may run as root with the home folder of the user.
+func newLinksCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:    release.LinksCommand,
+		Short:  "Make the short names qsn and qsnip beside the program",
+		Hidden: true,
+		Long: "links is run by the installer. It makes the links qsn and qsnip beside the program where they are missing or\n" +
+			"lead nowhere, and names those that something else has. A repeated run changes nothing more.",
+		Args: cobra.NoArgs,
+		RunE: func(c *cobra.Command, _ []string) error {
+			reportShortNames(c)
+			return nil
+		},
+	}
+}
+
+func reportShortNames(c *cobra.Command) {
+	for _, name := range linkShortNames(c.Context()) {
+		fmt.Fprintf(c.ErrOrStderr(), "%s stays as it is: something else has that name.\n", name)
+	}
+}
 
 func newMigrateCommand(program *cobracli.Program) *cobra.Command {
 	return &cobra.Command{
@@ -23,11 +48,13 @@ func newMigrateCommand(program *cobracli.Program) *cobra.Command {
 			"passes the version that was installed before as the optional argument. It runs every transition the log in\n" +
 			"the data directory does not name yet, in order, and reports each on standard error. If one fails, every\n" +
 			"transition of the run is taken back and the command ends with exit code 79, so that the update puts the\n" +
-			"previous program back. A repeated run changes nothing more.",
+			"previous program back. After the transitions it makes the links qsn and qsnip beside the program where they\n" +
+			"are missing or lead nowhere. A repeated run changes nothing more.",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(c *cobra.Command, _ []string) error {
 			err := transitions.Run(c.Context(), version, c.ErrOrStderr())
 			if err == nil {
+				reportShortNames(c)
 				return output.Encode(c.OutOrStdout(), program.Format(),
 					output.Object{Fields: []output.Field{{Name: "transitions", Value: len(transitions.Register)}}})
 			}

@@ -8,6 +8,7 @@ import (
 	"io"
 	"io/fs"
 	"path"
+	"slices"
 	"time"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
@@ -64,6 +65,10 @@ func (s Source) Install(ctx context.Context, files fsys.FS, found Found, version
 	if err := w.change(last); err != nil {
 		return err
 	}
+	// The new program makes them itself, but it cannot write into a folder of the system.
+	for _, name := range LinkShortNames(last, files, w.program) {
+		p.Say(name + " stays as it is: something else has that name")
+	}
 	p.Step(w.program, 100)
 	return nil
 }
@@ -99,7 +104,11 @@ func (w *work) prepare(ctx context.Context) error {
 	if w.manpage != "" {
 		places = append(places, w.manpage)
 	}
-	if err := fsys.Allow(ctx, w.files, places...); err != nil {
+	allowed := slices.Clone(places)
+	for _, short := range shortNames {
+		allowed = append(allowed, path.Join(path.Dir(w.program), short))
+	}
+	if err := fsys.Allow(ctx, w.files, allowed...); err != nil {
 		return err
 	}
 	for _, name := range places {

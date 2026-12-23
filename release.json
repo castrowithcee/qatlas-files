@@ -5,6 +5,7 @@
   "manpageCommand": ["go", "run", ".", "manpage", "--dir", "{dir}"],
   "installer": {
     "displayName": "Qatlas Files",
-    "nextStep": "Next: run qfiles."
+    "nextStep": "Next: run qfiles.",
+    "postInstall": ["update", "links"]
   }
 }

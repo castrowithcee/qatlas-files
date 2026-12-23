@@ -133,6 +133,11 @@ func TestInstallUpdateRemove(t *testing.T) {
 			if found = d.find(); found.Version != "v0.2.0" || found.Program != d.path(place) || d.read("steps") != "update migrate\n" {
 				t.Errorf("found %+v after the steps %q", found, d.read("steps"))
 			}
+			for _, short := range shortNames {
+				if got, err := os.Readlink(d.path(".local/bin/" + short)); err != nil || got != "qfiles" {
+					t.Errorf("%s leads to %q, %v", short, got, err)
+				}
+			}
 			if page := d.read(".local/share/man/man1/qfiles.1"); page != ".TH QFILES 1 v0.2.0\n" {
 				t.Errorf("manpage %q", page)
 			}
@@ -180,7 +185,8 @@ func TestRemoveKeepsData(t *testing.T) {
 	}
 	d.write(".qatlas/files/config.yaml", "version: 1\n")
 	d.write("other", "")
-	if err := errors.Join(os.Symlink("qfiles", d.path(".local/bin/qsn")), os.Symlink(d.path("other"), d.path(".local/bin/qsnip"))); err != nil {
+	// The installation has made both names; the second one now leads elsewhere.
+	if err := errors.Join(os.Remove(d.path(".local/bin/qsnip")), os.Symlink(d.path("other"), d.path(".local/bin/qsnip"))); err != nil {
 		t.Fatal(err)
 	}
 	if err := Remove(t.Context(), d, d.find()); err != nil {

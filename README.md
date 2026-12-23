@@ -40,6 +40,7 @@ qfiles update   # with sudo, if it was installed for every user
 ```sh
 qfiles          # open the current folder
 qfiles --help   # all commands
+qsn             # choose and run a snippet (short for qfiles snip)
 ```
 
 Pin the tabs you need every day with the command `pin tab`, which `:` finds. They open with every start.
