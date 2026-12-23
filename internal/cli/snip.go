@@ -25,8 +25,9 @@ type Pick func(all []snippets.Snippet, loadErr error, filter string) (line strin
 // qfiles snip.
 func Args(program string, args []string) []string {
 	name := filepath.Base(program)
-	if ext := filepath.Ext(name); runtime.GOOS == "windows" && strings.EqualFold(ext, ".exe") {
-		name = strings.ToLower(strings.TrimSuffix(name, ext))
+	if runtime.GOOS == "windows" {
+		// cmd.exe hands on the name as it was typed.
+		name = strings.TrimSuffix(strings.ToLower(name), ".exe")
 	}
 	if name != "qsn" && name != "qsnip" {
 		return args
