@@ -69,6 +69,9 @@ func withEnv(args []string) (rest, env []string) {
 	return args, env
 }
 
+// LookPath finds a program that takes its arguments as they are.
+func LookPath(name string) (string, error) { return lookPath(name) }
+
 // lookPath finds a program, never in the present folder: that may hold anything. It passes over scripts of cmd.exe, which
 // would read the arguments as a line of its own.
 func lookPath(name string) (string, error) {

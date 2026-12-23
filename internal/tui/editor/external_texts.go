@@ -24,6 +24,11 @@ const (
 	textElseLost        kit.TextID = "openwith.lost"
 	textOverElseLost    kit.TextID = "openwith.over"
 	textSaveAgain       kit.TextID = "openwith.again"
+	textSystemProgram   kit.TextID = "openwith.system"
+	textHandedOver      kit.TextID = "openwith.handed"
+	textWouldRun        kit.TextID = "openwith.wouldrun"
+	textScript          kit.TextID = "openwith.script"
+	textCopyLeft        kit.TextID = "openwith.copyleft"
 )
 
 func externalEnglish() map[kit.TextID]string {
@@ -49,6 +54,11 @@ func externalEnglish() map[kit.TextID]string {
 		textElseLost:        "Cancelling loses your changes.",
 		textOverElseLost:    "Overwriting loses what is only in the file. Cancelling loses your changes.",
 		textSaveAgain:       "save again",
+		textSystemProgram:   "Windows default program",
+		textHandedOver:      "%s has %s now. qfiles cannot tell when you are done there.",
+		textWouldRun:        "Windows would run %s and not show it. qfiles does not start it this way.",
+		textScript:          "A .cmd or .bat file would read the path of the copy as a command. Name the program itself.",
+		textCopyLeft:        "The copy in %s could not be removed: %s. qfiles tries again when it ends.",
 	}
 }
 
@@ -75,5 +85,10 @@ func externalGerman() map[kit.TextID]string {
 		textElseLost:        "Abbrechen verwirft deine Änderungen.",
 		textOverElseLost:    "Überschreiben verwirft, was nur in der Datei steht. Abbrechen verwirft deine Änderungen.",
 		textSaveAgain:       "Erneut speichern",
+		textSystemProgram:   "Standardprogramm von Windows",
+		textHandedOver:      "%s hat %s jetzt. qfiles kann nicht erkennen, wann du dort fertig bist.",
+		textWouldRun:        "Windows würde %s ausführen und nicht anzeigen. So startet qfiles die Datei nicht.",
+		textScript:          "Eine .cmd- oder .bat-Datei läse den Pfad der Kopie als Befehl. Nenne das Programm selbst.",
+		textCopyLeft:        "Die Kopie in %s ließ sich nicht entfernen: %s. qfiles versucht es beim Beenden noch einmal.",
 	}
 }
