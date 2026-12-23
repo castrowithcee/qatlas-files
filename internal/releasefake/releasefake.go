@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -62,7 +63,7 @@ func (fatal) Fatalf(f string, a ...any) { log.Fatalf(f, a...) }
 func Outside() testing.TB { return fatal{} }
 
 // New starts a server with the releases, newest first as GitHub lists them. Each archive holds the program and, but for
-// Windows, a manpage, and install.sh trusts signer. It stops when the test ends.
+// Windows, a manpage, and the installers trust signer. It stops when the test ends.
 func New(t testing.TB, signer ssh.Signer, releases ...Release) *Server {
 	t.Helper()
 	s := &Server{blobs: map[string][]byte{}, downloads: releasetest.NewServer(t)}
@@ -70,6 +71,11 @@ func New(t testing.TB, signer ssh.Signer, releases ...Release) *Server {
 	t.Cleanup(api.Close)
 	s.url = api.URL
 	s.publish(t, signer, releases)
+	for _, r := range slices.Backward(releases) {
+		if !prerelease(r.Tag) {
+			s.downloads.SetLatest(r.Tag)
+		}
+	}
 	return s
 }
 
@@ -93,6 +99,8 @@ func (s *Server) RoundTrip(r *http.Request) (*http.Response, error) {
 	return out, nil
 }
 
+func prerelease(tag string) bool { return strings.Contains(tag, "-") }
+
 func (s *Server) publish(t testing.TB, signer ssh.Signer, releases []Release) {
 	t.Helper()
 	for _, r := range releases {
@@ -100,7 +108,7 @@ func (s *Server) publish(t testing.TB, signer ssh.Signer, releases []Release) {
 		if s.downloads != nil {
 			s.downloads.Publish(r.Tag, assets)
 		}
-		l := listed{TagName: r.Tag, Prerelease: strings.Contains(r.Tag, "-")}
+		l := listed{TagName: r.Tag, Prerelease: prerelease(r.Tag)}
 		for name, body := range assets {
 			id := strconv.Itoa(len(s.blobs) + 1)
 			l.Assets = append(l.Assets, asset{Name: name, URL: s.API() + "/releases/assets/" + id})
@@ -112,17 +120,21 @@ func (s *Server) publish(t testing.TB, signer ssh.Signer, releases []Release) {
 
 func build(t testing.TB, signer ssh.Signer, r Release) map[string][]byte {
 	t.Helper()
-	script, err := installer.Shell(installer.Params{
+	params := installer.Params{
 		Program: release.Program, ReleasesURL: "https://github.com/" + release.Repository + "/releases",
 		Namespace: release.Namespace, SignatureAsset: release.SignatureAsset, TrustedKeys: []ssh.PublicKey{signer.PublicKey()},
-		Targets: []string{"linux/amd64", "linux/arm64", "darwin/amd64", "darwin/arm64"},
+		Targets: []string{"linux/amd64", "linux/arm64", "darwin/amd64", "darwin/arm64", "windows/amd64", "windows/arm64"},
 		// As in release.json.
 		PostInstall: []string{"update", release.LinksCommand},
-	})
-	if err != nil {
-		t.Fatal(err)
 	}
-	assets := map[string][]byte{"install.sh": script}
+	assets := map[string][]byte{}
+	for name, render := range map[string]func(installer.Params) ([]byte, error){"install.sh": installer.Shell, "install.ps1": installer.PowerShell} {
+		script, err := render(params)
+		if err != nil {
+			t.Fatal(err)
+		}
+		assets[name] = script
+	}
 	for _, goos := range []string{"linux", "darwin", "windows"} {
 		for _, goarch := range []string{"amd64", "arm64"} {
 			if !r.Everywhere && (goos != runtime.GOOS || goarch != runtime.GOARCH) {

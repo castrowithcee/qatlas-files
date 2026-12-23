@@ -12,6 +12,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -123,31 +124,49 @@ func install(t *testing.T, version string, signer, trusted ssh.Signer, tags ...s
 	if runtime.GOOS == "darwin" {
 		t.Skip("macOS may refuse a program with something behind its signature")
 	}
-	self, err := os.ReadFile(os.Args[0])
+	p := newInstallation(t, serveStamped(t, signer, tags...), trusted, "")
+	if err := os.Mkdir(p.bin, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p.file("qfiles"), stamped(testBinary(t), version), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	p.must("update", "links")
+	p.is(version)
+	return p
+}
+
+// newInstallation is the place prefix/bin in a folder of its own, where nothing is yet.
+func newInstallation(t *testing.T, srv *releasefake.Server, trusted ssh.Signer, prefix string) *installation {
+	t.Helper()
+	root, err := filepath.EvalSymlinks(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
+	p := &installation{t: t, bin: filepath.Join(root, prefix, "bin"), log: filepath.Join(root, "log")}
+	p.env = append(os.Environ(), programEnv+"="+p.log, apiEnv+"="+srv.API(), keyEnv+"="+string(ssh.MarshalAuthorizedKey(trusted.PublicKey())),
+		store.DirEnv+"="+filepath.Join(root, "data"), "PATH="+p.bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	return p
+}
+
+// serveStamped serves the test binary as the release of each tag, signed by signer.
+func serveStamped(t *testing.T, signer ssh.Signer, tags ...string) *releasefake.Server {
+	t.Helper()
+	self := testBinary(t)
 	var releases []releasefake.Release
 	for _, tag := range tags {
 		releases = append(releases, releasefake.Release{Tag: tag, Program: stamped(self, tag)})
 	}
-	srv := releasefake.New(t, signer, releases...)
-	home, err := filepath.EvalSymlinks(t.TempDir())
+	return releasefake.New(t, signer, releases...)
+}
+
+func testBinary(t *testing.T) []byte {
+	t.Helper()
+	self, err := os.ReadFile(os.Args[0])
 	if err != nil {
 		t.Fatal(err)
 	}
-	p := &installation{t: t, bin: filepath.Join(home, "bin"), log: filepath.Join(home, "log")}
-	if err := os.Mkdir(p.bin, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(p.file("qfiles"), stamped(self, version), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	p.env = append(os.Environ(), programEnv+"="+p.log, apiEnv+"="+srv.API(), keyEnv+"="+string(ssh.MarshalAuthorizedKey(trusted.PublicKey())),
-		store.DirEnv+"="+filepath.Join(home, "data"), "PATH="+p.bin+string(os.PathListSeparator)+os.Getenv("PATH"))
-	p.must("update", "links")
-	p.is(version)
-	return p
+	return self
 }
 
 func (p *installation) file(name string) string { return filepath.Join(p.bin, fileOf(name)) }
@@ -158,14 +177,39 @@ func (p *installation) run(name string, args ...string) (int, string) {
 	return p.end(exec.Command(p.file(name), args...))
 }
 
+// end runs a command to its end, in the environment of the installation where it has none.
 func (p *installation) end(cmd *exec.Cmd) (int, string) {
 	p.t.Helper()
-	cmd.Env = p.env
+	if cmd.Env == nil {
+		cmd.Env = p.env
+	}
 	out, err := cmd.CombinedOutput()
 	if exit := (*exec.ExitError)(nil); err != nil && !errors.As(err, &exit) {
 		p.t.Fatal(err)
 	}
 	return cmd.ProcessState.ExitCode(), string(out)
+}
+
+// stay starts a program of the folder that runs until end.
+func (p *installation) stay(name string) (end func()) {
+	p.t.Helper()
+	cmd := exec.Command(p.file(name))
+	cmd.Env = append(slices.Clone(p.env), staysEnv+"=1")
+	input, err := cmd.StdinPipe()
+	if err == nil {
+		err = cmd.Start()
+	}
+	if err != nil {
+		p.t.Fatal(err)
+	}
+	end = sync.OnceFunc(func() {
+		_ = input.Close()
+		if err := cmd.Wait(); err != nil {
+			p.t.Errorf("the running %s: %v", name, err)
+		}
+	})
+	p.t.Cleanup(end)
+	return end
 }
 
 // must runs qfiles, which has to succeed.

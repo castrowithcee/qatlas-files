@@ -34,18 +34,24 @@ func TestShortNamesInTheShells(t *testing.T) {
 		cmd.SysProcAttr = &syscall.SysProcAttr{CmdLine: `cmd.exe /d /s /c "` + name + ` "a&b ^c" d"`}
 		try("cmd", name, cmd)
 	}
-	for _, shell := range []string{"powershell.exe", "pwsh.exe"} {
-		at, err := exec.LookPath(shell)
-		if err != nil {
-			if shell == "powershell.exe" {
-				t.Error(err)
-			}
-			continue // PowerShell 7 is no part of Windows
-		}
+	for _, shell := range powerShells(t) {
 		for _, name := range []string{"qsn", "qsnip"} {
-			try(shell, name, exec.Command(at, "-NoProfile", "-NonInteractive", "-Command", name+" 'a&b ^c' d; exit $LASTEXITCODE"))
+			try(shell, name, exec.Command(shell, "-NoProfile", "-NonInteractive", "-Command", name+" 'a&b ^c' d; exit $LASTEXITCODE"))
 		}
 	}
+}
+
+// powerShells are Windows PowerShell and, where there is one, PowerShell 7, which is no part of Windows.
+func powerShells(t *testing.T) []string {
+	t.Helper()
+	first, err := exec.LookPath("powershell.exe")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if newer, err := exec.LookPath("pwsh.exe"); err == nil {
+		return []string{first, newer}
+	}
+	return []string{first}
 }
 
 // TestStartRemovesOlderPrograms is the end of an update from the interface, which moves the running program aside.
