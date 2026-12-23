@@ -27,7 +27,7 @@ var (
 		"github.com/castrowithcee/qatlas-kit/helptopics", "github.com/castrowithcee/qatlas-kit/localipc", "github.com/castrowithcee/qatlas-kit/manpage",
 		"github.com/castrowithcee/qatlas-kit/output", "github.com/charmbracelet/x/ansi", "github.com/dlclark/regexp2/v2", "github.com/dustin/go-humanize",
 		"github.com/klauspost/compress", "github.com/mattn/go-isatty", "github.com/mattn/go-runewidth", "github.com/pkg/sftp/internal/encoding", "github.com/spf13/pflag",
-		"github.com/xo/terminfo", "go.yaml.in/yaml/v3", "golang.org/x/crypto", "golang.org/x/sys", "modernc.org/libc", "modernc.org/mathutil",
+		"github.com/xo/terminfo", "go.yaml.in/yaml/v3", "golang.org/x/crypto", "golang.org/x/image", "golang.org/x/sys", "modernc.org/libc", "modernc.org/mathutil",
 	}, beforeClean...)
 )
 
