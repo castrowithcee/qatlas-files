@@ -24,8 +24,8 @@ import (
 type Options struct {
 	// Store holds the files of qfiles on this device, with the theme and the language among them.
 	Store *store.Store
-	// Root says that the person is logged in as root.
-	Root bool
+	// Root says that the person is logged in as root, and Admin that qfiles runs as administrator on Windows.
+	Root, Admin bool
 	// Newer names a newer release of qfiles, or "". It runs once in the background; nil asks nothing.
 	Newer func(context.Context) (string, error)
 	// Update looks for the release to install when the person asks for it; nil in a build that cannot update.

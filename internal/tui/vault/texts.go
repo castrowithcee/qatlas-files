@@ -6,6 +6,7 @@ import (
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/vault"
 )
 
@@ -116,6 +117,8 @@ func english() map[kit.TextID]string {
 		textBrokenThen:    "qfiles leaves the files of the vault alone.",
 		textNoEntries:     "The vault is empty.", textColumnName: "Name", textColumnChanged: "Changed",
 		textKindKeys: "SSH keys", textKindChanges: "Unsaved changes", textKindTokens: "Tokens for Git hosts",
+
+		textAboutOpen + tui.WindowsEnding: "Only your passphrase and a recovery key open it, not administrator rights.",
 	}
 }
 
@@ -155,5 +158,7 @@ func german() map[kit.TextID]string {
 		textBrokenThen:    "qfiles lässt die Dateien des Tresors unverändert.",
 		textNoEntries:     "Der Tresor ist leer.", textColumnName: "Name", textColumnChanged: "Geändert",
 		textKindKeys: "SSH-Schlüssel", textKindChanges: "Ungespeicherte Änderungen", textKindTokens: "Tokens für Git-Hosts",
+
+		textAboutOpen + tui.WindowsEnding: "Nur deine Passphrase und ein Wiederherstellungsschlüssel öffnen ihn, Administratorrechte nicht.",
 	}
 }

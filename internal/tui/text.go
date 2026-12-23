@@ -123,6 +123,8 @@ func frameEnglish() map[kit.TextID]string {
 		textExplainTabNext:  "Switches to the tab on the right.",
 		textExplainTabLeft:  "Moves the tab one place to the left.",
 		textExplainTabRight: "Moves the tab one place to the right.",
+
+		textRoot + WindowsEnding: "You are administrator",
 	}
 }
 
@@ -181,5 +183,7 @@ func frameGerman() map[kit.TextID]string {
 		textExplainTabNext:  "Wechselt zum Tab rechts davon.",
 		textExplainTabLeft:  "Verschiebt den Tab um einen Platz nach links.",
 		textExplainTabRight: "Verschiebt den Tab um einen Platz nach rechts.",
+
+		textRoot + WindowsEnding: "Du bist Administrator",
 	}
 }

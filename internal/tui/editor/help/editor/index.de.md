@@ -14,7 +14,7 @@ keywords: [Bearbeiten, Text, Speichern, sudo, Konflikt, Kodierung, neue Datei, R
 # Speichern
 
 - {save} schreibt den Text in seine Datei. Besitzer, Rechte und Links bleiben. Auch Zeilenenden, eine Byte Order Mark und ein fehlender letzter Zeilenumbruch bleiben, wie sie sind.
-- Fehlt dir das Recht, fragt qfiles nach sudo. In einem Systemordner wie `/etc` warnt es vorher.
+- Fehlt dir das Recht, fragt qfiles nach sudo, unter Windows nach Administratorrechten. In einem Systemordner wie `/etc` warnt es vorher.
 - Scheitert das Speichern, bleibt dein Text hier und gilt als ungespeichert. Der Grund steht darüber.
 
 # Speichern unter und neue Datei

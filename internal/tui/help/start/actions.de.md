@@ -21,7 +21,7 @@ Die Fußzeile nennt die wichtigsten Aktionen für das Markierte und danach die T
 
 # Die oberste Zeile
 
-Sie bleibt neben dem Namen leer, bis etwas dich braucht: offene sudo-Rechte, eine Anmeldung als root, laufende oder fehlgeschlagene Aufträge, eine verlorene Verbindung, ein neueres Release oder eine Frage, die auftauchte, während du getippt hast. Ein Klick führt zur Seite oder Aktion dafür, und {answer} zeigt die wartende Frage.
+Sie bleibt neben dem Namen leer, bis etwas dich braucht: offene Rechte von sudo oder eines Administrators, eine Anmeldung als root, laufende oder fehlgeschlagene Aufträge, eine verlorene Verbindung, ein neueres Release oder eine Frage, die auftauchte, während du getippt hast. Ein Klick führt zur Seite oder Aktion dafür, und {answer} zeigt die wartende Frage.
 
 # Bildschirm
 

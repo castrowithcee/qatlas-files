@@ -341,9 +341,14 @@ func (t *Tab) cannotSudo() kit.TextID {
 	case t.stop != nil:
 		return textBusy
 	case t.status.Unreadable == 0 || t.sudo || t.files == nil || !t.files.Can(fsys.CanRoot):
-		return textNoSudo
+		return t.rights(textNoSudo)
 	}
 	return ""
+}
+
+// rights is the text id for the rights the host has beyond those of the user.
+func (t *Tab) rights(id kit.TextID) kit.TextID {
+	return tui.RightsText(t.files != nil && t.files.Can(fsys.WindowsNames), id)
 }
 
 // chosen are the names of the ticked entries, or of the marked one.

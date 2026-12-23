@@ -18,10 +18,10 @@ type files struct {
 
 var _ fsys.FS = (*files)(nil)
 
-// Can offers the rights of root unless the user is root.
+// Can offers the rights of root unless the user is root or cannot get them in any case.
 func (f *files) Can(c fsys.Capability) bool {
 	if c == fsys.CanRoot {
-		return !f.door.isRoot() && !f.plain.Can(fsys.WindowsNames)
+		return !f.door.isRoot() && f.door.lacks() == nil
 	}
 	return f.plain.Can(c)
 }
@@ -32,7 +32,7 @@ func (f *files) Run(ctx context.Context, c fsys.Command) (int, error) { return f
 
 // skipped is the failure that stands for the try with the rights of the user where the caller wants those of root.
 func (f *files) skipped(ctx context.Context, op fsys.Op, name string) error {
-	if !fsys.WithRoot(ctx) || !f.Can(fsys.CanRoot) {
+	if !fsys.WithRoot(ctx) || f.door.isRoot() {
 		return nil
 	}
 	return &fsys.Error{Op: op, Path: name, Kind: fsys.ErrPermission}
@@ -44,18 +44,12 @@ func (f *files) enter(ctx context.Context, op fsys.Op, name string, denied error
 	if fsys.WithOwnRights(ctx) || !errors.Is(denied, fsys.ErrPermission) || errors.Is(denied, fsys.ErrIncomplete) {
 		return nil, denied
 	}
-	if f.plain.Can(fsys.WindowsNames) {
-		if fsys.IsQuiet(ctx) {
-			return nil, denied
-		}
-		return nil, &fsys.Error{Op: op, Path: name, Kind: fsys.ErrPermission, Err: &Error{Kind: fsys.ErrNotOnWindows}}
-	}
 	s, err := f.door.enter(ctx, name)
 	var known *Error
 	switch {
 	case err == nil:
 		return s, nil
-	case errors.Is(err, ErrDeclined), errors.Is(err, errRoot), errors.Is(err, errQuiet):
+	case errors.Is(err, ErrDeclined), errors.Is(err, ErrRoot), errors.Is(err, errQuiet):
 		return nil, denied
 	case errors.As(err, &known):
 		return nil, &fsys.Error{Op: op, Path: name, Kind: fsys.ErrPermission, Err: err}

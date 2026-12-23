@@ -16,7 +16,7 @@ screens: [editor, editor/find, editor/newfile, editor/saveas, editor/conflict, e
 # Saving
 
 - {save} writes the text to its file. Owner, permissions and links stay. Line breaks, a byte order mark and a missing last line break stay as they are.
-- Where you lack the right, qfiles asks for sudo. In a system folder such as `/etc` it warns first.
+- Where you lack the right, qfiles asks for sudo, or on Windows for administrator rights. In a system folder such as `/etc` it warns first.
 - If saving fails, your text stays here as unsaved and the reason stands above it.
 
 # Save as and new file
