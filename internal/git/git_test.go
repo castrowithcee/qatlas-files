@@ -21,6 +21,12 @@ import (
 func repo(t *testing.T) string {
 	t.Helper()
 	testwait.NotOnWindows(t, testwait.NoCommands)
+	return anyRepo(t)
+}
+
+// anyRepo is repo on every system. The tests of this package that take its path as one of qfiles run only on Unix.
+func anyRepo(t *testing.T) string {
+	t.Helper()
 	dir, err := filepath.EvalSymlinks(t.TempDir())
 	if err != nil {
 		t.Fatal(err)

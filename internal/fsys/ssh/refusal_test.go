@@ -135,3 +135,36 @@ func TestRealNoCountsForTheOperation(t *testing.T) {
 	}
 	v.wantQuestions(4)
 }
+
+// seen notes the operation each login for keys belongs to.
+type seen struct {
+	ring
+	operations chan *fsys.Operation
+}
+
+func (s seen) For(ctx context.Context, hosts []string, own string) Login {
+	s.operations <- fsys.OperationOf(ctx)
+	return s.ring.For(ctx, hosts, own)
+}
+
+// TestRealKeysKnowTheOperation covers the login that connects and one for a command.
+func TestRealKeysKnowTheOperation(t *testing.T) {
+	if !ownWay {
+		t.Skip("a shared connection logs in once")
+	}
+	c := newCounterpart(t)
+	c.know()
+	v := c.visit(c.use(""), nil)
+	s := seen{c.ring(), make(chan *fsys.Operation, 2)}
+	v.pool.AttachKeys(s)
+	one, end := fsys.AsOne(t.Context())
+	defer end()
+	if _, err := v.pool.Host("web").Run(one, nothing); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if got := <-s.operations; got == nil || got != fsys.OperationOf(one) {
+			t.Errorf("login for the operation %p, want %p", got, fsys.OperationOf(one))
+		}
+	}
+}

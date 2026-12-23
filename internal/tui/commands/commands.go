@@ -9,6 +9,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/castrowithcee/qatlas-kit/snippets"
+	"github.com/castrowithcee/qatlas-kit/snippets/snippetpick"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 	"github.com/castrowithcee/qatlas-kit/tui/icons"
 
@@ -40,6 +42,11 @@ type Options struct {
 	Connect func(ctx context.Context, host string) (fsys.FS, error)
 	// Shell returns a shell in dir on host. It runs outside the event loop and may wait for a connection.
 	Shell func(ctx context.Context, host, dir string) (tea.ExecCommand, error)
+	// Snippets is the collection of stored commands, nil for none. It is read each time it is shown.
+	Snippets func() (*snippets.File, error)
+	// Draft and Forget hold what the form of a snippet saves, see store.Store.SnippetDraft.
+	Draft  func() (*snippets.File, func(), error)
+	Forget func(*snippets.File) error
 	// Exec hands the terminal to a program; nil is tea.Exec.
 	Exec func(tea.ExecCommand, tea.ExecCallback) tea.Cmd
 }
@@ -49,12 +56,18 @@ type area struct {
 	shell *tui.Shell
 	// next is the command the tab shows that opens next.
 	next job
+	// keys are the keys of the snippets that act, and keyOf has them by the name of the snippet.
+	keys  []tui.Shortcut
+	keyOf map[string]string
 }
 
 // job is a command with everything needed to run it again.
 type job struct {
-	host, dir, line, script string
-	paths                   []string
+	host, dir, line string
+	// title names the tab in place of the first word of the line.
+	title string
+	// call is what runs, made by the package command.
+	call []string
 }
 
 // Area returns the area for o.
@@ -75,12 +88,17 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 					Priority: 9, Writes: true, Ready: needsFolder, Run: a.startShell},
 				{Action: letter(actRun, "!", textRun, textExplainRun), Command: "run command", Does: kit.CommandDo,
 					Priority: 9, Writes: true, Ready: needsFolder, Run: a.ask},
+				{Action: letter(actSnippets, "&", textSnippets, textExplainSnippets), Command: "snippets", Does: kit.CommandGo,
+					Writes: true, Ready: needsFolder, Run: a.list},
 				{Action: again, Command: "run again", Does: kit.CommandDo, Priority: 1, Ready: needsEnd,
 					Run: func(t tui.Tab) tea.Cmd { return t.(*output).start() }},
 			},
-			Keys:  outputKeys(),
-			Texts: texts(),
-			Help:  tui.HelpPages(helpFiles),
+			Entries:   a.entries,
+			Shortcuts: func() []tui.Shortcut { return a.keys },
+			Start:     a.startKeys,
+			Keys:      append(outputKeys(), cancelKey()),
+			Texts:     withPicker(withKeyTexts(texts())),
+			Help:      tui.Pages(tui.HelpPages(helpFiles), snippetpick.HelpPages()),
 		}
 	}
 }
@@ -148,17 +166,27 @@ func (a *area) ask(t tui.Tab) tea.Cmd {
 			names = append(append([]string(nil), names...), fmt.Sprintf("… +%d", n-maxNamed))
 		}
 	}
-	return a.shell.AskText(tui.Prompt{Screen: "output/run", Title: textRunTitle, Question: question, Details: names, Input: true, Yes: textRunYes},
+	return a.shell.AskText(tui.Prompt{Screen: "output/run", Title: textRunTitle, Question: question, Details: names, Input: true, Yes: textRunYes,
+		Also:     kit.Answer{Action: kit.ActionSave, Label: textSaveSnippet},
+		AlsoThen: func(line string) tea.Cmd { return a.save(line, shellOf(at)) }},
 		func(line string) tea.Cmd {
-			script, err := command.Script(line)
+			call, err := command.Typed(at.Windows, line, at.Selected)
 			switch {
 			case errors.Is(err, command.ErrEmpty):
+				return nil
+			case errors.Is(err, command.ErrTooMany):
+				a.shell.Notify(kit.MessageError, a.text(textTooMany))
 				return nil
 			case err != nil:
 				a.shell.Notify(kit.MessageError, a.text(textQuoted))
 				return nil
 			}
-			a.next = job{host: at.Host, dir: at.Dir, line: line, script: script, paths: at.Selected}
-			return a.shell.Open(tui.Target{Kind: Kind, Host: at.Host, Path: at.Dir}, tui.InNewTab)
+			a.next = job{host: at.Host, dir: at.Dir, line: line, call: call}
+			return a.start(at)
 		})
+}
+
+// start opens the tab that runs a.next in the folder at.
+func (a *area) start(at tui.Workplace) tea.Cmd {
+	return a.shell.Open(tui.Target{Kind: Kind, Host: at.Host, Path: at.Dir}, tui.InNewTab)
 }

@@ -13,7 +13,7 @@
 ^(e2e/section_clone|internal/(accounts|git|projects|jobs)/|internal/tui/((form|pick)\.go$|folder/(clone|project|repos)|vault/accounts)) clone clone-hosts
 ^(main\.go$|internal/(fileops|fsys|tui)/) files
 ^(main\.go$|e2e/(hosts/|section_rename)|internal/(fileops|jobs|fsys)/|internal/tui/([a-z]*\.go$|(folder|rename)/)) rename rename-hosts
-^(e2e/section_shell|main\.go$|internal/(command|cli/shellinit|fsys/local/shell|tui/(commands|run|open)))|^internal/fsys/ssh/ shell shell-hosts
+^(e2e/section_shell|main\.go$|internal/(command|cli/(shellinit|snip)|fsys/local/shell|tui/(commands|run|open)))|^internal/fsys/ssh/ shell shell-hosts
 ^(main\.go$|internal/(fileops|jobs|fsys)/|internal/tui/(folder|jobs)/) copy copy-hosts
 ^(main\.go$|internal/(excerpt|fsys|tui)/) viewer
 ^(main\.go$|e2e/(hosts/|section_compare)|internal/(filediff|treediff|checksum|document|excerpt|fsys)/|internal/tui/(compare|diffview|folder|viewer)/) compare

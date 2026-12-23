@@ -65,6 +65,10 @@ type Shell struct {
 	starts  []func() tea.Cmd
 	// areaMarks are the marks of the areas for the header.
 	areaMarks []func() (kit.StatusMark, bool)
+	// entries are the Entries of the areas.
+	entries []func(Tab) []Entry
+	// shortcutSources are the Shortcuts of the areas.
+	shortcutSources []func() []Shortcut
 	// works are the Work of every area, some nil.
 	works []func() []string
 	texts i18n.Catalogs[kit.TextID]
@@ -79,6 +83,7 @@ type Shell struct {
 	// iconList is what icons holds, and images the pictures on the screen.
 	iconList []kit.Icon
 	images   []tea.Image
+	pics     pictures
 
 	keys *kit.Keymap
 	text kit.Translator
@@ -117,6 +122,8 @@ type Shell struct {
 	footer []kit.Hint
 	sel    kit.TextSelection
 	view   string
+	// sized is what was active at the last drawing, which tells it how large it is.
+	sized Tab
 
 	hosts Hosts
 	repos Repos
@@ -129,6 +136,9 @@ type Shell struct {
 	send  func(tea.Msg)
 	ended chan struct{}
 }
+
+// Windows says that qfiles runs on a device with Windows.
+func (s *Shell) Windows() bool { return s.term.Windows }
 
 func newShell(opts Options, term Terminal) (*Shell, error) {
 	s := &Shell{opts: opts, term: term, kinds: map[Kind]KindSpec{}, mouse: kit.NewMouseMap(nil, false),
@@ -162,7 +172,7 @@ func newShell(opts Options, term Terminal) (*Shell, error) {
 
 // register takes what the areas bring, the frame first.
 func (s *Shell) register() error {
-	areas := []Area{s.frameArea(), s.updateArea(), {Texts: keyTexts()}, {Texts: pinTexts()}, {Texts: versionTexts()}}
+	areas := []Area{s.frameArea(), s.updateArea(), {Texts: keyTexts()}, {Texts: pinTexts()}, {Texts: versionTexts()}, {Texts: shortcutTexts()}}
 	for _, build := range s.opts.Areas {
 		areas = append(areas, build(s))
 	}
@@ -185,6 +195,12 @@ func (s *Shell) register() error {
 			s.areaMarks = append(s.areaMarks, area.Mark)
 		}
 		s.works = append(s.works, area.Work)
+		if area.Entries != nil {
+			s.entries = append(s.entries, area.Entries)
+		}
+		if area.Shortcuts != nil {
+			s.shortcutSources = append(s.shortcutSources, area.Shortcuts)
+		}
 		if area.Start != nil {
 			s.starts = append(s.starts, area.Start)
 		}

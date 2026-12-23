@@ -422,17 +422,21 @@ func TestEveryOperationAsks(t *testing.T) {
 func TestOneQuestionForEveryoneWaiting(t *testing.T) {
 	for _, length := range []time.Duration{time.Hour, OneOperation} {
 		d := newDevice(t, length)
+		ctx, end := t.Context(), func() {}
+		if length == OneOperation {
+			ctx, end = fsys.AsOne(ctx)
+		}
 		hold := make(chan struct{})
 		d.answer = func(Question) ([]byte, error) { <-hold; return []byte("right"), nil }
 		var all sync.WaitGroup
 		for range 5 {
 			all.Go(func() {
-				if err := d.look(t.Context()); err != nil {
+				if err := d.look(ctx); err != nil {
 					t.Error(err)
 				}
 			})
 		}
-		left, leave := context.WithCancel(t.Context())
+		left, leave := context.WithCancel(ctx)
 		all.Go(func() {
 			if err := d.look(left); !errors.Is(err, context.Canceled) {
 				t.Errorf("error %v", err)
@@ -448,8 +452,75 @@ func TestOneQuestionForEveryoneWaiting(t *testing.T) {
 		close(hold)
 		all.Wait()
 		d.wantQuestions(1)
+		end()
 		if length == OneOperation {
 			d.gone(d.pid())
+		}
+	}
+}
+
+// waits tells when a call starts to wait for its end.
+type waits struct {
+	context.Context
+	now func()
+}
+
+func (w waits) Done() <-chan struct{} { w.now(); return w.Context.Done() }
+
+// TestOperationsAskInTurn has a second operation and a single call arrive while the question of the first one waits.
+func TestOperationsAskInTurn(t *testing.T) {
+	for _, first := range []string{"right", ""} {
+		d := newDevice(t, OneOperation)
+		asking, hold := make(chan struct{}), make(chan struct{})
+		d.answer = func(q Question) ([]byte, error) {
+			if q.Path != d.log {
+				return []byte("right"), nil
+			}
+			close(asking)
+			<-hold
+			if first == "" {
+				return nil, errors.New("no")
+			}
+			return []byte(first), nil
+		}
+		one, endOne := fsys.AsOne(t.Context())
+		two, endTwo := fsys.AsOne(t.Context())
+		var all sync.WaitGroup
+		all.Go(func() {
+			if err := d.look(one); (err == nil) != (first != "") {
+				t.Errorf("first operation: %v", err)
+			}
+		})
+		<-asking
+		left, leave := context.WithCancel(t.Context())
+		var waiting sync.WaitGroup
+		later := func(group *sync.WaitGroup, ctx context.Context, name string, want error) {
+			waiting.Add(1)
+			group.Go(func() {
+				_, err := d.files.Stat(waits{ctx, sync.OnceFunc(waiting.Done)}, filepath.Join(d.log, name))
+				if !errors.Is(err, want) {
+					t.Errorf("%s: %v, want %v", name, err, want)
+				}
+			})
+		}
+		later(&all, two, "password", nil)
+		later(&all, t.Context(), "calls", nil)
+		var gone sync.WaitGroup
+		later(&gone, left, "started", context.Canceled)
+		waiting.Wait()
+		d.refused(d.look(fsys.Quiet(t.Context())), nil)
+		leave()
+		gone.Wait()
+		close(hold)
+		all.Wait()
+		endOne()
+		endTwo()
+		paths := map[string]int{}
+		for _, q := range d.questions() {
+			paths[filepath.Base(q.Path)]++
+		}
+		if len(d.questions()) != 3 || paths["password"] != 1 || paths["calls"] != 1 {
+			t.Errorf("asked for %v", paths)
 		}
 	}
 }

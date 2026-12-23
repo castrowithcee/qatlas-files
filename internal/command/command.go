@@ -6,55 +6,48 @@ import (
 	"errors"
 	"strings"
 
+	"github.com/castrowithcee/qatlas-kit/snippets"
+
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
 
-// Placeholder stands in a command line for the selected entries.
-const Placeholder = "{}"
+// ErrEmpty means that the line holds no command.
+var ErrEmpty = errors.New("no command")
 
-var (
-	// ErrEmpty means that the line holds no command.
-	ErrEmpty = errors.New("no command")
-	// ErrQuoted means that the placeholder stands in quotes, where the shell would not keep the entries apart.
-	ErrQuoted = errors.New("{} stands in quotes")
-)
-
-// Script turns a typed line into a script for sh, which takes the entries as its arguments. So no entry ever becomes
-// a part of the script, whatever its name holds. A backslash before the placeholder keeps it as it is.
-func Script(line string) (string, error) {
+// Typed turns a typed line into the call that runs it on the entries, which it never makes a part of the line. A host
+// that runs Windows takes the line for PowerShell, any other for sh. The placeholders are those of the snippets of the
+// kit, but a typed line asks for no values: {{name}} stays as it is, or a line such as docker's '{{Names}}' would be
+// refused.
+func Typed(windows bool, line string, entries []string) ([]string, error) {
 	if strings.TrimSpace(line) == "" {
-		return "", ErrEmpty
+		return nil, ErrEmpty
 	}
-	var out strings.Builder
-	var quote byte
-	for i := 0; i < len(line); i++ {
-		c := line[i]
-		switch {
-		case c == '\\' && quote != '\'' && i+1 < len(line):
-			out.WriteByte(c)
-			i++
-			out.WriteByte(line[i])
-			continue
-		case quote == 0 && (c == '\'' || c == '"' || c == '`'):
-			quote = c
-		case c == quote:
-			quote = 0
-		case strings.HasPrefix(line[i:], Placeholder):
-			if quote != 0 {
-				return "", ErrQuoted
-			}
-			out.WriteString(`"$@"`)
-			i += len(Placeholder) - 1
-			continue
+	// A NUL between two braces hides {{name}} from the kit and no typed line holds one.
+	for strings.Contains(line, "{{") {
+		line = strings.ReplaceAll(line, "{{", "{\x00{")
+	}
+	if !windows {
+		script, _, err := snippets.Script(line, snippets.Values{})
+		if err != nil {
+			return nil, err
 		}
-		out.WriteByte(c)
+		return Sh(strings.ReplaceAll(script, "\x00", ""), entries), nil
 	}
-	return out.String(), nil
+	var native []string
+	for _, e := range entries {
+		native = append(native, fsys.Native("", e))
+	}
+	return PowerShellSnippet(line, snippets.Values{List: native})
 }
 
-// Run runs script, which Script made, in dir with the absolute paths and returns its exit code. The output goes to out
-// while the command runs. It ends with ctx.
-func Run(ctx context.Context, files fsys.FS, dir, script string, paths []string, out *Output) (int, error) {
+// Sh is the call of a script for sh with its arguments, as snippets.Script makes them.
+func Sh(script string, args []string) []string {
+	return append([]string{"sh", "-c", script, "sh"}, args...)
+}
+
+// Run runs call, which this package made, in dir and returns its exit code. The output goes to out while the command
+// runs. It ends with ctx.
+func Run(ctx context.Context, files fsys.FS, dir string, call []string, out *Output) (int, error) {
 	defer out.End()
-	return files.Run(ctx, fsys.Command{Args: append([]string{"sh", "-c", script, "sh"}, paths...), Dir: dir, Stdout: out, Stderr: out})
+	return files.Run(ctx, fsys.Command{Args: call, Dir: dir, Stdout: out, Stderr: out})
 }

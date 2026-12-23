@@ -8,7 +8,7 @@ import (
 
 // The reasons for NotOnWindows that many tests share.
 const (
-	NoCommands = "qfiles runs no programs on Windows yet"
+	NoCommands = "the test needs programs or names of Unix, or a program that qfiles does not start on Windows yet"
 	NoRights   = "permissions do not work this way on Windows"
 )
 

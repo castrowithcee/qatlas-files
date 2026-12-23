@@ -45,8 +45,9 @@ type historyTab struct {
 	list *kit.List
 	// broken is why a part of the kit cannot be built, which is a mistake in this package.
 	broken error
-	// open is the commit that shows in place of the list, nil for none.
-	open *commitView
+	// open is the commit that shows in place of the list, nil for none. pending is one to show as soon as the list is read.
+	open    *commitView
+	pending *git.LogEntry
 	// wide says that the last drawing had room for a comparison beside a list.
 	wide bool
 }
@@ -93,7 +94,8 @@ func (t *Tab) history() tea.Cmd {
 }
 
 func (a *area) openHistory(at tui.Target) (tui.Tab, tea.Cmd) {
-	t := &historyTab{area: a, at: at}
+	// A commit may open before the first drawing says how wide the tab is, so its comparison starts as if there were room.
+	t := &historyTab{area: a, at: at, wide: true}
 	t.ctx, t.stop = context.WithCancel(context.Background())
 	t.build()
 	return t, t.Reload()
@@ -178,6 +180,10 @@ func (t *historyTab) take(msg logged) tea.Cmd {
 	}
 	t.files, t.all, t.more = msg.files, append(t.all[:msg.skip:msg.skip], msg.all...), len(msg.all) == msg.asked
 	t.fill()
+	if shown := t.pending; shown != nil {
+		t.pending = nil
+		return t.show(*shown)
+	}
 	return nil
 }
 
@@ -204,7 +210,10 @@ func (t *historyTab) Close() { t.stop() }
 
 // Workplace implements tui.Worker.
 func (t *historyTab) Workplace() (tui.Workplace, bool) {
-	return tui.Workplace{Host: t.at.Host, Dir: t.at.Path}, t.files != nil
+	if t.files == nil {
+		return tui.Workplace{}, false
+	}
+	return tui.Workplace{Host: t.at.Host, Dir: t.at.Path, Windows: t.files.Can(fsys.WindowsNames)}, true
 }
 
 // Input implements tui.Tab.
@@ -254,6 +263,8 @@ func (t *historyTab) handle(msg tea.Msg) tea.Cmd {
 		if msg.host == t.at.Host && msg.root == t.at.Path {
 			return t.Reload()
 		}
+	case showCommit:
+		return t.reveal(msg)
 	case tui.LanguageChanged:
 		t.build()
 	case tea.KeyPressMsg, tea.PasteMsg, kit.ActionID, kit.MouseResult:

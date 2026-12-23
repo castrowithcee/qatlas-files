@@ -112,6 +112,13 @@ func (s *Shell) openActions() tea.Cmd {
 		keys, close = table, kit.ActionActionsF4
 	}
 	here, everywhere := s.overviewRows(keys, typing)
+	if !typing {
+		with, rows, err := s.shortcutRows(keys)
+		if err != nil {
+			return s.show(nil, err)
+		}
+		keys, here = with, append(here, rows...)
+	}
 	o, err := kit.NewActionOverview(kit.ActionOverviewSpec{Screen: here, Everywhere: everywhere, CloseOutside: true, Keys: overviewKeys(close)}, keys, s.text)
 	return s.show(actionsOverlay{ActionOverview: o, s: s, keys: keys}, err)
 }
@@ -231,13 +238,16 @@ func (o actionsOverlay) take(id kit.ActionID, _ bool) tea.Cmd {
 type commandsOverlay struct {
 	*kit.CommandLine
 	s *Shell
+	// runs are those of the entries of the areas.
+	runs map[kit.ActionID]func(Tab) tea.Cmd
 }
 
 func (s *Shell) openCommands() tea.Cmd {
-	c, err := kit.NewCommandLine(kit.CommandLineSpec{Commands: s.commands(), CloseOutside: true, Keys: kit.CommandLineKeys{
+	commands, runs := s.commands()
+	c, err := kit.NewCommandLine(kit.CommandLineSpec{Commands: commands, CloseOutside: true, Keys: kit.CommandLineKeys{
 		Up: ActUp, Down: ActDown, Next: ActNext, Prev: ActPrevious, Enter: ActEnter, Back: kit.ActionBack,
 	}}, s.pageKeys(), s.text)
-	return s.show(commandsOverlay{c, s}, err)
+	return s.show(&commandsOverlay{c, s, runs}, err)
 }
 
 func (o commandsOverlay) key(msg tea.KeyPressMsg) tea.Cmd { return o.take(o.Update(msg)) }
@@ -253,6 +263,9 @@ func (o commandsOverlay) take(c kit.Command, done bool) tea.Cmd {
 	o.s.over = nil
 	if c.Action == "" {
 		return nil
+	}
+	if run := o.runs[c.Action]; run != nil {
+		return run(o.s.Active())
 	}
 	return o.s.run(c.Action)
 }

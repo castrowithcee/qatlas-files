@@ -137,6 +137,7 @@ func TestCheckReadsTheStoredState(t *testing.T) {
 	writeFile(t, dir, "config.yaml", "version: 2\n")
 	writeFile(t, dir, "tabs.yaml", "version: 1\ntabs: []\n")
 	writeFile(t, dir, "local/accounts.yaml", "# no version means 1\n")
+	writeFile(t, dir, "snippets.yaml", "version: 1\n")
 	h, err := history.Open(store.LocalDir(dir))
 	if err != nil {
 		t.Fatal(err)
@@ -145,8 +146,9 @@ func TestCheckReadsTheStoredState(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := map[string][]string{
-		"v0.1.0-rc.2": {"the pinned tabs", "the Git accounts", "the history of visited places", "the tokens of Git accounts in the vault"},
-		"v0.1.0-rc.3": nil,
+		"v0.1.0-rc.2": {"the pinned tabs", "the Git accounts", "the history of visited places", "the tokens of Git accounts in the vault", "the snippets"},
+		"v0.1.0-rc.3": {"the snippets"},
+		"v0.1.0-rc.4": nil,
 		"v0.1.0":      nil,
 	}
 	for target, names := range want {

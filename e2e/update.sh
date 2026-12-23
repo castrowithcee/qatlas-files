@@ -27,6 +27,15 @@ installed() {
 	[ "$got" = "qfiles $1" ] || fail "installed is '$got', want $1 ($2)"
 }
 
+# short_names checks that qsn and qsnip are links to the program and start its snippets.
+short_names() {
+	for name in qsn qsnip; do
+		[ "$(readlink "$HOME/.local/bin/$name")" = qfiles ] || fail "$name is no link to qfiles ($1)"
+		out=$("$HOME/.local/bin/$name" </dev/null 2>&1) && fail "$name ran without a terminal ($1)"
+		case $out in *"qfiles snip needs a terminal"*) ;; *) fail "$name said: $out ($1)" ;; esac
+	done
+}
+
 dir=$(cd "$1" && pwd)
 qfiles=$HOME/.local/bin/qfiles
 [ "$(id -u)" != 0 ] || fail "runs as root"
@@ -36,6 +45,10 @@ one_liner='curl -fsSL "$QFILES_INSTALL_BASE_URL/download/v0.1.1/install.sh" | sh
 serve trusted sh -c "$one_liner" sh v0.1.0 || fail "the installer failed"
 installed v0.1.0 "one-liner"
 [ -f "$HOME/.local/share/man/man1/qfiles.1" ] || fail "the manpage is missing"
+[ ! -e "$HOME/.qatlas" ] || fail "the installer wrote into the home folder"
+short_names "one-liner"
+# As a release from before the short names leaves it, and with a name that another program has.
+rm "$HOME/.local/bin/qsn" "$HOME/.local/bin/qsnip"
 
 out=$(serve trusted "$qfiles" update --check) || fail "update --check failed"
 case $out in *"can be updated to v0.1.1"*) ;; *) fail "update --check said: $out" ;; esac
@@ -47,6 +60,13 @@ installed v0.1.0 "after a foreign signature"
 
 serve trusted "$qfiles" update --yes || fail "update failed"
 installed v0.1.1 "after update"
+short_names "update"
+rm "$HOME/.local/bin/qsn"
+echo mine >"$HOME/.local/bin/qsn"
+out=$(serve trusted "$qfiles" update links 2>&1) || fail "links with a taken name failed"
+case $out in *"$HOME/.local/bin/qsn stays"*) ;; *) fail "the taken name was not named: $out" ;; esac
+[ "$(cat "$HOME/.local/bin/qsn")" = mine ] || fail "the file of another program changed"
+rm "$HOME/.local/bin/qsn"
 out=$(serve trusted "$qfiles" update --yes) || fail "the second update failed"
 case $out in *"up to date"*) ;; *) fail "the second update said: $out" ;; esac
 

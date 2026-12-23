@@ -1,0 +1,24 @@
+Qatlas Files                                                                    
+  [▱ Dateien]                                                                   
+────────────────────────────────────────────────────────────────────────────────
+  [▱ srv ×]  ▾                                                                  
+  dieses Gerät / srv                                                            
+        NAME ▲   GRÖßE  GEÄNDERT          RECHTE     BESITZER                   
+        ─────────────────────────────────────────────────────                   
+> [ ]   ╔═ Snippets ═══════════════════════════════════════════════════╗        
+  [ ]   ║ Zum Suchen tippen                                            ║        
+  [ ]   ║   NAME         BEFEHL           TAGS                         ║        
+  [ ]   ║   ──────────────────────────────────                         ║        
+        ║ > Count Lines  wc -l {}         text                         ║        
+        ║   Greet        echo {{who}} {}                               ║        
+        ║                                                              ║        
+        ║ enter Auswählen  esc Zurück                 ↑ Hoch  ↓ Runter ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
+                                                                                
+  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name · ▲ Aufsteigend    
+  [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten                         
+  rw-r--r-- user:user  0 B                                                      
+[ n Neu ] [ e Bearbeiten ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ]        
+[ / Suchen ] [ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]                

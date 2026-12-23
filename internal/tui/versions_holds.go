@@ -13,6 +13,7 @@ var holdsGerman = map[string]string{
 	"local/keys.yaml":      "die Liste der SSH-Schlüssel",
 	"local/accounts.yaml":  "die Git-Konten",
 	"local/updates.yaml":   "die für eine ältere Version verlassene Version",
+	"snippets.yaml":        "die Snippets",
 	"local/history.db":     "der Verlauf besuchter Orte",
 	"vault document":       "der Tresor",
 	"vault ssh-key":        "die SSH-Schlüssel im Tresor",

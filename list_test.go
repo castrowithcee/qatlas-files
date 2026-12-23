@@ -14,6 +14,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/castrowithcee/qatlas-kit/snippets"
 	gossh "golang.org/x/crypto/ssh"
 
 	"github.com/castrowithcee/qatlas-files/internal/accounts"
@@ -203,6 +204,7 @@ func fileScreens() []screen {
 		page("viewer", nil, "W"), page("viewer/found", nil, "W", "/", "'line", "enter"),
 		window("viewer/search", open(viewer.Kind), "/"), window("viewer/go", open(viewer.Kind), "g"),
 		page("output", nil, "!", "'print", "enter"), page("output/running", nil, "!", "'wait", "enter"), window("output/run", nil, "!"),
+		window("snippets", snippetsKept, "&"), window("snippets/save", nil, "!", "f2"),
 		page("search", nil, "S", "'no"), page("grep", nil, "E", "'line", "enter"), window("grep/query", nil, "E"),
 		page("unsaved", left),
 		window("unsaved/compare", left, "v"), window("unsaved/discard", left, "d"),
@@ -222,6 +224,8 @@ func projectScreens() []screen {
 	refuses := func(command string) func(*world) { return with(func(p *programs) { p.refuses = command }) }
 	noTrash := func(w *world) { plain(w); w.write(w.device, memfs.HomeDir+"/.local", "") }
 	return []screen{
+		page("blame", nil, ":", "'blame", "enter"), page("blame/older", nil, ":", "'blame", "enter", "b"),
+		page("blame/found", nil, ":", "'blame", "enter", "/", "'line", "enter"), window("blame/search", nil, ":", "'blame", "enter", "/"),
 		page("project", nil, "G"), page("project/commit", nil, "G", "K", "'  a message that is far too long for a narrow terminal"), page("diff", nil, "G", "down", "down", "enter"),
 		page("history", nil, "G", "h"), page("history/commit", nil, "G", "h", "enter"), window("history/message", plain, "h", "enter", "i"),
 		window("project/branches", plain, "B"), window("project/branch", plain, "n"),
@@ -231,6 +235,13 @@ func projectScreens() []screen {
 		window("project/hooks", with(func(p *programs) { p.says = "the hook says hello" }), "K", "'x", "f2"),
 		window("project/notcommitted", refuses("commit"), "K", "'x", "f2"),
 	}
+}
+
+// snippetsKept puts a collection with two snippets beside the store of the world.
+func snippetsKept(w *world) {
+	file, err := w.opts.Store.Snippets()
+	w.must(err)
+	w.must(file.Apply(snippets.Add(snippets.Snippet{Name: "lines", Command: "wc -l {}"}), snippets.Add(snippets.Snippet{Name: "size", Command: "du -sh {}"})))
 }
 
 func pageScreens() []screen {

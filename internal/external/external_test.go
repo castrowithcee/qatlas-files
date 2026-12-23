@@ -18,7 +18,9 @@ func must(t *testing.T, err error) {
 
 func room(t *testing.T, c *Copies) (r *Room, file string) {
 	t.Helper()
-	t.Setenv("TMPDIR", t.TempDir())
+	for _, key := range []string{"TMPDIR", "TMP"} {
+		t.Setenv(key, t.TempDir())
+	}
 	r, err := c.Room(false)
 	must(t, err)
 	file, err = r.Put("/srv/-notes.txt", []byte("one"))

@@ -35,6 +35,7 @@ type Preview struct {
 	asked   int
 	stop    context.CancelFunc
 	content content
+	gate    chan struct{}
 }
 
 // subject tells what a preview shows; a changed entry is another one.
@@ -53,6 +54,8 @@ type content struct {
 	// more says that the folder holds more than entries.
 	more bool
 	err  error
+	// picture is set where the file is one.
+	picture *shot
 }
 
 // Previewed is the answer to Preview.Show, which Take reads.
@@ -66,6 +69,10 @@ func (p *Preview) Clear() bool {
 	loading := p.stop != nil
 	if loading {
 		p.stop()
+	}
+	if pic := p.content.picture; pic != nil {
+		loading = loading || pic.loading != nil
+		pic.Drop()
 	}
 	p.stop, p.shown, p.content = nil, subject{}, content{}
 	return loading
@@ -100,7 +107,11 @@ func (p *Preview) ShowMatch(files fsys.FS, loc fsys.Location, info fsys.Info, m 
 			case <-time.After(previewPause):
 			}
 		}
-		return Previewed{asked, peek(ctx, files, loc.Path, info.Mode, m)}
+		out := peek(ctx, files, loc.Path, info.Mode, m)
+		if pic := out.picture; pic != nil {
+			pic.held = loc.Host != "" && pic.size > remoteAuto
+		}
+		return Previewed{asked, out}
 	}
 }
 
@@ -109,6 +120,12 @@ func (p *Preview) Take(msg Previewed) {
 	if msg.asked == p.asked && p.stop != nil {
 		p.stop()
 		p.stop, p.content = nil, msg.content
+		if pic := p.content.picture; pic != nil {
+			if p.gate == nil {
+				p.gate = make(chan struct{}, 1)
+			}
+			pic.ctx, pic.gate = fsys.Quiet(context.Background()), p.gate
+		}
 	}
 }
 
@@ -143,7 +160,7 @@ func peek(ctx context.Context, files fsys.FS, name string, mode fs.FileMode, m e
 	if page.holds(m.Start) && m != (excerpt.Span{}) {
 		page.toMatch(m)
 	}
-	return content{page: page}
+	return content{page: page, picture: identify(ctx, files, name, ex)}
 }
 
 // peekFolder reads some entries and puts folders first, as the list does. A folder with more than previewEntries is
@@ -180,8 +197,8 @@ func peekFolder(ctx context.Context, files fsys.FS, name string) content {
 	return out
 }
 
-// Draw returns at most height lines of at most width cells.
-func (p *Preview) Draw(styles kit.Styles, text kit.Translator, hosts tui.Hosts, width, height int) []string {
+// Draw returns at most height lines of at most width cells. shell may be nil, which shows no pictures.
+func (p *Preview) Draw(shell *tui.Shell, styles kit.Styles, text kit.Translator, hosts tui.Hosts, width, height int) []string {
 	if width < 1 || height < 1 {
 		return nil
 	}
@@ -217,6 +234,14 @@ func (p *Preview) Draw(styles kit.Styles, text kit.Translator, hosts tui.Hosts, 
 	case c.page.ex.Info.Size == 0:
 		return hint(text.Lookup(textEmpty))
 	}
-	c.page.resize(width, height)
-	return c.page.draw(styles)
+	var above []string
+	if c.picture != nil {
+		lines, full := c.picture.draw(shell, styles, text, hosts, width, height)
+		if full || len(lines) >= height {
+			return lines
+		}
+		above = lines
+	}
+	c.page.resize(width, height-len(above))
+	return append(above, c.page.draw(styles)...)
 }

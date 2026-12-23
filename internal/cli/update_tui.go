@@ -9,10 +9,10 @@ import (
 	"github.com/castrowithcee/qatlas-kit/selfupdate"
 )
 
-// Release is the newest stable release as the interface offers it. Version is empty where this program is up to date.
+// Release is the newest release of the update channel as the interface offers it. Version is empty where this program is up to date.
 type Release struct {
 	Installed, Version string
-	// Skipped is the newest stable release where it is not offered, because a person left it for an older one. Version
+	// Skipped is the newest release where it is not offered, because a person left it for an older one. Version
 	// is empty then. Change version still installs it.
 	Skipped string
 	// Others counts the other running processes of qfiles, or is negative where they cannot be counted.
@@ -20,6 +20,8 @@ type Release struct {
 	// Install verifies and installs the release. unfinished is why the transitions of the new program did not all run
 	// although it is installed. Ending the context stops the download, but nothing that has begun to change files.
 	Install func(context.Context) (unfinished, err error)
+	// Taken names, after Install, the short names beside the program that something else has.
+	Taken func() []string
 }
 
 // Update returns the function that looks for the release "qfiles update" would install. It is nil in a development
@@ -34,7 +36,8 @@ func Update() func(context.Context) (Release, error) {
 			return Release{Installed: version, Skipped: skipped}, err
 		}
 		return Release{Installed: version, Version: target.Version, Others: updater.Consequences(target).OtherProcesses,
-			Install: func(ctx context.Context) (unfinished, err error) { return installQuietly(ctx, updater, target) }}, nil
+			Install: func(ctx context.Context) (unfinished, err error) { return installQuietly(ctx, updater, target) },
+			Taken:   func() []string { return linkShortNames(context.Background()) }}, nil
 	}
 }
 

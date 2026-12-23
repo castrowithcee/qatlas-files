@@ -180,7 +180,7 @@ jobs:
     needs: plan
     if: ${{ needs.plan.outputs.sections != '' }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -200,11 +200,11 @@ jobs:
       - name: Temporary folder
         if: runner.os == 'Windows'
         run: printf 'TMP=%s\nTEMP=%s\n' "$RUNNER_TEMP" "$RUNNER_TEMP" >>"$GITHUB_ENV"
-      - name: Install just
+      - name: Install just and tmux
         run: |
           case "$RUNNER_OS" in
-            Linux) sudo apt-get update -q && sudo apt-get install -y -q just ;;
-            macOS) brew install just ;;
+            Linux) sudo apt-get update -q && sudo apt-get install -y -q just tmux ;;
+            macOS) brew install just tmux ;;
             Windows) choco install just --no-progress -y ;;
           esac
       - name: Dependencies
@@ -217,7 +217,7 @@ jobs:
           SECTIONS: ${{ needs.plan.outputs.sections }}
           TEST_SLOTS: "1"
           TEST_JOBS: "4"
-          TEST_TIMEOUT_E2E: "25m"
+          TEST_TIMEOUT_E2E: "35m"
           TEST_TIME_SCALE: "4"
         run: just test-e2e $SECTIONS
 

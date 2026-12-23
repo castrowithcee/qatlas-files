@@ -222,6 +222,8 @@ func (b *bins) put(ctx context.Context, name string) (trash.Item, error) {
 // Trashed lists what the trashes of a host hold, the newest first. That of root is among it while the host gives the
 // rights of root without a question.
 func Trashed(ctx context.Context, files fsys.FS, local bool) ([]trash.Item, error) {
+	ctx, end := fsys.AsOne(ctx)
+	defer end()
 	bin, err := trash.Open(ctx, files, local)
 	if err != nil {
 		return nil, err

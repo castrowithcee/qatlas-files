@@ -81,7 +81,7 @@ func (t *Tab) Workplace() (tui.Workplace, bool) {
 	if p.browser == nil {
 		return tui.Workplace{}, false
 	}
-	out := tui.Workplace{Host: p.at.host, Dir: p.at.dir}
+	out := tui.Workplace{Host: p.at.host, Dir: p.at.dir, Windows: p.files.Can(fsys.WindowsNames)}
 	for _, names := range p.browser.Selection() {
 		out.Selected = append(out.Selected, join(names))
 	}

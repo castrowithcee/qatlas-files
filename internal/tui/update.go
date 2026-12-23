@@ -9,6 +9,8 @@ import (
 
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
+
+	"github.com/castrowithcee/qatlas-files/internal/release"
 )
 
 // Release is a release of qfiles that can be installed. Version is empty where qfiles is up to date.
@@ -20,6 +22,8 @@ type Release struct {
 	// Install verifies and installs the release. unfinished is why the new program, although installed, has not brought
 	// all its data up to date. Ending the context stops only what has changed nothing yet.
 	Install func(context.Context) (unfinished, err error)
+	// Taken names, after Install, the short names beside the program that something else has.
+	Taken func() []string
 }
 
 // installTime is how long the end of the program waits for an installation that has begun to change files.
@@ -58,7 +62,7 @@ func (s *Shell) needsUpdater(Tab) kit.TextID {
 // findUpdate looks for a newer release and asks before it installs one.
 func (s *Shell) findUpdate() tea.Cmd {
 	if s.update.installed != "" {
-		s.Notify(kit.MessageStatus, s.text.Lookup(textUpdated, s.update.installed))
+		s.Notify(kit.MessageStatus, s.text.Lookup(textUpdated, s.named(s.update.installed)))
 		return nil
 	}
 	ctx, stop := context.WithCancel(context.Background())
@@ -72,7 +76,7 @@ func (s *Shell) findUpdate() tea.Cmd {
 			s.update.busy = false
 			s.updateFailed(err)
 		case found.Version == "":
-			s.update.busy = false
+			s.update.busy, s.newer = false, ""
 			s.Notify(kit.MessageResult, s.upToDate(found))
 		default:
 			return s.offerUpdate(ctx, found)
@@ -86,7 +90,7 @@ func (s *Shell) offerUpdate(ctx context.Context, r Release) tea.Cmd {
 	if r.Others > 0 {
 		then += " " + s.text.Lookup(textUpdateOthers, r.Others)
 	}
-	return s.surprise(Prompt{Screen: "update", Title: textUpdateTitle, Question: s.text.Lookup(textUpdateAsk, r.Installed, r.Version), Consequence: then,
+	return s.surprise(Prompt{Screen: "update", Title: textUpdateTitle, Question: s.text.Lookup(textUpdateAsk, r.Installed, s.named(r.Version)), Consequence: then,
 		Yes: textUpdateYes}, func(a answer) tea.Cmd {
 		if !a.ok {
 			s.update.busy = false
@@ -98,20 +102,32 @@ func (s *Shell) offerUpdate(ctx context.Context, r Release) tea.Cmd {
 
 func (s *Shell) upToDate(r Release) string {
 	if r.Skipped != "" {
-		return s.text.Lookup(textUpdateSkipped, r.Installed, r.Skipped)
+		return s.text.Lookup(textUpdateSkipped, r.Installed, s.named(r.Skipped))
 	}
 	return s.text.Lookup(textUpToDate, r.Installed)
+}
+
+// named is version as the person reads it, with a release candidate called so.
+func (s *Shell) named(version string) string {
+	if release.Candidate(version) {
+		return s.text.Lookup(textUpdateCandidate, version)
+	}
+	return version
 }
 
 // install installs r. next tells what to do after a failure.
 func (s *Shell) install(ctx context.Context, r Release, next kit.TextID) tea.Cmd {
 	done := make(chan struct{})
 	s.update.installing, s.update.done = r.Version, done
-	s.Notify(kit.MessageStatus, s.text.Lookup(textUpdateRuns, r.Version))
+	s.Notify(kit.MessageStatus, s.text.Lookup(textUpdateRuns, s.named(r.Version)))
 	var unfinished, err error
+	var taken []string
 	return s.Background(func() {
 		defer close(done)
 		unfinished, err = r.Install(ctx)
+		if err == nil && r.Taken != nil {
+			taken = r.Taken()
+		}
 	}, func() tea.Cmd {
 		s.update.busy, s.update.installing = false, ""
 		if err != nil {
@@ -119,16 +135,19 @@ func (s *Shell) install(ctx context.Context, r Release, next kit.TextID) tea.Cmd
 			return nil
 		}
 		s.update.installed, s.newer = r.Version, ""
-		p := Prompt{Screen: "update/done", Title: textUpdateTitle, Question: s.text.Lookup(textUpdated, r.Version), Notice: true}
+		p := Prompt{Screen: "update/done", Title: textUpdateTitle, Question: s.text.Lookup(textUpdated, s.named(r.Version)), Notice: true}
 		var left unkept
 		onlyUnkept := errors.As(unfinished, &left)
 		switch {
 		case onlyUnkept:
-			p.Question, p.Details = s.text.Lookup(textUpdateUnkept, r.Version, r.Installed), []string{unfinished.Error()}
+			p.Question, p.Details = s.text.Lookup(textUpdateUnkept, s.named(r.Version), s.named(r.Installed)), []string{unfinished.Error()}
 		case unfinished != nil:
-			p.Question, p.Details = s.text.Lookup(textUpdateUnfinished, r.Version), []string{unfinished.Error(), s.text.Lookup(textUpdateMigrate)}
+			p.Question, p.Details = s.text.Lookup(textUpdateUnfinished, s.named(r.Version)), []string{unfinished.Error(), s.text.Lookup(textUpdateMigrate)}
 		default:
 			p.Details = []string{s.text.Lookup(textUpdateGoOn)}
+		}
+		for _, name := range taken {
+			p.Details = append(p.Details, s.text.Lookup(textUpdateTaken, name))
 		}
 		return s.surprise(p, func(answer) tea.Cmd { return nil })
 	})
@@ -157,7 +176,7 @@ func (s *Shell) updateWork() []string {
 	if s.update.installing == "" {
 		return nil
 	}
-	return []string{s.text.Lookup(textUpdateRuns, s.update.installing)}
+	return []string{s.text.Lookup(textUpdateRuns, s.named(s.update.installing))}
 }
 
 // endUpdate stops a search or a download. An installation that has begun to change files comes to its end first.
@@ -189,10 +208,12 @@ const (
 	textUpdateUnkept     kit.TextID = "files.update.unkept"
 	textUpdateSkipped    kit.TextID = "files.update.skipped"
 	textUpdateMigrate    kit.TextID = "files.update.migrate"
+	textUpdateTaken      kit.TextID = "files.update.taken"
 	textUpdateFailed     kit.TextID = "files.update.failed"
 	textUpdateNext       kit.TextID = "files.update.next"
 	textUpdateDev        kit.TextID = "files.update.dev"
 	textUpdateBusy       kit.TextID = "files.update.busy"
+	textUpdateCandidate  kit.TextID = "files.update.candidate"
 )
 
 func updateTexts() i18n.Catalogs[kit.TextID] {
@@ -212,10 +233,12 @@ func updateTexts() i18n.Catalogs[kit.TextID] {
 			textUpdateUnkept:     "qfiles %s is installed, but it could not remember that you left %s. An update may offer that version again.",
 			textUpdateSkipped:    "qfiles %s is up to date. %s is skipped: 'change version' installs it.",
 			textUpdateMigrate:    "Run 'qfiles update migrate' in a shell to retry.",
+			textUpdateTaken:      "%s stays as it is: something else has that name.",
 			textUpdateFailed:     "The update failed.",
 			textUpdateNext:       "The installation is unchanged unless the reason says otherwise. Fix the cause, then press {update} again.",
 			textUpdateDev:        "A development build cannot update itself. Install a release first.",
 			textUpdateBusy:       "An update is already under way.",
+			textUpdateCandidate:  "%s (release candidate)",
 		},
 		i18n.German: {
 			textUpdateTitle:      "Aktualisierung",
@@ -232,10 +255,12 @@ func updateTexts() i18n.Catalogs[kit.TextID] {
 			textUpdateUnkept:     "qfiles %s ist installiert, konnte sich aber nicht merken, dass du %s verlassen hast. Eine Aktualisierung kann diese Version erneut anbieten.",
 			textUpdateSkipped:    "qfiles %s ist aktuell. %s ist übersprungen: 'change version' installiert sie.",
 			textUpdateMigrate:    "Führe 'qfiles update migrate' in einer Shell aus, um es erneut zu versuchen.",
+			textUpdateTaken:      "%s bleibt unverändert: Der Name ist schon vergeben.",
 			textUpdateFailed:     "Die Aktualisierung ist fehlgeschlagen.",
 			textUpdateNext:       "Die Installation ist unverändert, wenn der Grund nichts anderes sagt. Behebe die Ursache und drücke dann erneut {update}.",
 			textUpdateDev:        "Ein Entwicklungsbuild kann sich nicht aktualisieren. Installiere zuerst ein Release.",
 			textUpdateBusy:       "Eine Aktualisierung läuft bereits.",
+			textUpdateCandidate:  "%s (Vorabversion)",
 		},
 	}
 }

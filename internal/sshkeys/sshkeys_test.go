@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -261,6 +262,55 @@ func TestNobodyIsAskedForAKey(t *testing.T) {
 	if w.asked != 1 {
 		t.Errorf("asked %d times, want 1", w.asked)
 	}
+}
+
+// TestNoCountsForTheOperation says no once for all logins of an operation, also for those at the same time.
+func TestNoCountsForTheOperation(t *testing.T) {
+	w := newWorld(t)
+	key := w.generate("web", "web1", "web2")
+	w.vault.Lock()
+	yes := w.answer
+	no := errors.New("no")
+	w.answer = func() error { return no }
+	sign := func(ctx context.Context, host string) error {
+		_, err := (&served{login: w.keys.For(ctx, []string{host}, "").(*login)}).Sign(public(t, key), nil)
+		return err
+	}
+	wantAsked := func(n int) {
+		t.Helper()
+		if w.asked != n {
+			t.Errorf("asked %d times, want %d", w.asked, n)
+		}
+	}
+
+	one, end := fsys.AsOne(t.Context())
+	var all sync.WaitGroup
+	for _, host := range []string{"web1", "web1", "web2"} {
+		all.Go(func() {
+			if err := sign(one, host); !errors.Is(err, no) {
+				t.Errorf("error %v", err)
+			}
+		})
+	}
+	all.Wait()
+	wantAsked(1)
+	w.ok(w.vault.Unlock([]byte(pass)))
+	w.ok(sign(one, "web1"))
+	w.vault.Lock()
+	end()
+
+	// A login that ends during the question leaves it open.
+	one, end = fsys.AsOne(t.Context())
+	defer end()
+	given, cancel := context.WithCancel(one)
+	w.answer = func() error { cancel(); return given.Err() }
+	if err := sign(given, "web1"); !errors.Is(err, context.Canceled) {
+		t.Errorf("error %v", err)
+	}
+	wantAsked(2)
+	w.answer = yes
+	w.ok(sign(one, "web1"))
+	wantAsked(3)
 }
 
 func TestAgentTakesNoOrders(t *testing.T) {

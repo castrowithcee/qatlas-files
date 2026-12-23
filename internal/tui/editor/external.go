@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"path"
+	"path/filepath"
 	"strconv"
 	"time"
 
@@ -28,6 +29,7 @@ const actOpenWith kit.ActionID = "openwith"
 const (
 	pickOwn      kit.ItemID = "own"
 	pickExternal kit.ItemID = "external"
+	pickSystem   kit.ItemID = "system"
 )
 
 // atOnce is how soon a program ends that has only handed the file to another one, which may still show it.
@@ -39,6 +41,8 @@ type program struct {
 	editor exteditor.Editor
 	// terminal says that it takes the terminal, and view that nothing is written back.
 	terminal, view bool
+	// system says that it is the default program of the system, which has no command and no end to wait for.
+	system bool
 	// standard says that the person has not chosen it for this file, so the editor of qfiles can stand in.
 	standard bool
 }
@@ -78,26 +82,20 @@ func (a *area) outside(at tui.Target) (tea.Cmd, bool) {
 
 // why says in one line why a program does not start.
 func (a *area) why(err error) string {
-	if errors.Is(err, fsys.ErrNotOnWindows) {
-		return a.say(tui.TextNotOnWindows)
+	if errors.Is(err, external.ErrScript) {
+		return a.say(textScript)
 	}
 	return oneLine(err.Error())
 }
 
 // externalEditor is the external editor of c.
 func externalEditor(c store.Config) (program, error) {
-	if err := external.Ready(); err != nil {
-		return program{}, err
-	}
-	e, err := exteditor.Resolve(c.Editor, nil)
-	return program{name: path.Base(e.Path), editor: e, terminal: true}, err
+	e, err := external.Resolve(c.Editor, nil)
+	return program{name: filepath.Base(e.Path), editor: e, terminal: external.InTerminal(e)}, err
 }
 
 func configured(p store.Program) (program, error) {
-	if err := external.Ready(); err != nil {
-		return program{}, err
-	}
-	e, err := exteditor.Resolve(p.Command, func(string) string { return "" })
+	e, err := external.Resolve(p.Command, func(string) string { return "" })
 	return program{name: p.Name, editor: e, terminal: p.Terminal, view: p.ViewOnly}, err
 }
 
@@ -136,6 +134,9 @@ func (a *area) openWith(t tui.Tab) tea.Cmd {
 			items = append(items, kit.ListItem{ID: kit.ItemID(strconv.Itoa(i)), Group: name, Cells: []string{p.Name, p.Command}})
 		}
 	}
+	if external.SystemDefault {
+		items = append(items, kit.ListItem{ID: pickSystem, Group: name, Cells: []string{a.say(textSystemProgram), ""}})
+	}
 	return a.shell.Pick(tui.Pick{Screen: "editor/openwith", Title: textOpenWith, Empty: textNothing, Columns: []kit.Column{{Title: textColumnProgram}, {Title: textColumnCommand, Flex: true, Dimmed: true}},
 		Items: items,
 		Open: func(id kit.ItemID) tea.Cmd {
@@ -145,6 +146,8 @@ func (a *area) openWith(t tui.Tab) tea.Cmd {
 				return a.shell.OpenTab(at, tui.InNewTab)
 			case pickExternal:
 				p, err = externalEditor(c)
+			case pickSystem:
+				p = program{name: a.say(textSystemProgram), system: true}
 			default:
 				i, _ := strconv.Atoi(string(id))
 				p, err = configured(c.Programs[i])
@@ -199,7 +202,7 @@ func (a *area) run(at tui.Target, p program) tea.Cmd {
 func (r *run) leave() {
 	if r.room != nil {
 		if err := r.room.Close(); err != nil {
-			r.shell.Notify(kit.MessageError, err.Error())
+			r.shell.Notify(kit.MessageError, r.say(textCopyLeft, kit.Escape(fsys.Native("", r.room.Dir)), oneLine(err.Error())))
 		}
 		r.room = nil
 	}
@@ -242,6 +245,8 @@ func (r *run) refuse(err error) tea.Cmd {
 		why = r.say(textTooMuch)
 	case errors.Is(err, document.ErrSpecial):
 		why = r.say(textSpecial, path.Base(r.at.Path))
+	case errors.Is(err, external.ErrRuns):
+		why = r.say(textWouldRun, path.Base(r.at.Path))
 	}
 	if !r.standard {
 		r.shell.Notify(kit.MessageError, r.say(textNotOpened, kit.Escape(r.name), why))
@@ -271,6 +276,14 @@ func (r *run) start() tea.Cmd {
 	if r.copy, err = r.room.Put(name, []byte(r.doc.Text)); err != nil {
 		return r.refuse(err)
 	}
+	if r.system {
+		return r.shell.Background(func() { err = r.room.Open(r.copy) }, func() tea.Cmd {
+			if err != nil {
+				return r.refuse(err)
+			}
+			return r.ended(nil, true)
+		})
+	}
 	command := r.room.Command(r.editor, r.copy)
 	if r.terminal {
 		return r.opts.Exec(command, func(err error) tea.Msg {
@@ -285,10 +298,10 @@ func (r *run) start() tea.Cmd {
 	}, func() tea.Cmd { return r.ended(err, quick) })
 }
 
-// leftToUs reports whether the kit refuses a file that a program may still have: it takes nothing but text, and it does
-// not know that whoever is logged in as root wants to work as root.
+// leftToUs reports whether the kit refuses a file that a program may still have: it takes nothing but text, it does not
+// know that whoever is logged in as root wants to work as root, and it does nothing on Windows.
 func leftToUs(err error) bool {
-	for _, kind := range []error{exteditor.ErrRoot, exteditor.ErrBinary, exteditor.ErrNotUTF8, exteditor.ErrTooLarge, exteditor.ErrInvalidRequest} {
+	for _, kind := range []error{exteditor.ErrRoot, exteditor.ErrBinary, exteditor.ErrNotUTF8, exteditor.ErrTooLarge, exteditor.ErrInvalidRequest, exteditor.ErrUnsupported} {
 		if errors.Is(err, kind) {
 			return true
 		}
@@ -341,9 +354,13 @@ func (r *run) fail(err error) tea.Cmd {
 
 // askDone waits until the person is done in the program that shows the copy now.
 func (r *run) askDone() tea.Cmd {
+	question := textStillOpen
+	if r.system {
+		question = textHandedOver
+	}
 	var err error
 	return r.shell.Background(func() {
-		_, err = r.shell.Ask(context.Background(), tui.Prompt{Screen: "editor/stillopen", Title: textOpenWith, Question: r.say(textStillOpen, r.name, path.Base(r.at.Path)),
+		_, err = r.shell.Ask(context.Background(), tui.Prompt{Screen: "editor/stillopen", Title: textOpenWith, Question: r.say(question, r.name, path.Base(r.at.Path)),
 			Consequence: r.say(textStillOpenThen), Yes: textTakeOver})
 	}, func() tea.Cmd {
 		if err != nil {

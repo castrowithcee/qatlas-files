@@ -13,9 +13,11 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"sync"
 
 	"golang.org/x/crypto/ssh"
 
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/vault"
 )
@@ -35,12 +37,16 @@ type Keys struct {
 	vault *vault.Vault
 	index *store.File[store.Keys]
 	need  func(context.Context) error
+
+	mu sync.Mutex
+	// answers are those to the question for the passphrase in the running operations.
+	answers map[*fsys.Operation]*answer
 }
 
 // New returns the keys in v. index keeps what can be told of them while v is locked, and need asks the person to open
 // v and returns once it is open.
 func New(v *vault.Vault, index *store.File[store.Keys], need func(context.Context) error) *Keys {
-	return &Keys{vault: v, index: index, need: need}
+	return &Keys{vault: v, index: index, need: need, answers: map[*fsys.Operation]*answer{}}
 }
 
 // List returns what is known of the keys without the vault.

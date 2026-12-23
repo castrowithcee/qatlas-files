@@ -6,6 +6,8 @@ package formats
 import (
 	"fmt"
 
+	"github.com/castrowithcee/qatlas-kit/snippets"
+
 	"github.com/castrowithcee/qatlas-files/internal/history"
 	"github.com/castrowithcee/qatlas-files/internal/recovery"
 	"github.com/castrowithcee/qatlas-files/internal/release"
@@ -25,7 +27,8 @@ const (
 
 // Row is one released version of a stored format.
 type Row struct {
-	// Format names what holds the data: a file relative to the folder of qfiles, or a part of the vault.
+	// Format names what holds the data: a file relative to the folder of qfiles, the shared collection of snippets, or a
+	// part of the vault.
 	Format  string
 	Version int
 	// Holds is what a person knows the data as.
@@ -68,6 +71,7 @@ func current() map[string]int {
 		out[vaultPrefix+string(k)] = 1
 	}
 	out[recoveryFiles] = recovery.FormatVersion
+	out[store.SnippetsName] = snippets.Version
 	return out
 }
 
@@ -80,6 +84,9 @@ func stored(dir string) (map[string]int, error) {
 	}
 	if n > 0 {
 		out[historyFile] = n
+	}
+	if v, ok := store.StoredSnippets(dir); ok {
+		out[store.SnippetsName] = v
 	}
 	// shortcut: the vault and the files of unsaved changes count as present at their current version, because
 	// whether they hold anything is known only by reading them. Revisit once such a format gets a version a release reads

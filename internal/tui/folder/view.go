@@ -185,7 +185,7 @@ func (t *Tab) drawPreview(styles kit.Styles, width, height int) []string {
 		lines = append(lines, " "+line)
 	}
 	lines = append(lines, "")
-	for _, line := range t.preview.Draw(styles, t.shell.Text(), t.shell.Hosts(), room, height-len(lines)) {
+	for _, line := range t.preview.Draw(t.shell, styles, t.shell.Text(), t.shell.Hosts(), room, height-len(lines)) {
 		lines = append(lines, " "+line)
 	}
 	return lines

@@ -184,7 +184,7 @@ func TestChangeNamesWhatTheOlderReleaseCannotRead(t *testing.T) {
 func TestQuestionNamesWhatTheOlderReleaseCannotRead(t *testing.T) {
 	q := updateQuestion(selfupdate.Consequences{Version: "v0.1.0-rc.2", Older: true, Prerelease: true},
 		[]formats.Finding{{Row: formats.Row{Holds: "the pinned tabs"}}, {Row: formats.Row{Holds: "the history"}}})
-	for _, want := range []string{"older release", "pre-release", "v0.1.0-rc.2 cannot read the pinned tabs and the history", "stays on the disk"} {
+	for _, want := range []string{"older release", "release candidate", "v0.1.0-rc.2 cannot read the pinned tabs and the history", "stays on the disk"} {
 		if !strings.Contains(q, want) {
 			t.Errorf("question %q lacks %q", q, want)
 		}

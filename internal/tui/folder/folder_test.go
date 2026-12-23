@@ -97,8 +97,16 @@ func startIn(t *testing.T, h hosts, files *store.Store, width, height int, at tu
 func startAt(t *testing.T, term tui.Terminal, h hosts, files *store.Store, width, height int, at tui.Target) screen {
 	t.Helper()
 	journal, queue := &fileops.Journal{}, &jobs.Queue{}
-	return screen{tuitest.New(t, term, width, height, tui.Options{Store: files, Start: at,
-		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: h.connect, View: files.FolderView, Projects: projects.Pins{Files: files}, Journal: journal, Jobs: queue}), jobstab.Area(queue), viewer.Area(viewer.Options{Connect: h.connect}), editor.Area(editor.Options{Connect: h.connect}), settings.Area(files, false)}}), files, journal}
+	return screen{tuitest.New(t, term, width, height, optionsWith(h, files, at, journal, queue)), files, journal}
+}
+
+func optionsFor(h hosts, files *store.Store, at tui.Target) tui.Options {
+	return optionsWith(h, files, at, &fileops.Journal{}, &jobs.Queue{})
+}
+
+func optionsWith(h hosts, files *store.Store, at tui.Target, journal *fileops.Journal, queue *jobs.Queue) tui.Options {
+	return tui.Options{Store: files, Start: at,
+		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: h.connect, View: files.FolderView, Projects: projects.Pins{Files: files}, Journal: journal, Jobs: queue}), jobstab.Area(queue), viewer.Area(viewer.Options{Connect: h.connect}), editor.Area(editor.Options{Connect: h.connect}), settings.Area(files, false)}}
 }
 
 var data = tui.Target{Path: "/srv/data"}

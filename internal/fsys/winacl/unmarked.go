@@ -89,16 +89,41 @@ func Stored(s fsys.Security) (fsys.Security, error) {
 }
 
 // unrepeated leaves out entries that are there twice and mean nothing the second time. NTFS does the same, since it
-// keeps each list once for all entries that have it.
+// keeps each list once for all entries that have it. Of what comes from the folder, Windows also leaves out an entry
+// when one before it gives at least its rights to at least as much, and takes the folder itself out of one whose rights
+// it has there already.
 func unrepeated(aces []ace) []ace {
 	out := make([]ace, 0, len(aces))
 	for _, a := range aces {
 		allows := slices.Contains([]byte{typeAllow, typeAllowCompound, typeAllowObject, typeAllowCondition, typeAllowObjectCond}, a[0])
-		if !allows || !slices.ContainsFunc(out, a.same) {
+		if allows && a.scope()&Everything != 0 && slices.ContainsFunc(out, func(b ace) bool { return b.scope()&NotHere == 0 && a.givenBy(b) }) {
+			a = a.settled()
+			a = a.with(a.scope()|NotHere, true, a.mask())
+		}
+		if !allows || !slices.ContainsFunc(out, func(b ace) bool { return a.same(b) || a.coveredBy(b) }) {
 			out = append(out, a)
 		}
 	}
 	return out
+}
+
+// givenBy reports whether a and b come from the folder and b gives the same account all the rights of a, whatever either
+// is for.
+func (a ace) givenBy(b ace) bool {
+	a, b = a.settled(), b.settled()
+	return a.inherited() && b.inherited() && a.mask()&^b.mask() == 0 && slices.Equal(a.with(0, true, 0), b.with(0, true, 0))
+}
+
+// coveredBy reports whether b gives all that a gives, and to at least as much.
+func (a ace) coveredBy(b ace) bool {
+	if !a.givenBy(b) {
+		return false
+	}
+	wide, narrow := b.scope(), a.scope()
+	here := wide&NotHere == 0 || narrow&NotHere != 0
+	below := narrow&Everything&^wide == 0
+	deeper := narrow&Everything == 0 || wide&Once == 0 || narrow&Once != 0
+	return here && below && deeper
 }
 
 func sameAces(a, b []ace) bool { return slices.EqualFunc(unrepeated(a), unrepeated(b), ace.same) }

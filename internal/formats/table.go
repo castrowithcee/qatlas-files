@@ -25,6 +25,7 @@ var Known = []Row{
 	{Format: "local/keys.yaml", Version: 1, Holds: "the list of SSH keys", From: "v0.1.0-rc.1", Older: Stays},
 	{Format: "local/accounts.yaml", Version: 1, Holds: "the Git accounts", From: "v0.1.0-rc.3", Older: Stays},
 	{Format: "local/updates.yaml", Version: 1, Holds: "the release left for an older one", From: "v0.1.0-rc.4", Older: Stays},
+	{Format: "snippets.yaml", Version: 1, Holds: "the snippets", From: "v0.1.0-rc.4", Older: Stays},
 
 	{Format: "local/history.db", Version: 1, Holds: "the history of visited folders", From: "v0.1.0-rc.1", Older: Stays},
 	{Format: "local/history.db", Version: 2, Holds: "the history of visited places", From: "v0.1.0-rc.3", Older: Stays},

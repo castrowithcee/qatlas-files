@@ -5,8 +5,6 @@ import (
 	"errors"
 	"io/fs"
 	"path"
-	"strings"
-	"time"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -45,13 +43,19 @@ type Tab struct {
 	pending  *excerpt.Span
 	language string
 	details  bool
-	// bytes shows the file as bytes although it looks like text.
+	// bytes shows the file as bytes although it looks like text or is a picture.
 	bytes bool
+	// picture is set where the file is one, and gate lets one image of it decode at a time.
+	picture *shot
+	gate    chan struct{}
 
 	// asked counts the requests for a part of the file; only the last answer is of use. loading ends it, nil while
 	// none runs.
 	asked   int
 	loading context.CancelFunc
+	// one is the operation of the last request, which over ends, nil after that.
+	one  context.Context
+	over func()
 	// follow counts up with every start and end of following, which is on while it is odd.
 	follow int
 
@@ -89,6 +93,7 @@ type opened struct {
 	err   error
 
 	archived bool
+	picture  *shot
 }
 
 type loaded struct {
@@ -104,15 +109,8 @@ type colored struct {
 	name   string
 }
 
-type looked struct {
-	follow   int
-	from, ex *excerpt.Excerpt
-	replaced bool
-	err      error
-}
-
 func newTab(s *tui.Shell, o Options, at tui.Target) *Tab {
-	t := &Tab{shell: s, opts: o, at: at, page: pager{numbers: true}}
+	t := &Tab{shell: s, opts: o, at: at, page: pager{numbers: true}, gate: make(chan struct{}, 1)}
 	t.ctx, t.stop = context.WithCancel(context.Background())
 	return t
 }
@@ -130,7 +128,13 @@ func (t *Tab) Info() tui.Info {
 func (t *Tab) ReadOnly() bool { return t.archived }
 
 // Close implements tui.Tab.
-func (t *Tab) Close() { t.stop() }
+func (t *Tab) Close() {
+	t.stop()
+	t.stopLoading()
+	if t.picture != nil {
+		t.picture.Drop()
+	}
+}
 
 // Input implements tui.Tab.
 func (t *Tab) Input() kit.InputFocus { return kit.InputNavigation }
@@ -138,7 +142,7 @@ func (t *Tab) Input() kit.InputFocus { return kit.InputNavigation }
 // Hints implements tui.Tab.
 func (t *Tab) Hints() []kit.Hint {
 	var out []kit.Hint
-	if t.loading != nil || t.hunting != nil || t.following() {
+	if t.loading != nil || t.hunting != nil || t.following() || t.picture != nil && t.picture.loading != nil {
 		out = append(out, kit.Hint{Action: kit.ActionBack, Label: textStop, Kind: kit.HintAnswer})
 	}
 	if t.page.ex != nil {
@@ -150,13 +154,23 @@ func (t *Tab) Hints() []kit.Hint {
 // begin starts a request for a part of the file, which ends the one before.
 func (t *Tab) begin() (context.Context, int) {
 	t.stopLoading()
-	ctx, stop := context.WithCancel(t.ctx)
+	t.one, t.over = fsys.AsOne(t.ctx)
+	ctx, stop := context.WithCancel(t.one)
 	t.loading = stop
 	t.asked++
 	return ctx, t.asked
 }
 
 func (t *Tab) stopLoading() {
+	t.arrived()
+	if t.over != nil {
+		t.over()
+		t.over = nil
+	}
+}
+
+// arrived ends the request but not its operation, which finish hands on or ends.
+func (t *Tab) arrived() {
 	if t.loading != nil {
 		t.loading()
 		t.loading = nil
@@ -170,8 +184,6 @@ func (t *Tab) open() tea.Cmd {
 	ctx, asked := t.begin()
 	at, connect := t.at, t.opts.Connect
 	return t.shell.For(t, func() tea.Msg {
-		ctx, end := fsys.AsOne(ctx)
-		defer end()
 		out := opened{asked: asked}
 		if out.files, out.err = connect(ctx, at.Host); out.err != nil {
 			return out
@@ -184,6 +196,9 @@ func (t *Tab) open() tea.Cmd {
 		}
 		out.archived = fsys.ArchiveOf(ctx, out.files, out.path) != ""
 		out.ex, out.err = excerpt.Source{Files: out.files, Path: out.path}.Around(ctx, 0)
+		if out.err == nil {
+			out.picture = identify(ctx, out.files, out.path, out.ex)
+		}
 		return out
 	})
 }
@@ -230,6 +245,7 @@ func (t *Tab) fill() tea.Cmd {
 func (t *Tab) take(ex *excerpt.Excerpt, to goal) tea.Cmd {
 	old := t.page.ex
 	t.page.show(ex)
+	t.see(ex)
 	t.info.Size, t.info.ModTime = ex.Info.Size, ex.Info.ModTime
 	switch to.how {
 	case goalEnd:
@@ -251,6 +267,7 @@ func (t *Tab) take(ex *excerpt.Excerpt, to goal) tea.Cmd {
 
 // jump goes to a place, at once where it is known already.
 func (t *Tab) jump(to goal) tea.Cmd {
+	t.leavePicture()
 	if to.how == goalEnd || !t.page.holds(to.off) {
 		return t.load(to)
 	}
@@ -288,7 +305,7 @@ func (t *Tab) Update(msg tea.Msg) tea.Cmd {
 	case kit.ActionID:
 		return t.act(msg)
 	case kit.MouseResult:
-		if msg.WheelSteps != 0 {
+		if msg.WheelSteps != 0 && !t.pictured() {
 			t.page.move(msg.WheelSteps * kit.WheelTextLines)
 			return t.fill()
 		}
@@ -300,7 +317,8 @@ func (t *Tab) receiveFile(msg opened) tea.Cmd {
 	if msg.asked != t.asked || t.loading == nil {
 		return nil
 	}
-	t.stopLoading()
+	t.arrived()
+	defer t.finish()
 	if msg.path != "" {
 		at := t.at
 		at.Path = msg.path
@@ -318,6 +336,7 @@ func (t *Tab) receiveFile(msg opened) tea.Cmd {
 		return nil
 	}
 	t.info, t.found, t.archived = msg.info, true, msg.archived
+	t.keep(msg.picture)
 	if msg.ex == nil {
 		return nil
 	}
@@ -348,7 +367,8 @@ func (t *Tab) receive(msg loaded) tea.Cmd {
 	if msg.asked != t.asked || t.loading == nil {
 		return nil
 	}
-	t.stopLoading()
+	t.arrived()
+	defer t.finish()
 	if msg.err != nil {
 		t.complain(msg.err)
 		return nil
@@ -361,6 +381,7 @@ func (t *Tab) reload() tea.Cmd {
 	if t.page.ex == nil {
 		return t.open()
 	}
+	t.forget()
 	return t.load(goal{how: goalStay})
 }
 
@@ -375,63 +396,6 @@ func (t *Tab) ShowBytes() tea.Cmd {
 }
 
 func (t *Tab) toggleInfo() tea.Cmd { t.details = !t.details; return nil }
-
-func (t *Tab) following() bool { return t.follow%2 == 1 }
-
-// toggleFollow goes to the end and keeps up with it as the file grows.
-func (t *Tab) toggleFollow() tea.Cmd {
-	t.follow++
-	if !t.following() {
-		return nil
-	}
-	return tea.Batch(t.load(goal{how: goalEnd}), t.look())
-}
-
-// look reads what is new after a while.
-func (t *Tab) look() tea.Cmd {
-	ctx, s, every := fsys.Quiet(t.ctx), t.source(), t.opts.Every
-	out := looked{follow: t.follow, from: t.page.ex}
-	return t.shell.For(t, func() tea.Msg {
-		select {
-		case <-ctx.Done():
-			return nil
-		case <-time.After(every):
-		}
-		out.ex, out.replaced, out.err = s.Follow(ctx, out.from)
-		// While a log is turned over, its name is gone or its content cut for a moment.
-		if errors.Is(out.err, fsys.ErrNotExist) || errors.Is(out.err, fsys.ErrChanged) {
-			out.err = nil
-		}
-		return out
-	})
-}
-
-func (t *Tab) grown(msg looked) tea.Cmd {
-	if msg.follow != t.follow {
-		return nil
-	}
-	if msg.err != nil {
-		t.follow++
-		t.shell.Notify(kit.MessageError, t.text(textFollowEnded, strings.Join(strings.Fields(t.reason(msg.err)), " ")))
-		return nil
-	}
-	// Another part of the file may have come meanwhile; the next look starts from that.
-	if msg.ex == nil || msg.from != t.page.ex {
-		return t.look()
-	}
-	to := goal{}
-	if msg.replaced {
-		t.stopHunt()
-		t.page.ex, t.page.match = nil, excerpt.Span{}
-		t.page.hex = excerpt.Binary(msg.ex.Data)
-		t.shell.Notify(kit.MessageStatus, t.text(textReplaced))
-	}
-	if msg.replaced || t.page.atEnd() {
-		to.how = goalEnd
-	}
-	// A part that still loads belongs to a place someone has gone to.
-	return tea.Batch(t.take(msg.ex, to), t.look())
-}
 
 func (t *Tab) key(msg tea.KeyPressMsg) tea.Cmd {
 	keys := t.shell.Keys(Kind)
@@ -449,7 +413,7 @@ func (t *Tab) act(id kit.ActionID) tea.Cmd {
 		t.back()
 		return nil
 	}
-	if t.page.ex == nil {
+	if t.idle(id) {
 		return nil
 	}
 	switch id {
@@ -489,6 +453,8 @@ func (t *Tab) back() {
 		if t.page.ex == nil {
 			t.err = errors.New(t.text(textStopped))
 		}
+	case t.picture != nil && t.picture.loading != nil:
+		t.picture.stop()
 	case t.following():
 		t.follow++
 	default:

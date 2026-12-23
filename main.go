@@ -14,6 +14,8 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"golang.org/x/term"
 
+	"github.com/castrowithcee/qatlas-kit/snippets"
+
 	"github.com/castrowithcee/qatlas-files/internal/accounts"
 	"github.com/castrowithcee/qatlas-files/internal/archives"
 	"github.com/castrowithcee/qatlas-files/internal/cli"
@@ -64,10 +66,15 @@ func main() {
 		os.Exit(ssh.Help(os.Args[1:], os.Stdout))
 	}
 	var open cli.Open
+	var pick cli.Pick
 	if term.IsTerminal(int(os.Stdin.Fd())) && term.IsTerminal(int(os.Stdout.Fd())) {
-		open = openTUI
+		open, pick = openTUI, pickSnippet
 	}
-	os.Exit(cli.Run(os.Args[1:], os.Stdout, os.Stderr, open))
+	os.Exit(cli.Run(cli.Args(os.Args[0], os.Args[1:]), os.Stdout, os.Stderr, open, pick))
+}
+
+func pickSnippet(all []snippets.Snippet, loadErr error, filter string) (string, bool, error) {
+	return commands.Pick(os.Stdin, os.Stdout, os.Environ(), all, loadErr, filter)
 }
 
 func openTUI(host, path string) error {
@@ -188,7 +195,8 @@ func areas(p parts) []func(*tui.Shell) tui.Area {
 	pins := projects.Pins{Files: p.files}
 	return []func(*tui.Shell) tui.Area{
 		folder.Area(folder.Options{Connect: reach, View: p.files.FolderView, Projects: pins, Visit: places.Visits(history.Folder, ""), Missing: places.Missing, Journal: journal, Jobs: p.background, Compare: comparisons.Files, CompareFolders: comparisons.Folders, Rename: names.Open, Shelf: shelf, Project: project.ActOpen, Programs: &archives.Programs{Session: p.hosts.Session}, Accounts: door}),
-		commands.Area(commands.Options{Connect: reach, Shell: shell(p.hosts)}),
+		commands.Area(commands.Options{Connect: reach, Shell: shell(p.hosts),
+			Snippets: p.files.Snippets, Draft: p.files.SnippetDraft, Forget: p.files.Forget}),
 		places.Area, viewer.Area(viewer.Options{Connect: reach, Visit: places.Visits(history.File, viewer.Kind), Missing: places.Missing}), comparisons.Area, names.Area,
 		usage.Area(usage.Options{Connect: reach, Journal: journal, Jobs: p.background}),
 		project.Area(project.Options{Connect: reach, Visit: places.Visits(history.Project, project.Kind), Missing: places.Missing, Jobs: p.background, Projects: pins, File: editor.Kind, Shell: commands.ActShell}),

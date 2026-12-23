@@ -5,10 +5,10 @@ Qatlas Files
               ╔════════════════════════╗
 > Entry       ║ allow full: HOST\ot… ▾ ║
               ╚════════════════════════╝
-              Stays as it is until you  
-              choose something else.    
               ⚠ Now: allow read:        
               HOST\other.               
   …                                     
+                                        
+[ F2 apply ]  [ esc cancel ]            
 [ enter choose ] [ F2 apply ]           
 [ k actions ]             tab next field
