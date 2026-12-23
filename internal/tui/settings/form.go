@@ -2,6 +2,7 @@ package settings
 
 import (
 	"os"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -40,6 +41,14 @@ const (
 	device  kit.SectionID = "device"
 )
 
+// editorHint names what stands in for an empty external editor on this device.
+func editorHint() kit.TextID {
+	if runtime.GOOS == "windows" {
+		return textEditorHintWindows
+	}
+	return textEditorHint
+}
+
 func (p *page) spec() (kit.FormSpec, error) {
 	c := p.shown.config
 	mode, minutes := someMinutes, c.Sudo.InMinutes()
@@ -59,7 +68,7 @@ func (p *page) spec() (kit.FormSpec, error) {
 		{ID: fieldMinutes, Section: general, Kind: kit.FieldText, Label: textMinutes, Hint: textMinutesHint, Value: kit.FormValue{Text: strconv.Itoa(minutes)}},
 		{ID: fieldStandard, Section: general, Kind: kit.FieldChoice, Label: textStandard, Hint: textStandardHint, Value: kit.FormValue{Choice: kit.ChoiceID(c.Standard)},
 			Choices: []kit.Choice{{ID: kit.ChoiceID(store.BuiltIn), Label: textStandardOwn}, {ID: kit.ChoiceID(store.External), Label: textEditor}}},
-		{ID: fieldEditor, Section: general, Kind: kit.FieldText, Label: textEditor, Hint: textEditorHint, Value: kit.FormValue{Text: c.Editor}},
+		{ID: fieldEditor, Section: general, Kind: kit.FieldText, Label: textEditor, Hint: editorHint(), Value: kit.FormValue{Text: c.Editor}},
 		{ID: fieldClone, Section: general, Kind: kit.FieldText, Label: textClone, Hint: textCloneHint, Value: kit.FormValue{Text: fsys.Native("", c.CloneDir)}},
 		{ID: fieldVault, Section: general, Kind: kit.FieldText, Label: textVault, Hint: textVaultHint, Value: kit.FormValue{Text: strconv.Itoa(c.VaultMinutes)}},
 		{ID: fieldSuggest, Section: general, Kind: kit.FieldChoice, Label: textSuggest, Hint: textSuggestHint, Value: kit.FormValue{Choice: suggest},
@@ -121,7 +130,7 @@ func (p *page) entered() (state, bool) {
 	next.config.Standard = store.StandardEditor(values[fieldStandard].Choice)
 	next.config.Editor = strings.TrimSpace(values[fieldEditor].Text)
 	if store.CheckEditor(next.config.Editor) != nil {
-		wrong(fieldEditor, textEditorWrong, textEditorHint)
+		wrong(fieldEditor, textEditorWrong, editorHint())
 	}
 	next.config.CloneDir = fsys.Typed("", strings.TrimSpace(values[fieldClone].Text))
 	if store.CheckCloneDir(next.config.CloneDir) != nil {
@@ -156,43 +165,44 @@ func (p *page) problem(field kit.FieldID, cause string, step kit.TextID) {
 }
 
 const (
-	textName          kit.TextID = "settings.name"
-	textExplainOpen   kit.TextID = "settings.explain.open"
-	textExplainSave   kit.TextID = "settings.explain.save"
-	textNothing       kit.TextID = "settings.nothing"
-	textSaved         kit.TextID = "settings.saved"
-	textBroken        kit.TextID = "settings.broken"
-	textFixFile       kit.TextID = "settings.fix"
-	textConflictTitle kit.TextID = "settings.conflict.title"
-	textConflict      kit.TextID = "settings.conflict"
-	textConflictThen  kit.TextID = "settings.conflict.then"
-	textReload        kit.TextID = "settings.conflict.reload"
-	textGeneral       kit.TextID = "settings.general"
-	textDevice        kit.TextID = "settings.device"
-	textSudo          kit.TextID = "settings.sudo"
-	textSudoHint      kit.TextID = "settings.sudo.hint"
-	textSudoEvery     kit.TextID = "settings.sudo.every"
-	textSudoMinutes   kit.TextID = "settings.sudo.minutes"
-	textSudoQuit      kit.TextID = "settings.sudo.quit"
-	textMinutes       kit.TextID = "settings.minutes"
-	textMinutesHint   kit.TextID = "settings.minutes.hint"
-	textMinutesWrong  kit.TextID = "settings.minutes.wrong"
-	textStandard      kit.TextID = "settings.standard"
-	textStandardHint  kit.TextID = "settings.standard.hint"
-	textStandardOwn   kit.TextID = "settings.standard.own"
-	textEditor        kit.TextID = "settings.editor"
-	textEditorHint    kit.TextID = "settings.editor.hint"
-	textEditorWrong   kit.TextID = "settings.editor.wrong"
-	textClone         kit.TextID = "settings.clone"
-	textCloneHint     kit.TextID = "settings.clone.hint"
-	textCloneWrong    kit.TextID = "settings.clone.wrong"
-	textSuggest       kit.TextID = "settings.suggest"
-	textSuggestHint   kit.TextID = "settings.suggest.hint"
-	textSuggestYes    kit.TextID = "settings.suggest.yes"
-	textSuggestNo     kit.TextID = "settings.suggest.no"
-	textVault         kit.TextID = "settings.vault"
-	textVaultHint     kit.TextID = "settings.vault.hint"
-	textFile          kit.TextID = "settings.file"
+	textName              kit.TextID = "settings.name"
+	textExplainOpen       kit.TextID = "settings.explain.open"
+	textExplainSave       kit.TextID = "settings.explain.save"
+	textNothing           kit.TextID = "settings.nothing"
+	textSaved             kit.TextID = "settings.saved"
+	textBroken            kit.TextID = "settings.broken"
+	textFixFile           kit.TextID = "settings.fix"
+	textConflictTitle     kit.TextID = "settings.conflict.title"
+	textConflict          kit.TextID = "settings.conflict"
+	textConflictThen      kit.TextID = "settings.conflict.then"
+	textReload            kit.TextID = "settings.conflict.reload"
+	textGeneral           kit.TextID = "settings.general"
+	textDevice            kit.TextID = "settings.device"
+	textSudo              kit.TextID = "settings.sudo"
+	textSudoHint          kit.TextID = "settings.sudo.hint"
+	textSudoEvery         kit.TextID = "settings.sudo.every"
+	textSudoMinutes       kit.TextID = "settings.sudo.minutes"
+	textSudoQuit          kit.TextID = "settings.sudo.quit"
+	textMinutes           kit.TextID = "settings.minutes"
+	textMinutesHint       kit.TextID = "settings.minutes.hint"
+	textMinutesWrong      kit.TextID = "settings.minutes.wrong"
+	textStandard          kit.TextID = "settings.standard"
+	textStandardHint      kit.TextID = "settings.standard.hint"
+	textStandardOwn       kit.TextID = "settings.standard.own"
+	textEditor            kit.TextID = "settings.editor"
+	textEditorHint        kit.TextID = "settings.editor.hint"
+	textEditorHintWindows kit.TextID = "settings.editor.hint.windows"
+	textEditorWrong       kit.TextID = "settings.editor.wrong"
+	textClone             kit.TextID = "settings.clone"
+	textCloneHint         kit.TextID = "settings.clone.hint"
+	textCloneWrong        kit.TextID = "settings.clone.wrong"
+	textSuggest           kit.TextID = "settings.suggest"
+	textSuggestHint       kit.TextID = "settings.suggest.hint"
+	textSuggestYes        kit.TextID = "settings.suggest.yes"
+	textSuggestNo         kit.TextID = "settings.suggest.no"
+	textVault             kit.TextID = "settings.vault"
+	textVaultHint         kit.TextID = "settings.vault.hint"
+	textFile              kit.TextID = "settings.file"
 
 	textChannel           kit.TextID = "settings.channel"
 	textChannelHint       kit.TextID = "settings.channel.hint"
@@ -217,7 +227,8 @@ func texts() i18n.Catalogs[kit.TextID] {
 			textMinutes: "Minutes", textMinutesHint: "1 to 1440; counts only for some minutes.", textMinutesWrong: "This is no number of minutes.",
 			textStandard: "Standard editor", textStandardHint: "What a file opens in.", textStandardOwn: "editor of qfiles",
 			textEditor: "External editor", textEditorHint: "A command such as nano; empty is VISUAL, EDITOR, micro, nano or vi.", textEditorWrong: "The command holds a control character.",
-			textClone: "Folder for clones", textCloneHint: "Begins with / or ~/.", textCloneWrong: "This is no full path.",
+			textEditorHintWindows: `A program such as notepad, a path with spaces in "quotes"; empty is VISUAL, EDITOR or Notepad.`,
+			textClone:             "Folder for clones", textCloneHint: "Begins with / or ~/.", textCloneWrong: "This is no full path.",
 			textSuggest: "Found projects", textSuggestHint: "Whether qfiles offers once to pin a project it finds.",
 			textSuggestYes: "offer to pin", textSuggestNo: "say nothing",
 			textVault: "Vault (minutes)", textVaultHint: "Locks after 0 to 1440 minutes without use; 0 keeps it open until qfiles ends.",
@@ -240,7 +251,8 @@ func texts() i18n.Catalogs[kit.TextID] {
 			textMinutes: "Minuten", textMinutesHint: "1 bis 1440, zählt nur bei „für einige Minuten“.", textMinutesWrong: "Das ist keine Zahl von Minuten.",
 			textStandard: "Standardeditor", textStandardHint: "Worin sich eine Datei öffnet.", textStandardOwn: "Editor von qfiles",
 			textEditor: "Externer Editor", textEditorHint: "Ein Befehl wie nano, leer ist VISUAL, EDITOR, micro, nano oder vi.", textEditorWrong: "Der Befehl enthält ein Steuerzeichen.",
-			textClone: "Ordner für Klone", textCloneHint: "Beginnt mit / oder ~/.", textCloneWrong: "Das ist kein vollständiger Pfad.",
+			textEditorHintWindows: `Ein Programm wie notepad, ein Pfad mit Leerzeichen in "Anführungszeichen", leer ist VISUAL, EDITOR oder Notepad.`,
+			textClone:             "Ordner für Klone", textCloneHint: "Beginnt mit / oder ~/.", textCloneWrong: "Das ist kein vollständiger Pfad.",
 			textSuggest: "Gefundene Projekte", textSuggestHint: "Ob qfiles einmal anbietet, ein gefundenes Projekt anzuheften.",
 			textSuggestYes: "Anheften anbieten", textSuggestNo: "nichts sagen",
 			textVault: "Tresor (Minuten)", textVaultHint: "Sperrt nach 0 bis 1440 Minuten ohne Nutzung, 0 lässt ihn offen, bis qfiles endet.",

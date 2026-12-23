@@ -14,7 +14,6 @@ import (
 	"github.com/castrowithcee/qatlas-kit/snippets"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
-	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 )
 
@@ -42,8 +41,9 @@ func newSnipCommand(pick Pick, code *int) *cobra.Command {
 		Short: "Choose a snippet and run it here, also as qsn or qsnip",
 		Args:  cobra.ArbitraryArgs,
 		Long: "Lists your snippets under the input line, filtered by the words. The chosen command stands there to edit,\n" +
-			"and a second Enter runs it in the current folder. qfiles snip ends with the exit code of the command, or with\n" +
-			"0 where you leave the list. A program named qsn or qsnip does the same. See qfiles help snippets.",
+			"and a second Enter runs it in the current folder, on Windows with PowerShell. qfiles snip ends with the exit\n" +
+			"code of the command, or with 0 where you leave the list. A program named qsn or qsnip does the same. See\n" +
+			"qfiles help snippets.",
 		RunE: func(c *cobra.Command, args []string) error {
 			if pick == nil {
 				return snipNeedsTerminal()
@@ -53,7 +53,7 @@ func newSnipCommand(pick Pick, code *int) *cobra.Command {
 			if err != nil || !chosen {
 				return err
 			}
-			term, err := local.Line(line)
+			term, err := snipTerminal(line)
 			if err != nil {
 				return err
 			}

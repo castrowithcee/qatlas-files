@@ -20,6 +20,7 @@ const (
 	textAsk          kit.TextID = "commands.ask"
 	textAskNone      kit.TextID = "commands.ask.none"
 	textQuoted       kit.TextID = "commands.quoted"
+	textTooMany      kit.TextID = "commands.toomany"
 	textStop         kit.TextID = "commands.stop"
 	textRuns         kit.TextID = "commands.runs"
 	textStopped      kit.TextID = "commands.stopped"
@@ -67,6 +68,7 @@ func texts() i18n.Catalogs[kit.TextID] {
 			textAsk:     "Command in %s. {} stands for the selected entries (%d), each as an argument of its own.",
 			textAskNone: "Command in %s.",
 			textQuoted:  "Write {} without quotes: qfiles hands over each entry safely by itself.",
+			textTooMany: "PowerShell does not take that many entries at once. Select fewer of them.",
 			textStop:    "stop", textRuns: "Running…", textStopped: "Stopped.", textEnded: "Ended with code %d.",
 			textNotFound: "The host does not know this command, or the folder is gone.",
 
@@ -92,6 +94,7 @@ func texts() i18n.Catalogs[kit.TextID] {
 			textAsk:     "Befehl in %s. {} steht für die ausgewählten Einträge (%d), jeder als eigenes Argument.",
 			textAskNone: "Befehl in %s.",
 			textQuoted:  "Schreibe {} ohne Anführungszeichen: qfiles übergibt jeden Eintrag von selbst sicher.",
+			textTooMany: "So viele Einträge nimmt PowerShell nicht auf einmal. Wähle weniger davon aus.",
 			textStop:    "Abbrechen", textRuns: "Läuft…", textStopped: "Abgebrochen.", textEnded: "Beendet mit Code %d.",
 			textNotFound: "Der Host kennt diesen Befehl nicht, oder der Ordner ist weg.",
 

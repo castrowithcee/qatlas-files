@@ -19,10 +19,8 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
 
-// Can leaves out commands, which this way does not reach on Windows yet, and owners and permissions as Unix has them.
-func (f *FS) Can(c fsys.Capability) bool {
-	return c == fsys.CanSpace || c == fsys.CanSymlink || c == fsys.WindowsNames || c == fsys.CanSecurity
-}
+// Can leaves out the rights of root, and owners and permissions as Unix has them.
+func (f *FS) Can(c fsys.Capability) bool { return c != fsys.CanRoot && c != fsys.CanRights }
 
 // known is a failure this package finds before the system does.
 type known struct {
@@ -261,7 +259,7 @@ func systemKind(err error) error {
 	}
 	switch no {
 	case windows.ERROR_ACCESS_DENIED, windows.ERROR_PRIVILEGE_NOT_HELD, windows.ERROR_WRITE_PROTECT, windows.ERROR_LOGON_FAILURE,
-		windows.ERROR_INVALID_OWNER:
+		windows.ERROR_INVALID_OWNER, windows.ERROR_ELEVATION_REQUIRED:
 		return fsys.ErrPermission
 	case windows.ERROR_FILE_NOT_FOUND, windows.ERROR_PATH_NOT_FOUND, windows.ERROR_INVALID_DRIVE, windows.ERROR_DIRECTORY,
 		windows.ERROR_CANT_RESOLVE_FILENAME, windows.ERROR_BAD_NETPATH, windows.ERROR_BAD_NET_NAME:

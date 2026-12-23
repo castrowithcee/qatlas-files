@@ -76,3 +76,28 @@ func Entries(ctx context.Context, files FS, dir string) (map[string]Info, error)
 		}
 	}
 }
+
+// RemoveAll deletes the folder at with everything in it, entry by entry. It follows no link.
+func RemoveAll(ctx context.Context, files FS, at string) error {
+	held, err := Entries(ctx, files, at)
+	if err != nil {
+		return err
+	}
+	for name, info := range held {
+		one := path.Join(at, name)
+		if !info.Mode.IsDir() {
+			err = files.Remove(ctx, one)
+		} else {
+			if info.Mode&0o700 != 0o700 && files.Can(CanRights) {
+				err = files.Chmod(ctx, one, 0o700)
+			}
+			if err == nil {
+				err = RemoveAll(ctx, files, one)
+			}
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return files.Remove(ctx, at)
+}

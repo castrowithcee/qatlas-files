@@ -158,7 +158,7 @@ func TestChangedAndGone(t *testing.T) {
 		}
 		files := fsys.FS(changing{local.New(), change})
 		if remote {
-			if !files.Can(fsys.CanRun) {
+			if files.Can(fsys.WindowsNames) {
 				continue
 			}
 			files = spy{FS: local.New(), read: &[]string{}, before: func([]string) { change() }}

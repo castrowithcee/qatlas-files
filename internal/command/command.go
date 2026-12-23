@@ -14,24 +14,40 @@ import (
 // ErrEmpty means that the line holds no command.
 var ErrEmpty = errors.New("no command")
 
-// Script turns a typed line into a script for sh, which takes the entries as its arguments, so no entry ever becomes a
-// part of the script. The placeholders are those of the snippets of the kit, but a typed line asks for no values:
-// {{name}} stays as it is, or a line such as docker's '{{Names}}' would be refused.
-func Script(line string) (string, error) {
+// Typed turns a typed line into the call that runs it on the entries, which it never makes a part of the line. A host
+// that runs Windows takes the line for PowerShell, any other for sh. The placeholders are those of the snippets of the
+// kit, but a typed line asks for no values: {{name}} stays as it is, or a line such as docker's '{{Names}}' would be
+// refused.
+func Typed(windows bool, line string, entries []string) ([]string, error) {
 	if strings.TrimSpace(line) == "" {
-		return "", ErrEmpty
+		return nil, ErrEmpty
 	}
 	// A NUL between two braces hides {{name}} from the kit and no typed line holds one.
 	for strings.Contains(line, "{{") {
 		line = strings.ReplaceAll(line, "{{", "{\x00{")
 	}
-	script, _, err := snippets.Script(line, snippets.Values{})
-	return strings.ReplaceAll(script, "\x00", ""), err
+	if !windows {
+		script, _, err := snippets.Script(line, snippets.Values{})
+		if err != nil {
+			return nil, err
+		}
+		return Sh(strings.ReplaceAll(script, "\x00", ""), entries), nil
+	}
+	var native []string
+	for _, e := range entries {
+		native = append(native, fsys.Native("", e))
+	}
+	return PowerShellSnippet(line, snippets.Values{List: native})
 }
 
-// Run runs script, which Script or a snippet made, in dir with args, such as the absolute paths of the entries, and
-// returns its exit code. The output goes to out while the command runs. It ends with ctx.
-func Run(ctx context.Context, files fsys.FS, dir, script string, args []string, out *Output) (int, error) {
+// Sh is the call of a script for sh with its arguments, as snippets.Script makes them.
+func Sh(script string, args []string) []string {
+	return append([]string{"sh", "-c", script, "sh"}, args...)
+}
+
+// Run runs call, which this package made, in dir and returns its exit code. The output goes to out while the command
+// runs. It ends with ctx.
+func Run(ctx context.Context, files fsys.FS, dir string, call []string, out *Output) (int, error) {
 	defer out.End()
-	return files.Run(ctx, fsys.Command{Args: append([]string{"sh", "-c", script, "sh"}, args...), Dir: dir, Stdout: out, Stderr: out})
+	return files.Run(ctx, fsys.Command{Args: call, Dir: dir, Stdout: out, Stderr: out})
 }

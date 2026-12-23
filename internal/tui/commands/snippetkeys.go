@@ -46,8 +46,9 @@ func normalKey(key string) string {
 	return key
 }
 
-// keyProblem says why the snippet called name cannot have key, or "". Another snippet of all holds its own key.
-func (a *area) keyProblem(name, key string) string {
+// keyProblem says why the snippet called name for shell cannot have key, or "". Another snippet of that shell holds its
+// own key; one of the other shell never acts where this one does.
+func (a *area) keyProblem(name, shell, key string) string {
 	if why := a.shell.KeyTaken(key); why != "" {
 		return why
 	}
@@ -56,7 +57,7 @@ func (a *area) keyProblem(name, key string) string {
 		return "" // the collection refuses the write with its reason
 	}
 	for _, s := range all {
-		if s.Name != name && normalKey(s.Keys[tool]) == key {
+		if s.Name != name && s.ShellOf() == shell && normalKey(s.Keys[tool]) == key {
 			return a.text(textKeyOfSnippet, a.shell.Keys(tui.FormPage).KeyNameLabel(key), s.Name)
 		}
 	}
@@ -64,27 +65,29 @@ func (a *area) keyProblem(name, key string) string {
 }
 
 // assign gives the snippets of all their keys and returns a line for each that cannot have its own. The first in the
-// file keeps a key that two hold.
+// file keeps a key that two of one shell hold. Snippets for PowerShell act only on a device with Windows.
 func (a *area) assign(all []snippets.Snippet) (refused []string) {
 	a.keys, a.keyOf = nil, map[string]string{}
-	holder := map[string]string{}
+	holder := map[[2]string]string{}
 	for _, s := range all {
 		key := normalKey(s.Keys[tool])
-		if key == "" {
+		shell := s.ShellOf()
+		if key == "" || shell == snippets.ShellPowerShell && !a.shell.Windows() {
 			continue
 		}
 		why := a.shell.KeyTaken(key)
-		if other, ok := holder[key]; why == "" && ok {
+		if other, ok := holder[[2]string{shell, key}]; why == "" && ok {
 			why = a.text(textKeyOfSnippet, a.shell.Keys(tui.FormPage).KeyNameLabel(key), other)
 		}
 		if why != "" {
 			refused = append(refused, s.Name+": "+why)
 			continue
 		}
-		holder[key], a.keyOf[s.Name] = s.Name, key
+		holder[[2]string{shell, key}], a.keyOf[s.Name] = s.Name, key
 		name := s.Name
 		a.keys = append(a.keys, tui.Shortcut{Key: key, Name: name,
-			Run: func(t tui.Tab) tea.Cmd { return a.byKey(t, name, key) }})
+			Fits: func(at tui.Workplace) bool { return shellOf(at) == shell },
+			Run:  func(t tui.Tab) tea.Cmd { return a.byKey(t, name, key) }})
 	}
 	return refused
 }
@@ -117,7 +120,7 @@ func (a *area) byKey(t tui.Tab, name, key string) tea.Cmd {
 		return nil
 	}
 	at, _ := workplace(t)
-	if !offered(fitting(all, at.Selected)[i]) {
+	if !offered(fitting(all, at.Selected)[i], shellOf(at)) {
 		a.shell.Notify(kit.MessageWarning, a.text(textKeyNotHere, name))
 		return nil
 	}

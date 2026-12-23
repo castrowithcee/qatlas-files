@@ -4,7 +4,7 @@ keywords: [Shell, Terminal, Befehl, Ausgabe, cd, Snippets]
 ---
 # Shell
 
-{shell} öffnet deine Shell im angezeigten Ordner, auf dem Host des Tabs. Verlasse sie mit `exit`, dann ist qfiles wieder da wie zuvor und liest den Ordner neu.
+{shell} öffnet deine Shell im angezeigten Ordner, auf dem Host des Tabs. Auf einem Gerät mit Windows ist das PowerShell 7 oder, wo es keine neuere gibt, Windows PowerShell. Verlasse sie mit `exit`, dann ist qfiles wieder da wie zuvor und liest den Ordner neu.
 
 # Ein Befehl auf die Auswahl
 
@@ -15,9 +15,22 @@ keywords: [Shell, Terminal, Befehl, Ausgabe, cd, Snippets]
 - Solange der Befehl läuft, bricht {back} ihn ab. Ist er beendet, zeigt die letzte Zeile den Exitcode, und {command.again} führt ihn noch einmal aus.
 - Befehle laufen mit den Rechten des angemeldeten Nutzers, nie mit denen von sudo.
 
+# Befehle auf einem Gerät mit Windows
+
+Dort läuft die Zeile über dieselbe PowerShell wie oben, ohne dein Profil. Auf jedem anderen Host bleibt es `sh`.
+
+- `{}` übergibt auch hier jeden Eintrag als eigenes Argument. Viele Cmdlets nehmen so nur einen Pfad. Für mehrere Einträge schreibe `Write-Output {} | ForEach-Object { Get-Item -LiteralPath $_ }`.
+- Ein Cmdlet hält einen Pfad mit `[` oder `]` für ein Muster, das andere Dateien meinen kann. Mit einem solchen Namen führt qfiles es nur aus, wenn in der Zeile `-LiteralPath` steht, wie in `Remove-Item -LiteralPath {}`.
+- `cmd.exe` und seine Skripte, die Dateien `.cmd` und `.bat`, läsen einen Namen mit `&`, `^` oder `%` als Teil des Befehls. Mit einem solchen Namen startet qfiles sie nicht.
+- Das Abbrechen eines Befehls beendet jedes Programm, das er gestartet hat.
+- Für PowerShell markierte Snippets laufen dort, siehe unten.
+- Windows PowerShell und PowerShell vor 7.3 hielten einen Wert mit Anführungszeichen oder einen mit Leerzeichen und Backslash am Ende für mehrere Argumente eines Programms. Dann startet qfiles das Programm nicht.
+
 # Snippets
 
 Ein Snippet ist ein Befehl, gespeichert unter einem Namen, mit Tags und auf Wunsch mit einem Muster für Dateinamen. {command.snippets} zeigt die Snippets, filtert sie beim Tippen und führt das gewählte im angezeigten Ordner aus, auf dem Host des Tabs, wie {command.run}. Auch die Befehlssuche findet jedes Snippet unter seinem Namen.
+
+- Jedes Snippet ist für eine Shell geschrieben, die du im Formular wählst: `sh` oder PowerShell. Auf einem Gerät mit Windows erscheinen in seinen lokalen Ordnern nur Snippets für PowerShell und laufen in PowerShell. Auf anderen Hosts und Systemen erscheinen nur die übrigen. Das gilt für die Liste, die Befehlssuche und die Tasten der Snippets. Beim Speichern aus {command.run} gilt die Shell dieses Ordners.
 
 - `{}` steht wie oben für die ausgewählten Einträge. Ein Name in doppelten geschweiften Klammern im Befehl fragt vor dem Ausführen nach einem Wert. Ein Snippet, das erst fragt, zeigt den Befehl mit seinen Werten.
 - Ein Snippet mit Muster erscheint nur, wo alle ausgewählten Einträge dazu passen.

@@ -279,7 +279,7 @@ func (t *blameTab) Workplace() (tui.Workplace, bool) {
 	if t.root == "" {
 		return tui.Workplace{}, false
 	}
-	return tui.Workplace{Host: t.at.Host, Dir: t.root, Selected: []string{t.at.Path}}, true
+	return tui.Workplace{Host: t.at.Host, Dir: t.root, Windows: t.files.Can(fsys.WindowsNames), Selected: []string{t.at.Path}}, true
 }
 
 // Selected implements tui.Selector: a new tab shows the file.

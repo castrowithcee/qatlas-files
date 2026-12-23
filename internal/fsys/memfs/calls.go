@@ -17,7 +17,7 @@ func (f *FS) Can(c fsys.Capability) bool {
 		return f.Windows
 	case fsys.CanSecurity:
 		return f.Windows && !f.Lacks[c]
-	case fsys.CanRights, fsys.CanRun:
+	case fsys.CanRights:
 		return !f.Windows && !f.Lacks[c]
 	}
 	return c != fsys.CanRoot && !f.Lacks[c]

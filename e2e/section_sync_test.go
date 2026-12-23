@@ -1,6 +1,9 @@
 package e2e
 
-import "testing"
+import (
+	"path/filepath"
+	"testing"
+)
 
 // syncScript makes the repository ledger with a remote, to which someone has pushed a commit from another clone.
 const syncScript = `set -e
@@ -58,7 +61,7 @@ git -C "$HOME/far.git" log -1 --format=%s feature`)
 // sectionSync exchanges commits with a remote on this device.
 func sectionSync(t *testing.T, s *scenario) {
 	c := newClient(t, nil)
-	syncRepo(t, s, c, c.home+"/ledger", func(script string) (string, error) { return c.run(t, "", "/bin/sh", "-c", script) })
+	syncRepo(t, s, c, filepath.Join(c.home, "ledger"), func(script string) (string, error) { return c.sh(t, script) })
 }
 
 // sectionSyncHosts does the same on every host with the git there.

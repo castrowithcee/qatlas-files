@@ -111,7 +111,7 @@ func (o *output) start() tea.Cmd {
 		if err != nil {
 			return ended{run: run, err: err}
 		}
-		code, err := command.Run(ctx, files, job.dir, job.script, job.args, out)
+		code, err := command.Run(ctx, files, job.dir, job.call, out)
 		return ended{run: run, code: code, err: err}
 	}
 	return o.area.shell.For(o, tea.Batch(work, take(ctx, run, out)))

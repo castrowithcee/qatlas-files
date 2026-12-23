@@ -210,7 +210,10 @@ func (t *historyTab) Close() { t.stop() }
 
 // Workplace implements tui.Worker.
 func (t *historyTab) Workplace() (tui.Workplace, bool) {
-	return tui.Workplace{Host: t.at.Host, Dir: t.at.Path}, t.files != nil
+	if t.files == nil {
+		return tui.Workplace{}, false
+	}
+	return tui.Workplace{Host: t.at.Host, Dir: t.at.Path, Windows: t.files.Can(fsys.WindowsNames)}, true
 }
 
 // Input implements tui.Tab.

@@ -126,7 +126,16 @@ func fetch(ctx context.Context, files fsys.FS, spec CloneSpec, temp string) erro
 	login := spec.From.secret
 	line := slices.Clone(cloneEnvironment)
 	var in io.Reader
-	if login != nil {
+	target := temp
+	windows := files.Can(fsys.WindowsNames)
+	if windows {
+		target = fsys.Native("", temp)
+	}
+	switch {
+	case login != nil && windows:
+		// There is no sh. The way does the work of env itself, so no list of processes shows this.
+		line = append(line, "QFILES_USER="+login.user, "QFILES_PASSWORD="+login.password)
+	case login != nil:
 		line = append(line, "sh", "-c", loginScript, "sh")
 		in = strings.NewReader(login.user + "\n" + login.password + "\n")
 	}
@@ -135,7 +144,7 @@ func fetch(ctx context.Context, files fsys.FS, spec CloneSpec, temp string) erro
 		// The empty helper drops those of the user, since git tells each of them a password that worked.
 		line = append(line, "-c", "credential.helper=", "-c", "credential."+login.host+".helper="+loginHelper)
 	}
-	line = append(line, "clone", "--progress", "--", spec.From.URL, temp)
+	line = append(line, "clone", "--progress", "--", spec.From.URL, target)
 	// The first line names the hidden folder, which tells nobody anything.
 	said := &talk{Report: Report{Progress: spec.Progress}, skip: path.Base(temp)}
 	out := &lines{take: said.take}
@@ -164,6 +173,12 @@ func fetch(ctx context.Context, files fsys.FS, spec CloneSpec, temp string) erro
 func discard(ctx context.Context, files fsys.FS, temp string, cause error) error {
 	ctx, stop := context.WithTimeout(context.WithoutCancel(ctx), removeTime)
 	defer stop()
+	if files.Can(fsys.WindowsNames) {
+		if err := fsys.RemoveAll(ctx, files, temp); err != nil && !errors.Is(err, fsys.ErrNotExist) {
+			return &LeftoverError{Path: temp, Err: err, Cause: cause}
+		}
+		return cause
+	}
 	var said bytes.Buffer
 	code, err := files.Run(ctx, fsys.Command{Args: []string{"rm", "-rf", "--", temp}, Dir: path.Dir(temp), Stderr: &said})
 	if err == nil && code != 0 {

@@ -9,12 +9,9 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"sync"
 
 	"github.com/castrowithcee/qatlas-kit/exteditor"
-
-	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
 
 var (
@@ -24,20 +21,18 @@ var (
 	ErrCopy = errors.New("the copy is no regular file any more")
 	// ErrTooLarge means that the program has made the copy too large.
 	ErrTooLarge = errors.New("the copy is too large")
+	// ErrRuns means that the default program of the system would run the file and not show it.
+	ErrRuns = errors.New("the file would be run")
+	// ErrScript means that the program is a script of cmd.exe, which would read the path of the copy as a command.
+	ErrScript = errors.New("a script of cmd.exe cannot take the path of a file safely")
 )
-
-// Ready returns why no program can work on a copy here, nil where one can.
-func Ready() error {
-	if runtime.GOOS == "windows" {
-		return fsys.ErrNotOnWindows
-	}
-	return nil
-}
 
 // Copies are the folders that programs work in. The zero value is ready.
 type Copies struct {
-	mu   sync.Mutex
-	open map[string]bool
+	// Launch starts the default program of the system for a file; nil is the system itself.
+	Launch func(path string) error
+	mu     sync.Mutex
+	open   map[string]bool
 }
 
 // Room is a folder for one copy that only the user can enter. What a program writes beside the copy lies in it too.
@@ -63,6 +58,10 @@ func (c *Copies) Room(secret bool) (*Room, error) {
 			return nil, err
 		}
 	}
+	if err := private(dir); err != nil {
+		_ = os.Remove(dir)
+		return nil, err
+	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.open == nil {
@@ -82,16 +81,23 @@ func (c *Copies) Close() {
 	c.open = nil
 }
 
-// Close removes the folder with everything in it.
+// Close removes the folder with everything in it. Where a program still holds something of it, Close of the copies
+// tries again.
 func (r *Room) Close() error {
 	r.copies.mu.Lock()
 	defer r.copies.mu.Unlock()
-	delete(r.copies.open, r.Dir)
-	return os.RemoveAll(r.Dir)
+	err := os.RemoveAll(r.Dir)
+	if err == nil {
+		delete(r.copies.open, r.Dir)
+	}
+	return err
 }
 
 // Put writes the copy of the file name and returns its path.
 func (r *Room) Put(name string, content []byte) (string, error) {
+	if err := checkName(name); err != nil {
+		return "", err
+	}
 	at := filepath.Join(r.Dir, filepath.Base(name))
 	f, err := os.OpenFile(at, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 	if err != nil {
@@ -128,8 +134,20 @@ type Command struct{ cmd *exec.Cmd }
 // Command runs e on the copy at path.
 func (r *Room) Command(e exteditor.Editor, path string) *Command {
 	cmd := exec.Command(e.Path, append(append([]string(nil), e.Args...), path)...)
-	cmd.Dir = r.Dir
+	cmd.Dir = workDir(r.Dir)
 	return &Command{cmd}
+}
+
+// Open hands the copy at path to the default program of the system. It returns at once and cannot tell when the person
+// is done there.
+func (r *Room) Open(path string) error {
+	if runs(path) {
+		return ErrRuns
+	}
+	if r.copies.Launch != nil {
+		return r.copies.Launch(path)
+	}
+	return launch(path)
 }
 
 // SetStdin, SetStdout and SetStderr name the terminal.

@@ -89,6 +89,12 @@ Add the line for your shell to its configuration:
 - bash, in ~/.bashrc: eval "$(qfiles shell-init bash)"
 - zsh, in ~/.zshrc: eval "$(qfiles shell-init zsh)"
 - fish, in ~/.config/fish/config.fish: qfiles shell-init fish | source
+- PowerShell 7 or Windows PowerShell 5.1, in the file named by $PROFILE:
+  qfiles shell-init powershell | Out-String | Invoke-Expression
+  Windows PowerShell loads that file only where scripts may run, for example
+  after Set-ExecutionPolicy -Scope CurrentUser RemoteSigned.
+
+cmd.exe has no functions, so there is nothing for it.
 
 Open a new shell and start qfiles as before. Quit with Q instead of q to stay
 in the folder you came from.`
@@ -98,10 +104,15 @@ shell. It shows all of them, or those that the words filter, and typing filters
 on. The screen above stays as it is.
 
 Enter takes a snippet and asks for its values. The finished command then stands
-there to read and edit, and a second Enter runs it with sh in the current folder,
-with your terminal. The command stays above its output, and qfiles snip ends with
-the exit code of the command. Esc or Ctrl+C leaves without running anything and
-ends with 0.
+there to read and edit, and a second Enter runs it in the current folder, with
+your terminal. It runs with sh, on Windows with PowerShell without your profile.
+The command stays above its output, and qfiles snip ends with the exit code of
+the command. Esc or Ctrl+C leaves without running anything and ends with 0.
+
+The list holds the snippets for that shell: on Windows those marked for
+PowerShell, elsewhere all others. Windows PowerShell and PowerShell before 7.3
+would take a value with a quote for several arguments of a program, so such a
+line does not run there.
 
 Nothing runs that you have not seen whole, so a snippet that asks first does not
 ask here. There is no selection of files: {} stands for nothing, and the pattern

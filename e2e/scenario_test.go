@@ -17,7 +17,7 @@ import (
 type section struct {
 	name  string
 	hosts bool
-	// later is for what qfiles cannot do on Windows yet.
+	// later is for what qfiles cannot do on Windows yet, or what the section proves only with means of Unix.
 	later bool
 	run   func(*testing.T, *scenario)
 }
@@ -25,13 +25,13 @@ type section struct {
 // register lists the sections in the order they run.
 var register = []section{
 	{name: "basics", run: sectionBasics},
-	{name: "git", later: true, run: sectionGit},
+	{name: "git", run: sectionGit},
 	{name: "git-hosts", hosts: true, run: sectionGitHosts},
 	{name: "project", later: true, run: sectionProject},
 	{name: "project-hosts", hosts: true, run: sectionProjectHosts},
 	{name: "clone", later: true, run: sectionClone},
 	{name: "clone-hosts", hosts: true, run: sectionCloneHosts},
-	{name: "sync", later: true, run: sectionSync},
+	{name: "sync", run: sectionSync},
 	{name: "sync-hosts", hosts: true, run: sectionSyncHosts},
 	{name: "hosts", hosts: true, run: sectionHosts},
 	{name: "ssh", hosts: true, run: sectionSSH},
@@ -112,7 +112,7 @@ func TestScenario(t *testing.T) {
 				t.Skip("the hosts run only on Linux")
 			}
 			if sec.later {
-				testwait.NotOnWindows(t, "qfiles cannot do this on Windows yet")
+				testwait.NotOnWindows(t, "qfiles cannot do this on Windows yet, or the section needs Unix")
 			}
 			sec.run(t, s)
 		})

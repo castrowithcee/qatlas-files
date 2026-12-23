@@ -201,37 +201,13 @@ func (u *Unpack) clear(ctx context.Context, files fsys.FS, at string) {
 	ctx, stop := context.WithTimeout(context.WithoutCancel(ctx), clearTime)
 	defer stop()
 	u.left = slices.DeleteFunc(u.left, func(old string) bool { return old == at })
-	if u.spec.Host != "" && files.Can(fsys.CanRun) {
+	if u.spec.Host != "" && files.Can(fsys.CanRun) && !files.Can(fsys.WindowsNames) {
 		// Where this leaves something, the rest goes one by one.
 		_, _ = files.Run(ctx, fsys.Command{Args: []string{"rm", "-rf", "--", at}, Dir: "/"})
 	}
-	if err := clearFolder(ctx, files, at); err != nil && !errors.Is(err, fsys.ErrNotExist) {
+	if err := fsys.RemoveAll(ctx, files, at); err != nil && !errors.Is(err, fsys.ErrNotExist) {
 		u.left = append(u.left, at)
 	}
-}
-
-func clearFolder(ctx context.Context, files fsys.FS, at string) error {
-	held, err := fsys.Entries(ctx, files, at)
-	if err != nil {
-		return err
-	}
-	for name, info := range held {
-		one := path.Join(at, name)
-		if !info.Mode.IsDir() {
-			err = files.Remove(ctx, one)
-		} else {
-			if info.Mode&0o700 != 0o700 && files.Can(fsys.CanRights) {
-				err = files.Chmod(ctx, one, 0o700)
-			}
-			if err == nil {
-				err = clearFolder(ctx, files, one)
-			}
-		}
-		if err != nil {
-			return err
-		}
-	}
-	return files.Remove(ctx, at)
 }
 
 // plan counts what there is to do.

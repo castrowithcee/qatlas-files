@@ -96,6 +96,8 @@ type Selector interface {
 type Workplace struct {
 	// Dir is an absolute path on Host.
 	Host, Dir string
+	// Windows says that Host runs Windows, where PowerShell takes the commands.
+	Windows bool
 	// Selected are the absolute paths of the selected entries, or of the marked one where none is.
 	Selected []string
 }
