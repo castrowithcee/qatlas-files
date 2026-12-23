@@ -39,7 +39,7 @@ func TestMain(m *testing.M) {
 		_, _ = io.Copy(os.Stdout, os.Stdin)
 	case "setting":
 		value, set := os.LookupEnv("QFILES_TEST_SETTING")
-		fmt.Print(value, set)
+		fmt.Printf("%s %t", value, set)
 	case "wait":
 		fmt.Print("up")
 		time.Sleep(10 * time.Minute)
@@ -198,7 +198,7 @@ func TestShell(t *testing.T) {
 	must(t, err)
 	for _, program := range []string{shell.cmd.Path, old} {
 		var out bytes.Buffer
-		one := NewTerminal([]string{program, "-NoLogo", "-NoProfile"}, shell.cmd.Dir)
+		one := NewTerminal(slices.Insert(shellCall(program, shell.cmd.Dir), 1, "-NoProfile"), shell.cmd.Dir)
 		one.SetStdin(strings.NewReader("'<' + (Get-Location).Path + '>'\nexit\n"))
 		one.SetStdout(&out)
 		if err := one.Run(); err != nil || !strings.Contains(out.String(), "<"+fsys.Native("", dir)+">") {

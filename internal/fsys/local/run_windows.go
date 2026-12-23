@@ -144,6 +144,16 @@ func (f family) release() { f.Close() }
 // Line runs nothing on Windows yet.
 func Line(line string) (*Terminal, error) { return nil, fsys.NotOnWindows(fsys.OpRun, "sh") }
 
+// shellCall starts PowerShell for the user. Windows PowerShell takes brackets in the folder it starts in for a pattern and
+// begins elsewhere, so it goes there itself.
+func shellCall(file, at string) []string {
+	call := []string{file, "-NoLogo"}
+	if strings.ContainsAny(at, "[]") {
+		call = append(call, "-NoExit", "-Command", "Set-Location -LiteralPath ([Environment]::CurrentDirectory)")
+	}
+	return call
+}
+
 // Shell is PowerShell in dir.
 func Shell(dir string) (*Terminal, error) {
 	at, err := workDir(dir)
@@ -154,7 +164,7 @@ func Shell(dir string) (*Terminal, error) {
 	if err != nil {
 		return nil, startError(fsys.PowerShell, err)
 	}
-	return NewTerminal([]string{file, "-NoLogo"}, at), nil
+	return NewTerminal(shellCall(file, at), at), nil
 }
 
 // Start starts nothing on Windows yet.

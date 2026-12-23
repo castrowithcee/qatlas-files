@@ -1,13 +1,10 @@
 package command_test
 
 import (
-	"encoding/base64"
-	"encoding/binary"
 	"errors"
 	"slices"
 	"strings"
 	"testing"
-	"unicode/utf16"
 
 	"github.com/castrowithcee/qatlas-kit/snippets"
 
@@ -17,15 +14,13 @@ import (
 // script is what the call hands to PowerShell.
 func script(t *testing.T, call []string) string {
 	t.Helper()
-	raw, err := base64.StdEncoding.DecodeString(call[len(call)-1])
-	if err != nil {
-		t.Fatal(err)
+	for _, e := range call {
+		if s, ok := strings.CutPrefix(e, "QFILES_SCRIPT="); ok {
+			return s
+		}
 	}
-	units := make([]uint16, len(raw)/2)
-	if _, err := binary.Decode(raw, binary.LittleEndian, units); err != nil {
-		t.Fatal(err)
-	}
-	return string(utf16.Decode(units))
+	t.Fatalf("no script in %q", call)
+	return ""
 }
 
 func TestTypedForPowerShell(t *testing.T) {
@@ -39,11 +34,11 @@ func TestTypedForPowerShell(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", line, err)
 		}
-		if call[0] != "env" || !strings.HasPrefix(call[1], snippets.PowerShellEnv+"=") || call[2] != "powershell" || !slices.Contains(call, "-NoProfile") {
+		if call[0] != "env" || !strings.HasPrefix(call[1], snippets.PowerShellEnv+"=") || call[3] != "powershell" || !slices.Contains(call, "-NoProfile") {
 			t.Errorf("%s: got %q", line, call)
 		}
 		got := script(t, call)
-		if !strings.Contains(got, want) || strings.Contains(got+strings.Join(call, " "), "SECRET") || strings.Contains(got, "\x00") {
+		if !strings.Contains(got, want) || strings.Contains(strings.Join(call, " "), "SECRET") || strings.Contains(got, "\x00") {
 			t.Errorf("%s: the script is %q", line, got)
 		}
 		if asks := strings.Contains(line, "Get-Item"); asks == (call[1] == snippets.PowerShellEnv+"=") {

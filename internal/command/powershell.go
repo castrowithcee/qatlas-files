@@ -18,8 +18,14 @@ var ErrTooMany = errors.New("too many entries for one command of PowerShell")
 // maxEnv is the longest entry of the environment on Windows, without the zero at its end.
 const maxEnv = 32766
 
-// utf8Output makes PowerShell and the programs it starts write UTF-8 instead of the code page of the console.
-const utf8Output = "$OutputEncoding=[Console]::OutputEncoding=New-Object Text.UTF8Encoding $false\n"
+// scriptEnv carries the script. Windows PowerShell writes errors as XML for a script that comes with -EncodedCommand.
+const scriptEnv = "QFILES_SCRIPT"
+
+// prepare keeps the script from the programs it starts and makes them and PowerShell write UTF-8 instead of the code
+// page of the console. Windows PowerShell does not start in a folder with brackets in its name, so it goes there.
+const prepare = "[Environment]::SetEnvironmentVariable('" + scriptEnv + "', $null)\n" +
+	"Set-Location -LiteralPath ([Environment]::CurrentDirectory)\n" +
+	"$OutputEncoding=[Console]::OutputEncoding=New-Object Text.UTF8Encoding $false\n"
 
 // guard refuses what would read a value as more than a text. A script of cmd.exe gets its arguments as a line, in which
 // & starts a command. %PATTERN% stands for more of it. It replaces the command that was found, because PowerShell
@@ -46,9 +52,6 @@ const exitCode = "\nif (-not $?) { if ($LASTEXITCODE) { exit $LASTEXITCODE }; ex
 // PowerShell makes the call out of what snippets.PowerShell returns, for a host that runs Windows. No value is a part of
 // the command line or of the script.
 func PowerShell(args, env []string) ([]string, error) {
-	if slices.ContainsFunc(env, func(e string) bool { return len(e) > maxEnv }) {
-		return nil, ErrTooMany
-	}
 	last := len(args) - 1
 	script, err := decode(args[last])
 	if err != nil {
@@ -58,14 +61,17 @@ func PowerShell(args, env []string) ([]string, error) {
 	if literal.MatchString(script) {
 		pattern = ""
 	}
-	script = utf8Output + strings.Replace(guard, "%PATTERN%", pattern, 1) + strings.ReplaceAll(script, "\x00", "") + exitCode
+	script = prepare + strings.Replace(guard, "%PATTERN%", pattern, 1) + strings.ReplaceAll(script, "\x00", "") + exitCode
 	call := append([]string{"env"}, env...)
-	// Without the format PowerShell writes errors as XML here.
-	call = append(call, fsys.PowerShell, "-OutputFormat", "Text")
-	return append(append(call, args[:last]...), encode(script)), nil
+	call = append(call, scriptEnv+"="+script)
+	if slices.ContainsFunc(call, func(e string) bool { return len(e) > maxEnv }) {
+		return nil, ErrTooMany
+	}
+	call = append(append(call, fsys.PowerShell), args[:last-1]...)
+	return append(call, "-Command", "Invoke-Expression $env:"+scriptEnv), nil
 }
 
-// decode and encode know the form that -EncodedCommand takes, base64 of UTF-16.
+// decode reads what -EncodedCommand takes, base64 of UTF-16.
 func decode(s string) (string, error) {
 	raw, err := base64.StdEncoding.DecodeString(s)
 	if err != nil {
@@ -76,9 +82,4 @@ func decode(s string) (string, error) {
 		return "", err
 	}
 	return string(utf16.Decode(units)), nil
-}
-
-func encode(s string) string {
-	raw, _ := binary.Append(nil, binary.LittleEndian, utf16.Encode([]rune(s)))
-	return base64.StdEncoding.EncodeToString(raw)
 }

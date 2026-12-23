@@ -156,6 +156,11 @@ func TestPowerShellRefusesWhatReadsNames(t *testing.T) {
 func TestPowerShellCodeAndBothStreams(t *testing.T) {
 	inEach(t, func(t *testing.T, run func(context.Context, string, string, ...string) (string, int, error)) {
 		dir, _ := entries(t)
+		// Windows PowerShell does not start in such a folder by itself.
+		dir += "/[a] folder"
+		if err := os.Mkdir(fsys.Native("", dir), 0o700); err != nil {
+			t.Fatal(err)
+		}
 		for _, c := range []struct {
 			line string
 			code int
@@ -166,6 +171,7 @@ func TestPowerShellCodeAndBothStreams(t *testing.T) {
 			{"no-such-command", 1, []string{"no-such-command"}},
 			{"'a' | | 'b'", 1, []string{"|"}},
 			{"(Get-Location).Path", 0, []string{fsys.Native("", dir)}},
+			{"\"<$env:QFILES_SCRIPT>\"", 0, []string{"<>"}},
 			{"exit 0", 0, nil},
 		} {
 			out, code, err := run(t.Context(), dir, c.line)
