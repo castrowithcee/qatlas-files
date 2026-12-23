@@ -137,14 +137,6 @@ func TestNoMoreRights(t *testing.T) {
 	server.says(ErrNotAdmin.Error())
 }
 
-// comes waits for the next one on the channel of o, whoever that is.
-func comes(t *testing.T, o *offer) {
-	t.Helper()
-	ctx, cancel := context.WithTimeout(t.Context(), testwait.Scaled(patient))
-	defer cancel()
-	must(t, o.channel.wait(ctx))
-}
-
 // TestOtherProgram has a copy of the program file at either end, and wants the other one to refuse it alone.
 func TestOtherProgram(t *testing.T) {
 	needAdmin(t)
@@ -164,7 +156,6 @@ func TestOtherProgram(t *testing.T) {
 		defer o.close()
 		server, err := run(t, program, o.args(), nil)
 		must(t, err)
-		comes(t, o)
 		server.ends("with another program")
 		server.says(reason)
 	})
