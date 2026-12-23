@@ -25,7 +25,19 @@ import (
 // installed, and here that program is a copy of the test binary.
 const programEnv = "QFILES_TEST_AS_PROGRAM"
 
+// leaveEnv makes this test program stand for qfiles under the function of shell-init.
+const leaveEnv = "QFILES_TEST_LEAVES"
+
 func TestMain(m *testing.M) {
+	if os.Getenv(leaveEnv) != "" {
+		if len(os.Args) > 1 && os.Args[1] == "stay" {
+			os.Exit(4)
+		}
+		if err := os.WriteFile(os.Getenv(LastFolderEnv), []byte(os.Getenv("TARGET")), 0o600); err != nil {
+			os.Exit(1)
+		}
+		os.Exit(3)
+	}
 	if os.Getenv(programEnv) != "" {
 		// Log the arguments next to the program, as the kit's own tests do, then run the real command.
 		if f, err := os.OpenFile(os.Args[0]+".steps", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600); err == nil {

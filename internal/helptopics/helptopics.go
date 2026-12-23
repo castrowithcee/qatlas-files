@@ -89,6 +89,12 @@ Add the line for your shell to its configuration:
 - bash, in ~/.bashrc: eval "$(qfiles shell-init bash)"
 - zsh, in ~/.zshrc: eval "$(qfiles shell-init zsh)"
 - fish, in ~/.config/fish/config.fish: qfiles shell-init fish | source
+- PowerShell 7 or Windows PowerShell 5.1, in the file named by $PROFILE:
+  qfiles shell-init powershell | Out-String | Invoke-Expression
+  Windows PowerShell loads that file only where scripts may run, for example
+  after Set-ExecutionPolicy -Scope CurrentUser RemoteSigned.
+
+cmd.exe has no functions, so there is nothing for it.
 
 Open a new shell and start qfiles as before. Quit with Q instead of q to stay
 in the folder you came from.`
