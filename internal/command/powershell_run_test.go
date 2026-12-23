@@ -169,7 +169,7 @@ func TestPowerShellCodeAndBothStreams(t *testing.T) {
 			{"'größe'; [Console]::Error.WriteLine('Fehler ü'); exit 3", 3, []string{"größe", "Fehler ü"}},
 			{"Get-Item -LiteralPath nothing-here", 1, []string{"nothing-here"}},
 			{"no-such-command", 1, []string{"no-such-command"}},
-			{"'a' | | 'b'", 1, []string{"|"}},
+			{"'a' | | 'b'", 1, []string{"An empty pipe element"}},
 			{"(Get-Location).Path", 0, []string{fsys.Native("", dir)}},
 			{"\"<$env:QFILES_SCRIPT>\"", 0, []string{"<>"}},
 			{"exit 0", 0, nil},
