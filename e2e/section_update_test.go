@@ -191,8 +191,8 @@ func chooseChannel(t *testing.T, term *terminal, key string) {
 	term.send(":")
 	term.waitNext("ommand")
 	term.send("settings\r")
-	term.waitFor("Keep sudo open")
-	term.send("\x1b[Z") // back from the first field is the last one
+	term.waitFor("Folder for clones") // a field with the same name on every system
+	term.send("\x1b[Z")               // back from the first field is the last one
 	term.waitFor("This device only.")
 	term.send(key)
 	term.send(keyF2)
