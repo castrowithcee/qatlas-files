@@ -20,7 +20,6 @@ func (t *Tab) PointAt(r kit.MouseResult) (tui.Pointed, bool) {
 		if !known {
 			return ""
 		}
-		// The ID in the list counts the repositories, which may have become more.
 		return fmt.Sprintf("%q %d %q %q", t.place(t.repos[e.repo].root), e.side, e.change.Path, e.change.From)
 	})
 	if ok {

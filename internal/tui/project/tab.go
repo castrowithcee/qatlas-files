@@ -167,23 +167,16 @@ func (t *Tab) repo() (repo, bool) {
 		return t.repos[e.repo], true
 	}
 	if key, ok := t.list.SelectedGroup(); ok {
-		n, _, _ := strings.Cut(key, " ")
-		if i := number(n); i < len(t.repos) {
-			return t.repos[i], true
+		for _, r := range t.repos {
+			if head := headOf(r); key == head || strings.HasPrefix(key, head+" ") {
+				return r, true
+			}
 		}
 	}
 	if len(t.repos) == 1 {
 		return t.repos[0], true
 	}
 	return repo{}, false
-}
-
-func number(s string) int {
-	n := 0
-	for _, r := range s {
-		n = n*10 + int(r-'0')
-	}
-	return n
 }
 
 // Workplace implements tui.Worker. Commands run in the repository of the mark.
@@ -340,8 +333,8 @@ func (t *Tab) take(msg looked) tea.Cmd {
 		}
 		return nil
 	}
+	next := t.heirs() // of the entries before
 	t.files, t.repos = msg.files, msg.repos
-	next := t.heirs()
 	t.fill()
 	for _, id := range next {
 		if _, ok := t.entries[id]; ok && t.broken == nil {

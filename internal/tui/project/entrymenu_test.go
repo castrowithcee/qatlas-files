@@ -100,7 +100,7 @@ func TestContextMenuOfChangesThatChange(t *testing.T) {
 		t.Errorf("staged is %q", got)
 	}
 
-	// A new repository takes the place of the one the entry is in.
+	// The entry stays the one of its repository when another one comes above it.
 	s.RightClick("same.txt")
 	before := filepath.Join(root, "a-first")
 	run(t, root, "init", "-q", "-b", "main", before)
@@ -108,9 +108,8 @@ func TestContextMenuOfChangesThatChange(t *testing.T) {
 	changed()
 	s.Has("a-first  main")
 	s.Press("s")
-	s.Has(refused)
-	for _, repo := range []string{before, tool} {
-		if got := run(t, repo, "ls-files"); got != "" {
+	for repo, want := range map[string]string{before: "", tool: "same.txt\n"} {
+		if got := run(t, repo, "ls-files"); got != want {
 			t.Errorf("%s: staged is %q", repo, got)
 		}
 	}
