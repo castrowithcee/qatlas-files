@@ -170,7 +170,7 @@ func (p *pane) askRename() tea.Cmd {
 		stem = fileops.Stem(shown)
 	}
 	return p.tab.shell.AskForm(tui.FormPrompt{
-		Screen: "folder/rename", Title: kit.TextKeyRename, Yes: kit.TextKeyRename, Replace: len([]rune(shown[:stem])),
+		Screen: "folder/rename", Edits: true, Title: kit.TextKeyRename, Yes: kit.TextKeyRename, Replace: len([]rune(shown[:stem])),
 		Fields: []kit.FormField{{ID: fieldName, Kind: kit.FieldText, Label: textNameField, Hint: textRenameHint, Value: kit.FormValue{Text: shown}}},
 		Check: func(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]string {
 			name := values[fieldName].Text

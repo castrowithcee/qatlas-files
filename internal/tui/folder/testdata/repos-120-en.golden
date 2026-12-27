@@ -1,24 +1,24 @@
 Qatlas Files                                                                                                            
   [▱ Files]  ⊡ Jobs   ■ Vault                                                                                           
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-  [▱ data ×]  ▾                                                                                                         
-  this device / srv / dat╔═ Clone a repository ═══════════════════════════════════════════════╗                         
-        NAME ▲           ║ Type to search                                                     ║                         
-        ─────────────────║   ⚠ codeberg.org: The Git host cannot be reached.                  ║                         
-> [ ]   archive/         ║       REPOSITORY        STATE             CHANGED     DESCRIPTION  ║ 09:30:00                
-  [ ]   app.conf         ║       ──────────────────────────────────────────────────────────── ║                         
-  [ ]   backup.sh        ║   ▾ Another repository                                             ║                         
-  [ ] r locked.txt       ║ >     Enter a URL                                                  ║                         
-  [ ]   logs -> /srv/logs║   ▾ github.com                                                     ║                         
-  [ ]   report 2026.csv  ║       me/tool           cloned, private   2026-05-17  A small tool ║                         
-                         ║       team/site         public, fork      2026-04-02  The web site ║                         
+ open • new • rename • copy • delete • search • new folder • cut • duplicate • attributes • go to path • actions • help 
+  [▱ data ×]  ▾          ╔═ Clone a repository ═══════════════════════════════════════════ × ═╗                         
+  this device / srv / dat║ Type to search                                                     ║                         
+        NAME ▲           ║   ⚠ codeberg.org: The Git host cannot be reached.                  ║                         
+        ─────────────────║       REPOSITORY        STATE             CHANGED     DESCRIPTION  ║                         
+> [ ]   archive/         ║       ──────────────────────────────────────────────────────────── ║ 09:30:00                
+  [ ]   app.conf         ║   ▾ Another repository                                             ║                         
+  [ ]   backup.sh        ║ >     Enter a URL                                                  ║                         
+  [ ] r locked.txt       ║   ▾ github.com                                                     ║                         
+  [ ]   logs -> /srv/logs║       me/tool           cloned, private   2026-05-17  A small tool ║                         
+  [ ]   report 2026.csv  ║       team/site         public, fork      2026-04-02  The web site ║                         
                          ║       me/old            public, archived  2020-01-01               ║                         
                          ║   ▾ codeberg.org                                                   ║                         
                          ║       Ask again                                                    ║                         
                          ║                                                                    ║                         
-                         ║ enter choose  esc back                                ↑ up  ↓ down ║                         
-  0 selected · range · cl╚════════════════════════════════════════════════════════════════════╝                         
+                         ║ enter open  esc back                                               ║                         
+                         ╚════════════════════════════════════════════════════════════════════╝                         
+                                                                       │                                                
+  0 selected · range · clear selection · sort: name · ▲ ascending      │                                                
   [x] folders first · [ ] hidden entries · columns                     │                                                
   rwxr-xr-x user:user                                                  │                                                
-[ n new ] [ r rename ] [ c copy ] [ d delete ] [ / search ] [ N new folder ] [ x cut ] [ C duplicate ] [ a attributes ] 
-[ g go to path ] [ i info ] [ V view options ] [ u up ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]   

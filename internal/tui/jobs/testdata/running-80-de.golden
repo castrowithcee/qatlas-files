@@ -1,6 +1,7 @@
 Qatlas Files                                                  ● Aufträge: 1, 50%
    ▱ Dateien  [⊡ Aufträge]                                                      
 ────────────────────────────────────────────────────────────────────────────────
+ Öffnen • Abbrechen • Leeren • Suchen • Zurück                 Aktionen • Hilfe 
   AUFTRAG                   STAND           FERTIG  TEMPO                       
   ───────────────────────────────────────────────────────                       
 > move logs to /mnt/backup  läuft              50%                              
@@ -20,5 +21,4 @@ Qatlas Files                                                  ● Aufträge: 1, 
                                                                                 
                                                                                 
                                                                                 
-[ x Abbrechen ] [ E Leeren ] [ enter Auswählen ] [ / Suchen ] [ esc Zurück ]    
-[ m Menü ] [ k Aktionen ] [ : Befehle ] [ ? Hilfe ] [ q Beenden ]         ↑ Hoch
+                                                                                

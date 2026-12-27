@@ -1,14 +1,14 @@
 Qatlas Files                                                                                        
   [▱ Dateien]  ↺ Ungesichert                                                                        
 ────────────────────────────────────────────────────────────────────────────────────────────────────
+ Suchen • Rückgängig • Kopieren • Ausschneiden • Wiederholen • Zeilen umbrechen    Aktionen • Hilfe 
   [✎ app.yaml ● ×]  ▾                                                                               
  dieses Gerät /srv/app.yaml                                            speichert…  Zeile 1, Spalte 8
-1 # mine |# Where the service listens.                                                              
-2 listen:         ╔═ Speichern ══════════════════════════════════════════════════╗                  
-3   host: 127.0.0.║ ⚠ app.yaml wurde seit dem Laden geändert.                    ║                  
-4   port: 8080    ║                                                              ║                  
-5                 ║ Überschreiben verwirft, was nur in der Datei steht. Neu      ║                  
-                  ║ laden verwirft deine Änderungen.                             ║                  
+1 # mine |# Where ╔═ Speichern ══════════════════════════════════════════════ × ═╗                  
+2 listen:         ║ ⚠ app.yaml wurde seit dem Laden geändert.                    ║                  
+3   host: 127.0.0.║                                                              ║                  
+4   port: 8080    ║ Überschreiben verwirft, was nur in der Datei steht. Neu      ║                  
+5                 ║ laden verwirft deine Änderungen.                             ║                  
                   ║ - nur in der Datei, + nur in deinem Text                     ║                  
                   ║                                                              ║                  
                   ║ - 1  # Where the service listens.                            ║                  
@@ -18,13 +18,13 @@ Qatlas Files
                   ║ - 4    port: 9090                                            ║                  
                   ║ + 4    port: 8080                                            ║                  
                   ║                                                              ║                  
-                  ║ [ Überschreiben ]  [ Neu laden, meine verwerfen ]            ║                  
-                  ║ [ Speichern unter ]  [ Abbrechen ]                           ║                  
-                  ║ e Überschrei…  l Neu laden, …  u Speichern u…  esc Abbrechen ║                  
+                  ║          [ Neu laden, meine verwerfen ]  [ Speichern unter ] ║                  
+                  ║                             [ Abbrechen ]  [!Überschreiben ] ║                  
                   ╚══════════════════════════════════════════════════════════════╝                  
                                                                                                     
                                                                                                     
                                                                                                     
                                                                                                     
-[ alt+s Suchen ] [ alt+z Rückgängig ] [ alt+c Kopieren ] [ ctrl+x Ausschneiden ]                    
-[ ctrl+y Wiederholen ] [ alt+w Zeilen umbrechen ] [ F4 Aktionen ] [ F9 Hilfe ] [ ctrl+c Beenden ]   
+                                                                                                    
+                                                                                                    
+                                                                                                    

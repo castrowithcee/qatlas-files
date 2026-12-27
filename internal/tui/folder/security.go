@@ -212,7 +212,7 @@ func (a *security) show(paths []string, all []fileops.Described) tea.Cmd {
 		t.shell.Notify(kit.MessageWarning, t.text(textOnlyLinks))
 		return nil
 	}
-	return t.shell.AskForm(tui.FormPrompt{Screen: "folder/security", Title: textAttributesTitle, Yes: textApply, Fields: a.fields(),
+	return t.shell.AskForm(tui.FormPrompt{Screen: "folder/security", Edits: true, Title: textAttributesTitle, Yes: textApply, Fields: a.fields(),
 		Sections: []kit.FormSection{{ID: sectionOwner, Title: textOwnerMarks}, {ID: sectionAccess, Title: textAccess}, {ID: sectionNew, Title: textAddEntry}},
 		Complete: a.complete, Follow: a.follow, Check: a.check, Settle: a.settle, Note: a.notes, Done: a.done})
 }

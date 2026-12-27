@@ -198,7 +198,7 @@ func TestExternalEditorMeetsAConflict(t *testing.T) {
 	o.Press("esc")
 	o.WaitFor("Not saved.")
 	o.Has("2 added", "a ●")
-	o.Press("f2")
+	o.Press("ctrl+s")
 	o.WaitFor("a has changed since it was read.")
 	o.Press("e")
 	o.WaitFor("Saved: a")

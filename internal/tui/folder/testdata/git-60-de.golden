@@ -1,6 +1,7 @@
 Qatlas Files                                                
   [▱ Dateien]  ✲ Einstellungen                              
 ────────────────────────────────────────────────────────────
+ Öffnen • Neu • Umbenennen • Kopieren      Aktionen • Hilfe 
   [▱ data ×]  ▾                                             
   dieses Gerät / srv / data                       git: main 
         NAME ▲             GRÖßE  GEÄNDERT                  
@@ -16,9 +17,8 @@ Qatlas Files
                                                             
                                                             
                                                             
+                                                            
   0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name
   ▲ Aufsteigend · [x] Ordner zuerst                         
   [ ] Versteckte Einträge · Spalten                         
   rwxr-xr-x user:user  Git: ignoriert                       
-[ n Neu ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ]     
-[ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]         

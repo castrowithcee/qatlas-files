@@ -31,7 +31,7 @@ type Seen struct {
 // Seen is what shows since the last Update.
 func (m Model) Seen() Seen {
 	s := m.s
-	out := Seen{Screen: string(s.activeKind()), Mouse: s.mouse, Keys: s.pageKeys(), Hints: s.footer, Input: s.input(), Message: s.message,
+	out := Seen{Screen: string(s.activeKind()), Mouse: s.mouse, Keys: s.pageKeys(), Hints: s.bar, Input: s.input(), Message: s.message,
 		Look: s.prefs.Theme + " " + s.prefs.Language}
 	out.Refused = s.message != nil && s.message == s.refused.message && len(s.refused.action.Pages) > 0
 	if o := s.top(); o != nil {

@@ -86,7 +86,9 @@ type Shell struct {
 	pics     pictures
 
 	keys *kit.Keymap
-	text kit.Translator
+	// keysWith are those of KeysWith.
+	keysWith map[Kind]*kit.Keymap
+	text     kit.Translator
 	// shared is text for other goroutines.
 	shared atomic.Pointer[kit.Translator]
 	docs   *kit.DocTabs
@@ -114,14 +116,18 @@ type Shell struct {
 	newer      string // the newer release, once known
 	update     updating
 	message    *kit.Message
+	notified   time.Time // when message came
 	refused    refused
 
 	width, height int
 	mouse         *kit.MouseMap
-	// footer are the hints of the last drawing.
-	footer []kit.Hint
-	sel    kit.TextSelection
-	view   string
+	// bar are the hints of the last drawing.
+	bar []kit.Hint
+	sel kit.TextSelection
+	// screen is the finished drawing, and view that with what lies under the pointer highlighted.
+	screen, view string
+	clicks       kit.Clicks
+	hover        kit.Hover
 	// sized is what was active at the last drawing, which tells it how large it is.
 	sized Tab
 
@@ -141,8 +147,9 @@ type Shell struct {
 func (s *Shell) Windows() bool { return s.term.Windows }
 
 func newShell(opts Options, term Terminal) (*Shell, error) {
-	s := &Shell{opts: opts, term: term, kinds: map[Kind]KindSpec{}, mouse: kit.NewMouseMap(nil, false),
+	s := &Shell{opts: opts, term: term, kinds: map[Kind]KindSpec{}, keysWith: map[Kind]*kit.Keymap{}, mouse: kit.NewMouseMap(nil, false, nil),
 		send: func(tea.Msg) {}, now: time.Now, ended: make(chan struct{})}
+	s.clicks.Now = func() time.Time { return s.now() }
 	if err := cmp.Or(s.register(), s.loadIcons()); err != nil {
 		return nil, err
 	}
@@ -275,9 +282,12 @@ func (s *Shell) Text() kit.Translator { return *s.shared.Load() }
 // Keys returns the keys that act in tabs of kind k.
 func (s *Shell) Keys(k Kind) *kit.Keymap { return s.keys.Page(string(k)) }
 
-// KeysWith is Keys with actions that have no key. Some parts of the kit insist on one, so theirs is a key no terminal
-// sends.
+// KeysWith is Keys with actions that have no key, always the same ones for a kind. Some parts of the kit insist on a key,
+// so theirs is one no terminal sends.
 func (s *Shell) KeysWith(k Kind, keyless ...kit.Action) (*kit.Keymap, error) {
+	if keys := s.keysWith[k]; keys != nil {
+		return keys, nil
+	}
 	table := s.keys.Actions()
 	for i, a := range keyless {
 		a.Level, a.DefaultKeys = kit.LevelGlobal, []string{"none-" + strconv.Itoa(i)}
@@ -287,20 +297,22 @@ func (s *Shell) KeysWith(k Kind, keyless ...kit.Action) (*kit.Keymap, error) {
 	if err != nil {
 		return nil, err
 	}
-	return keys.Page(string(k)), nil
+	s.keysWith[k] = keys.Page(string(k))
+	return s.keysWith[k], nil
 }
 
 func (s *Shell) pageKeys() *kit.Keymap { return s.Keys(s.activeKind()) }
 
-// Notify shows text under the tab until the next key or click.
+// Notify shows text in a toast until the next key or click. A drawing after its time is over leaves it out as well.
 func (s *Shell) Notify(kind kit.MessageKind, text string) {
-	s.message = &kit.Message{Kind: kind, Text: text}
+	s.message, s.notified = &kit.Message{Kind: kind, Text: text}, s.now()
 }
 
-// Copy hands text to the clipboard of the terminal, also from a remote host and from inside tmux.
-func (s *Shell) Copy(text string) tea.Cmd {
-	s.Notify(kit.MessageStatus, s.text.Lookup(kit.TextCopyHandedOver))
-	return tea.Raw(clipboardSequence(text, s.term.Tmux))
+func (s *Shell) toast() kit.Toast {
+	if s.message == nil {
+		return kit.Toast{}
+	}
+	return kit.Toast{Kind: s.message.Kind, Text: s.message.Text, Shown: s.notified}
 }
 
 // tabMsg is a message for one tab.

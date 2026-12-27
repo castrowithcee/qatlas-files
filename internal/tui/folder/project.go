@@ -181,7 +181,8 @@ func (p *pane) showPin(msg projectSeen) tea.Cmd {
 		return nil
 	}
 	at, title, yes, name := p.place(msg.root), textPinTitle, textPinYes, path.Base(msg.root)
-	if pinned, ok := p.tab.opts.Projects.At(at); ok {
+	pinned, there := p.tab.opts.Projects.At(at)
+	if there {
 		title, yes, name = textRenameTitle, textRenameYes, projects.Name(pinned)
 	}
 	fields := []kit.FormField{
@@ -196,7 +197,7 @@ func (p *pane) showPin(msg projectSeen) tea.Cmd {
 		fields = append(fields, kit.FormField{ID: kit.FieldID(fieldRepo + strconv.Itoa(i)), Kind: kit.FieldReadOnly, Label: textRepo,
 			Value: kit.FormValue{Text: kit.Escape(rel)}})
 	}
-	return p.tab.shell.AskForm(tui.FormPrompt{Screen: "folder/pin", Title: title, Yes: yes, Fields: fields, Done: func(values map[kit.FieldID]kit.FormValue) tea.Cmd {
+	return p.tab.shell.AskForm(tui.FormPrompt{Screen: "folder/pin", Edits: there, Title: title, Yes: yes, Fields: fields, Done: func(values map[kit.FieldID]kit.FormValue) tea.Cmd {
 		if err := p.tab.opts.Projects.Pin(at, values[fieldProject].Text); err != nil {
 			p.tab.shell.Notify(kit.MessageError, err.Error())
 			return nil

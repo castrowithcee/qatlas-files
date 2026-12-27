@@ -1,6 +1,7 @@
 Qatlas Files                                                
    ▱ Dateien  [♲ Papierkorb]  ⊡ Aufträge                    
 ────────────────────────────────────────────────────────────
+ Wiederherstellen • Löschen • Leeren       Aktionen • Hilfe 
   Papierkorb: dieses Gerät                                  
       NAME       HERKUNFT   GELÖSCHT            GRÖßE       
       ───────────────────────────────────────────────       
@@ -16,9 +17,8 @@ Qatlas Files
                                                             
                                                             
                                                             
+                                                            
   Herkunft    /srv/logs                                     
   Liegt in    /home/user/.local/share/Trash                 
   Rechte      rwx------  user:user                          
   Gelöscht    2026-06-02 11:30:00                           
-[ b Wiederherstellen ] [ d Löschen ] [ E Leeren ] [ m Menü ]
-[ k Aktionen ] [ ? Hilfe ] [ q Beenden ]                    

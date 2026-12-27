@@ -1,6 +1,7 @@
 Qatlas Files                                                                                                            
   [▱ Files]                                                                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ open • compare contents • copy • filter • info • toggle • search • back • reload • new tab              actions • help 
    ▱ etc ×  [site ×]  ▾                                                                                                 
  Left   this device: /etc/site                                                                                          
  Right  web1: /etc/site                                                                                                 
@@ -20,5 +21,4 @@ Qatlas Files
                                                                                                                         
                                                                                                                         
                                                                                                                         
-[ = compare contents ] [ c copy ] [ f filter ] [ enter open ] [ i info ] [ space toggle ] [ / search ] [ esc back ]     
-[ R reload ] [ t new tab ] [ ctrl+] close tab ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]       ↑ up
+                                                                                                                        

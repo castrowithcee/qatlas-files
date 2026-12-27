@@ -1,6 +1,7 @@
 Qatlas Files                                                                                                            
   [Files]                                                                                                               
 ------------------------------------------------------------------------------------------------------------------------
+ take | new tab | close tab                                                                              actions | help 
    # one x   # two - web x   # three x  [here x]  v                                                                     
 note /srv/here                                                                                                          
                                                                                                                         
@@ -9,4 +10,3 @@ note /srv/here
                                                                                                                         
                                                                                                                         
                                                                                                                         
-[ t new tab ] [ ctrl+] close tab ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]            up/down move

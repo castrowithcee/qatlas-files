@@ -143,7 +143,7 @@ func TestCommandOnTheSelection(t *testing.T) {
 		t.Errorf("ran %q in %s", ran.Args, ran.Dir)
 	}
 	stamp := regexp.MustCompile(`\d\d:\d\d:\d\d first`)
-	for i, way := range []func(){func() {}, func() { s.Press("T") }, func() { s.Click("T timestamps") }} {
+	for i, way := range []func(){func() {}, func() { s.Press("T") }, func() { s.Click("timestamps") }} {
 		if way(); stamp.MatchString(s.Text()) != (i == 1) {
 			t.Errorf("step %d: the times are wrong:\n%s", i, s.Text())
 		}

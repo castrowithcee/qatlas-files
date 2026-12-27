@@ -1,6 +1,7 @@
 Qatlas Files                                                                    
    ▱ Dateien  [⇄ Hosts]                                                         
 ────────────────────────────────────────────────────────────────────────────────
+ Öffnen • Installieren • Starten • Suchen • Anderer Host       Aktionen • Hilfe 
   HOST     VERBINDUNG  QFILES                                                   
   ──────────────────────────────────────                                        
 > web1     getrennt                                                             
@@ -19,6 +20,5 @@ Qatlas Files
                                                                                 
                                                                                 
                                                                                 
+                                                                                
 deploy@web1-internal:22 über bastion                                            
-[ enter Auswählen ] [ I Installieren ] [ s Starten ] [ / Suchen ]               
-[ n Anderer Host ] [ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]          

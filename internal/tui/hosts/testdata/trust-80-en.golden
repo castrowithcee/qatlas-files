@@ -1,8 +1,9 @@
 Qatlas Files                                                                    
   [▱ Files]  ⇄ Hosts                                                            
 ────────────────────────────────────────────────────────────────────────────────
+ stop • go to path • info • up • dual • new tab • close tab      actions • help 
    ▱ / ×  [▱ ~ · web1 ×]  ▾                                                     
-  web1 ~╔═ New host ═══════════════════════════════════════════════════╗        
+  web1 ~╔═ New host ═══════════════════════════════════════════════ × ═╗        
         ║ ⚠ Trust this new host key?                                   ║        
   Openin║                                                              ║        
         ║ ssh then remembers the key and connects. First compare the   ║        
@@ -14,11 +15,10 @@ Qatlas Files
         ║ SHA256:Vbn4bQ5n9hZ6v1wBqJ3r7uKcXo2TtYf8sLmPdRaEgHi           ║        
         ║ This key is not known by any other names.                    ║        
         ║                                                              ║        
-        ║ [ trust ]  [ cancel ]                                        ║        
-        ║ y trust  esc cancel                                          ║        
+        ║                                        [ cancel ]  [ trust ] ║        
         ╚══════════════════════════════════════════════════════════════╝        
                                                                                 
                                                                                 
                                                                                 
-[ esc stop ] [ g go to path ] [ i info ] [ u up ] [ D dual ] [ t new tab ]      
-[ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]                   
+                                                                                
+                                                                                

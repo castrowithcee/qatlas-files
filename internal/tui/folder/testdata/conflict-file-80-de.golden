@@ -1,24 +1,26 @@
 Qatlas Files                                                   ● Aufträge: 1, 0%
   [▱ Dateien]  ⊡ Aufträge   ↺ Ungesichert   ✲ Einstellungen                     
 ────────────────────────────────────────────────────────────────────────────────
+ Öffnen • Neu • Bearbeiten • Umbenennen • Kopieren • Löschen • Aktionen • Hilfe 
   [▱ data ×]  ▾                                                                 
   web1 / srv / logs                    │  dieses Gerät / srv / data             
         NAME ▲      GRÖßE              │        NAME ▲               GRÖßE      
         ─────────────────              │        ──────────────────────────      
   [ ]   archive/                       │  [ ]   archive/                        
-  [ ]   app.conf      3 B              │  [ ]   app.conf           1.3 KiB      
-  [ ]   ╔═ Name belegt ════════════════════════════════════════════════╗ B      
+  [ ]   ╔═ Name belegt ════════════════════════════════════════════ × ═╗iB      
   [ ]   ║ ⚠ app.conf gibt es dort schon.                               ║ B      
-  [ ]   ║                                                              ║        
-        ║ Ersetzen löscht den alten Inhalt endgültig.                  ║iB      
-        ║ web1:/srv/logs                                               ║        
+  [ ]   ║                                                              ║ B      
+  [ ]   ║ Ersetzen löscht den alten Inhalt endgültig.                  ║        
+        ║ web1:/srv/logs                                               ║iB      
         ║ Dort: 2026-04-17 09:30:00, 3 B                               ║        
         ║ Neu: 2026-05-17 09:30:00, 1.3 KiB                            ║        
         ║                                                              ║        
-        ║ [ Auslassen ]  [ Umbenennen ]  [ Ersetzen ]                  ║        
-        ║ [ für alle: nein ]  [ Auftrag abbrechen ]                    ║        
-        ║ s Auslass…  r Umbenen…  o Ersetzen  a für all…  esc Auftrag… ║        
+        ║            [ Auslassen ]  [ Umbenennen ]  [ für alle: nein ] ║        
+        ║                          [ Auftrag abbrechen ]  [!Ersetzen ] ║        
         ╚══════════════════════════════════════════════════════════════╝        
+                                       │                                        
+                                       │                                        
+                                       │                                        
                                        │                                        
                                        │                                        
   0 ausgewählt · Bereich               │  0 ausgewählt · Bereich                
@@ -26,5 +28,3 @@ Qatlas Files                                                   ● Aufträge: 1,
   ▲ Aufsteigend · [x] Ordner zuerst    │  ▲ Aufsteigend · [x] Ordner zuerst     
   [ ] Versteckte Einträge · Spalten    │  [ ] Versteckte Einträge · Spalten     
   Ziel für Kopieren und Verschieben    │  r--r--r-- user:user  12 B  schreibges…
-[ n Neu ] [ e Bearbeiten ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ]        
-[ > Hinüber kopieren ] [ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]      

@@ -309,9 +309,9 @@ func (q *Quick) bookmark(places []tui.Bookmark) tea.Cmd {
 	for i, p := range places {
 		choices = append(choices, kit.Choice{ID: kit.ChoiceID(strconv.Itoa(i)), Text: kit.Escape(fsys.Location(p.Kept()).String())})
 	}
-	old, _ := q.favorites.At(places[0].Place)
+	old, there := q.favorites.At(places[0].Place)
 	fields := []kit.FormField{{ID: fieldWhat, Kind: kit.FieldChoice, Label: textColumnPlace, Choices: choices, Value: kit.FormValue{Choice: choices[0].ID}}}
-	return q.shell.AskForm(tui.FormPrompt{Screen: "quick/favorite", Title: textBookmarkTitle, Yes: textSave, Fields: append(fields, nameAndTags(old)...),
+	return q.shell.AskForm(tui.FormPrompt{Screen: "quick/favorite", Edits: there, Title: textBookmarkTitle, Yes: textSave, Fields: append(fields, nameAndTags(old)...),
 		Done: func(values map[kit.FieldID]kit.FormValue) tea.Cmd {
 			i, _ := strconv.Atoi(string(values[fieldWhat].Choice))
 			place := places[i]
@@ -334,7 +334,7 @@ func nameAndTags(f store.Favorite) []kit.FormField {
 
 // edit changes a favorite and comes back to the list.
 func (q *Quick) edit(e entry) tea.Cmd {
-	return q.shell.AskForm(tui.FormPrompt{Screen: "quick/edit", Title: textEditTitle, Yes: textSave, Fields: nameAndTags(store.Favorite{Name: e.name, Tags: e.tags}),
+	return q.shell.AskForm(tui.FormPrompt{Screen: "quick/edit", Edits: true, Title: textEditTitle, Yes: textSave, Fields: nameAndTags(store.Favorite{Name: e.name, Tags: e.tags}),
 		Done: func(values map[kit.FieldID]kit.FormValue) tea.Cmd {
 			if err := q.favorites.Change(e.loc, values[fieldName].Text, favorites.Tags(values[fieldTags].Text)); err != nil {
 				q.shell.Notify(kit.MessageError, err.Error())

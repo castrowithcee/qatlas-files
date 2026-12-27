@@ -1,6 +1,7 @@
 Qatlas Files                                                      * You are root
   [Files]                                                                       
 --------------------------------------------------------------------------------
+ take | edit | new tab | close tab                               actions | help 
    one x  [nginx.conf - web1 * x]  fstab x   v                                  
 note /etc/nginx/nginx.conf                                                      
                                                                                 
@@ -20,5 +21,4 @@ note /etc/nginx/nginx.conf
                                                                                 
                                                                                 
                                                                                 
-[ e edit ] [ t new tab ] [ ctrl+] close tab ] [ m menu ] [ k actions ]          
-[ : commands ] [ ? help ] [ q quit ]                                up/down move
+                                                                                

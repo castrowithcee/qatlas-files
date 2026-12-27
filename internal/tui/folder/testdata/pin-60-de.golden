@@ -1,7 +1,8 @@
 Qatlas Files                                                
   [▱ Dateien]  ✲ Einstellungen                              
 ────────────────────────────────────────────────────────────
-  ╔═ Projekt anheften ═══════════════════════════════════╗  
+ Öffnen • Neu • Umbenennen • Kopieren      Aktionen • Hilfe 
+  ╔═ Projekt anheften ═══════════════════════════════ × ═╗  
   ║              ╔═════════════════════════════════════╗ ║n 
   ║ > Name       ║ data_                               ║ ║  
   ║              ╚═════════════════════════════════════╝ ║  
@@ -15,10 +16,9 @@ Qatlas Files
   ║   Repository │ archive                             │ ║  
   ║              ╰─────────────────────────────────────╯ ║  
   ║                                                      ║  
-  ║ [ F2 Anheften ]  [ esc Abbrechen ]                   ║  
-  ║                                                      ║me
-  ║ F2 Speichern                       tab Nächstes Feld ║  
+  ║                          [ Abbrechen ]  [ Anheften ] ║  
   ╚══════════════════════════════════════════════════════╝  
+  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name
+  ▲ Aufsteigend · [x] Ordner zuerst                         
+  [ ] Versteckte Einträge · Spalten                         
   rwxr-xr-x user:user  Git: ignoriert                       
-[ n Neu ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ]     
-[ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]         

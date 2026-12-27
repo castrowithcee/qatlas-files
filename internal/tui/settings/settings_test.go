@@ -7,6 +7,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"unicode"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -57,15 +58,15 @@ func TestEverySettingSurvivesARestart(t *testing.T) {
 	s := start(t, files, 80, 60)
 	s.Command("settings")
 	s.Has("for some minutes", fsys.Native("", "~/repos"), "English")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("Nothing has changed here.")
 	s.Press("f9")
-	s.Has("Settings and files", "F2 saves the settings")
+	s.Has("Settings and files", "ctrl+s saves the settings")
 	s.Press("esc")
 	s.Press("down")
 	clear(s)
 	s.Type("15")
-	s.Press("down", "right", "down")
+	s.Press("down", "enter", "down", "enter", "down")
 	s.Type("nano -w")
 	s.Press("down")
 	clear(s)
@@ -74,8 +75,8 @@ func TestEverySettingSurvivesARestart(t *testing.T) {
 	clear(s)
 	s.Type("0")
 	// The choices take the next value with the right key.
-	s.Press("down", "right", "down", "right", "down", "right")
-	s.Press("f2")
+	s.Press("down", "enter", "down", "enter", "down", "enter", "down", "enter", "down", "enter", "down", "enter")
+	s.Press("ctrl+s")
 	s.Has("Einstellungen gespeichert.")
 	if got := config(t, files); !reflect.DeepEqual(got, store.Config{Sudo: store.Minutes(15), Standard: store.External, Editor: "nano -w", CloneDir: "~/src"}) {
 		t.Errorf("got %+v", got)
@@ -96,7 +97,7 @@ func TestEverySettingSurvivesARestart(t *testing.T) {
 	}{{store.UntilQuit, []string{"down"}}, {store.EveryOperation, []string{"up", "up"}}} {
 		again.Click("sudo offen halten")
 		again.Press(c.keys...)
-		again.Press("enter", "f2")
+		again.Press("enter", "ctrl+s")
 		if got := config(t, files); got.Sudo != c.want {
 			t.Errorf("sudo %v, want %v\n%s", got.Sudo, c.want, again.Text())
 		}
@@ -115,7 +116,7 @@ func TestWrongValuesAreNotSaved(t *testing.T) {
 	s.Type("repos")
 	s.Press("down")
 	s.Type("000")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("This is no number of minutes.", "This is no full path.", "Locks after 0 to 1440")
 	if _, err := os.Stat(files.Config.Path()); err == nil {
 		t.Error("a wrong value was saved")
@@ -135,11 +136,11 @@ func TestChangeByHandIsTakenAndNeverOverwritten(t *testing.T) {
 	s.Type("x")
 	const byHand = "editor: helix # mine\n"
 	write(t, files.Config.Path(), byHand)
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("File changed") // the rest breaks where the path ends
 	s.Press("esc")
 	s.Has("microx")
-	s.Press("f2", "y")
+	s.Press("ctrl+s", "y")
 	s.Has("helix")
 	if b, _ := os.ReadFile(files.Config.Path()); string(b) != byHand {
 		t.Errorf("the file became %q", b)
@@ -156,7 +157,7 @@ func TestBrokenFileIsReportedAndLeftAlone(t *testing.T) {
 	s.Has("sudo_duration must be", fsys.Native("", "~/repos"))
 	s.Press("down", "down", "down")
 	s.Type("nano")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("Correct the file.", "nano")
 	if b, _ := os.ReadFile(files.Config.Path()); string(b) != text {
 		t.Errorf("the file became %q", b)
@@ -167,12 +168,12 @@ func TestLookChangedElsewhereStays(t *testing.T) {
 	files := tuitest.Store(t, t.TempDir())
 	s := start(t, files, 80, 60)
 	s.Command("settings")
-	s.Press("right")
+	s.Press("enter", "down", "enter")
 	s.Command("theme")
 	s.Command("language")
 	s.Has("Einstellungen", "bis qfiles endet")
 	look, _, _ := files.Appearance.Load()
-	s.Press("f2")
+	s.Press("ctrl+s")
 	if now, _, err := files.Appearance.Load(); err != nil || now != look || config(t, files).Sudo != store.UntilQuit {
 		t.Errorf("got %+v, want %+v, %v", now, look, err)
 	}
@@ -208,7 +209,7 @@ func TestLookOfThisDevice(t *testing.T) {
 	s.Lacks("start view")
 	change := func(want string, keys ...string) {
 		t.Helper()
-		s.Press(append(keys, "f2")...)
+		s.Press(append(keys, "ctrl+s")...)
 		s.Has("Settings saved.")
 		if b, _ := os.ReadFile(files.Appearance.Path()); !strings.Contains(string(b), want) {
 			t.Errorf("the file lacks %q:\n%s", want, b)
@@ -222,17 +223,17 @@ func TestLookOfThisDevice(t *testing.T) {
 		}
 		return works
 	}
-	change("icons: nerdfont", "down", "down", "down", "down", "down", "down", "down", "down", "down", "right")
+	change("icons: nerdfont", "down", "down", "down", "down", "down", "down", "down", "down", "down", "enter", "down", "enter")
 	s.Lacks("✲", "▱")
 	s.Has("\uf013 Settings")
-	change("icons: none", "right")
+	change("icons: none", "enter", "down", "enter")
 	s.Has("[Settings]")
-	change("pictures: false", "down", "right")
-	change("mouse: false", "down", "right")
+	change("pictures: false", "down", "enter", "down", "enter")
+	change("mouse: false", "down", "enter", "down", "enter")
 	if s.Mouse() || clicks() {
 		t.Error("the mouse works although it is off")
 	}
-	change("footer: 1", "down", "right")
+	change("footer: 1", "down", "enter", "up", "enter")
 
 	again := start(t, tuitest.Store(t, dir), 80, 90)
 	again.Command("settings")
@@ -241,7 +242,7 @@ func TestLookOfThisDevice(t *testing.T) {
 	if again.Mouse() {
 		t.Error("the mouse is on again after a restart")
 	}
-	change("mouse: true", "up", "right")
+	change("mouse: true", "up", "enter", "up", "enter")
 	if !s.Mouse() || !clicks() {
 		t.Error("the mouse stays off")
 	}
@@ -263,7 +264,7 @@ func TestPicturesShowWhereTheTerminalDrawsThem(t *testing.T) {
 	for range 10 {
 		s.Press("down")
 	}
-	s.Press("right", "f2")
+	s.Press("enter", "down", "enter", "ctrl+s")
 	if s.Has("Settings saved.", "✲ Settings"); s.Pictures() > 0 {
 		t.Error("pictures show although they are off")
 	}
@@ -289,7 +290,9 @@ func toChannel(s *tuitest.Screen) {
 // hasWrapped finds texts wherever the lines break, which depends on the length of the temporary path.
 func hasWrapped(t *testing.T, s *tuitest.Screen, texts ...string) {
 	t.Helper()
-	joined := func(text string) string { return strings.Join(strings.Fields(text), "") }
+	joined := func(text string) string {
+		return strings.Join(strings.FieldsFunc(text, func(r rune) bool { return unicode.IsSpace(r) || r == '▕' || r == '▐' }), "")
+	}
 	for _, want := range texts {
 		if !strings.Contains(joined(s.Text()), joined(want)) {
 			t.Fatalf("the screen lacks %q:\n%s", want, s.Text())
@@ -302,8 +305,9 @@ func TestUpdateChannelOfThisDevice(t *testing.T) {
 	s := start(t, files, 40, 24)
 	s.Command("settings")
 	toChannel(s)
-	s.Has("channel", "stable", "This device only.", "Release candidates may", "have bugs.", "newer stable one.")
-	s.Press("f2")
+	s.Has("channel", "stable", "This device only.", "Release candidates may", "have bugs.")
+	hasWrapped(t, s, "a newer stable one.")
+	s.Press("ctrl+s")
 	s.Has("Nothing has changed here.")
 	if _, err := os.Stat(files.Updates.Path()); err == nil {
 		t.Error("a file without a choice")
@@ -315,7 +319,7 @@ func TestUpdateChannelOfThisDevice(t *testing.T) {
 	s.Press("pgup", "down")
 	clear(s)
 	s.Type("15")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("Settings saved.")
 	if b, _ := os.ReadFile(files.Updates.Path()); string(b) != byHand {
 		t.Errorf("the file became %q", b)
@@ -329,22 +333,22 @@ func TestUpdateChannelOfThisDevice(t *testing.T) {
 		}
 	}
 	toChannel(s)
-	s.Press("right", "f2")
-	s.Has("release candidates")
+	s.Press("enter", "down", "enter", "ctrl+s")
+	s.Has("release candida")
 	saved(store.ChannelReleaseCandidate)
 
 	// A change outside while a choice waits is never overwritten.
-	s.Press("right")
+	s.Press("enter", "up", "enter")
 	write(t, files.Updates.Path(), "skipped_release: v9.0.0\nupdate_channel: release-candidate # mine\n")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	hasWrapped(t, s, "updates.yaml", "Read it again?")
 	s.Press("y")
 	saved(store.ChannelReleaseCandidate)
-	s.Press("right", "f2")
+	s.Press("enter", "up", "enter", "ctrl+s")
 	saved(store.ChannelStable)
 
 	write(t, files.Updates.Path(), "update_channel: [\n")
-	s.Press("right", "f2")
+	s.Press("enter", "down", "enter", "ctrl+s")
 	hasWrapped(t, s, "updates.yaml:1:", "Correct the file.")
 	if b, _ := os.ReadFile(files.Updates.Path()); string(b) != "update_channel: [\n" {
 		t.Errorf("the file became %q", b)

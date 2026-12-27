@@ -1,7 +1,8 @@
 Qatlas Files                                                                    
    ▱ Files  [⊡ Jobs]                                                            
 ────────────────────────────────────────────────────────────────────────────────
-  JOB   ╔═ Left out ═══════════════════════════════════════════════════╗        
+ open • start • empty • search • back                            actions • help 
+  JOB   ╔═ Left out ═══════════════════════════════════════════════ × ═╗        
   ──────║ copy site to web1:/srv                                       ║        
 > copy s║                                                              ║        
         ║ /home/me/site/part 0: You have no permission for this.       ║        
@@ -15,10 +16,9 @@ Qatlas Files
   /home/║ /home/me/site/part 7: You have no permission for this.       ║        
   /home/║ /home/me/site/part 8: You have no permission for this.       ║        
   /home/║                                                              ║        
-  /home/║ [ close ]                                                    ║        
-  /home/║ esc close                                                    ║        
+  /home/║                                                    [ close ] ║        
   /home/╚══════════════════════════════════════════════════════════════╝        
+  /home/me/site/part 7: You have no permission for this.                        
   /home/me/site/part 8: You have no permission for this.                        
                                                                                 
-[ s start ] [ E empty ] [ enter choose ] [ / search ] [ esc back ] [ m menu ]   
-[ k actions ] [ : commands ] [ ? help ] [ q quit ]                  ↑ up  ↓ down
+                                                                                

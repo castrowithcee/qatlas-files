@@ -57,7 +57,7 @@ func frameKeys() []kit.Action {
 		return kit.Action{ID: id, Level: kit.LevelMove, DefaultKeys: []string{key}, Help: help, Explain: explain}
 	}
 	forceQuit := Standard(kit.ActionForceQuit)
-	forceQuit.Explain, forceQuit.SecondWayOf = textExplainQuit, kit.ActionQuit
+	forceQuit.Explain = textExplainQuit
 	return []kit.Action{
 		forceQuit, Standard(kit.ActionHelpF9), Standard(kit.ActionActionsF4), Standard(kit.ActionBack), Standard(kit.ActionSearch),
 		move(ActUp, kit.TextKeyUp, textExplainUp, "up"), move(ActDown, kit.TextKeyDown, textExplainDown, "down"),

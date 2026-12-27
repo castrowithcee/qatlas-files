@@ -35,7 +35,7 @@ func Area(files *store.Store, windows bool) func(*tui.Shell) tui.Area {
 				return p, nil
 			}}},
 			Actions: []tui.Action{
-				{Action: save, Command: "save settings", Does: kit.CommandDo, Priority: 1,
+				{Action: save, Command: "save settings", Does: kit.CommandDo, // the form has a button for it below its fields
 					Ready: func(t tui.Tab) kit.TextID {
 						if !t.Info().Changed {
 							return textNothing
@@ -80,6 +80,8 @@ type page struct {
 	seenUpdates store.Revision
 	// look are the fields of this device as the form opened with them.
 	look []kit.FormField
+	// hidden says that the terminal has no room for the form, which then takes no input.
+	hidden bool
 	// broken is why the form cannot be built, which is a mistake in this package.
 	broken error
 }
@@ -185,7 +187,9 @@ func (p *page) Draw(r tui.Room) (string, []kit.Target) {
 	if p.form == nil {
 		return kit.Escape(p.broken.Error()), nil
 	}
-	return p.form.View(r.Styles, r.Width, r.Height)
+	view, targets := p.form.View(r.Styles, r.Width, r.Height)
+	p.hidden = len(targets) == 0
+	return view, targets
 }
 
 func (p *page) Update(msg tea.Msg) tea.Cmd {
@@ -193,7 +197,7 @@ func (p *page) Update(msg tea.Msg) tea.Cmd {
 		p.translate()
 		return nil
 	}
-	if p.form == nil {
+	if p.form == nil || p.hidden {
 		return nil
 	}
 	p.follow()
@@ -208,10 +212,19 @@ func (p *page) Update(msg tea.Msg) tea.Cmd {
 		if msg.WheelSteps != 0 {
 			p.form.Wheel(msg.WheelSteps)
 		} else {
-			p.form.Click(msg)
+			act, _ := p.form.Click(msg)
+			return p.answer(act)
 		}
 	}
 	return nil
+}
+
+// answer does what a button of the form asks for.
+func (p *page) answer(act kit.ActionID) tea.Cmd {
+	if act != kit.ActionSave && act != kit.ActionBack {
+		return nil
+	}
+	return p.shell.Do(act)
 }
 
 // translate builds the form again and keeps what was typed.
@@ -244,7 +257,7 @@ func (p *page) Hints() []kit.Hint {
 	}
 	var out []kit.Hint
 	for _, h := range p.form.Hints() {
-		// The frame names the action to save itself.
+		// Both stand below the fields while something is changed, and else the frame names the way back.
 		if h.Action != kit.ActionSave && h.Action != kit.ActionBack {
 			h.Kind = kit.HintNavigation
 			out = append(out, h)
@@ -252,6 +265,9 @@ func (p *page) Hints() []kit.Hint {
 	}
 	return out
 }
+
+// Unfolded implements tui.Unfolder.
+func (p *page) Unfolded() bool { return p.form != nil && p.form.Unfolded() }
 
 func (p *page) Close() {}
 

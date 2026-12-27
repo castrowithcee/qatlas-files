@@ -145,9 +145,9 @@ func TestSavingFromTheCommandTakesTheShell(t *testing.T) {
 		s, _ := deviceScreen(t, windows)
 		s.Press("!")
 		s.Type("Get-Date")
-		s.Press("f2")
+		s.Press("ctrl+s")
 		s.Type("fresh")
-		s.Press("f2")
+		s.Press("ctrl+s")
 		s.Has("Saved the snippet fresh.")
 		all := stored(t, s)
 		if want := map[bool]string{true: snippets.ShellPowerShell}[windows]; all[len(all)-1].Shell != want {

@@ -119,7 +119,7 @@ func (s *Shell) openActions() tea.Cmd {
 		}
 		keys, here = with, append(here, rows...)
 	}
-	o, err := kit.NewActionOverview(kit.ActionOverviewSpec{Screen: here, Everywhere: everywhere, CloseOutside: true, Keys: overviewKeys(close)}, keys, s.text)
+	o, err := kit.NewActionOverview(kit.ActionOverviewSpec{Screen: here, Everywhere: everywhere, Hints: s.hints(), CloseOutside: true, Keys: overviewKeys(close)}, keys, s.text)
 	return s.show(actionsOverlay{ActionOverview: o, s: s, keys: keys}, err)
 }
 
@@ -217,14 +217,16 @@ func (s *Shell) typingKeys() (*kit.Keymap, error) {
 
 func (o actionsOverlay) key(msg tea.KeyPressMsg) tea.Cmd { return o.take(o.Update(msg)) }
 func (o actionsOverlay) click(r kit.MouseResult) tea.Cmd { return o.take(o.Click(r)) }
-func (o actionsOverlay) paste(string) tea.Cmd            { return nil }
+func (o actionsOverlay) paste(text string) tea.Cmd       { o.Paste(text); return nil }
 func (o actionsOverlay) take(id kit.ActionID, _ bool) tea.Cmd {
 	if id == "" {
 		return nil
 	}
+	// The row for back does what that key does below, unlike the key itself.
+	closes := id == kit.ActionBack && !o.Chosen()
 	o.s.drop(o)
 	switch {
-	case id == kit.ActionBack || id == kit.ActionActions || id == kit.ActionActionsF4:
+	case closes || id == kit.ActionActions || id == kit.ActionActionsF4:
 		return nil
 	case o.over != nil && o.s.top() != o.over:
 		return nil // the window has gone meanwhile

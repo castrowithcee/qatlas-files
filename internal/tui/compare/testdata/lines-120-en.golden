@@ -1,6 +1,7 @@
 Qatlas Files                                                                                                            
   [▱ Files]                                                                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ next difference • previous difference • search • reload • new tab • close tab                           actions • help 
    ▱ etc ×  [± app.conf ×]  ▾                                                                                           
  - this device: /etc/app.conf  (725 B, 2026-05-17 09:30:00)                                                             
  + web1: /etc/app.conf  (725 B, 2026-05-17 09:30:00)                                                                    
@@ -20,5 +21,4 @@ Qatlas Files
  42   key42 = 1681                                          42   key42 = 1681                                           
  @@ -58,3 +58,3 @@                                                                                                      
  58   key58 = 3249                                          58   key58 = 3249                                           
-[ ] next difference ] [ [ previous difference ] [ / search ] [ R reload ] [ t new tab ] [ ctrl+] close tab ] [ m menu ] 
-[ k actions ] [ : commands ] [ ? help ] [ q quit ]                                                          ↑ up  ↓ down
+ 59   key59 = 3364                                          59   key59 = 3364                                           

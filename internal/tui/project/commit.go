@@ -176,7 +176,7 @@ func editorKeys() []kit.Action {
 	var out []kit.Action
 	for _, a := range kit.EditorActions() {
 		switch a.ID {
-		case kit.ActionEditorUndo, kit.ActionEditorUndoZ, kit.ActionEditorRedo, kit.ActionEditorCopy, kit.ActionEditorCut, kit.ActionEditorSelectAll,
+		case kit.ActionEditorUndo, kit.ActionEditorRedo, kit.ActionEditorCopy, kit.ActionEditorCut, kit.ActionEditorSelectAll,
 			kit.ActionEditorWrap, kit.ActionEditorNumbers:
 			a.Pages = []string{string(Kind)}
 			out = append(out, a)
@@ -220,21 +220,7 @@ func (t *Tab) formInput(msg tea.Msg) tea.Cmd {
 	if f.stop != nil || f.broken != nil {
 		return nil
 	}
-	var got kit.EditorResult
-	switch msg := msg.(type) {
-	case tea.KeyPressMsg:
-		got, _ = f.editor.Update(msg)
-	case tea.PasteMsg:
-		got, _ = f.editor.Paste(msg.Content)
-	case kit.ActionID:
-		got, _ = f.editor.Act(msg)
-	case kit.MouseResult:
-		if msg.WheelSteps != 0 {
-			f.editor.Wheel(msg.WheelSteps)
-		} else {
-			got, _ = f.editor.Click(msg)
-		}
-	}
+	got := tui.EditorInput(f.editor, msg)
 	if got.Err != nil {
 		t.complain(got.Err)
 	}

@@ -27,8 +27,9 @@ func TestMakingAnArchive(t *testing.T) {
 	s.Has("app.conf.zip is there already.")
 	s.Type("two")
 	s.Lacks("is there already")
-	s.Press("tab", "right")
-	s.Press("f2")
+	s.Press("tab")
+	s.Choose(1)
+	s.Press("ctrl+s")
 	s.WaitFor("> [ ]   two.tar.gz")
 
 	// The next form begins with the last format, also in another tab, and with the name of the folder for several entries.
@@ -109,7 +110,9 @@ func TestExtractingDamaged(t *testing.T) {
 // TestFormatStays keeps the last format when the list changes its view.
 func TestFormatStays(t *testing.T) {
 	s := start(t, hosts{"": host(t)}, 120, 30, data)
-	s.Press("down", "M", "tab", "right", "right", "f2")
+	s.Press("down", "M", "tab")
+	s.Choose(2)
+	s.Press("ctrl+s")
 	s.WaitFor("> [ ]   app.conf.tar.zst")
 	s.Press(".", "home", "M")
 	s.Has("│ .tar.zst")

@@ -1,12 +1,12 @@
 Qatlas Files                                                
-  ╔═ Schnellzugriff ═════════════════════════════════════╗  
+  ╔═ Schnellzugriff ═════════════════════════════════ × ═╗  
 ──║ Zum Suchen tippen                                    ║──
-  ║         NAME        ORT                        TAGS  ║  
+ Ö║         NAME        ORT                        TAGS  ║e 
   ║         ──────────────────────────────────────────── ║  
-  ║   ▾ Favoriten                                        ║ER
-  ║ >       nginx.conf  web1:/etc/nginx/nginx.co…  proxy ║──
-> ║         My notes    ~/notes                          ║  
-  ║         gone        web1:~/gone                      ║  
+  ║   ▾ Favoriten                                        ║  
+  ║ >       nginx.conf  web1:/etc/nginx/nginx.co…  proxy ║  
+  ║         My notes    ~/notes                          ║  
+> ║         gone        web1:~/gone                      ║  
   ║   ▾ Projekte                                         ║  
   ║         Shop        web1:/srv/www                    ║  
   ║   ▾ Besucht                                          ║  
@@ -16,9 +16,9 @@ Qatlas Files
   ║         web1                                         ║  
   ║         db.example                                   ║  
   ║                                                      ║  
-  ║ [ F6 Neuer Tab ]  [ F7 Ändern ]                      ║me
-  ║ [ ctrl+x Entfernen ]                                 ║  
+  ║ [ Neuer Tab ]  [ Ändern ]  [ Entfernen ]             ║  
   ║                                                      ║  
-  ║ enter Auswählen  esc Zurück         ↑ Hoch  ↓ Runter ║  
-[ ╚══════════════════════════════════════════════════════╝  
-[ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]         
+  ║ enter Öffnen  esc Zurück                             ║me
+  ╚══════════════════════════════════════════════════════╝  
+  [ ] Versteckte Einträge · Spalten                         
+  rwxr-xr-x user:user                                       

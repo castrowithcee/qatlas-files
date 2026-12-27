@@ -1,6 +1,7 @@
 Qatlas Files                                                                                        
   [▱ Files]  ⊡ Jobs   ↺ Unsaved   ✲ Settings                                                        
 ────────────────────────────────────────────────────────────────────────────────────────────────────
+ open • new • rename • copy • delete • search • new folder • cut • duplicate         actions • help 
   [▱ data ×]  ▾                                                                                     
   this device / srv / data                                 │ archive                                
         NAME ▲              SIZE  MODIFIED                 │                                        
@@ -12,16 +13,14 @@ Qatlas Files
   [ ]   report 2026.csv  2.0 MiB  2026-05-17 09:30         │                                        
                                                            │ Entries: 2                             
                                                            │ old.tar                                
-                                                           │ out                                    
-                  ╔═ Permissions and owner ══════════════════════════════════════╗                  
+                  ╔═ Permissions and owner ══════════════════════════════════ × ═╗                  
                   ║ ⚠ Change 2 entries?                                          ║                  
                   ║                                                              ║                  
                   ║ Folders: 1, files: 1. This cannot be undone.                 ║                  
                   ║ Permissions of folders: 0700                                 ║                  
                   ║ Permissions of files: 0600                                   ║                  
                   ║                                                              ║                  
-                  ║ [ apply ]  [ cancel ]                                        ║                  
-                  ║ y apply  esc cancel                                          ║                  
+                  ║                                        [ cancel ]  [ apply ] ║                  
                   ╚══════════════════════════════════════════════════════════════╝                  
                                                            │                                        
                                                            │                                        
@@ -31,10 +30,11 @@ Qatlas Files
                                                            │                                        
                                                            │                                        
                                                            │                                        
-  0 selected · range · clear selection · sort: name        │                                        
-  ▲ ascending · [x] folders first · [ ] hidden entries     │                                        
-  columns                                                  │                                        
-  rwxr-xr-x user:user                                      │                                        
-Counting the entries…                                                                               
-[ n new ] [ r rename ] [ c copy ] [ d delete ] [ / search ] [ N new folder ] [ x cut ]              
-[ C duplicate ] [ a attributes ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]      
+                                                           │                                        
+                                                           │                                        
+                                                           │                                        
+                                                           │                                        
+  0 selected · range · clear selection · sort: name        │            ╭─────────────────────────╮ 
+  ▲ ascending · [x] folders first · [ ] hidden entries     │            │ ● Counting the entries… │ 
+  columns                                                  │            │ ━━━━━━━━━━━━━━━━━━━━━━━ │ 
+  rwxr-xr-x user:user                                      │            ╰─────────────────────────╯ 

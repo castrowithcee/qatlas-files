@@ -35,6 +35,15 @@ snippets:
   - name: Nonsense
     command: echo nonsense
     keys: {qfiles: abc}
+  - name: As save
+    command: echo save
+    keys: {qfiles: ctrl+s}
+  - name: As rename
+    command: echo rename
+    keys: {qfiles: F2}
+  - name: As delete
+    command: echo delete
+    keys: {qfiles: delete}
   - name: Logs only
     command: gzip {}
     files: "*.log"
@@ -50,7 +59,8 @@ func startKeys(t *testing.T, text string) (*screenWith, func() []string) {
 func TestSnippetKeys(t *testing.T) {
 	s, args := startKeys(t, keyed)
 	s.Has("Snippet keys", "Second: The key 1 belongs to the snippet Count Lines.", "Held: The key r belongs to the action",
-		"Reserved:", "Forbidden:", "Nonsense:")
+		"Reserved:", "Forbidden:", "Nonsense:", "As save: The key ctrl+s", "As rename: The key F2 belongs to the action rename.",
+		"As delete: The key delete belongs to the action delete.")
 	s.Press("esc")
 	s.Press("k")
 	s.Press("/")
@@ -59,7 +69,7 @@ func TestSnippetKeys(t *testing.T) {
 	s.Press("esc", "esc")
 	s.Press("&")
 	s.Has("key 1")
-	s.Lacks("key k", "key r")
+	s.Lacks("key k", "key r", "key F2", "key ctrl+s", "key delete")
 	s.Press("esc")
 
 	s.Press("2")
@@ -134,13 +144,13 @@ snippets:
 	save := func(name, key string) {
 		s.Press("!")
 		s.Type("echo new")
-		s.Press("f2")
+		s.Press("ctrl+s")
 		s.Type(name)
 		for range 6 {
 			s.Press("tab")
 		}
 		s.Type(key)
-		s.Press("f2")
+		s.Press("ctrl+s")
 	}
 	save("Old", "2")
 	s.Has("Not saved", "The key 2 belongs to the snippet Taken.")

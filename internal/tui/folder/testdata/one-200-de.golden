@@ -1,6 +1,7 @@
 Qatlas Files                                                                                                                                                                                            
   [▱ Dateien]  ⊡ Aufträge   ↺ Ungesichert   ✲ Einstellungen                                                                                                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Öffnen • Neu • Umbenennen • Kopieren • Löschen • Suchen • Neuer Ordner • Ausschneiden • Duplizieren • Rechte • Pfad öffnen • Info • Ansicht • Hoch • Zwei Ordner • Neuer Tab          Aktionen • Hilfe 
   [▱ srv · web1 ×]  ▾                                                                                                                                                                                   
   web1 / srv                                                                                                                               │ data                                                       
         NAME ▲  GRÖßE  GEÄNDERT          RECHTE     BESITZER                                                                               │                                                            
@@ -18,7 +19,6 @@ Qatlas Files
                                                                                                                                            │ backup.sh                                                  
                                                                                                                                            │ locked.txt                                                 
                                                                                                                                            │ logs                                                       
-  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name · ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten       │ report 2026.csv                                            
+                                                                                                                                           │ report 2026.csv                                            
+  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name · ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten       │                                                            
   rwxr-xr-x user:user                                                                                                                      │                                                            
-[ n Neu ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ] [ / Suchen ] [ N Neuer Ordner ] [ x Ausschneiden ] [ C Duplizieren ] [ a Rechte ] [ g Pfad öffnen ] [ i Info ] [ V Ansicht ] [ u Hoch ]         
-[ D Zwei Ordner ] [ t Neuer Tab ] [ ctrl+] Tab schließen ] [ m Menü ] [ k Aktionen ] [ : Befehle ] [ ? Hilfe ] [ q Beenden ]             ↑ Hoch  ↓ Runter  enter Auswählen  space Umschalten  esc Zurück

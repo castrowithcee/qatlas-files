@@ -20,6 +20,8 @@ type FormPrompt struct {
 	Fields []kit.FormField
 	// Sections are the ones the fields name, if any.
 	Sections []kit.FormSection
+	// Edits says that the values are those of something that is there already, so each change is marked beside its field.
+	Edits bool
 	// Yes is the word on the button that takes the values.
 	Yes kit.TextID
 	// Complete answers what a path field asks while someone types. It runs outside the event loop, and ctx ends
@@ -82,7 +84,7 @@ func (s *Shell) AskForm(p FormPrompt) tea.Cmd {
 		buttons = slices.Insert(buttons, 1, p.Button)
 	}
 	form, err := kit.NewForm(kit.FormSpec{Title: p.Title, Fields: p.Fields, Sections: p.Sections, Keys: FormKeys(), CloseOutside: true,
-		Buttons: buttons}, s.Keys(FormPage), s.text)
+		Buttons: buttons, ButtonsBelow: true, Creates: !p.Edits}, s.Keys(FormPage), s.text)
 	o := &formOverlay{Form: form, s: s, prompt: p, fresh: p.Replace > 0, stop: func() {}}
 	if cmd := s.show(o, err); err != nil {
 		return cmd
@@ -93,10 +95,12 @@ func (s *Shell) AskForm(p FormPrompt) tea.Cmd {
 			o.Act(ActRight)
 		}
 	}
+	cmd := o.changed()
+	o.MarkSaved() // what the prompt filled in itself is no change, and the first values may have held a secret
 	if p.Offer != nil {
-		return tea.Batch(o.changed(), tea.ReadClipboard)
+		return tea.Batch(cmd, tea.ReadClipboard)
 	}
-	return o.changed()
+	return cmd
 }
 
 // offer hands the clipboard to the prompt.
@@ -144,7 +148,7 @@ func (o *formOverlay) key(msg tea.KeyPressMsg) tea.Cmd {
 
 func (o *formOverlay) click(r kit.MouseResult) tea.Cmd {
 	o.fresh = false
-	if r.Action != "" && r.Item == "" {
+	if r.Action != "" && r.Item == "" && !o.Unfolded() {
 		return o.take(o.Act(r.Action))
 	}
 	return o.take(o.Click(r))

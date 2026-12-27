@@ -1,6 +1,7 @@
 Qatlas Files                                                                                                            
   [▱ Dateien]  ↺ Ungesichert                                                                                            
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Öffnen • Ganze Nachricht • Suchen • Zurück • Neu laden • Projekt • Shell • Befehl • Neuer Tab         Aktionen • Hilfe 
    ◆ shop ×  [↺ shop ×]  ▾                                                                                              
 (place)
  raise the answer                                                                                                       
@@ -20,5 +21,4 @@ Qatlas Files
                                                 │   4     -const answer = 41                                            
                                                 │      4  +const answer = 42                                            
                                                 │   5  5                                                                
-[ i Ganze Nachricht ] [ enter Auswählen ] [ / Suchen ] [ esc Zurück ] [ R Neu laden ] [ G Projekt ] [ $ Shell ]         
-[ ! Befehl ] [ t Neuer Tab ] [ ctrl+] Tab schließen ] [ m Menü ] [ k Aktionen ] [ : Befehle ] [ ? Hilfe ] [ q Beenden ] 
+                                                │   6  6   func main() {                                                

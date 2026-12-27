@@ -1,7 +1,8 @@
 Qatlas Files                                                                                                            
   [▱ Dateien]  ✲ Einstellungen                                                                                          
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-  [▱ data ×]  ▾             ╔═ Projekt anheften ═══════════════════════════════════════════╗                            
+ Öffnen • Neu • Umbenennen • Kopieren • Löschen • Suchen • Neuer Ordner • Ausschneiden • Duplizieren • Aktionen • Hilfe 
+  [▱ data ×]  ▾             ╔═ Projekt anheften ═══════════════════════════════════════ × ═╗                            
   dieses Gerät / srv / data ║              ╔═════════════════════════════════════════════╗ ║                            
         NAME ▲             G║ > Name       ║ data_                                       ║ ║                            
         ────────────────────║              ╚═════════════════════════════════════════════╝ ║                            
@@ -15,10 +16,9 @@ Qatlas Files
                             ║   Repository │ archive                                     │ ║                            
                             ║              ╰─────────────────────────────────────────────╯ ║                            
                             ║                                                              ║                            
-                            ║ [ F2 Anheften ]  [ esc Abbrechen ]                           ║                            
-                            ║                                                              ║                            
-  0 ausgewählt · Bereich · A║ F2 Speichern       tab Nächstes Feld  shift+tab Voriges Feld ║                            
-  ▲ Aufsteigend · [x] Ordner╚══════════════════════════════════════════════════════════════╝                            
+                            ║                                  [ Abbrechen ]  [ Anheften ] ║                            
+                            ╚══════════════════════════════════════════════════════════════╝                            
+                                                                       │                                                
+  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name           │                                                
+  ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten│                                                
   rwxr-xr-x user:user  Git: ignoriert                                  │                                                
-[ n Neu ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ] [ / Suchen ] [ N Neuer Ordner ] [ x Ausschneiden ]              
-[ C Duplizieren ] [ a Rechte ] [ g Pfad öffnen ] [ m Menü ] [ k Aktionen ] [ : Befehle ] [ ? Hilfe ] [ q Beenden ]      

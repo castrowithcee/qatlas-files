@@ -1,13 +1,13 @@
 Qatlas Files                                                                                                            
   [▱ Files]  ↺ Unsaved                                                                                                  
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ choose • push • pull • fetch • toggle • search • branches • history • back • amend • reload             actions • help 
   [◆ shop ×]  ▾                                                                                                         
 (place)
   Everything is committed.                      │                                                                       
 >   shop  main  nothing to commit               │                                                                       
-    tool  main  no commit yet  nothing to commit│                                                                       
-                                                │                                                                       
-                            ╔═ branches ═══════════════════════════════════════════════════╗                            
+    tool  main  no commit yet  nothing to comm… │                                                                       
+                            ╔═ branches ═══════════════════════════════════════════════ × ═╗                            
                             ║ Type to search                                               ║                            
                             ║       BRANCH          TIME              MESSAGE              ║                            
                             ║       ───────────────────────────────────────────────        ║                            
@@ -17,7 +17,7 @@ Qatlas Files
                             ║         origin/main   2026-01-02 03:04  first                ║                            
                             ║         origin/topic  2026-01-02 03:04  package topic        ║                            
                             ║                                                              ║                            
-                            ║ enter choose  esc back                          ↑ up  ↓ down ║                            
+                            ║ enter open  esc back                                         ║                            
                             ╚══════════════════════════════════════════════════════════════╝                            
                                                 │                                                                       
                                                 │                                                                       
@@ -26,5 +26,5 @@ Qatlas Files
                                                 │                                                                       
                                                 │                                                                       
                                                 │                                                                       
-[ P push ] [ p pull ] [ enter choose ] [ F fetch ] [ space toggle ] [ / search ] [ B branches ] [ h history ]           
-[ esc back ] [ A amend ] [ R reload ] [ n new branch ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]    
+                                                │                                                                       
+                                                │                                                                       

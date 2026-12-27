@@ -242,9 +242,9 @@ func TestSelectionAcrossFolders(t *testing.T) {
 	s.Press("u", "space")
 	s.Has("3 selected, 6.2 KiB without the content of folders (1)", "[x]   app.conf")
 	s.Press("home", "-", "down", "-")
-	s.Has("selected, ", "esc clear selection")
+	s.Has("selected, ", "• clear selection •")
 	s.Press("esc")
-	s.Lacks("selected, ", "esc clear selection")
+	s.Lacks("selected, ", "• clear selection •")
 	s.Has("this device / srv / data")
 	s.Press("space")
 	s.Click("clear selection")
@@ -274,10 +274,11 @@ func TestTwoFoldersOnTwoHosts(t *testing.T) {
 	s.Has("web1 / srv / logs", "syslog", "this device / srv / data", "Copies and moves go here")
 	s.Press("tab", "space")
 	s.Has("1 selected, 0 B")
-	// The click goes to the folder it hits, and the first one only takes the focus.
+	// The click goes to the folder it hits, and one alone only marks.
+	s.Click("syslog")
 	s.Click("syslog")
 	s.Lacks("web1 /srv/logs/syslog")
-	s.Click("syslog")
+	s.DoubleClick("syslog")
 	s.Has("web1 /srv/logs/syslog")
 	s.Press("ctrl+pgup", "b")
 	s.Has("this device / srv / data")
@@ -395,7 +396,7 @@ func TestLastLinkWins(t *testing.T) {
 	s := tuitest.NewAsync(t, tuitest.Plain, 100, 24, tui.Options{Store: files, Start: tui.Target{Path: "/srv"},
 		Areas: []func(*tui.Shell) tui.Area{folder.Area(folder.Options{Connect: hosts{"": f}.connect, View: files.FolderView})}})
 	s.WaitFor("second")
-	for strings.Contains(s.Text(), "esc stop") {
+	for strings.Contains(s.Text(), " stop ") {
 		s.Receive()
 	}
 	s.Press("end", "up", "enter")

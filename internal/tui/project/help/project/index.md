@@ -2,7 +2,7 @@
 title: Projects and changes
 order: 3
 keywords: [git, project, changes, diff, compare, stage, unstage, discard, conflict]
-screens: [project, diff, project/discard, project/errors]
+screens: [project, project/file, diff, project/discard, project/errors]
 ---
 # What the list shows
 

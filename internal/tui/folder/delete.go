@@ -19,9 +19,8 @@ import (
 )
 
 const (
-	actDelete2 kit.ActionID = "folder.delete.2"
-	actUndo    kit.ActionID = "folder.undo"
-	actUndo2   kit.ActionID = "folder.undo.2"
+	actUndo  kit.ActionID = "folder.undo"
+	actUndo2 kit.ActionID = "folder.undo.2"
 )
 
 func deleteActions(journal *fileops.Journal) []tui.Action {
@@ -51,7 +50,7 @@ func deleteActions(journal *fileops.Journal) []tui.Action {
 func deleteKeys() []kit.Action {
 	again := secondWay(actUndo2, actUndo, textUndo, textExplainUndo, "ctrl+z")
 	again.Level = kit.LevelCtrl
-	return []kit.Action{secondWay(actDelete2, kit.ActionDelete, kit.TextKeyDelete, textExplainDelete, "delete"), again}
+	return []kit.Action{again}
 }
 
 // delete puts the chosen entries into the trash. The mark goes on to an entry that stays.

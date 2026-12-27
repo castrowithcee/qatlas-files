@@ -1,6 +1,7 @@
 Qatlas Files                                                                    
   [▱ Files]  ↺ Unsaved                                                          
 ────────────────────────────────────────────────────────────────────────────────
+ save • save as • search • undo • copy • cut • redo              actions • help 
   [✎ app.yaml ×]  ▾                                                             
  this device /srv/app.yaml                                      line 1, column 1
 1 |# Where the service listens.                                                 
@@ -16,5 +17,4 @@ Qatlas Files
                                                                                 
                                                                                 
                                                                                 
-[ F2 save ] [ F6 save as ] [ alt+s search ] [ alt+z undo ] [ alt+c copy ]       
-[ ctrl+x cut ] [ ctrl+y redo ] [ F4 actions ] [ F9 help ] [ ctrl+c quit ]       
+                                                                                

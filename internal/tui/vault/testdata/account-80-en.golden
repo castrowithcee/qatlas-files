@@ -1,7 +1,8 @@
 Qatlas Files                                                                    
    ▱ Files  [■ Vault]                                                           
 ────────────────────────────────────────────────────────────────────────────────
-  The va╔═ add Git account ════════════════════════════════════════════╗        
+ lock or unlock vault • choose • new SSH key • import SSH key    actions • help 
+  The va╔═ add Git account ════════════════════════════════════════ × ═╗        
         ║            ╔═══════════════════════════════════════════════╗ ║        
         ║ > Git host ║ GitHub                                      ▾ ║ ║        
         ║            ╚═══════════════════════════════════════════════╝ ║        
@@ -14,11 +15,10 @@ Qatlas Files
         ║   Name     │ empty                                         │ ║        
         ║            ╰───────────────────────────────────────────────╯ ║        
         ║                                                              ║        
-        ║ [ F2 go on ]  [ esc cancel ]                                 ║        
-        ║                                                              ║        
-        ║ enter choose  F2 save                         tab next field ║        
+        ║                                        [ cancel ]  [ go on ] ║        
         ╚══════════════════════════════════════════════════════════════╝        
                                                                                 
                                                                                 
-[ ctrl+l lock or unlock vault ] [ n new SSH key ] [ I import SSH key ]          
-[ enter choose ] [ / search ] [ m menu ] [ k actions ] [ ? help ] [ q quit ]    
+                                                                                
+                                                                                
+                                                                                

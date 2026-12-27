@@ -276,11 +276,7 @@ func (t *Tab) mouse(r kit.MouseResult) tea.Cmd {
 	// The list names an entry by its quoted name. A click on one marks it as the keys do.
 	if strings.HasSuffix(r.Item, `"`) {
 		id = tui.ActDown
-		if p.browser != nil && p.lost != "" {
-			p.browser.SetFocused(false)
-		}
 	}
-	// The list still knows here whether it had the focus: without it, a click on the marked entry only takes it.
 	cmd := p.do(id, func(b *kit.FileBrowser) (kit.FileResult, bool) { return b.Click(r) })
 	t.active = i
 	return cmd
@@ -293,6 +289,7 @@ func (t *Tab) Hints() []kit.Hint {
 	if p.busy() {
 		out = append(out, kit.Hint{Action: kit.ActionBack, Label: textStop, Kind: kit.HintAnswer})
 	}
+	named := []kit.ActionID{tui.ActEnter, kit.ActionSearch}
 	picked := p.browser != nil && p.browser.SelectionCount() > 0
 	if picked && !p.busy() {
 		out = append(out, kit.Hint{Action: kit.ActionBack, Label: kit.TextFileUnselect, Priority: 3})
@@ -300,7 +297,7 @@ func (t *Tab) Hints() []kit.Hint {
 	if p.browser != nil {
 		for _, h := range p.browser.Hints() {
 			if !registered[h.Action] && !((p.busy() || picked) && h.Action == kit.ActionBack) {
-				if h.Kind == kit.HintNormal && h.Action != kit.ActionSearch && p.browser.Input() == kit.InputNavigation {
+				if h.Kind == kit.HintNormal && !slices.Contains(named, h.Action) && p.browser.Input() == kit.InputNavigation {
 					h.Kind = kit.HintNavigation
 				}
 				out = append(out, h)

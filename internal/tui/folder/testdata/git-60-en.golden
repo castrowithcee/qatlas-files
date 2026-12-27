@@ -1,6 +1,7 @@
 Qatlas Files                                                
   [▱ Files]  ✲ Settings                                     
 ────────────────────────────────────────────────────────────
+ open • new • rename • copy • delete         actions • help 
   [▱ data ×]  ▾                                             
   this device / srv / data                        git: main 
         NAME ▲              SIZE  MODIFIED                  
@@ -15,10 +16,9 @@ Qatlas Files
                                                             
                                                             
                                                             
-  0 selected · range · clear selection · sort: name         
-  ▲ ascending · [x] folders first · [ ] hidden entries      
-  columns                                                   
-  rwxr-xr-x user:user  Git: ignored                         
-data looks like a project. + pins it.                       
-[ n new ] [ r rename ] [ c copy ] [ d delete ] [ / search ] 
-[ m menu ] [ k actions ] [ ? help ] [ q quit ]              
+                                                            
+                                                            
+  0 selected · r╭─────────────────────────────────────────╮ 
+  ▲ ascending · │ ● data looks like a project. + pins it. │ 
+  columns       │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ │ 
+  rwxr-xr-x user╰─────────────────────────────────────────╯ 

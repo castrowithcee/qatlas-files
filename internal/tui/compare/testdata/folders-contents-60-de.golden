@@ -1,6 +1,7 @@
 Qatlas Files                                                
   [▱ Dateien]                                               
 ────────────────────────────────────────────────────────────
+ Öffnen • Kopieren • Filter • Info         Aktionen • Hilfe 
    ▱ etc ×  [site ×]  ▾                                     
  Links   dieses Gerät: /etc/site                            
  Rechts  web1: /etc/site                                    
@@ -15,10 +16,9 @@ Qatlas Files
   [ ] drafts/  nur links                                    
                                                             
                                                             
+                                                            
  css/edited                                                 
  Links   Datei, 3 B, 2026-05-17 09:30:00, rw-r--r--, user,  
          user                                               
  Rechts  Datei, 3 B, 2026-05-17 09:30:00, rw-r--r--, user,  
          user                                               
-[ c Kopieren ] [ f Filter ] [ enter Öffnen ] [ i Info ]     
-[ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]         

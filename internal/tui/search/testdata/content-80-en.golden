@@ -1,6 +1,7 @@
 Qatlas Files                                                                    
   [▱ Files]                                                                     
 ────────────────────────────────────────────────────────────────────────────────
+ open • open in folder • info • search • hidden entries          actions • help 
    ▱ app ×  [◉ “port” ×]  ▾                                                     
  this device /srv/app                                                           
  Find: port · notes*                                                            
@@ -20,5 +21,4 @@ Qatlas Files
                                                                                 
                                                                                 
                                                                                 
-[ enter open ] [ O open in folder ] [ i info ] [ / search ] [ . hidden entries ]
-[ I ignored ] [ R reload ] [ m menu ] [ k actions ] [ ? help ] [ q quit ]       
+                                                                                

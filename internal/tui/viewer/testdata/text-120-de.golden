@@ -1,6 +1,7 @@
 Qatlas Files                                                                                                            
   [▱ Dateien]                                                                                                           
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Suchen • Mitlaufen • Stelle • Zeilen umbrechen • Info • Hex • Zeilennummern • Neu laden • Neuer Tab • Aktionen • Hilfe 
   [≡ app.yaml ×]  ▾                                                                                                     
  dieses Gerät /app.yaml                                                                                                 
  Art         Datei                                                                                                      
@@ -15,6 +16,5 @@ Qatlas Files
   3    host: "127.0.0.1"                                                                                                
   4    port: 8080                                                                                                       
   5  paths: [/srv/data, /srv/logs] # a comment at the end of a line that goes on beyond the right edge of most terminals
+                                                                                                                        
  yaml   186 B   100 %                                                                                                   
-[ / Suchen ] [ L Mitlaufen ] [ g Stelle ] [ w Zeilen umbrechen ] [ i Info ] [ H Hex ] [ # Zeilennummern ]               
-[ R Neu laden ] [ t Neuer Tab ] [ m Menü ] [ k Aktionen ] [ : Befehle ] [ ? Hilfe ] [ q Beenden ]                       

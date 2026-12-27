@@ -1,6 +1,7 @@
 Qatlas Files                                                                    
   [▱ Files]  ↺ Unsaved                                                          
 ────────────────────────────────────────────────────────────────────────────────
+ pick line • stage • reload • new tab • close tab                actions • help 
    ◆ shop ×  [± main.go ×]  ▾                                                   
 (place)
  Not staged: main.go                                                            
@@ -20,5 +21,4 @@ Qatlas Files
                                                                                 
                                                                                 
                                                                                 
-[ space pick line ] [ s stage ] [ R reload ] [ t new tab ] [ ctrl+] close tab ] 
-[ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]       ↑ up  ↓ down
+                                                                                

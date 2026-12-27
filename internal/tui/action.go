@@ -17,7 +17,7 @@ import (
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 )
 
-// Action is one thing a person can do. The key table, the command search, the action overview and the footer
+// Action is one thing a person can do. The key table, the command search, the action overview and the action bar
 // all come from it.
 type Action struct {
 	// Action holds the ID, the key, the short name in Help and the sentence in Explain. Pages names the kinds of
@@ -30,10 +30,10 @@ type Action struct {
 	Aliases []string
 	// Does is the prefix of the command, kit.CommandGo or kit.CommandDo.
 	Does kit.CommandKind
-	// Priority puts the action into the footer, where the lowest, 1, stands first and stays longest. The main actions
+	// Priority puts the action into the action bar, where the lowest, 1, stands first and stays longest. The main actions
 	// of a tab have 1 or 2. With 0 the action is only in the overview and in the command search.
 	Priority int
-	// Short, where not empty, is the name in the footer in place of Help.
+	// Short, where not empty, is the name in the action bar in place of Help.
 	Short kit.TextID
 	// Ready returns the text that says why the action cannot run now, or "". Nil is always ready. The tab is nil
 	// while none is open.

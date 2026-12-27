@@ -1,6 +1,7 @@
 Qatlas Files                                                                                                            
   [▱ Files]                                                                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ open • open in folder • info • search • hidden entries • ignored • reload • new tab • close tab         actions • help 
   [◉ “far down” ×]  ▾                                                                                                   
  this device /srv/app                                                                                                   
  Find: far down                                                                                                         
@@ -19,6 +20,5 @@ Qatlas Files
                                                                        │ nothing                                        
                                                                        │ nothing                                        
                                                                        │ nothing                                        
+                                                                       │ nothing                                        
                                                                        │ a port far down                                
-[ enter open ] [ O open in folder ] [ i info ] [ / search ] [ . hidden entries ] [ I ignored ] [ R reload ]             
-[ t new tab ] [ ctrl+] close tab ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]                        

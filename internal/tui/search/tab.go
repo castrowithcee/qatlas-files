@@ -282,10 +282,15 @@ func (t *Tab) key(msg tea.KeyPressMsg) tea.Cmd {
 		}
 		return nil
 	}
-	if before := t.query.String(); !t.query.key(msg) || t.query.String() == before {
-		return nil
+	before := t.query.String()
+	var cmds []tea.Cmd
+	if copied := t.query.key(msg, t.shell.Copied); copied != "" {
+		cmds = append(cmds, t.shell.Copy(copied))
 	}
-	return t.changed()
+	if t.query.String() != before {
+		cmds = append(cmds, t.changed())
+	}
+	return tea.Batch(cmds...)
 }
 
 func (t *Tab) act(id kit.ActionID) tea.Cmd {
@@ -349,10 +354,9 @@ func (t *Tab) mouse(r kit.MouseResult) tea.Cmd {
 	if !ok {
 		return nil
 	}
-	again := i == t.list.mark && !t.typing
 	t.typing = false
 	t.list.move(i - t.list.mark)
-	if again {
+	if r.Double {
 		return t.act(tui.ActEnter)
 	}
 	return nil

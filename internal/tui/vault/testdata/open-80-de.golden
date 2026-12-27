@@ -1,6 +1,7 @@
 Qatlas Files                                                                    
    ▱ Dateien  [■ Tresor]                                                        
 ────────────────────────────────────────────────────────────────────────────────
+ Tresor sperren oder öffnen • Öffnen • Neuer SSH-Schlüssel     Aktionen • Hilfe 
       NAME                           FÜR  GEÄNDERT                              
       ───────────────────────────────────────────────────────                   
   ▾ ■ SSH-Schlüssel (1)                                                         
@@ -17,8 +18,7 @@ Qatlas Files
                                                                                 
                                                                                 
                                                                                 
-                                                                                
-                                                                                
-Der Tresor ist offen.                                                           
-[ ctrl+l Tresor sperren oder öffnen ] [ n Neuer SSH-Schlüssel ] [ d Löschen ]   
-[ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]                             
+                                                    ╭─────────────────────────╮ 
+                                                    │ ✓ Der Tresor ist offen. │ 
+                                                    │ ━━━━━━━━━━━━━━━━━━━━━━━ │ 
+                                                    ╰─────────────────────────╯ 

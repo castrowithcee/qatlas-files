@@ -162,12 +162,7 @@ func (a *area) pick(t tui.Tab, all []snippets.Snippet, loadErr error, name strin
 		return a.start(at)
 	}
 	if name != "" {
-		// The first click marks the row, the second takes it.
-		for range 2 {
-			if !picker.Done() {
-				picker.Click(kit.MouseResult{Handled: true, Zone: kit.ZoneRows, Item: name})
-			}
-		}
+		picker.Click(kit.MouseResult{Handled: true, Double: true, Zone: kit.ZoneRows, Item: name})
 		if picker.Done() {
 			return run()
 		}

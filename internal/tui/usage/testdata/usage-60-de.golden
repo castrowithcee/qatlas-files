@@ -1,6 +1,7 @@
 Qatlas Files                                                
   [▱ Dateien]                                               
 ────────────────────────────────────────────────────────────
+ Öffnen • Löschen • Mit sudo zählen        Aktionen • Hilfe 
    ▱ / ×  [◔ Belegung: srv ×]  ▾                            
  dieses Gerät /srv                                          
  ≥ 5.1 MiB in diesem Ordner · 1018.3 MiB frei von 1.0 GiB   
@@ -20,5 +21,4 @@ Qatlas Files
                                                             
                                                             
                                                             
-[ d Löschen ] [ y Mit sudo zählen ] [ enter Öffnen ]        
-[ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]         
+                                                            

@@ -43,10 +43,10 @@ func (o *windowOverlay) table() *kit.Keymap { return o.s.Keys(FormPage) }
 func (o *windowOverlay) key(msg tea.KeyPressMsg) tea.Cmd { return o.take(o.Update(msg)) }
 func (o *windowOverlay) paste(text string) tea.Cmd       { o.Paste(text); return nil }
 
-// hintKeys are the keys behind those hints of the footer that a part reads only as a key press.
+// hintKeys are the keys behind those hints that a part reads only as a key press.
 var hintKeys = map[kit.ActionID]tea.KeyPressMsg{
 	ActEnter: {Code: tea.KeyEnter}, ActUp: {Code: tea.KeyUp}, ActDown: {Code: tea.KeyDown}, ActNext: {Code: tea.KeyTab},
-	ActPrevious: {Code: tea.KeyTab, Mod: tea.ModShift}, kit.ActionSave: {Code: tea.KeyF2},
+	ActPrevious: {Code: tea.KeyTab, Mod: tea.ModShift}, kit.ActionSave: {Code: 's', Mod: tea.ModCtrl},
 }
 
 func (o *windowOverlay) click(r kit.MouseResult) tea.Cmd {

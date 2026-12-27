@@ -90,7 +90,7 @@ func TestWhatCountsAsAVisit(t *testing.T) {
 		{"another program", program, []string{"j", "end", "enter"}, []string{"file editor " + notes}},
 		{"a project", nil, []string{"G", "R"}, []string{"project project :" + work + " 1"}},
 		{"a new file before it is saved", nil, []string{"f7", "'draft", "enter"}, nil},
-		{"a new file once it is saved", nil, []string{"f7", "'draft", "enter", "'x", "f2"}, []string{"file editor :" + work + "/draft 1"}},
+		{"a new file once it is saved", nil, []string{"f7", "'draft", "enter", "'x", "ctrl+s"}, []string{"file editor :" + work + "/draft 1"}},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			if c.name == "another program" {
@@ -123,7 +123,7 @@ func TestVisitedPlaceOpensAsItDidLast(t *testing.T) {
 		if st.seen.Screen != string(c.screen) {
 			t.Errorf("%s opens as %s:\n%s", c.typed, st.seen.Screen, text)
 		}
-		if tabs := strings.Count(strings.Split(text, "\n")[3], "×"); c.key == "f6" && tabs != 2 {
+		if tabs := strings.Count(strings.Split(text, "\n")[4], "×"); c.key == "f6" && tabs != 2 {
 			t.Errorf("%d tabs are open:\n%s", tabs, text)
 		}
 	}

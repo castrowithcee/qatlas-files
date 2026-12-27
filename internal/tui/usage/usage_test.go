@@ -123,7 +123,7 @@ func TestCountingOnWindows(t *testing.T) {
 	f := host(t)
 	f.Windows = true
 	s := count(t, rooted{f}, 120)
-	s.Has("y counts again with administrator rights.", "y try administrator rights")
+	s.Has("y counts again with administrator rights.", "try administrator rights")
 	s.Lacks("sudo")
 	s.Press("y")
 	s.Has("5.7 MiB in this folder")
