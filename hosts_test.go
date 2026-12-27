@@ -231,8 +231,10 @@ func (noShell) SetStderr(io.Writer) {}
 type becomesRoot struct{ password bool }
 
 func (b becomesRoot) Start(_ context.Context, script string, said io.Writer) (io.ReadWriteCloser, error) {
-	_, rest, _ := strings.Cut(script, `echo "`)
-	mark, _, _ := strings.Cut(rest, " ")
+	// The script holds the mark in two quoted parts.
+	_, rest, _ := strings.Cut(script, "\nm=")
+	mark, _, _ := strings.Cut(rest, "\n")
+	mark = strings.ReplaceAll(mark, "'", "")
 	near, far := net.Pipe()
 	go func() {
 		defer far.Close()
