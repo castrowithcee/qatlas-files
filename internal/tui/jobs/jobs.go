@@ -91,11 +91,10 @@ func (b *board) actions() []tui.Action {
 		}
 		return textNoEnded
 	}
-	return []tui.Action{
-		on(actStop, "x", "cancel job", textStop, textExplainStop, 1, jobs.Status.Active, textNoActive, b.queue.Stop),
-		on(actRetry, "s", "start job", textRetry, textExplainRetry, 1, jobs.Status.CanRetry, textNoFailed, b.queue.Retry),
-		clearing,
-	}
+	stop := on(actStop, "x", "cancel job", textStop, textExplainStop, 1, jobs.Status.Active, textNoActive, b.queue.Stop)
+	retry := on(actRetry, "s", "start job", textRetry, textExplainRetry, 1, jobs.Status.CanRetry, textNoFailed, b.queue.Retry)
+	stop.OnEntry, retry.OnEntry = tui.OneEntry, tui.OneEntry
+	return []tui.Action{stop, retry, clearing}
 }
 
 // watch lets the screen follow the jobs. It runs beside the event loop until the interface ends.

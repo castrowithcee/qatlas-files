@@ -263,6 +263,13 @@ func (t *Tab) mouse(r kit.MouseResult) tea.Cmd {
 		return nil
 	}
 	p, id := t.panes[i], r.Action
+	if r.Menu { // PointAt has set the mark
+		if _, among := p.pointed(); among == nil {
+			p.browser.ClearSelection()
+			p.sum()
+		}
+		return p.do(tui.ActDown, func(*kit.FileBrowser) (kit.FileResult, bool) { return kit.FileResult{}, true })
+	}
 	if id == tui.ActBranch {
 		t.active = i
 		return t.shell.Do(t.opts.Project)

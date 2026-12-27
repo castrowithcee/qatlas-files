@@ -205,7 +205,7 @@ func TestLookOfThisDevice(t *testing.T) {
 	s := start(t, files, 80, 90)
 	s.Lacks("tui.yaml")
 	s.Command("settings")
-	s.Has("> Keep sudo", "icons", "pictures", "mouse", "two lines", "✲ Settings")
+	s.Has("> Keep sudo", "icons", "pictures", "mouse", "right click", "two lines", "✲ Settings")
 	s.Lacks("start view")
 	change := func(want string, keys ...string) {
 		t.Helper()
@@ -233,6 +233,7 @@ func TestLookOfThisDevice(t *testing.T) {
 	if s.Mouse() || clicks() {
 		t.Error("the mouse works although it is off")
 	}
+	change("right_click: false", "down", "enter", "down", "enter")
 	change("footer: 1", "down", "enter", "up", "enter")
 
 	again := start(t, tuitest.Store(t, dir), 80, 90)
@@ -242,6 +243,7 @@ func TestLookOfThisDevice(t *testing.T) {
 	if again.Mouse() {
 		t.Error("the mouse is on again after a restart")
 	}
+	change("right_click: true", "up", "enter", "up", "enter")
 	change("mouse: true", "up", "enter", "up", "enter")
 	if !s.Mouse() || !clicks() {
 		t.Error("the mouse stays off")

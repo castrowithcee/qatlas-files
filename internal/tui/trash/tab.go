@@ -2,6 +2,7 @@ package trash
 
 import (
 	"context"
+	"fmt"
 	"path"
 	"slices"
 	"strconv"
@@ -42,7 +43,7 @@ func (t *Tab) build() {
 	t.list, t.broken = kit.NewList(kit.ListSpec{
 		Columns: []kit.Column{{Title: textColumnName}, {Title: textColumnFrom, Flex: true}, {Title: textColumnDeleted, Optional: true},
 			{Title: kit.TextFileColSize, Right: true, Optional: true}},
-		Keys: keys(), Ticks: true, Empty: textNothing,
+		Keys: keys(), Ticks: true, Menu: true, Empty: textNothing,
 	}, t.shell.Keys(Kind), t.shell.Text())
 	t.show()
 }
@@ -53,7 +54,10 @@ func keys() kit.ListKeys {
 	return k
 }
 
-func idOf(i trash.Item) kit.ItemID { return kit.ItemID(strconv.Quote(i.Path)) }
+// idOf names what was deleted. The path alone would also stand for what takes its place in the trash later.
+func idOf(i trash.Item) kit.ItemID {
+	return kit.ItemID(fmt.Sprintf("%q %q %d %d %d", i.Path, i.From, i.Deleted.UnixNano(), i.State.ModTime.UnixNano(), i.State.Size))
+}
 
 func (t *Tab) show() {
 	if t.broken != nil {
@@ -183,10 +187,16 @@ func (t *Tab) Update(msg tea.Msg) tea.Cmd {
 		if msg.WheelSteps != 0 {
 			t.list.Wheel(msg.WheelSteps)
 		} else {
+			tui.DropTicks(t.list, msg)
 			t.list.Click(msg)
 		}
 	}
 	return nil
+}
+
+// PointAt implements tui.EntryPointer.
+func (t *Tab) PointAt(r kit.MouseResult) (tui.Pointed, bool) {
+	return tui.PointInList(t.list, r, func(id kit.ItemID) string { return strconv.Quote(t.host) + " " + string(id) })
 }
 
 // Draw implements tui.Tab. The first line names the host.

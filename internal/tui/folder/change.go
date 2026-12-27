@@ -83,13 +83,16 @@ func changeActions() []tui.Action {
 	edit.Explain = textExplainEdit
 	create := add(file, "new file", 1, ready, func(p *pane) tea.Cmd { return p.askNew("folder/newfile", textNewFile, fileops.Host.CreateFile) })
 	create.Short = kit.TextKeyNew
+	change := add(edit, "edit", 1, needsFile, func(p *pane) tea.Cmd { return p.act(tui.ActEnter) })
+	change.OnEntry = tui.OneEntry
+	name := add(rename, "rename", 1, toRename, (*pane).askRename)
+	name.OnEntry = func(t tui.Tab, several bool) bool { return !several || t.(*Tab).here().renamesMany() }
 	return []tui.Action{
-		create,
-		add(edit, "edit", 1, needsFile, func(p *pane) tea.Cmd { return p.act(tui.ActEnter) }),
+		create, change,
 		add(letter(actNewFolder, "N", textNewFolder, textExplainNewFolder), "new folder", 4, ready,
 			func(p *pane) tea.Cmd { return p.askNew("folder/newfolder", textNewFolder, fileops.Host.CreateFolder) }),
 		add(letter(actNewLink, "l", textNewLink, textExplainNewLink), "new link", 0, link, (*pane).askLink),
-		add(rename, "rename", 1, toRename, (*pane).askRename),
+		name,
 	}
 }
 

@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -16,6 +17,7 @@ import (
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/testwait"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
@@ -28,6 +30,8 @@ const updateEnv = "SNAP_UPDATE"
 type Screen struct {
 	t     *testing.T
 	model tea.Model
+	// shell is the frame, nil without an area.
+	shell *tui.Shell
 	inbox chan tea.Msg
 	// async runs commands beside the test, see NewAsync.
 	async bool
@@ -65,11 +69,17 @@ func start(t *testing.T, term tui.Terminal, width, height int, opts tui.Options,
 	if opts.Store == nil {
 		opts.Store = Store(t, t.TempDir())
 	}
+	s := &Screen{t: t, inbox: make(chan tea.Msg, 64), async: async, now: time.Date(2001, 9, 9, 3, 46, 40, 0, time.Local)}
+	if len(opts.Areas) > 0 {
+		first := opts.Areas[0]
+		opts.Areas = slices.Clone(opts.Areas)
+		opts.Areas[0] = func(shell *tui.Shell) tui.Area { s.shell = shell; return first(shell) }
+	}
 	m, err := tui.New(opts, term)
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := &Screen{t: t, model: m, inbox: make(chan tea.Msg, 64), async: async, now: time.Date(2001, 9, 9, 3, 46, 40, 0, time.Local)}
+	s.model = m
 	m.Attach(func(msg tea.Msg) { s.inbox <- msg })
 	m.Clock(func() time.Time { return s.now })
 	m.Ticker(func(_ time.Duration, msg tea.Msg) tea.Cmd {
@@ -105,6 +115,9 @@ func (s *Screen) Send(msg tea.Msg) {
 
 // Run runs a command an area returned outside of Update.
 func (s *Screen) Run(cmd tea.Cmd) { s.do(cmd) }
+
+// Changed tells every tab that the folder at and those below it have changed.
+func (s *Screen) Changed(at fsys.Location) { s.Run(s.shell.Tell(tui.FoldersChanged{Below: &at})) }
 
 func (s *Screen) do(cmd tea.Cmd) {
 	if cmd == nil {
@@ -282,6 +295,52 @@ func (s *Screen) ClickArea(name string) {
 func (s *Screen) ClickAt(x, y int) {
 	s.Wait(kit.DoubleClickTime + time.Millisecond)
 	s.press(x, y)
+}
+
+// RightClick clicks with the right button on the first place the screen shows text.
+func (s *Screen) RightClick(text string) {
+	s.t.Helper()
+	s.Hold(text, tea.MouseRight, 0, 0)
+}
+
+// Hold presses button together with mod on the first place the screen shows text, and lets go after the time.
+func (s *Screen) Hold(text string, button tea.MouseButton, mod tea.KeyMod, after time.Duration) {
+	s.t.Helper()
+	x, y := s.find(text)
+	s.HoldAt(x, y, button, mod, after)
+}
+
+// HoldAt is Hold on a cell.
+func (s *Screen) HoldAt(x, y int, button tea.MouseButton, mod tea.KeyMod, after time.Duration) {
+	s.Wait(kit.DoubleClickTime + time.Millisecond)
+	mouse := tea.Mouse{X: x, Y: y, Button: button, Mod: mod}
+	s.Send(tea.MouseClickMsg(mouse))
+	s.Wait(after)
+	s.Send(tea.MouseReleaseMsg(mouse))
+}
+
+// MenuNames are the actions of the open context menu in their order, nil without one.
+func (s *Screen) MenuNames() []string {
+	if s.model.(tui.Model).Seen().Screen != "contextmenu" {
+		return nil
+	}
+	lines := strings.Split(s.Text(), "\n")
+	at, from := 0, 0
+	for i, line := range lines { // a window below the menu begins above it
+		if corner := strings.LastIndex(line, "╔"); corner >= 0 {
+			at, from = ansi.StringWidth(line[:corner]), i+1
+		}
+	}
+	var out []string
+	for _, line := range lines[from:] {
+		row, _, _ := strings.Cut(ansi.TruncateLeft(line, at+4, ""), "║")
+		fields := strings.Fields(row)
+		if len(fields) < 2 || strings.HasPrefix(row, "═") {
+			break
+		}
+		out = append(out, strings.Join(fields[1:], " "))
+	}
+	return out
 }
 
 func (s *Screen) press(x, y int) {

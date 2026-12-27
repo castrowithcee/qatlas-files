@@ -341,6 +341,9 @@ func (t *Tab) openMarked() tea.Cmd {
 	})
 }
 
+// PointAt implements tui.EntryPointer.
+func (t *Tab) PointAt(r kit.MouseResult) (tui.Pointed, bool) { return t.list.pointAt(r, t.at) }
+
 func (t *Tab) mouse(r kit.MouseResult) tea.Cmd {
 	if r.WheelSteps != 0 {
 		t.list.move(r.WheelSteps)

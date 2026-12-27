@@ -54,7 +54,7 @@ func (l *list) build() {
 	keys := tui.ListKeys()
 	l.rows, l.broken = kit.NewList(kit.ListSpec{
 		Columns: []kit.Column{{Title: textColumnFile}, {Title: textColumnFolder, Flex: true, Dimmed: true}, {Title: textColumnHost}, {Title: textColumnKept, Optional: true}},
-		Keys:    keys, Empty: textNothingLeft,
+		Keys:    keys, Menu: true, Empty: textNothingLeft,
 	}, l.shell.Keys(UnsavedKind), l.shell.Text())
 	l.show()
 }
@@ -113,7 +113,7 @@ func (a *area) listActions() []tui.Action {
 		return ""
 	}
 	add := func(act kit.Action, command string, priority int, run func(*list, recovery.Change) tea.Cmd) tui.Action {
-		return tui.Action{Action: act, Command: command, Does: kit.CommandDo, Priority: priority, Ready: marked,
+		return tui.Action{Action: act, Command: command, Does: kit.CommandDo, Priority: priority, Ready: marked, OnEntry: tui.OneEntry,
 			Run: func(t tui.Tab) tea.Cmd { l := t.(*list); c, _ := l.marked(); return run(l, c) }}
 	}
 	drop := tui.Standard(kit.ActionDelete, UnsavedKind)
@@ -283,6 +283,13 @@ func (l *list) Update(msg tea.Msg) tea.Cmd {
 		return l.restore(c)
 	}
 	return nil
+}
+
+// PointAt implements tui.EntryPointer. Enter does the same as the action to restore.
+func (l *list) PointAt(r kit.MouseResult) (tui.Pointed, bool) {
+	at, ok := tui.PointInList(l.rows, r, func(id kit.ItemID) string { return string(id) })
+	at.NoEnter = true
+	return at, ok
 }
 
 // Draw implements tui.Tab.

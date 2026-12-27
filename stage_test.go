@@ -11,6 +11,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
@@ -205,6 +206,22 @@ const outside = "\x00outside"
 // shrunk stands among the keys where the terminal takes its size. Until then it has room for a form.
 const shrunk = "\x00shrunk"
 
+// menu stands among the keys for a right click on an entry of a list.
+const menu = "\x00menu"
+
+// rightClick clicks with the right button on the first entry with a box to select it.
+func (s *stage) rightClick() {
+	for y, line := range strings.Split(ansi.Strip(s.view.Content), "\n") {
+		if before, _, ok := strings.Cut(line, "[ ]"); ok {
+			at := tea.Mouse{X: ansi.StringWidth(before), Y: y, Button: tea.MouseRight}
+			s.take(tea.MouseClickMsg(at))
+			s.take(tea.MouseReleaseMsg(at))
+			return
+		}
+	}
+	panic("no entry shows:\n" + ansi.Strip(s.view.Content))
+}
+
 // open leads to a screen in a terminal of the given size, by keys. One that begins with "'" is text to type, with "|"
 // between English and German, which is drawn once, since thousands of programs go there.
 func (s *stage) open(w *world, env kittest.Env, keys []string) {
@@ -222,6 +239,9 @@ func (s *stage) open(w *world, env kittest.Env, keys []string) {
 				continue
 			case shrunk:
 				s.take(s.size)
+				continue
+			case menu:
+				s.rightClick()
 				continue
 			}
 			presses := typing(key, env.Language)

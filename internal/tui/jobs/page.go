@@ -41,7 +41,7 @@ func (p *page) text(id kit.TextID, args ...any) string {
 func (p *page) build() {
 	p.list, p.broken = kit.NewList(kit.ListSpec{
 		Columns: []kit.Column{{Title: textColumnJob}, {Title: textColumnState}, {Title: textColumnDone, Right: true}, {Title: textColumnSpeed, Right: true, Optional: true}},
-		Keys:    tui.ListKeys(), Empty: textNoJobs,
+		Keys:    tui.ListKeys(), Menu: true, Empty: textNoJobs,
 	}, p.board.shell.Keys(Kind), p.board.shell.Text())
 	p.load()
 }
@@ -192,16 +192,31 @@ func (p *page) reason(err error) string {
 	return why
 }
 
-// open shows everything that went wrong with the marked job, and what its program said.
+// told is everything that went wrong with j, and what its program said, with a title for it.
+func (p *page) told(j jobs.Status) (lines []string, title kit.TextID) {
+	if len(j.Said) > 0 {
+		return append(p.failures(j), j.Said...), textOutputTitle
+	}
+	return p.failures(j), textFailuresTitle
+}
+
+// PointAt implements tui.EntryPointer. No second job of a queue gets the same number.
+func (p *page) PointAt(r kit.MouseResult) (tui.Pointed, bool) {
+	at, ok := tui.PointInList(p.list, r, func(id kit.ItemID) string { return string(id) })
+	if j, known := p.marked(); ok && known {
+		lines, _ := p.told(j)
+		at.NoEnter = len(lines) == 0
+	}
+	return at, ok
+}
+
+// open shows what told returns for the marked job.
 func (p *page) open() tea.Cmd {
 	j, ok := p.marked()
 	if !ok {
 		return nil
 	}
-	why, title := p.failures(j), textFailuresTitle
-	if len(j.Said) > 0 {
-		why, title = append(why, j.Said...), textOutputTitle
-	}
+	why, title := p.told(j)
 	if len(why) == 0 {
 		return nil
 	}

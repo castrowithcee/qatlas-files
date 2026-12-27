@@ -1,7 +1,7 @@
 ---
 title: Settings and files
 order: 2
-keywords: [settings, sudo, administrator rights, editor, theme, language, icons, pictures, mouse, footer, update channel, release candidate, yaml]
+keywords: [settings, sudo, administrator rights, editor, theme, language, icons, pictures, mouse, right click, footer, update channel, release candidate, yaml]
 screens: [settings, settings/edited, settings/changed]
 ---
 # Settings
@@ -21,6 +21,7 @@ These are kept for this device only and work as soon as they are saved:
 - **Icons:** symbols that every font has, the glyphs of a Nerd Font, or none.
 - **Pictures:** whether icons show as pictures where the terminal can draw them. The tabs always show characters.
 - **Mouse:** off leaves clicks and the selection of text to the terminal. Every action has a key as well.
+- **Right click:** whether it opens the context menu of an entry. Turn it off where the terminal uses the right button itself: a click with `alt` and a long press still open the menu.
 - **Footer:** whether the line of states at the bottom may take one or two lines.
 - **Update channel:** stable, the default, or release candidates as well, which may contain errors. It counts from the next search for a new version. Going back to stable never installs an older version: the installed one stays until a newer stable release is out. `qfiles update --version` and `change version` do not depend on it.
 

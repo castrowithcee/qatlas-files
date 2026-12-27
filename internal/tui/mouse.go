@@ -52,6 +52,12 @@ func (s *Shell) act(o overlay, r kit.MouseResult, msg tea.MouseMsg) tea.Cmd {
 			return cmd
 		}
 	}
+	if r.Menu {
+		if o != nil {
+			return o.click(r)
+		}
+		return s.openEntryMenu(r)
+	}
 	if !r.Handled {
 		return nil
 	}

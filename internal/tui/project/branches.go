@@ -69,17 +69,27 @@ func (t *Tab) pickBranch(r repo, all []git.Branch) tea.Cmd {
 		known[id] = b
 		items = append(items, kit.ListItem{ID: id, Group: group, Cells: []string{name, when(b.When), b.Subject}})
 	}
+	// to is what an entry leads to. A branch that follows the remote one already stands for it.
+	to := func(id kit.ItemID) git.Branch {
+		b := known[id]
+		if i := slices.IndexFunc(all, func(other git.Branch) bool { return b.Remote && other.Upstream == b.Name }); i >= 0 {
+			return all[i]
+		}
+		return b
+	}
 	return t.area.shell.Pick(tui.Pick{
 		Screen: "project/branches", Title: textBranches, Empty: textNoBranches,
 		Columns: []kit.Column{{Title: textBranch}, {Title: textColumnWhen, Optional: true, Dimmed: true}, {Title: textColumnSubject, Optional: true, Flex: true, Dimmed: true}},
 		Groups:  []kit.ListGroup{{Key: here, Title: t.text(textBranchesHere)}, {Key: there, Title: t.text(textBranchesThere)}},
 		Items:   items,
-		Open: func(id kit.ItemID) tea.Cmd {
-			to := known[id]
-			// A branch that follows the remote one already stands for it.
-			if i := slices.IndexFunc(all, func(b git.Branch) bool { return to.Remote && b.Upstream == to.Name }); i >= 0 {
-				to = all[i]
+		Menu: func(id kit.ItemID) kit.TextID {
+			if to(id).Current || canBranch(t) != "" {
+				return ""
 			}
+			return textSwitch
+		},
+		Open: func(id kit.ItemID) tea.Cmd {
+			to := to(id)
 			if to.Current {
 				t.area.shell.Notify(kit.MessageStatus, t.text(textAlreadyOn, to.Name))
 				return nil

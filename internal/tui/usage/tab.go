@@ -2,6 +2,7 @@ package usage
 
 import (
 	"context"
+	"fmt"
 	"path"
 	"slices"
 	"strconv"
@@ -266,9 +267,21 @@ func (t *Tab) input(msg tea.Msg) tea.Cmd {
 			t.list.Wheel(msg.WheelSteps)
 			return nil
 		}
+		tui.DropTicks(t.list, msg)
 		return t.opened(t.list.Click(msg))
 	}
 	return nil
+}
+
+// PointAt implements tui.EntryPointer. The sum of the smaller entries is none.
+func (t *Tab) PointAt(r kit.MouseResult) (tui.Pointed, bool) {
+	return tui.PointInList(t.list, r, func(id kit.ItemID) string {
+		e, ok := t.entry(id)
+		if !ok {
+			return ""
+		}
+		return fmt.Sprintf("%q %q", t.root.Host, t.place(e.Name))
+	})
 }
 
 // touched reports whether c is about a folder below the root.

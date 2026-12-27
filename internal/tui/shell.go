@@ -166,7 +166,7 @@ func newShell(opts Options, term Terminal) (*Shell, error) {
 		return nil, err
 	}
 	s.themes = themes
-	s.schema = uiprefs.Schema{Themes: themes.Names(), Areas: []string{string(s.start)}, DefaultArea: string(s.start), Pictures: true}
+	s.schema = uiprefs.Schema{Themes: themes.Names(), Areas: []string{string(s.start)}, DefaultArea: string(s.start), Pictures: true, RightClick: true}
 	prefs, warnings := uiprefs.LoadWarnings(opts.Store.Appearance.Path(), s.schema)
 	s.prefs = prefs
 	if err := errors.Join(s.icons.Choose(prefs.IconChoice()), s.setTexts()); err != nil {
@@ -422,6 +422,9 @@ func (s *Shell) SetPreferences(p uiprefs.Prefs) (tea.Cmd, error) {
 		}
 		if p.MouseEnabled != before.MouseEnabled {
 			kept.Mouse = &p.MouseEnabled
+		}
+		if p.RightClick != before.RightClick {
+			kept.RightClick = &p.RightClick
 		}
 		return nil
 	}))

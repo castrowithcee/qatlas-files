@@ -3,7 +3,6 @@ package search
 import (
 	"fmt"
 	"slices"
-	"strconv"
 	"strings"
 	"unicode"
 
@@ -11,6 +10,7 @@ import (
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/grep"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
@@ -24,6 +24,14 @@ type row struct {
 	marks [][2]int
 	// match is the line of a file that text is from, nil for an entry.
 	match *grep.Match
+}
+
+// item names the row by what was found, never by its place, which changes while others come.
+func (r row) item() string {
+	if r.match == nil {
+		return "entry " + r.path
+	}
+	return fmt.Sprintf("match %d %d %s", r.match.Line, r.match.Start, r.path)
 }
 
 // results is the list of what was found.
@@ -91,7 +99,8 @@ func (l *results) draw(styles kit.Styles, width, height int) ([]string, []kit.Ta
 	var lines []string
 	targets := []kit.Target{{Rect: kit.Rect{Width: width, Height: height}, Zone: kit.ZoneRows}}
 	for i := l.top; i < min(len(l.rows), l.top+height); i++ {
-		targets = append(targets, kit.Target{Rect: kit.Rect{Y: len(lines), Width: width, Height: 1}, Zone: kit.ZoneRows, Item: strconv.Itoa(i)})
+		targets = append(targets, kit.Target{Rect: kit.Rect{Y: len(lines), Width: width, Height: 1}, Zone: kit.ZoneRows, Item: l.rows[i].item(),
+			Menu: true, MenuHold: true})
 		lines = append(lines, styles.Row(l.rows[i].draw(styles, max(width-2, 0)), width, i == l.mark))
 	}
 	return lines, targets
@@ -99,8 +108,18 @@ func (l *results) draw(styles kit.Styles, width, height int) ([]string, []kit.Ta
 
 // clicked is the row a click hit.
 func (l *results) clicked(r kit.MouseResult) (int, bool) {
-	i, err := strconv.Atoi(r.Item)
-	return i, err == nil && i >= 0 && i < len(l.rows)
+	i := slices.IndexFunc(l.rows, func(row row) bool { return row.item() == r.Item })
+	return i, i >= 0
+}
+
+// pointAt is tui.EntryPointer.PointAt for a search below root.
+func (l *results) pointAt(r kit.MouseResult, root fsys.Location) (tui.Pointed, bool) {
+	i, ok := l.clicked(r)
+	if !ok || !r.Menu {
+		return tui.Pointed{}, false
+	}
+	l.move(i - l.mark)
+	return tui.Pointed{ID: fmt.Sprintf("%q %q %s", root.Host, root.Path, r.Item)}, true
 }
 
 // cell is a character of a row.

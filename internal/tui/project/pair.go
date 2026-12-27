@@ -102,6 +102,7 @@ func (p *pair) mouse(r kit.MouseResult) kit.ItemID {
 		return ""
 	}
 	p.inSide = false
+	tui.DropTicks(p.list, r)
 	opened, _ := p.list.Click(r)
 	return opened
 }
