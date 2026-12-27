@@ -45,7 +45,7 @@ echo 1 >first/one; echo 2 >first/sub/two; echo 3 >outside/three; chmod 4755 firs
 		}
 	}()
 	testwait.Until(t, stepTimeout, "the new owner and permissions", func() bool { got = state(); return got == want })
-	term.waitNext("Done")
+	term.waitToast("Done")
 	term.send("q")
 	term.exit(0)
 }
@@ -64,7 +64,7 @@ func (h *host) changeSystem(t *testing.T, c *client, s *scenario) {
 	term.waitNext("rw-r--r-- root:root")
 	term.send("d")
 	term.answer("System folder", "\x1b")
-	term.waitNext("Stopped")
+	term.waitToast("Stopped")
 	if !there() {
 		t.Fatal("the file is gone after a no")
 	}
@@ -77,7 +77,7 @@ func (h *host) changeSystem(t *testing.T, c *client, s *scenario) {
 	term.answer("System folder", "y")
 	term.answer("Your password for sudo on "+h.name, s.hosts.password+"\r")
 	testwait.Until(t, stepTimeout, "the file to go", func() bool { return !there() })
-	term.waitNext("Done")
+	term.waitToast("Done")
 	term.send("q")
 	term.exit(0)
 	h.asRoot(t, "sh", "-c", "rm -r /root/.local/share/Trash/files/qfiles-e2e /root/.local/share/Trash/info/qfiles-e2e.trashinfo")

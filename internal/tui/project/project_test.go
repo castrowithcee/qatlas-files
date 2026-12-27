@@ -13,6 +13,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	kit "github.com/castrowithcee/qatlas-kit/tui"
+
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
@@ -286,6 +288,7 @@ func TestCommitting(t *testing.T) {
 	s.Press("A")
 	s.Has("Change the last commit in shop on main", "It is new.")
 	s.Type("Really. ")
+	s.Wait(kit.ToastDuration) // the first commit says the same
 	s.Press("ctrl+s")
 	s.WaitFor("Committed: [main ")
 	if got := run(t, root, "log", "--format=%s"); got != "Really. Better name\nfirst\n" {

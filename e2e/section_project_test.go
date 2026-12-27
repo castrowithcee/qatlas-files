@@ -37,7 +37,7 @@ func commitFile(t *testing.T, s *scenario, c *client, at string, sh func(string)
 		t.Fatalf("%v\n%s", err, out)
 	}
 	term.send(keySave)
-	term.waitNext("Committed")
+	term.waitToast("Committed")
 	// The other file is marked now. Discarding it keeps its content in the trash.
 	term.send("d")
 	term.answer("Discard the changes", "y")

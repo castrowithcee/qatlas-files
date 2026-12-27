@@ -92,7 +92,7 @@ func changeVersionInside(t *testing.T, c *client, dir, qfiles string) {
 	// v0.1.0 runs, and v0.1.1 is not offered again.
 	term = start("v0.1.1", "v0.1.0")
 	term.send("U")
-	term.waitWords("v0.1.1 is skipped")
+	term.waitToast("v0.1.1 is skipped")
 	term.send("q")
 	term.exit(0)
 
@@ -132,7 +132,7 @@ func channelInside(t *testing.T, dir string) {
 	check("qfiles v0.1.2 is up to date")
 	term := start()
 	term.send("U")
-	term.waitNext("v0.1.2 is up to date")
+	term.waitToast("v0.1.2 is up to date")
 	chooseChannel(t, term, "\x1b[B")
 
 	check("can be updated to v0.1.3-rc.1 (release candidate)")
@@ -147,7 +147,7 @@ func channelInside(t *testing.T, dir string) {
 	check("qfiles v0.1.3-rc.1 is up to date")
 	term = start()
 	term.send("U")
-	term.waitNext("v0.1.3-rc.1 is up to date")
+	term.waitToast("v0.1.3-rc.1 is up to date")
 	term.send("q")
 	term.exit(0)
 	updated(t, c, qfiles, "v0.1.3-rc.1")
@@ -197,7 +197,7 @@ func chooseChannel(t *testing.T, term *terminal, key string) {
 	term.waitFor("This device only.")
 	term.send("\r" + key + "\r")
 	term.send(keySave)
-	term.waitFor("Settings saved.")
+	term.waitToast("Settings saved.")
 	term.send("q")
 	term.exit(0)
 }

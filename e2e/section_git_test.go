@@ -31,15 +31,16 @@ func sectionGit(t *testing.T, s *scenario) {
 	}
 	term := c.start(t, s.qfiles, filepath.Join(c.home, "ops"))
 	// The signs come into the rows one by one, so the words for the marked entry prove the state.
-	for _, text := range []string{"git: topic", "ignored", "ops looks like a project"} {
+	for _, text := range []string{"git: topic", "ignored"} {
 		term.waitFor(text)
 	}
+	term.waitToast("ops looks like a project")
 	term.send("+")
 	term.waitFor("Pin project")
 	term.waitFor("Repository")
 	term.waitFor("code")
 	term.send("\r")
-	term.waitFor("Pinned: ops")
+	term.waitToast("Pinned: ops")
 	term.send("q")
 	term.exit(0)
 	out, err := os.ReadFile(filepath.Join(c.home, ".qatlas/files/projects.yaml"))

@@ -3,9 +3,6 @@ package e2e
 import (
 	"crypto/rand"
 	"testing"
-	"time"
-
-	kit "github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
@@ -51,13 +48,14 @@ func (p place) run(t *testing.T, script string) {
 	}
 }
 
-// saveWith types text and saves. The wait before makes sure that the last toast has gone, so that the same one is written
-// to the screen again.
+// changed is what the tab of an editor shows behind the name of a file with unsaved changes.
+const changed = " ● ×"
+
+// saveWith types text and saves.
 func saveWith(term *terminal, text string) {
 	term.t.Helper()
-	time.Sleep(testwait.Scaled(kit.ToastDuration))
 	term.send(text)
-	term.waitNext("●")
+	term.waitScreen(changed)
 	term.send(keySave)
 }
 
@@ -77,12 +75,12 @@ func editIn(t *testing.T, c *client, s *scenario, p place) {
 	term.send("\r")
 	term.waitNext(atStart)
 	term.send(keySave)
-	term.waitNext("Saved: notes")
+	term.waitToast("Saved: notes")
 	if got := p.read(t, "notes"); got != "\xef\xbb\xbfone\r\ntwo\nthree" {
 		t.Errorf("saving without a change made it %q", got)
 	}
 	saveWith(term, "my ")
-	term.waitNext("Saved: notes")
+	term.waitToast("Saved: notes")
 	if got := p.read(t, "notes"); got != "\xef\xbb\xbfmy one\r\ntwo\nthree" {
 		t.Errorf("the file holds %q", got)
 	}
@@ -90,13 +88,13 @@ func editIn(t *testing.T, c *client, s *scenario, p place) {
 	p.run(t, "echo outside >notes")
 	saveWith(term, "new ")
 	term.answer("has changed since it was read", "\x1b")
-	term.waitNext("Not saved")
+	term.waitToast("Not saved")
 	if got := p.read(t, "notes"); got != "outside\n" {
 		t.Errorf("the file was overwritten with %q", got)
 	}
 	term.send(keySave)
 	term.answer("has changed since it was read", "e")
-	term.waitNext("Saved: notes")
+	term.waitToast("Saved: notes")
 	if got := p.read(t, "notes"); got != "\xef\xbb\xbfmy new one\r\ntwo\nthree" {
 		t.Errorf("the file holds %q", got)
 	}
@@ -146,14 +144,14 @@ func (h *host) editHosts(t *testing.T, c *client, s *scenario) {
 	saveWith(term, "# mine ")
 	term.answer("System folder", "y")
 	term.answer("Your password for sudo on "+h.name, s.hosts.password+"\r")
-	term.waitNext("Saved: hosts")
+	term.waitToast("Saved: hosts")
 	check("# mine " + old)
 
 	h.asRoot(t, "sh", "-c", "echo '# outside' >>"+file)
 	saveWith(term, "too ")
 	term.answer("has changed since it was read", "e")
 	term.answer("System folder", "y")
-	term.waitNext("Saved: hosts")
+	term.waitToast("Saved: hosts")
 	check("# mine too " + old)
 	quitEditor(term)
 }
@@ -179,7 +177,7 @@ func (h *host) editSecret(t *testing.T, c *client, s *scenario) {
 	term.waitNext(atStart)
 	kept()
 	saveWith(term, "my ")
-	term.waitNext("Saved: e2e-editor")
+	term.waitToast("Saved: e2e-editor")
 	if got := h.asRoot(t, "cat", file); got != "my "+mark+"\n" || h.nature(t, file) != nature {
 		t.Errorf("the file holds %q and is %s", got, h.nature(t, file))
 	}
@@ -213,7 +211,7 @@ done 2>/dev/null; true`, "sh", name, program, userPassword)
 		t.Errorf("the file holds %q", got)
 	}
 	term.send(keySave)
-	term.waitNext("Saved: lost")
+	term.waitToast("Saved: lost")
 	testwait.Until(t, stepTimeout, "the new content", func() bool { return p.read(t, "lost") == "my old\n" })
 	quitEditor(term)
 }

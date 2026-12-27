@@ -114,7 +114,7 @@ func editOutside(t *testing.T, c *client, s *scenario, p place) {
 	for _, step := range []struct{ line, says string }{{"two", "Saved: notes"}, {"fail", "failed, and notes stays as it was"}, {"kill", "failed, and notes stays as it was"}} {
 		term := begin()
 		term.send(step.line + "\r")
-		term.waitWords(step.says)
+		term.waitToast(step.says)
 		check("notes", "one\ntwo\n")
 		term.send("\x03")
 		term.exit(0)
@@ -124,17 +124,16 @@ func editOutside(t *testing.T, c *client, s *scenario, p place) {
 	p.run(t, "echo outside >notes")
 	term.send("three\r")
 	term.answer("has changed since it was read", "e")
-	term.waitNext("Saved: notes")
+	term.waitToast("Saved: notes")
 	check("notes", "one\ntwo\nthree\n")
-	term.send("\x03")
-	term.exit(0)
+	quitEditor(term) // the text that could not be saved went on in the editor of qfiles
 
 	term = c.start(t, s.qfiles, p.at+"/picture.png")
 	term.waitNext("> [ ]   picture.png")
 	term.send("j")
 	term.waitNext("Painter")
 	term.send("painter\r")
-	term.waitNext("Saved: picture.png")
+	term.waitToast("Saved: picture.png")
 	check("picture.png", "\x89PNG\x00\x00painted")
 	term.send("\x03")
 	term.exit(0)
@@ -154,7 +153,7 @@ func (h *host) editSecretOutside(t *testing.T, c *client, s *scenario) {
 	term.send("\r")
 	term.waitNext("editor ready")
 	term.send("mine\r")
-	term.waitNext("Saved: e2e-external")
+	term.waitToast("Saved: e2e-external")
 	if got := h.asRoot(t, "cat", file); got != mark+"\nmine\n" || h.nature(t, file) != nature {
 		t.Errorf("the file holds %q and is %s", got, h.nature(t, file))
 	}
@@ -191,7 +190,7 @@ func (h *host) editAsRoot(t *testing.T, c *client, s *scenario) {
 	term.send("\r")
 	term.waitNext("editor ready")
 	term.send("two\r")
-	term.waitNext("Saved: notes")
+	term.waitToast("Saved: notes")
 	if got := h.asRoot(t, "cat", file); got != "one\ntwo\n" {
 		t.Errorf("the file holds %q", got)
 	}

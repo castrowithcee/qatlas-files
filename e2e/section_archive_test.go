@@ -36,7 +36,7 @@ func packed(t *testing.T, c *client, s *scenario, p place, check func(name, unpa
 		testwait.Until(t, 4*stepTimeout, name, func() bool { _, err := p.sh(`test -e "$1/`+name+`"`, p.dir); return err == nil })
 		term.waitPacked()
 		term.send("X")
-		term.waitFor("Done: extract " + name)
+		term.waitToast("Done: extract " + name)
 		term.send("q")
 		term.exit(0)
 		if got, err := p.sh(listTree, p.dir+"/tree (2)/tree"); err != nil || got != want {
@@ -55,7 +55,7 @@ func packed(t *testing.T, c *client, s *scenario, p place, check func(name, unpa
 // a file says "Size", that of the packed folder does not.
 func (p *terminal) waitPacked() {
 	p.t.Helper()
-	p.waitFor("Done: pack")
+	p.waitToast("Done: pack")
 	p.waitFor("Size")
 }
 
@@ -64,11 +64,11 @@ func (p *terminal) takeFirst() {
 	p.t.Helper()
 	for range 30 {
 		p.send("c")
-		if p.term.WaitForText(testwait.Scaled(time.Second), "copies it" /* the toast wraps the rest */) == nil {
+		if p.wait(time.Second, p.nextToast("copies it into another folder")) == nil {
 			return
 		}
 	}
-	p.t.Fatalf("nothing to copy shows\n%q", p.term.Output())
+	p.t.Fatalf("nothing to copy shows\n%s", p.report())
 }
 
 // browsed opens the archive name of p as a folder and copies the tree in it to this device.
@@ -84,7 +84,7 @@ func browsed(t *testing.T, c *client, s *scenario, p place, name, want string) {
 	term.send("g\x15" + to.at + "\r")
 	term.waitFor("arrived")
 	term.send("v")
-	term.waitFor("Done: copy")
+	term.waitToast("Done: copy")
 	if got := to.tree(t); got != want {
 		t.Errorf("%s holds\n%s\nwant\n%s", name, got, want)
 	}
@@ -189,7 +189,7 @@ func (h *host) archiveWithSudo(t *testing.T, c *client, s *scenario) {
 	testwait.Until(t, 4*stepTimeout, "the archive", func() bool { return h.asRoot(t, "sh", "-c", see, "sh", dir) == "for root\n" })
 	term.waitPacked()
 	term.send("X")
-	term.waitFor("Done: extract")
+	term.waitToast("Done: extract")
 	term.send("q")
 	term.exit(0)
 	if got := h.asRoot(t, "sh", "-c", `cat "$1/box (2)/box/secret"; ls -A "$1"`, "sh", dir); got != "for root\nbox\nbox (2)\nbox.zip\n" {
@@ -213,7 +213,7 @@ func (h *host) archiveForRoot(t *testing.T, c *client, s *scenario) {
 	term.send("g\x15" + to.at + "\r")
 	term.waitFor("arrived")
 	term.send("v")
-	term.waitFor("Done: copy")
+	term.waitToast("Done: copy")
 	if got, err := to.sh(`cat "$1/secret"`, to.dir); err != nil || got != "for root\n" {
 		t.Errorf("the copy holds %q, %v", got, err)
 	}

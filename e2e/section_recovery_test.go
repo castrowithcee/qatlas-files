@@ -39,7 +39,7 @@ func sectionRecovery(t *testing.T, s *scenario) {
 			term.send("\r")
 			term.waitNext(atStart)
 			term.send("my ")
-			term.waitNext("●")
+			term.waitScreen(changed)
 			if signal == syscall.SIGKILL {
 				time.Sleep(testwait.Scaled(keepTime))
 			}
@@ -50,7 +50,7 @@ func sectionRecovery(t *testing.T, s *scenario) {
 			term.send("\r")
 			term.waitNext(atStart)
 			term.send(keySave)
-			term.waitNext("Saved: notes")
+			term.waitToast("Saved: notes")
 			if got, err := os.ReadFile(file); err != nil || string(got) != "my old\n" {
 				t.Errorf("the file holds %q, %v", got, err)
 			}
@@ -86,7 +86,7 @@ func sectionRecoveryHosts(t *testing.T, s *scenario) {
 				term.send("\r")
 				term.waitNext(atStart)
 				term.send(typed)
-				term.waitNext("●")
+				term.waitScreen(changed)
 				time.Sleep(testwait.Scaled(keepTime))
 				term.endWith(syscall.SIGKILL)
 				for _, mark := range []string{inFile, typed} {
@@ -109,7 +109,7 @@ func sectionRecoveryHosts(t *testing.T, s *scenario) {
 			// The cursor stands on the first character.
 			term.waitNext(typed[1:])
 			term.send(keySave)
-			term.waitNext("Saved: e2e-recovery")
+			term.waitToast("Saved: e2e-recovery")
 			if got := h.asRoot(t, "cat", file); got != typed+inFile+"\n" {
 				t.Errorf("the file holds %q", got)
 			}

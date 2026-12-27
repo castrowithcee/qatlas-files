@@ -39,7 +39,7 @@ func clone(t *testing.T, s *scenario, c *client, at, host string, sh func(string
 	term.waitFor("https://example.com/tool")
 	term.send("\r")
 	term.waitFor("cloned.txt")
-	term.waitFor("Done: clone tool")
+	term.waitToast("Done: clone tool")
 	term.send("q")
 	term.exit(0)
 	if strings.Contains(term.term.Output(), "secretword") {
@@ -107,7 +107,7 @@ func cloneListed(t *testing.T, s *scenario, c *client, at string, sh func(string
 	term.send("listed\r")
 	term.waitFor("git@example.com:listed")
 	term.send(keySave)
-	term.waitFor("Done: clone listed")
+	term.waitToast("Done: clone listed")
 	term.waitFor("cloned.txt")
 	term.send("q")
 	term.exit(0)

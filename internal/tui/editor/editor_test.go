@@ -342,6 +342,7 @@ func TestTypingWhileSaving(t *testing.T) {
 	if got := content(t, f, conf); got != "theirs\n" {
 		t.Errorf("typing has overwritten the file with %q", got)
 	}
+	s.Wait(kit.ToastDuration) // the first save says the same
 	s.Press("f8", "e")
 	s.WaitFor("Saved: app.yaml")
 	s.Has("app.yaml ●")
