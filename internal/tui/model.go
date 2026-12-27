@@ -246,7 +246,7 @@ func (s *Shell) tooSmall() bool { return s.width < minWidth || s.height < minHei
 // small.
 func (s *Shell) draw() {
 	defer s.pics.begin()()
-	s.sized = s.Active()
+	s.sized, s.toasted = s.Active(), false
 	if s.tooSmall() {
 		s.images = nil
 		s.view, s.mouse = s.text.Lookup(textTooSmall), kit.NewMouseMap(nil, false, nil)

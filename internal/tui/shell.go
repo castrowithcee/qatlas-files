@@ -120,6 +120,8 @@ type Shell struct {
 	message    *kit.Message
 	notified   time.Time // when message came
 	refused    refused
+	// toasted says that the last drawing shows the toast.
+	toasted bool
 	// tick asks for msg after d, and ticking says that one is on its way.
 	tick    func(d time.Duration, msg tea.Msg) tea.Cmd
 	ticking bool

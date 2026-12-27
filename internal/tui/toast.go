@@ -42,9 +42,10 @@ func (s *Shell) toast() kit.Toast {
 	return kit.Toast{Kind: s.message.Kind, Text: s.message.Text, Shown: s.notified}
 }
 
-// nextTick asks for the next drawing while a toast stands and none is on its way.
+// nextTick asks for the next drawing while the screen shows a toast and none is on its way. The clock would not do: a toast
+// whose time ends right after the drawing would stay.
 func (s *Shell) nextTick() tea.Cmd {
-	if s.ticking || !s.toast().Active(s.now()) {
+	if s.ticking || !s.toasted {
 		return nil
 	}
 	s.ticking = true
@@ -55,7 +56,8 @@ func (s *Shell) nextTick() tea.Cmd {
 // card is cut out of one drawn with it and put over view.
 func (s *Shell) drawToast(frame *kit.Frame, spec kit.FrameSpec, view string, targets []kit.Target) (string, []kit.Target) {
 	spec.Toast, spec.Now = s.toast(), s.now()
-	if !spec.Toast.Active(spec.Now) {
+	s.toasted = spec.Toast.Active(spec.Now)
+	if !s.toasted {
 		return view, targets
 	}
 	with, found := frame.Render(s.styles, spec)
