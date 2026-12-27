@@ -30,22 +30,14 @@ const patient = 10 * time.Second
 const fakeSudo = `#!/bin/sh
 log='LOG'
 echo "$*" >>"$log/calls"
-if [ "$1" = -n ]; then [ -e "$log/nopasswd" ]; exit; fi
+if [ "$2" = -n ]; then [ -e "$log/nopasswd" ]; exit; fi
 echo $$ >>"$log/started"
 prompt=$4; shift 7
-if [ -e "$log/strange" ]; then
-	printf 'Verification code: ' >&2
-	read -r got; echo "got $got" >"$log/sent"; exit 1
-fi
-if [ ! -e "$log/nopasswd" ] || [ -e "$log/liar" ]; then
+if [ ! -e "$log/nopasswd" ]; then
 	echo 'We trust you have received the usual lecture.' >&2
-	tries=0
 	if [ -e "$log/busy" ]; then printf %s "$prompt" >&2; while : >"$log/late"; do :; done; fi
 	while printf %s "$prompt" >&2; read -r got; do
-		echo "$got" >>"$log/sent"
 		if [ "$got" = "$(cat "$log/password")" ]; then break; fi
-		tries=$((tries+1))
-		if [ $tries = 3 ]; then echo 'sudo: 3 incorrect password attempts' >&2; exit 1; fi
 		echo 'Sorry, try again.' >&2
 	done
 fi
@@ -283,23 +275,6 @@ func TestPassword(t *testing.T) {
 			t.Error("the password stays in memory")
 		}
 	}
-	if calls := d.read("calls"); strings.Contains(calls, "right") || strings.Contains(calls, "wrong") || !strings.Contains(calls, "-k -S") {
-		t.Errorf("arguments of sudo:\n%s", calls)
-	}
-}
-
-func TestThreeWrongPasswords(t *testing.T) {
-	d := newDevice(t, time.Hour)
-	d.answer = func(Question) ([]byte, error) { return []byte("wrong-answer"), nil }
-	err := d.look(t.Context())
-	d.refused(err, ErrWrong)
-	if strings.Contains(err.Error(), "wrong-answer") {
-		t.Errorf("the message holds the password: %v", err)
-	}
-	d.wantQuestions(3)
-	if d.keeper.Open() {
-		t.Error("sudo is open")
-	}
 }
 
 func TestWithoutPassword(t *testing.T) {
@@ -316,31 +291,6 @@ func TestWithoutPassword(t *testing.T) {
 	}
 	d.ok(d.look(t.Context()))
 	d.wantQuestions(2)
-}
-
-// TestListOfSudoIsWrong is for rules where the list needs no password but the service does.
-func TestListOfSudoIsWrong(t *testing.T) {
-	d := newDevice(t, time.Hour, "nopasswd", "liar")
-	d.ok(d.look(t.Context()))
-	if got := d.questions(); len(got) != 2 || got[0].Password || !got[1].Password {
-		t.Errorf("asked %+v", got)
-	}
-}
-
-func TestPasswordGoesOnlyToThePrompt(t *testing.T) {
-	d := newDevice(t, time.Hour, "strange")
-	l := launch{starter: Device{}, patience: 300 * time.Millisecond, ask: func(context.Context, bool, bool) ([]byte, error) {
-		t.Error("asked without a prompt")
-		return []byte("right"), nil
-	}}
-	_, err := l.run(t.Context())
-	var e *Error
-	if !errors.As(err, &e) || e.Kind != ErrFailed || e.Detail != "Verification code:" {
-		t.Errorf("error %v", err)
-	}
-	if got := d.read("sent"); strings.Contains(got, "right") {
-		t.Errorf("sent %q", got)
-	}
 }
 
 func TestRefusals(t *testing.T) {

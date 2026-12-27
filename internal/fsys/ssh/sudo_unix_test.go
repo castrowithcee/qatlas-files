@@ -20,7 +20,7 @@ import (
 
 // fakeSudo stands in for sudo. It gives no rights, and takes the password "right".
 const fakeSudo = `#!/bin/sh
-[ "$1" = -n ] && exit 1
+[ "$2" = -n ] && exit 1
 prompt=$4; shift 7
 while printf %s "$prompt" >&2; read -r got; do
 	[ "$got" = right ] && exec "$@"
