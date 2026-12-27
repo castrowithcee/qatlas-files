@@ -511,3 +511,22 @@ func TestTogether(t *testing.T) {
 		readers.Wait()
 	}
 }
+
+// TestLinksNotReadAhead opens a zip archive without reading the targets of all its links, each a jump for a distant host.
+func TestLinksNotReadAhead(t *testing.T) {
+	random := rand.New(rand.NewPCG(3, 4))
+	data := make([]byte, 256<<10)
+	for i := range data {
+		data[i] = byte(random.Uint32())
+	}
+	var entries []entry
+	for i := range 20 {
+		entries = append(entries, entry{name: fmt.Sprintf("%02d", i), content: string(data)}, entry{name: fmt.Sprintf("link%02d", i), link: "00"})
+	}
+	h := newHost(t, "a.zip", formats[".zip"](t, entries...))
+	_, err := h.files.Stat(t.Context(), h.path+"/00")
+	must(t, err)
+	if h.read > 256<<10 {
+		t.Errorf("read %d bytes", h.read)
+	}
+}

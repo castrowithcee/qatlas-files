@@ -156,11 +156,8 @@ func (r *unpacking) run(ctx context.Context) (to string, err error) {
 		}
 		r.progress.Restart()
 	}
-	err = r.within(ctx, func() error {
-		err := r.through(ctx)
-		if err == nil {
-			to, err = r.publish(ctx)
-		}
+	err = r.within(ctx, func() (err error) {
+		to, err = r.through(ctx)
 		return err
 	})
 	return to, err

@@ -14,23 +14,23 @@ import (
 	"io"
 	"io/fs"
 	"path"
-	"slices"
 	"strings"
-	"sync"
 	"time"
+
+	kit "github.com/castrowithcee/qatlas-kit/archive"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
 
 // What is wrong with an archive or an entry; test for them with errors.Is.
 var (
-	ErrDamaged = errors.New("the archive is damaged")
+	ErrDamaged = kit.ErrDamaged
 	// ErrEncrypted comes with fsys.ErrUnsupported when an entry needs a password.
-	ErrEncrypted = errors.New("the entry is protected by a password")
+	ErrEncrypted = kit.ErrEncrypted
 	// ErrTooLarge comes with fsys.ErrUnsupported when the directory of an archive does not fit into the memory set for it.
 	ErrTooLarge = errors.New("the archive has too many entries")
 	// ErrUnsafe comes with fsys.ErrUnsupported for an entry whose place is not allowed.
-	ErrUnsafe = errors.New("the place of the entry is not allowed")
+	ErrUnsafe = kit.ErrUnsafe
 	// ErrReadOnly comes with fsys.ErrUnsupported for a change or a command in an archive.
 	ErrReadOnly = errors.New("an archive is open for reading only")
 
@@ -58,22 +58,37 @@ var _ interface {
 
 // New returns files with the content of archives below their paths.
 func New(files fsys.FS) *FS {
-	return &FS{FS: files, cache: cache{loading: map[string]chan struct{}{}}}
+	return &FS{FS: files, cache: cache{loading: map[string]chan struct{}{}, shared: &kit.Cache{}}}
 }
 
 // view is an archive that is open for one call, and the path in it.
 type view struct {
-	cat  *catalog
-	src  *source
+	ar   *kit.Archive
+	file fsys.File
 	op   fsys.Op
 	name string
 	rest string
 }
 
-func (v *view) close() { _ = v.src.file.Close() }
+func (v *view) close() { _ = v.file.Close() }
 
 func (v *view) fail(kind, err error) error {
 	return &fsys.Error{Op: v.op, Path: v.name, Kind: kind, Err: err}
+}
+
+func (v *view) translate(err error) error { return Translate(v.op, v.name, err) }
+
+// info describes the entry of the view, a link at its end itself unless follow is set.
+func (v *view) info(ctx context.Context, follow bool) (fsys.Info, error) {
+	describe := v.ar.Lstat
+	if follow {
+		describe = v.ar.Stat
+	}
+	info, err := describe(ctx, v.rest)
+	if err != nil {
+		return fsys.Info{}, v.translate(err)
+	}
+	return FromKit(info), nil
 }
 
 // read runs outer, the call of the way below, unless name lies in an archive. Then it runs inner, which closes the view
@@ -138,12 +153,12 @@ func (f *FS) enter(ctx context.Context, op fsys.Op, name, at string) (*view, err
 	if err != nil {
 		return nil, err
 	}
-	cat, src, err := f.cache.catalog(ctx, at, file)
+	ar, err := f.cache.archive(ctx, at, file)
 	if err != nil {
 		_ = file.Close()
 		return nil, err
 	}
-	return &view{cat: cat, src: src, op: op, name: name, rest: name[len(at):]}, nil
+	return &view{ar: ar, file: file, op: op, name: name, rest: name[len(at):]}, nil
 }
 
 func (f *FS) List(ctx context.Context, name string) (out fsys.Listing, err error) {
@@ -151,15 +166,15 @@ func (f *FS) List(ctx context.Context, name string) (out fsys.Listing, err error
 		out, err = f.FS.List(ctx, name)
 		return err
 	}, func(v *view) error {
-		n, err := v.find(true)
-		if err == nil && !n.info.Mode.IsDir() {
+		info, err := v.info(ctx, true)
+		if err == nil && !info.Mode.IsDir() {
 			err = v.fail(fsys.ErrNotExist, nil)
 		}
 		if err != nil {
 			v.close()
 			return err
 		}
-		out = &listing{view: v, dir: n, names: n.names()}
+		out = &listing{view: v}
 		return nil
 	})
 	return out, err
@@ -168,35 +183,35 @@ func (f *FS) List(ctx context.Context, name string) (out fsys.Listing, err error
 const partSize = 512
 
 type listing struct {
-	view  *view
-	dir   *node
-	names []string
+	view *view
+	// rest are the entries still to give once read is set.
+	rest []kit.Info
+	read bool
 }
 
 func (l *listing) Next(ctx context.Context) ([]fsys.Info, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, l.view.fail(nil, err)
 	}
-	if len(l.names) == 0 {
+	if !l.read {
+		all, err := l.view.ar.List(ctx, l.view.rest)
+		if err != nil {
+			return nil, l.view.translate(err)
+		}
+		l.rest, l.read = all, true
+	}
+	if len(l.rest) == 0 {
 		return nil, io.EOF
 	}
-	l.view.src.ctx = ctx
-	if src := l.view.src; src.err != nil {
-		l.view.src = newSource(ctx, src.file, src.size)
+	part := make([]fsys.Info, min(partSize, len(l.rest)))
+	for i := range part {
+		part[i] = FromKit(l.rest[i])
 	}
-	part := make([]fsys.Info, 0, min(partSize, len(l.names)))
-	for _, name := range l.names[:cap(part)] {
-		info, err := l.view.info(l.dir.children[name])
-		if err != nil {
-			return nil, err
-		}
-		part = append(part, info)
-	}
-	l.names = l.names[len(part):]
+	l.rest = l.rest[len(part):]
 	return part, nil
 }
 
-func (l *listing) Close() error { return l.view.src.file.Close() }
+func (l *listing) Close() error { return l.view.file.Close() }
 
 func (f *FS) Stat(ctx context.Context, name string) (fsys.Info, error) {
 	return f.describe(ctx, fsys.OpStat, name, f.FS.Stat, true)
@@ -211,13 +226,9 @@ func (f *FS) describe(ctx context.Context, op fsys.Op, name string, below func(c
 	err = f.read(ctx, op, name, func() (err error) {
 		info, err = below(ctx, name)
 		return err
-	}, func(v *view) error {
+	}, func(v *view) (err error) {
 		defer v.close()
-		n, err := v.find(follow)
-		if err != nil {
-			return err
-		}
-		if info, err = v.info(n); err == nil {
+		if info, err = v.info(ctx, follow); err == nil {
 			info.Name = path.Base(name)
 		}
 		return err
@@ -231,11 +242,7 @@ func (f *FS) ReadLink(ctx context.Context, name string) (target string, err erro
 		return err
 	}, func(v *view) error {
 		defer v.close()
-		n, err := v.find(false)
-		if err != nil {
-			return err
-		}
-		info, err := v.info(n)
+		info, err := v.info(ctx, false)
 		if err == nil && info.Mode.Type() != fs.ModeSymlink {
 			err = v.fail(fsys.ErrInvalid, nil)
 		}
@@ -253,29 +260,43 @@ func (f *FS) Open(ctx context.Context, name string) (out fsys.File, err error) {
 		out, err = f.FS.Open(ctx, name)
 		return err
 	}, func(v *view) error {
-		n, err := v.find(true)
-		if err == nil {
-			err = v.mayOpen(n)
-		}
-		if err == nil {
-			out, err = f.cache.open(v, n)
-		}
+		in, err := v.ar.Open(ctx, v.rest)
 		if err != nil {
 			v.close()
+			return v.translate(err)
 		}
-		return err
+		out = &file{view: v, in: in}
+		return nil
 	})
 	return out, err
 }
 
-func (v *view) mayOpen(n *node) error {
-	switch {
-	case n.unsafe:
-		return v.fail(fsys.ErrUnsupported, ErrUnsafe)
-	case !n.info.Mode.IsRegular():
-		return v.fail(fsys.ErrUnsupported, nil)
+// file is an entry open for reading.
+type file struct {
+	view *view
+	in   kit.File
+}
+
+func (f *file) ReadAt(ctx context.Context, p []byte, off int64) (int, error) {
+	n, err := f.in.ReadAt(ctx, p, off)
+	if err != nil && err != io.EOF {
+		err = Translate(fsys.OpRead, f.view.name, err)
 	}
-	return nil
+	return n, err
+}
+
+func (f *file) Stat(ctx context.Context) (fsys.Info, error) {
+	info, err := f.in.Stat(ctx)
+	if err != nil {
+		return fsys.Info{}, Translate(fsys.OpStat, f.view.name, err)
+	}
+	return FromKit(info), nil
+}
+
+func (f *file) Close() error {
+	err := f.in.Close()
+	f.view.close()
+	return err
 }
 
 func (f *FS) Space(ctx context.Context, name string) (space fsys.Space, err error) {
@@ -355,140 +376,4 @@ func (f *FS) Run(ctx context.Context, cmd fsys.Command) (int, error) {
 		return code, err
 	}
 	return code, f.refuse(ctx, fsys.OpRun, err, cmd.Dir+"/.")
-}
-
-// cache keeps what is expensive to read again, each with a fixed limit.
-type cache struct {
-	mu sync.Mutex
-	// catalogs are the latest archives, the last used one last.
-	catalogs []*catalog
-	// loading has a channel for each archive that is being read, closed at the end.
-	loading map[string]chan struct{}
-	// contents are the latest entries that had to be unpacked, the last used one last.
-	contents []kept
-	// parked is a tar stream between two entries, for who reads one after the other.
-	parked *tarStream
-}
-
-type kept struct {
-	node *node
-	data []byte
-}
-
-const (
-	maxCatalogs = 8
-	// keepOne is how large an entry may be to be kept, keepAll how much is kept.
-	keepOne = 16 << 20
-	keepAll = 64 << 20
-)
-
-// known returns the path of an archive already read that name leads into, or "".
-func (c *cache) known(op fsys.Op, name string) string {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	for _, cat := range c.catalogs {
-		if strings.HasPrefix(name, cat.path+"/") || op == fsys.OpList && name == cat.path {
-			return cat.path
-		}
-	}
-	return ""
-}
-
-// catalog returns the directory of the archive at name, which file has open, and a source to read on from.
-func (c *cache) catalog(ctx context.Context, name string, file fsys.File) (*catalog, *source, error) {
-	info, err := file.Stat(ctx)
-	if err != nil {
-		return nil, nil, err
-	}
-	for {
-		c.mu.Lock()
-		for i, cat := range c.catalogs {
-			if cat.path == name && cat.archive.Version().Same(info.Version()) {
-				c.catalogs = append(slices.Delete(c.catalogs, i, i+1), cat)
-				c.mu.Unlock()
-				return cat, newSource(ctx, file, info.Size), nil
-			}
-		}
-		other := c.loading[name]
-		if other == nil {
-			break
-		}
-		c.mu.Unlock()
-		select {
-		case <-other:
-		case <-ctx.Done():
-			return nil, nil, &fsys.Error{Op: fsys.OpOpen, Path: name, Err: ctx.Err()}
-		}
-	}
-	done := make(chan struct{})
-	c.loading[name] = done
-	c.mu.Unlock()
-
-	cat, err := load(ctx, name, file, info)
-
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	delete(c.loading, name)
-	close(done)
-	if err != nil {
-		return nil, nil, err
-	}
-	c.catalogs = append(slices.DeleteFunc(c.catalogs, func(old *catalog) bool { return old.path == name }), cat)
-	for total := c.entries(); len(c.catalogs) > 1 && (len(c.catalogs) > maxCatalogs || total > maxEntries); total = c.entries() {
-		c.catalogs = slices.Delete(c.catalogs, 0, 1)
-	}
-	return cat, newSource(ctx, file, info.Size), nil
-}
-
-func (c *cache) entries() (n int) {
-	for _, cat := range c.catalogs {
-		n += cat.entries
-	}
-	return n
-}
-
-func (c *cache) content(n *node) []byte {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	for i, k := range c.contents {
-		if k.node == n {
-			c.contents = append(slices.Delete(c.contents, i, i+1), k)
-			return k.data
-		}
-	}
-	return nil
-}
-
-func (c *cache) keep(n *node, data []byte) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	c.contents = append(slices.DeleteFunc(c.contents, func(k kept) bool { return k.node == n }), kept{n, data})
-	total := 0
-	for i, k := range slices.Backward(c.contents) {
-		if total += cap(k.data); total > keepAll {
-			c.contents = slices.Delete(c.contents, 0, i+1)
-			break
-		}
-	}
-}
-
-// park keeps t for a later entry, without the open file.
-func (c *cache) park(t *tarStream) {
-	t.src.file, t.src.ctx = nil, nil
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	c.parked = t
-}
-
-// resume returns a stream of cat that has not passed n, or nil.
-func (c *cache) resume(cat *catalog, n *node, src *source) *tarStream {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	t := c.parked
-	if t == nil || t.cat != cat || t.next > n.index {
-		return nil
-	}
-	c.parked = nil
-	t.src.file, t.src.ctx = src.file, src.ctx
-	return t
 }

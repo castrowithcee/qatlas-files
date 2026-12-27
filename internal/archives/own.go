@@ -1,237 +1,206 @@
 package archives
 
 import (
-	"archive/tar"
-	"archive/zip"
-	"bufio"
-	"compress/gzip"
 	"context"
 	"errors"
 	"io"
 	"io/fs"
+	"math"
+	"path"
 	"strings"
-	"time"
+	"sync"
 
-	"github.com/klauspost/compress/zstd"
+	kit "github.com/castrowithcee/qatlas-kit/archive"
 
+	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/archive"
 	"github.com/castrowithcee/qatlas-files/internal/jobs"
 )
 
-// blockSize is how much of a file is read at once. A way to a distant host splits it into several requests.
-const blockSize = 1 << 20
-
 // through packs with qfiles itself, over the file access.
 func (r *packing) through(ctx context.Context) error {
-	found, err := r.scan(ctx)
-	if err != nil {
-		return err
+	ctx, stop := context.WithCancelCause(ctx)
+	defer stop(nil)
+	from := &source{files: r.files, base: r.base, stop: stop, links: map[string]error{}}
+	names := make([]string, len(r.roots))
+	for i, root := range r.roots {
+		if names[i] = strings.TrimPrefix(strings.TrimPrefix(root, r.base), "/"); names[i] == "" {
+			names[i] = "."
+		}
 	}
-	r.report(found.special)
-	if len(found.unread) > 0 {
-		r.report(found.unread)
+	to := &target{files: r.files, at: r.target}
+	// The name only has to pass the kit: target knows where the archive goes, and the file access what may be there.
+	// Packing has no limits of its own.
+	out, err := kit.Pack(ctx, from, names, to, "archive", kit.PackOptions{Format: string(r.spec.Format),
+		Compressions: []kit.Compression{archive.Zstd}, MaxEntries: math.MaxInt, MaxBytes: math.MaxInt64, Progress: r.follow()})
+	for _, left := range out.Left {
+		at := from.at(left.Name)
+		r.progress.Fail(at, &fsys.Error{Op: fsys.OpOpen, Path: at, Err: fileops.ErrSpecial})
+	}
+	for _, left := range out.Unread {
+		at := from.at(left.Name)
+		r.progress.Fail(at, from.unread(at, left.Err))
+	}
+	switch {
+	case to.made:
+		return nil // also where a stop came after it
+	case ctx.Err() != nil:
+		return context.Cause(ctx)
+	case errors.Is(err, kit.ErrIncomplete):
 		return ErrIncomplete
-	}
-	if len(found.entries) == 0 {
+	case errors.Is(err, kit.ErrNothing):
 		return ErrNothing
-	}
-	r.plan(found)
-	ctx, stop := context.WithCancel(ctx)
-	defer stop()
-	out, in := io.Pipe()
-	done := make(chan struct{})
-	go func() {
-		defer close(done)
-		_ = in.CloseWithError(r.write(ctx, in, found.entries))
-	}()
-	err = r.files.Create(ctx, r.target, 0o666, out)
-	stop()
-	_ = out.CloseWithError(io.ErrClosedPipe)
-	<-done
-	return err
-}
-
-// packer writes one format.
-type packer interface {
-	// add takes the next entry. content holds as many bytes as its size says.
-	add(e entry, content io.Reader) error
-	Close() error
-}
-
-// write writes the archive to out. After something could not be read, it only looks for more of that.
-func (r *packing) write(ctx context.Context, out io.Writer, entries []entry) error {
-	to, err := newPacker(r.spec.Format, out)
-	if err != nil {
-		return err
-	}
-	broken := false
-	for _, e := range entries {
-		r.progress.Work(e.path)
-		err := r.add(ctx, to, e, broken)
-		switch {
-		case ctx.Err() != nil:
-			return context.Cause(ctx)
-		case err != nil && (fatal(err) || !errors.As(err, new(unreadable))):
-			return err
-		case err != nil:
-			broken = true
-			r.report([]jobs.Failure{{Path: e.path, Err: err}})
-		case !e.info.Mode.IsDir():
-			r.progress.File()
-		}
-	}
-	if broken {
-		return ErrIncomplete
-	}
-	return to.Close()
-}
-
-// unreadable is a failure of an entry and not of the archive.
-type unreadable struct{ error }
-
-func (u unreadable) Unwrap() error { return u.error }
-
-// add packs one entry. With look it only tries to open it.
-func (r *packing) add(ctx context.Context, to packer, e entry, look bool) error {
-	if !e.info.Mode.IsRegular() {
-		if e.info.Mode.Type() == fs.ModeSymlink && e.info.Link == "" {
-			target, err := r.files.ReadLink(ctx, e.path)
-			if err != nil {
-				return unreadable{err}
-			}
-			e.info.Link = target
-		}
-		if look {
-			return nil
-		}
-		return to.add(e, strings.NewReader(""))
-	}
-	f, err := r.files.Open(ctx, e.path)
-	if err != nil {
-		return unreadable{err}
-	}
-	defer func() { _ = f.Close() }()
-	if look {
-		return nil
-	}
-	was, err := f.Stat(ctx)
-	if err != nil {
-		return unreadable{err}
-	}
-	e.info.Size, e.info.ModTime = was.Size, was.ModTime
-	content := &source{progress: r.progress, left: was.Size,
-		from: bufio.NewReaderSize(io.NewSectionReader(fsys.ReaderAt(ctx, f), 0, was.Size), int(min(blockSize, was.Size)))}
-	err = to.add(e, content)
-	if content.err != nil {
-		return unreadable{content.err}
-	}
-	if err != nil {
-		return err
-	}
-	now, err := f.Stat(ctx)
-	if err != nil {
-		return unreadable{err}
-	}
-	// A file that only grew, such as a log, is in the archive as it was at the start.
-	if now.Size <= was.Size && !now.Version().Same(was.Version()) {
-		return unreadable{&fsys.Error{Op: fsys.OpRead, Path: e.path, Kind: fsys.ErrChanged}}
+	case err != nil:
+		return archive.Translate(fsys.OpCreate, r.target, err)
 	}
 	return nil
 }
 
-// source reads a file and keeps its error apart from one of the archive.
+// follow hands the progress of the kit on to the job.
+func (r *packing) follow() func(kit.Progress) {
+	var last kit.Progress
+	planned := false
+	return func(p kit.Progress) {
+		if !planned {
+			planned = true
+			r.progress.Plan(p.TotalFiles, p.TotalBytes)
+			r.progress.Planned()
+		}
+		if p.Entry != last.Entry {
+			r.progress.Work(path.Join(r.base, p.Entry))
+		}
+		advance(r.progress, last, p)
+		last = p
+	}
+}
+
+// advance counts what is done since last.
+func advance(progress *jobs.Progress, last, now kit.Progress) {
+	if n := now.Bytes - last.Bytes; n != 0 {
+		progress.Add(n)
+	}
+	for range now.Files - last.Files {
+		progress.File()
+	}
+}
+
+// source is the folder base of a host as the kit packs it. A failure after which everything else would fail as well
+// stops the packing.
 type source struct {
-	progress *jobs.Progress
-	from     io.Reader
-	left     int64
-	err      error
+	files fsys.FS
+	base  string
+	stop  context.CancelCauseFunc
+	// links are the links whose target could not be read. The kit reads one folder at a time under mu.
+	mu    sync.Mutex
+	links map[string]error
 }
 
-func (s *source) Read(p []byte) (int, error) {
-	n, err := s.from.Read(p)
-	s.left -= int64(n)
-	s.progress.Add(int64(n))
-	if err == io.EOF && s.left > 0 {
-		err = fsys.ErrChanged // it got shorter
-	}
-	if err != nil && err != io.EOF {
-		s.err = err
-	}
-	return n, err
-}
+func (s *source) at(name string) string { return path.Join(s.base, name) }
 
-func newPacker(f Format, out io.Writer) (packer, error) {
-	switch f {
-	case Zip:
-		return zipPacker{zip.NewWriter(out)}, nil
-	case TarGz:
-		packed := gzip.NewWriter(out)
-		return tarPacker{tar.NewWriter(packed), packed}, nil
-	case TarZst:
-		// One at a time means without goroutines, so an archive that is given up leaves none behind.
-		packed, err := zstd.NewWriter(out, zstd.WithEncoderConcurrency(1))
-		if err != nil {
-			return nil, err
-		}
-		return tarPacker{tar.NewWriter(packed), packed}, nil
-	}
-	return nil, &fsys.Error{Op: fsys.OpCreate, Path: string(f), Kind: fsys.ErrUnsupported}
-}
-
-type zipPacker struct{ *zip.Writer }
-
-func (z zipPacker) add(e entry, content io.Reader) error {
-	h := &zip.FileHeader{Name: e.name, Modified: e.info.ModTime, Method: zip.Deflate}
-	h.SetMode(e.info.Mode)
-	switch e.info.Mode.Type() {
-	case fs.ModeDir:
-		h.Name += "/"
-		h.Method = zip.Store
-	case fs.ModeSymlink:
-		h.Method = zip.Store
-		content = strings.NewReader(e.info.Link)
-	}
-	w, err := z.CreateHeader(h)
-	if err == nil && !e.info.Mode.IsDir() {
-		_, err = io.Copy(w, content)
+func (s *source) check(err error) error {
+	if err != nil && err != io.EOF && fatal(err) {
+		s.stop(err)
 	}
 	return err
 }
 
-type tarPacker struct {
-	*tar.Writer
-	packed io.Closer
-}
-
-func (t tarPacker) Close() error {
-	if err := t.Writer.Close(); err != nil {
-		return err
+// unread is why the entry at could not be read, as the file access says it.
+func (s *source) unread(at string, err error) error {
+	if link := s.links[at]; link != nil {
+		return link
 	}
-	return t.packed.Close()
-}
-
-func (t tarPacker) add(e entry, content io.Reader) error {
-	i := e.info
-	h := &tar.Header{Typeflag: tar.TypeReg, Name: e.name, Size: i.Size, Mode: int64(i.Mode.Perm()), ModTime: i.ModTime.Truncate(time.Second),
-		Uid: max(i.UID, 0), Gid: max(i.GID, 0), Uname: i.User, Gname: i.Group}
-	for _, special := range []struct {
-		mode fs.FileMode
-		bit  int64
-	}{{fs.ModeSetuid, 0o4000}, {fs.ModeSetgid, 0o2000}, {fs.ModeSticky, 0o1000}} {
-		if i.Mode&special.mode != 0 {
-			h.Mode |= special.bit
-		}
+	if errors.Is(err, kit.ErrChanged) {
+		return &fsys.Error{Op: fsys.OpRead, Path: at, Kind: fsys.ErrChanged}
 	}
-	switch i.Mode.Type() {
-	case fs.ModeDir:
-		h.Typeflag, h.Size = tar.TypeDir, 0
-		h.Name += "/"
-	case fs.ModeSymlink:
-		h.Typeflag, h.Size, h.Linkname = tar.TypeSymlink, 0, i.Link
-	}
-	if err := t.WriteHeader(h); err != nil {
-		return err
-	}
-	_, err := io.Copy(t.Writer, content)
 	return err
 }
+
+// describe adds the target of a link where the file access has not told it.
+func (s *source) describe(ctx context.Context, at string, info fsys.Info) kit.Info {
+	if info.Mode.Type() == fs.ModeSymlink && info.Link == "" {
+		var err error
+		if info.Link, err = s.files.ReadLink(ctx, at); s.check(err) != nil {
+			s.mu.Lock()
+			defer s.mu.Unlock()
+			s.links[at] = err
+		}
+	}
+	return archive.ToKit(info)
+}
+
+func (s *source) Lstat(ctx context.Context, name string) (kit.Info, error) {
+	info, err := s.files.Lstat(ctx, s.at(name))
+	if err != nil {
+		return kit.Info{}, s.check(err)
+	}
+	return s.describe(ctx, s.at(name), info), nil
+}
+
+func (s *source) List(ctx context.Context, name string) ([]kit.Info, error) {
+	kids, err := fsys.Entries(ctx, s.files, s.at(name))
+	if err != nil {
+		return nil, s.check(err)
+	}
+	out := make([]kit.Info, 0, len(kids))
+	for kid, info := range kids {
+		info.Name = kid
+		out = append(out, s.describe(ctx, path.Join(s.at(name), kid), info))
+	}
+	return out, nil
+}
+
+func (s *source) Open(ctx context.Context, name string) (kit.File, error) {
+	f, err := s.files.Open(ctx, s.at(name))
+	if err != nil {
+		return nil, s.check(err)
+	}
+	return archive.File(checked{f, s}), nil
+}
+
+type checked struct {
+	fsys.File
+	from *source
+}
+
+func (c checked) ReadAt(ctx context.Context, p []byte, off int64) (int, error) {
+	n, err := c.File.ReadAt(ctx, p, off)
+	return n, c.from.check(err)
+}
+
+func (c checked) Stat(ctx context.Context) (fsys.Info, error) {
+	info, err := c.File.Stat(ctx)
+	return info, c.from.check(err)
+}
+
+// target is the one file the new archive becomes. fsys.Create already lets it appear only when it is complete and never
+// in place of something else, so there is no folder on the way.
+type target struct {
+	files fsys.FS
+	at    string
+	made  bool
+}
+
+// WindowsNames is left to the file access, which checks the name it creates.
+func (t *target) WindowsNames() bool { return false }
+
+// Lstat finds nothing, as packing.free has looked already.
+func (t *target) Lstat(context.Context, string) (kit.Info, error) { return kit.Info{}, fs.ErrNotExist }
+
+func (t *target) Stage(context.Context) (kit.Stage, error) { return packStage{target: t}, nil }
+
+// packStage is only asked to create the file, to publish it and to discard.
+type packStage struct {
+	kit.Stage
+	*target
+}
+
+func (s packStage) Create(ctx context.Context, _ string, perm fs.FileMode, content io.Reader) error {
+	err := s.files.Create(ctx, s.at, perm, content)
+	s.made = err == nil
+	return err
+}
+
+func (s packStage) PublishFile(context.Context, string, string) error { return nil }
+
+func (s packStage) Discard(context.Context) error { return nil }
