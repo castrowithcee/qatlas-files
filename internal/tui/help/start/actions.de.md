@@ -24,7 +24,8 @@ Die Aktionen der Seite stehen in einer Leiste unter der Kopfzeile, die wichtigst
 
 # Kontextmenü
 
-- Ein Rechtsklick auf einen Eintrag eines Ordners, ein Klick mit `alt` oder langes Drücken markiert den Eintrag und öffnet ein kleines Menü mit dem, was sich jetzt mit ihm tun lässt. Jede Aktion steht dort mit ihrer Taste und auch in der Liste, die {keys} öffnet.
+- Ein Rechtsklick auf einen Eintrag einer Liste, ein Klick mit `alt` oder langes Drücken markiert den Eintrag und öffnet ein kleines Menü mit dem, was sich jetzt mit ihm tun lässt. Jede Aktion steht dort mit ihrer Taste und auch in der Liste, die {keys} öffnet. Ein Eintrag, mit dem sich nichts tun lässt, hat kein Menü.
+- Auf einem ausgewählten Eintrag gilt das Menü für die ganze Auswahl. Auf jedem anderen hebt es die Auswahl auf und gilt nur für diesen Eintrag.
 - {up} und {down} bewegen die Markierung im Menü, und {enter} führt die markierte Aktion aus, ebenso ein Klick und die Taste der Aktion. {back} oder ein Klick neben das Menü schließt es.
 - Eine Aktion fragt dasselbe wie über ihre Taste. Ändert sich der Eintrag oder die Auswahl, solange das Menü offen ist, geschieht nichts.
 - Manche Terminals nutzen die rechte Maustaste selbst. **Rechtsklick** in den Einstellungen schaltet ihn hier ab, die beiden anderen Wege bleiben.

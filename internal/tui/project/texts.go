@@ -70,6 +70,7 @@ const (
 	textSideTree    kit.TextID = "project.compare.tree"
 	textSideOurs    kit.TextID = "project.compare.ours"
 	textComparing   kit.TextID = "project.comparing"
+	textCompare     kit.TextID = "project.compare"
 	textBinary      kit.TextID = "project.binary"
 	textSameContent kit.TextID = "project.same"
 
@@ -168,6 +169,7 @@ func english() map[kit.TextID]string {
 		textSideTree:    "Not staged: %s",
 		textSideOurs:    "In conflict, compared with this branch: %s",
 		textComparing:   "Comparing…",
+		textCompare:     "compare",
 		textBinary:      "The content is no text, so there are no lines to compare.",
 		textSameContent: "The content does not differ.",
 	}
@@ -216,6 +218,7 @@ func german() map[kit.TextID]string {
 		textSideTree:    "Nicht vorgemerkt: %s",
 		textSideOurs:    "Im Konflikt, verglichen mit diesem Branch: %s",
 		textComparing:   "Vergleicht…",
+		textCompare:     "vergleichen",
 		textBinary:      "Der Inhalt ist kein Text, deshalb gibt es keine Zeilen zu vergleichen.",
 		textSameContent: "Der Inhalt unterscheidet sich nicht.",
 	}

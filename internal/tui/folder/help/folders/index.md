@@ -31,7 +31,7 @@ screens: [folder, folder/dual, folder/inside, folder/sudo, folder/go, folder/vie
 
 - {toggle} or a click on the box selects an entry. The selection stays when you go to another folder. {back} or a click on `clear selection` under the list clears it.
 - {folder.range} starts a range at the marked entry, and once more ends it.
-- A right click on an entry opens a menu with what can be done with it, see the page about actions. On a selected entry the menu is for the whole selection. On any other one it clears the selection and is for that entry alone.
+- A right click on an entry opens a menu with what can be done with it, see the page about actions.
 - The line under the list counts the selection with its size. The content of folders is not part of it.
 
 # Two folders

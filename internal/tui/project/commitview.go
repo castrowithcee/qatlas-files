@@ -59,7 +59,7 @@ func (v *commitView) build() {
 	shell := v.tab.area.shell
 	v.list, v.broken = kit.NewList(kit.ListSpec{
 		Columns: []kit.Column{{Title: textColumnFile, Tone: tone}, {Title: textColumnWhere, Flex: true, Dimmed: true, Optional: true}},
-		Keys:    tui.ListKeys(), Empty: textEmptyCommit,
+		Keys:    tui.ListKeys(), Menu: true, Empty: textEmptyCommit,
 	}, shell.Keys(KindHistory), shell.Text())
 	v.fill()
 	if v.broken == nil {

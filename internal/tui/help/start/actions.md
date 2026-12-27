@@ -26,7 +26,8 @@ The actions of the page stand in one bar under the header, the most important fi
 
 # Context menu
 
-- A click with the right button on an entry of a folder, a click with `alt` or a long press marks the entry and opens a small menu with what can be done with it now. Each action stands there with its key and also in the list that {keys} opens.
+- A click with the right button on an entry of a list, a click with `alt` or a long press marks the entry and opens a small menu with what can be done with it now. Each action stands there with its key and also in the list that {keys} opens. An entry nothing can be done with has no menu.
+- On an entry that is selected, the menu is for the whole selection. On any other one it clears the selection and is for that entry alone.
 - {up} and {down} move in the menu and {enter} runs the marked action, and so do a click and the key of the action. {back} or a click beside the menu closes it.
 - An action asks the same as by its key. If the entry or the selection changes while the menu is open, nothing is done.
 - Some terminals use the right button themselves. **Right click** in the settings turns it off here, and the two other ways stay.

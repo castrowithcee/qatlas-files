@@ -106,7 +106,7 @@ func (d *Door) actions() []tui.Action {
 		create,
 		here(ActPassphrase, "p", "change vault passphrase", textPassphrase, textExplainPassphrase, d.needsVault, d.changePassphrase),
 		here(ActRecovery, "g", "new vault recovery key", textRecovery, textExplainRecovery, d.needsOpen, d.newRecoveryKey),
-		{Action: remove, Command: "delete vault entry", Does: kit.CommandDo, Priority: 1,
+		{Action: remove, Command: "delete vault entry", Does: kit.CommandDo, Priority: 1, OnEntry: tui.OneEntry,
 			Ready: func(t tui.Tab) kit.TextID { return t.(*page).needsEntry() }, Run: func(t tui.Tab) tea.Cmd { return t.(*page).remove() }},
 	}
 }

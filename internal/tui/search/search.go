@@ -72,6 +72,7 @@ func actions(s *tui.Shell, o Options) []tui.Action {
 	find.Explain, find.Pages = textExplainFind, []string{string(o.Folder)}
 	info := tui.Standard(kit.ActionInfo)
 	inFolder := add(letter(actInFolder, "O", textInFolder), "open in folder", 2, textExplainInFolder, (*Tab).showInFolder)
+	inFolder.OnEntry = tui.OneEntry
 	inFolder.Ready = func(t tui.Tab) kit.TextID {
 		l := &t.(*Tab).list
 		if _, ok := l.marked(); ok {
@@ -108,6 +109,7 @@ func contentActions(s *tui.Shell, o Options) []tui.Action {
 			Run: func(t tui.Tab) tea.Cmd { return run(t.(*contentTab)) }}
 	}
 	inFolder := add(letter(actInFolder, "O", textInFolder, textExplainInFolder, ContentKind), "open in folder", 2, (*contentTab).showInFolder)
+	inFolder.OnEntry = tui.OneEntry
 	inFolder.Ready = func(t tui.Tab) kit.TextID {
 		if _, _, ok := t.(*contentTab).target(); !ok {
 			return textNoResult

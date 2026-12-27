@@ -38,7 +38,7 @@ func newPage(d *Door) *page {
 func (p *page) build() {
 	p.list, p.broken = kit.NewList(kit.ListSpec{
 		Columns: []kit.Column{{Title: textColumnName}, {Title: textColumnHosts, Dimmed: true}, {Title: textColumnChanged, Dimmed: true, Optional: true}},
-		Keys:    tui.ListKeys(), Empty: textNoEntries,
+		Keys:    tui.ListKeys(), Menu: true, Empty: textNoEntries,
 	}, p.door.shell.Keys(Kind), p.door.shell.Text())
 	if p.broken != nil {
 		return
@@ -222,6 +222,16 @@ func (p *page) Update(msg tea.Msg) tea.Cmd {
 		}
 	}
 	return nil
+}
+
+// PointAt implements tui.EntryPointer. Nothing in the vault opens.
+func (p *page) PointAt(r kit.MouseResult) (tui.Pointed, bool) {
+	if !p.listed() {
+		return tui.Pointed{}, false
+	}
+	at, ok := tui.PointInList(p.list, r, func(id kit.ItemID) string { return string(id) })
+	at.NoEnter = true
+	return at, ok
 }
 
 func (p *page) Input() kit.InputFocus {

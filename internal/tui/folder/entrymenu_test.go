@@ -9,36 +9,13 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
-	"github.com/charmbracelet/x/ansi"
 
-	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 	"github.com/castrowithcee/qatlas-files/internal/tui/tuitest"
 )
-
-// menuNames are the actions of the open context menu in their order, nil without one.
-func (s screen) menuNames() []string {
-	var out []string
-	at := -1
-	for line := range strings.SplitSeq(s.Text(), "\n") {
-		if at < 0 {
-			if before, _, ok := strings.Cut(line, "╔"); ok {
-				at = ansi.StringWidth(before)
-			}
-			continue
-		}
-		row, _, _ := strings.Cut(ansi.TruncateLeft(line, at+4, ""), "║")
-		if fields := strings.Fields(row); len(fields) > 1 && !strings.HasPrefix(row, "═") {
-			out = append(out, strings.Join(fields[1:], " "))
-		} else {
-			break
-		}
-	}
-	return out
-}
 
 func gone(t *testing.T, f *memfs.FS, name string) bool {
 	t.Helper()
@@ -53,7 +30,7 @@ func TestContextMenuOfAnEntry(t *testing.T) {
 	s.RightClick("r locked.txt")
 	s.Has("> [ ] r locked.txt")
 	want := []string{"open", "edit", "rename", "copy", "delete", "cut", "duplicate", "attributes", "view", "make archive"}
-	got := s.menuNames()
+	got := s.MenuNames()
 	for _, name := range want {
 		if !slices.Contains(got, name) {
 			t.Errorf("the menu lacks %q: %q", name, got)
@@ -74,26 +51,13 @@ func TestContextMenuOfAnEntry(t *testing.T) {
 	}
 }
 
-// told starts qfiles with what tells it that folders changed.
-func told(t *testing.T, h hosts, width int, at tui.Target) (screen, func()) {
-	t.Helper()
-	files, journal := tuitest.Store(t, t.TempDir()), &fileops.Journal{}
-	opts, shell := optionsFor(h, files, at), (*tui.Shell)(nil)
-	first := opts.Areas[0]
-	opts.Areas[0] = func(s *tui.Shell) tui.Area { shell = s; return first(s) }
-	s := screen{tuitest.New(t, tuitest.Plain, width, 40, opts), files, journal}
-	return s, func() {
-		s.Run(shell.Tell(tui.FoldersChanged{Below: &fsys.Location{Host: at.Host, Path: at.Path}}))
-	}
-}
-
 func TestContextMenuOfASelection(t *testing.T) {
 	f := host(t)
 	s := start(t, hosts{"": f}, 120, 40, data)
 	s.Press("down", "space", "down", "space", "end")
 	s.RightClick("app.conf")
 	s.Has("> [x]   app.conf", "2 selected")
-	got := s.menuNames()
+	got := s.MenuNames()
 	for _, name := range []string{"open", "edit", "view", "open with"} {
 		if slices.Contains(got, name) {
 			t.Errorf("the menu of two entries holds %q, which is about one", name)
@@ -123,7 +87,7 @@ func TestContextMenuOfTwoFolders(t *testing.T) {
 	device, web := host(t), host(t)
 	s := sideBySide(t, hosts{"": device, "web1": web}, 120)
 	s.RightClick("syslog")
-	if got := s.menuNames(); slices.Contains(got, "compare") || !slices.Contains(got, "copy over") {
+	if got := s.MenuNames(); slices.Contains(got, "compare") || !slices.Contains(got, "copy over") {
 		t.Errorf("without a selection the folders are compared, not the entry: %q", got)
 	}
 	s.Press(">")
@@ -138,7 +102,7 @@ func TestContextMenuInAnArchive(t *testing.T) {
 	packed(t, f, "/srv/data/a.zip", "readme")
 	s := start(t, hosts{"": f}, 120, 40, tui.Target{Path: "/srv/data/a.zip/"})
 	s.RightClick("]   readme")
-	got := s.menuNames()
+	got := s.MenuNames()
 	for _, name := range []string{"open", "view", "copy"} {
 		if !slices.Contains(got, name) {
 			t.Errorf("the menu lacks %q: %q", name, got)
@@ -170,11 +134,11 @@ func TestContextMenuOfAListThatChanges(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			f := host(t)
-			s, tell := told(t, hosts{"": f}, 120, data)
+			s := start(t, hosts{"": f}, 120, 40, data)
 			s.Press(c.keys...)
 			s.RightClick("r locked.txt")
 			c.change(t, f)
-			tell()
+			s.Changed(fsys.Location{Path: "/srv/data"})
 			before, err := fsys.Entries(t.Context(), f, "/srv/data")
 			must(t, err)
 			s.Press("d")
@@ -184,7 +148,7 @@ func TestContextMenuOfAListThatChanges(t *testing.T) {
 			} else {
 				s.Has("has changed. Nothing was done.")
 			}
-			if s.menuNames() != nil {
+			if s.MenuNames() != nil {
 				t.Error("the menu stays open")
 			}
 			after, err := fsys.Entries(t.Context(), f, "/srv/data")
@@ -213,7 +177,7 @@ func TestWaysToTheContextMenu(t *testing.T) {
 			"long": {tea.MouseLeft, 0, kit.HoldTime, true}, "short": {tea.MouseLeft, 0, 0, false},
 		} {
 			s.Hold("r locked.txt", way.button, way.mod, way.after)
-			if got := s.menuNames() != nil; got != way.opens {
+			if got := s.MenuNames() != nil; got != way.opens {
 				t.Errorf("%s, right click off %v: the menu opens: %v", name, off, got)
 			}
 			if way.opens {
@@ -225,12 +189,12 @@ func TestWaysToTheContextMenu(t *testing.T) {
 		// What is no entry has no menu.
 		for _, text := range []string{"MODIFIED", "this device", "Files", "old.tar", "0 selected"} {
 			s.RightClick(text)
-			if got := s.menuNames(); got != nil {
+			if got := s.MenuNames(); got != nil {
 				t.Errorf("%q opens a menu: %q", text, got)
 			}
 		}
 		s.HoldAt(6, 25, tea.MouseRight, 0, 0)
-		if got := s.menuNames(); got != nil {
+		if got := s.MenuNames(); got != nil {
 			t.Errorf("the free space below the entries opens a menu: %q", got)
 		}
 		s.Has("> [ ]   archive/")
@@ -246,7 +210,7 @@ func TestGoldenContextMenu(t *testing.T) {
 	s.RightClick("app.conf")
 	s.Golden("contextmenu-80-de")
 	s.RightClick("Ungesichert")
-	if got := s.menuNames(); got != nil {
+	if got := s.MenuNames(); got != nil {
 		t.Errorf("a click beside the menu leaves it open: %q", got)
 	}
 	s.Has("> [ ]   app.conf")

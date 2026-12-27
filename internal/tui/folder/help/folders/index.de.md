@@ -29,7 +29,7 @@ keywords: [Dateien, Spalten, Sortieren, Auswahl, Kontextmenü, Vorschau, Host, P
 
 - {toggle} oder ein Klick auf das Kästchen wählt einen Eintrag aus. Die Auswahl bleibt, wenn du den Ordner wechselst. {back} oder ein Klick auf „Auswahl aufheben“ unter der Liste hebt sie auf.
 - {folder.range} beginnt einen Bereich beim markierten Eintrag und beendet ihn beim zweiten Mal.
-- Ein Rechtsklick auf einen Eintrag öffnet ein Menü mit dem, was sich mit ihm tun lässt, siehe die Seite über Aktionen. Auf einem ausgewählten Eintrag gilt das Menü für die ganze Auswahl. Auf jedem anderen hebt es die Auswahl auf und gilt nur für diesen Eintrag.
+- Ein Rechtsklick auf einen Eintrag öffnet ein Menü mit dem, was sich mit ihm tun lässt, siehe die Seite über Aktionen.
 - Die Zeile unter der Liste zählt die Auswahl mit ihrer Größe. Der Inhalt von Ordnern ist nicht enthalten.
 
 # Zwei Ordner

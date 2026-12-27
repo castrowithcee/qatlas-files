@@ -74,9 +74,11 @@ func actions() []tui.Action {
 	}
 	chosen := func(t *Tab) bool { return len(t.chosen()) > 0 }
 	reload := add(tui.Standard(kit.ActionReload), "reload trash", 6, textExplainReload, "", func(*Tab) bool { return true }, (*Tab).load)
+	restore := add(letter(actRestore, "b", textRestore), "restore from trash", 1, textExplainRestore, textNoItem, chosen, (*Tab).restore)
+	remove := add(tui.Standard(kit.ActionDelete), "delete for good", 2, textExplainDelete, textNoItem, chosen, func(t *Tab) tea.Cmd { return t.askDelete(t.chosen(), textAskDelete) })
+	restore.OnEntry, remove.OnEntry = tui.EachEntry, tui.EachEntry
 	return []tui.Action{
-		add(letter(actRestore, "b", textRestore), "restore from trash", 1, textExplainRestore, textNoItem, chosen, (*Tab).restore),
-		add(tui.Standard(kit.ActionDelete), "delete for good", 2, textExplainDelete, textNoItem, chosen, func(t *Tab) tea.Cmd { return t.askDelete(t.chosen(), textAskDelete) }),
+		restore, remove,
 		add(letter(actEmpty, "E", textEmpty), "empty trash", 3, textExplainEmpty, textNothing, func(t *Tab) bool { return len(t.items) > 0 },
 			func(t *Tab) tea.Cmd { return t.askDelete(t.items, textAskEmpty) }),
 		reload,
