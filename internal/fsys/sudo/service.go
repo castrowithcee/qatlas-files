@@ -6,6 +6,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/castrowithcee/qatlas-kit/sudosftp"
+
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/sftp"
 )
@@ -30,18 +32,17 @@ type Opener interface {
 	Open(ctx context.Context, limit time.Duration) (Service, error)
 }
 
-// serve starts the service of the host once the person agrees, see launch for ask.
-func (d *door) serve(ctx context.Context, ask func(ctx context.Context, password, again bool) ([]byte, error), length time.Duration) (Service, error) {
+// serve starts the service of the host once the person agrees.
+func (d *door) serve(ctx context.Context, ask sudosftp.Asker, length time.Duration) (Service, error) {
 	if o, ok := d.start.(Opener); ok {
-		if _, err := ask(ctx, false, false); err != nil {
+		if _, err := ask(ctx, sudosftp.Question{}); err != nil {
 			return nil, ErrDeclined
 		}
 		d.window(1)
 		defer d.window(-1)
 		return o.Open(ctx, max(length, 0))
 	}
-	l := launch{starter: d.start, ask: ask}
-	stream, err := l.run(ctx)
+	stream, err := sudosftp.Open(ctx, sudosftp.Options{Starter: d.start, Ask: ask})
 	if err != nil {
 		return nil, err
 	}
