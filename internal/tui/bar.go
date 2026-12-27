@@ -25,6 +25,9 @@ func (s *Shell) hints() []kit.Hint {
 		if h.Kind == kit.HintNormal && slices.Contains(moves, h.Action) && s.input() == kit.InputNavigation {
 			h.Kind = kit.HintNavigation
 		}
+		if h.Action == ActEnter && h.Label == kit.TextKeyChoose {
+			h.Priority = mainPriority + 1 // the list has no entry marked, so there is nothing to open
+		}
 		if h.Priority == 0 {
 			h.Priority = cmp.Or(tabPriorities[h.Action], mainPriority)
 		}

@@ -49,7 +49,7 @@ func TestActionBarAtEveryWidth(t *testing.T) {
 		{tui.Target{Kind: folder.Kind, Path: file}, []string{"open", "new", "edit", "rename"}, []string{"Öffnen", "Neu", "Bearbeiten", "Umbenennen"}},
 		{tui.Target{Kind: viewer.Kind, Path: file}, []string{"edit", "search"}, []string{"Bearbeiten", "Suchen"}},
 		{tui.Target{Kind: editor.Kind, Path: file}, []string{"save", "save as"}, []string{"Speichern", "Speichern unter"}},
-		{tui.Target{Kind: project.Kind, Path: dir}, []string{"choose", "stage"}, []string{"Auswählen", "Vormerken"}},
+		{tui.Target{Kind: project.Kind, Path: dir}, []string{"stage"}, []string{"Vormerken"}},
 		{tui.Target{Kind: project.KindHistory, Path: dir}, nil, nil},
 		{tui.Target{Kind: searchtab.Kind, Path: dir}, []string{"open"}, []string{"Öffnen"}},
 		{tui.Target{Kind: commands.Kind, Path: dir}, nil, nil},
