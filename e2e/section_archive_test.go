@@ -30,9 +30,9 @@ func packed(t *testing.T, c *client, s *scenario, p place, check func(name, unpa
 		term.send("M")
 		term.waitFor("Make an archive")
 		if i > 0 {
-			term.send("\t\x1b[C") // the form begins with the format of the last time
+			term.send("\t\r\x1b[B\r") // the next format in the list; the form begins with that of the last time
 		}
-		term.send(keyF2)
+		term.send(keySave)
 		testwait.Until(t, 4*stepTimeout, name, func() bool { _, err := p.sh(`test -e "$1/`+name+`"`, p.dir); return err == nil })
 		term.waitPacked()
 		term.send("X")
@@ -64,7 +64,7 @@ func (p *terminal) takeFirst() {
 	p.t.Helper()
 	for range 30 {
 		p.send("c")
-		if p.term.WaitForText(testwait.Scaled(time.Second), "copies it into another folder") == nil {
+		if p.term.WaitForText(testwait.Scaled(time.Second), "copies it" /* the toast wraps the rest */) == nil {
 			return
 		}
 	}

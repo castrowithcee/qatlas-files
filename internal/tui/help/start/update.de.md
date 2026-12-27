@@ -4,9 +4,9 @@ keywords: [Aktualisierung, Update, Release, Version, installieren, migrate]
 ---
 # Nach einer neuen Version suchen
 
-{update} sucht im Update-Kanal dieses Geräts nach einem neueren Release von qfiles. Du arbeitest währenddessen weiter. Die oberste Zeile sagt, wenn ein neueres Release da ist, und ein Klick darauf tut dasselbe.
+{update} sucht im Update-Kanal dieses Geräts nach einem neueren Release von qfiles. Du arbeitest währenddessen weiter. Ist ein neueres Release da, steht in der Kopfzeile neben dem Namen `Update` mit der alten und der neuen Version, und ein Klick darauf tut dasselbe.
 
-- Gibt es keines, sagt eine kurze Meldung, dass qfiles aktuell ist, und die oberste Zeile nennt kein neueres Release mehr.
+- Gibt es keines, sagt eine kurze Rückmeldung, dass qfiles aktuell ist, und die Kopfzeile zeigt wieder nur die laufende Version.
 - Ein Entwicklungsbuild kann sich nicht selbst aktualisieren und sagt das.
 - Ein Release, das du für eine ältere Version verlassen hast, wird nicht erneut angeboten. Die Meldung sagt, dass es übersprungen ist. Ein neueres Release wird angeboten.
 

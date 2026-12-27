@@ -8,7 +8,7 @@ screens: [usage, usage/below, usage/closed]
 
 - {usage.open} in a folder counts the marked folder with all that is below it, or the folder that shows where a file is marked. The largest entries come first, each with its share of the folder.
 - The first line names the sum of this folder and what is free on its file system.
-- {enter} or a second click goes into a folder, and {usage.parent} goes up again. Nothing is counted anew for that. {enter} on a file shows it in its folder, in a new tab.
+- {enter} or a double click goes into a folder, and {usage.parent} goes up again. Nothing is counted anew for that. {enter} on a file shows it in its folder, in a new tab.
 - {reload} counts again. {back} stops a count that takes too long. What was found until then stays.
 - {search} filters the list by name.
 

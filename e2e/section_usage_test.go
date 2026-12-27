@@ -49,7 +49,7 @@ func sectionUsageHosts(t *testing.T, s *scenario) {
 			term.send("%")
 			term.waitNext("3.0 MiB")
 			term.waitNext("not readable")
-			term.waitNext("try sudo")
+			term.waitFor("try sudo") // in the action bar, above what was waited for
 			term.send("y")
 			term.answer("Your password for sudo on "+h.name, s.hosts.password+"\r")
 			term.waitNext("5.0 MiB")

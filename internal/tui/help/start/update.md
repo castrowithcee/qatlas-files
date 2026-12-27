@@ -6,9 +6,9 @@ screens: [update, update/done, update/failed, update/versions, update/change, up
 ---
 # Looking for a new version
 
-{update} looks for a newer release of qfiles in the update channel of this device. You go on working meanwhile. The top line says when a newer release is out, and a click on it does the same.
+{update} looks for a newer release of qfiles in the update channel of this device. You go on working meanwhile. When a newer release is out, the header says `Update` with the old and the new version beside the name, and a click on it does the same.
 
-- Where there is none, a short message says that qfiles is up to date, and the top line stops naming a newer release.
+- Where there is none, a short message says that qfiles is up to date, and the header shows only the running version again.
 - A development build cannot update itself and says so.
 - A release you left for an older version is not offered again. The message says that it is skipped. A newer release is offered.
 

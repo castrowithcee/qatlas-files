@@ -6,10 +6,10 @@ screens: [editor, editor/find, editor/newfile, editor/saveas, editor/conflict, e
 ---
 # Writing
 
-- Every letter is text here. Function keys and the footer reach the rest, {keys.f4} lists the actions and {help.f9} opens this page.
+- Every letter is text here. Function keys and the action bar at the top reach the rest, {keys.f4} lists the actions and {help.f9} opens this page.
 - {next} indents and {previous} takes an indent away, also for several selected lines. The indent follows the file.
 - {editor.undo} takes a change back and {editor.redo} brings it again.
-- Shift with the arrow keys or dragging with the mouse selects. {editor.copy} copies, {editor.cut} cuts, and your terminal pastes.
+- Shift with the arrow keys or dragging with the mouse selects. {editor.selectall} selects everything, {editor.copy} copies, {editor.cut} cuts, `ctrl+v` inserts what was copied last, and your terminal pastes its clipboard.
 - {editor.find} searches. {editor.nextmatch} and {editor.prevmatch} go through the matches, {editor.replace} and {editor.replaceall} replace them. {back} ends the search.
 - {tab.close} closes the tab and asks first when changes are unsaved.
 

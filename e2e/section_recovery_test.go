@@ -49,13 +49,12 @@ func sectionRecovery(t *testing.T, s *scenario) {
 			term.waitNext("were not saved when")
 			term.send("\r")
 			term.waitNext(atStart)
-			term.send(keyF2)
+			term.send(keySave)
 			term.waitNext("Saved: notes")
 			if got, err := os.ReadFile(file); err != nil || string(got) != "my old\n" {
 				t.Errorf("the file holds %q, %v", got, err)
 			}
-			term.send("\x03")
-			term.exit(0)
+			quitEditor(term)
 			noChangeLeft(t, c)
 		})
 	}
@@ -109,13 +108,12 @@ func sectionRecoveryHosts(t *testing.T, s *scenario) {
 			term.waitNext(atStart)
 			// The cursor stands on the first character.
 			term.waitNext(typed[1:])
-			term.send(keyF2)
+			term.send(keySave)
 			term.waitNext("Saved: e2e-recovery")
 			if got := h.asRoot(t, "cat", file); got != typed+inFile+"\n" {
 				t.Errorf("the file holds %q", got)
 			}
-			term.send("\x03")
-			term.exit(0)
+			quitEditor(term)
 			noChangeLeft(t, c)
 		})
 	}

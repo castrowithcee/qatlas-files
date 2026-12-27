@@ -3,6 +3,9 @@ package e2e
 import (
 	"crypto/rand"
 	"testing"
+	"time"
+
+	kit "github.com/castrowithcee/qatlas-kit/tui"
 
 	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
@@ -48,13 +51,21 @@ func (p place) run(t *testing.T, script string) {
 	}
 }
 
-// saveWith types text and saves. The wait in between makes sure that the last message leaves the screen, so that the same
-// one shows again.
+// saveWith types text and saves. The wait before makes sure that the last toast has gone, so that the same one is written
+// to the screen again.
 func saveWith(term *terminal, text string) {
 	term.t.Helper()
+	time.Sleep(testwait.Scaled(kit.ToastDuration))
 	term.send(text)
 	term.waitNext("●")
-	term.send(keyF2)
+	term.send(keySave)
+}
+
+// quitEditor closes the tab of a saved editor and quits, since ctrl+c only copies in a text.
+func quitEditor(term *terminal) {
+	term.t.Helper()
+	term.send("\x1d\x03") // ctrl+], then ctrl+c
+	term.exit(0)
 }
 
 // editIn changes a file with a byte order mark and mixed line breaks, and then one that changes from outside.
@@ -65,7 +76,7 @@ func editIn(t *testing.T, c *client, s *scenario, p place) {
 	term.waitNext("> [ ]   notes")
 	term.send("\r")
 	term.waitNext(atStart)
-	term.send(keyF2)
+	term.send(keySave)
 	term.waitNext("Saved: notes")
 	if got := p.read(t, "notes"); got != "\xef\xbb\xbfone\r\ntwo\nthree" {
 		t.Errorf("saving without a change made it %q", got)
@@ -83,15 +94,14 @@ func editIn(t *testing.T, c *client, s *scenario, p place) {
 	if got := p.read(t, "notes"); got != "outside\n" {
 		t.Errorf("the file was overwritten with %q", got)
 	}
-	term.send(keyF2)
+	term.send(keySave)
 	term.answer("has changed since it was read", "e")
 	term.waitNext("Saved: notes")
 	if got := p.read(t, "notes"); got != "\xef\xbb\xbfmy new one\r\ntwo\nthree" {
 		t.Errorf("the file holds %q", got)
 	}
 	// Everything is saved, so quitting asks nothing.
-	term.send("\x03")
-	term.exit(0)
+	quitEditor(term)
 }
 
 // reopen finds the file an earlier qfiles has edited in the quick access.
@@ -103,8 +113,7 @@ func reopen(t *testing.T, c *client, s *scenario, p place) {
 	term.waitNext("Type to search")
 	term.send(p.at + "/notes\r")
 	term.waitNext(atStart)
-	term.send("\x03")
-	term.exit(0)
+	quitEditor(term)
 }
 
 // nature is everything that saving must keep beside the content.
@@ -146,8 +155,7 @@ func (h *host) editHosts(t *testing.T, c *client, s *scenario) {
 	term.answer("System folder", "y")
 	term.waitNext("Saved: hosts")
 	check("# mine too " + old)
-	term.send("\x03")
-	term.exit(0)
+	quitEditor(term)
 }
 
 // editSecret changes a file only root can read, and looks for its content on this device.
@@ -176,8 +184,7 @@ func (h *host) editSecret(t *testing.T, c *client, s *scenario) {
 		t.Errorf("the file holds %q and is %s", got, h.nature(t, file))
 	}
 	kept()
-	term.send("\x03")
-	term.exit(0)
+	quitEditor(term)
 	kept()
 }
 
@@ -205,9 +212,8 @@ done 2>/dev/null; true`, "sh", name, program, userPassword)
 	if got := p.read(t, "lost"); got != "old\n" {
 		t.Errorf("the file holds %q", got)
 	}
-	term.send(keyF2)
+	term.send(keySave)
 	term.waitNext("Saved: lost")
 	testwait.Until(t, stepTimeout, "the new content", func() bool { return p.read(t, "lost") == "my old\n" })
-	term.send("\x03")
-	term.exit(0)
+	quitEditor(term)
 }

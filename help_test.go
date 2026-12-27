@@ -1,6 +1,7 @@
 package main
 
 import (
+	"io/fs"
 	"strings"
 	"testing"
 
@@ -24,6 +25,21 @@ func TestHelpCoversTheScreens(t *testing.T) {
 		Pages: pages, Screens: ids, Languages: []i18n.Lang{i18n.English, i18n.German}, Placeholder: action,
 	})
 	if err != nil {
+		t.Error(err)
+	}
+	// A click only marks, so no page may tell of a second one.
+	if err := fs.WalkDir(pages, ".", func(name string, e fs.DirEntry, err error) error {
+		if err != nil || e.IsDir() {
+			return err
+		}
+		text, err := fs.ReadFile(pages, name)
+		for _, old := range []string{"second click", "zweiter Klick"} {
+			if strings.Contains(string(text), old) {
+				t.Errorf("%s still says %q", name, old)
+			}
+		}
+		return err
+	}); err != nil {
 		t.Error(err)
 	}
 }

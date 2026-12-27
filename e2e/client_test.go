@@ -17,6 +17,9 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
+// keySave is ctrl+s, which saves in the editor and answers a form.
+const keySave = "\x13"
+
 // stepTimeout bounds each wait and each helper command before scaling.
 const stepTimeout = 15 * time.Second
 
@@ -162,6 +165,14 @@ func (p *terminal) until(what string, done func() bool) {
 	p.t.Helper()
 	if err := p.term.WaitFor(testwait.Scaled(stepTimeout), func(string) bool { return done() }); err != nil {
 		p.t.Fatalf("waiting for %s: %v\n%q", what, err, p.term.Output())
+	}
+}
+
+// waitWords waits for the words of a message one after another, since a toast wraps it over several lines.
+func (p *terminal) waitWords(message string) {
+	p.t.Helper()
+	for _, word := range strings.Fields(message) {
+		p.waitNext(word)
 	}
 }
 

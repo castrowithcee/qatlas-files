@@ -28,7 +28,7 @@ func swapNames(t *testing.T, c *client, s *scenario, p place, answer func(*termi
 	term.waitNext("second")
 	term.send(" \x1b[B r")
 	term.waitNext("was first")
-	term.send(strings.Repeat("\x1b[3~", len("first")) + "second\x1b[B" + strings.Repeat("\x7f", len("second")) + "first" + keyF2)
+	term.send(strings.Repeat("\x1b[3~", len("first")) + "second\x1b[B" + strings.Repeat("\x7f", len("second")) + "first" + keySave)
 	term.waitNext("Nothing is replaced")
 	holds("1\n2\n")
 	term.send("y")

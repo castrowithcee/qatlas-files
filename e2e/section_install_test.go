@@ -74,7 +74,7 @@ func (h *host) refuseForeign(t *testing.T, c *client, dir string) {
 	term := c.listHosts(t, dir, "foreign")
 	term.send("I")
 	term.answer("Install qfiles v0.1.1 on "+h.name+"?", "y")
-	term.waitNext("Not complete: Install qfiles v0.1.1")
+	term.waitWords("Not complete: Install qfiles v0.1.1")
 	term.send("q")
 	term.exit(0)
 	if left := h.run(t, "sh", "-c", "ls -A ~/.local/bin 2>/dev/null; true"); left != "" {

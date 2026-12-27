@@ -106,7 +106,7 @@ func cloneListed(t *testing.T, s *scenario, c *client, at string, sh func(string
 	term.waitFor("cloned, private")
 	term.send("listed\r")
 	term.waitFor("git@example.com:listed")
-	term.send(keyF2)
+	term.send(keySave)
 	term.waitFor("Done: clone listed")
 	term.waitFor("cloned.txt")
 	term.send("q")

@@ -7,8 +7,6 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
 
-const keyF2 = "\x1bOQ"
-
 // sectionPermissions changes what belongs to root, and what lies in /etc, on every host.
 func sectionPermissions(t *testing.T, s *scenario) {
 	c := newClient(t, s.hosts)
@@ -34,7 +32,7 @@ echo 1 >first/one; echo 2 >first/sub/two; echo 3 >outside/three; chmod 4755 firs
 	term.send("a")
 	term.waitNext("everything in the folders too")
 	// Its content as well, another owner, the same group, then the values for folders and those for files.
-	term.send(" \t" + userNoPasswd + "\t\t\x150750\t\t\t\t\t\x15?640" + keyF2)
+	term.send(" \t" + userNoPasswd + "\t\t\x150750\t\t\t\t\t\x15?640" + keySave)
 	term.waitNext("Change 4 entries?")
 	term.send("y")
 	term.answer("Your password for sudo on "+h.name, s.hosts.password+"\r")

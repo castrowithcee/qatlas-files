@@ -114,7 +114,7 @@ func editOutside(t *testing.T, c *client, s *scenario, p place) {
 	for _, step := range []struct{ line, says string }{{"two", "Saved: notes"}, {"fail", "failed, and notes stays as it was"}, {"kill", "failed, and notes stays as it was"}} {
 		term := begin()
 		term.send(step.line + "\r")
-		term.waitNext(step.says)
+		term.waitWords(step.says)
 		check("notes", "one\ntwo\n")
 		term.send("\x03")
 		term.exit(0)
