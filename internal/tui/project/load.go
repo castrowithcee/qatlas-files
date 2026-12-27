@@ -180,7 +180,7 @@ func (t *Tab) fill() {
 	var groups []kit.ListGroup
 	var items []kit.ListItem
 	for i, r := range t.repos {
-		head := strconv.Itoa(i)
+		head := headOf(r)
 		groups = append(groups, kit.ListGroup{Key: head, Title: t.headline(r), Keep: true})
 		for s := range sides {
 			key, n := head+" "+strconv.Itoa(int(s)), 0
@@ -189,7 +189,7 @@ func (t *Tab) fill() {
 					continue
 				}
 				e := entry{i, s, c}
-				id := idOf(i, s, c.Path)
+				id := idOf(r, s, c.Path)
 				t.entries[id] = e
 				items = append(items, kit.ListItem{ID: id, Group: key, Cells: e.cells(), SearchText: c.Path})
 				n++
@@ -254,13 +254,16 @@ func (t *Tab) heirs() []kit.ItemID {
 		group(slices.Backward(shown[:at]))
 	}
 	for s := range sides {
-		out = append(out, idOf(e.repo, s, e.change.Path))
+		out = append(out, idOf(t.repos[e.repo], s, e.change.Path))
 	}
 	return out
 }
 
-// idOf names an entry. The number of the repository begins it, and with that of the side it is the key of its group. The
-// name is quoted because the list refuses an ID with a control character.
-func idOf(repo int, s side, name string) kit.ItemID {
-	return kit.ItemID(strconv.Itoa(repo) + " " + strconv.Itoa(int(s)) + " " + strconv.Quote(name))
+// headOf is the key of the group of a repository. It names the path, since the place in the list changes as repositories
+// come and go. It is quoted because the list refuses a key with a control character.
+func headOf(r repo) string { return strconv.Quote(r.root) }
+
+// idOf names an entry. The key of the repository begins it, and with the number of the side it is the key of its group.
+func idOf(r repo, s side, name string) kit.ItemID {
+	return kit.ItemID(headOf(r) + " " + strconv.Itoa(int(s)) + " " + strconv.Quote(name))
 }
