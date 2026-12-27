@@ -285,6 +285,7 @@ func (s *Shell) draw() {
 	view, targets = s.drawToast(frame, spec, view, targets)
 	s.settleAsks()
 	s.screen, s.images = s.icons.Place(s.styles, s.styles.Paint(view, s.width, s.height), s.width, s.height)
+	s.clicks.NoRightClick = !s.prefs.RightClick
 	s.mouse = kit.NewMouseMap(targets, s.prefs.MouseEnabled, &s.clicks)
 	s.view = s.hover.Draw(s.styles, s.screen, s.mouse)
 }

@@ -17,6 +17,8 @@ const (
 	textExplainFiles kit.TextID = "files.explain.area"
 
 	textNotHere kit.TextID = "files.refuse.here"
+	// textEntryChanged says why an action of a context menu did not run.
+	textEntryChanged kit.TextID = "files.refuse.entry"
 	// TextArchive says why something does not work in an archive.
 	TextArchive kit.TextID = "files.refuse.archive"
 	// TextNotOnWindows says so of what qfiles cannot do there yet.
@@ -77,8 +79,9 @@ func frameEnglish() map[kit.TextID]string {
 		textThisDevice: "this device",
 		textThemeNow:   "Theme: %s",
 		textFiles:      "Files", textExplainFiles: "Shows the open tabs.",
-		textNotHere: "This does not work here.",
-		TextArchive: "This does not work in an archive, which is open for reading only.",
+		textNotHere:      "This does not work here.",
+		textEntryChanged: "The entry or the selection has changed. Nothing was done.",
+		TextArchive:      "This does not work in an archive, which is open for reading only.",
 
 		TextNotOnWindows: "qfiles cannot do this on Windows yet.",
 		textOneTab:       "Only one tab is open. Open another with {tab.new}.",
@@ -136,8 +139,9 @@ func frameGerman() map[kit.TextID]string {
 		textThisDevice: "dieses Gerät",
 		textThemeNow:   "Theme: %s",
 		textFiles:      "Dateien", textExplainFiles: "Zeigt die offenen Tabs.",
-		textNotHere: "Das geht hier nicht.",
-		TextArchive: "Das geht nicht in einem Archiv, es ist nur zum Lesen offen.",
+		textNotHere:      "Das geht hier nicht.",
+		textEntryChanged: "Der Eintrag oder die Auswahl hat sich geändert. Nichts wurde ausgeführt.",
+		TextArchive:      "Das geht nicht in einem Archiv, es ist nur zum Lesen offen.",
 
 		TextNotOnWindows: "Das kann qfiles unter Windows noch nicht.",
 		textOneTab:       "Nur ein Tab ist offen. Öffne einen weiteren mit {tab.new}.",

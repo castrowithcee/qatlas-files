@@ -82,7 +82,7 @@ func (q *Quick) Area(s *tui.Shell) tui.Area {
 			{Action: letter(actOpen, "o", textQuick, textExplainQuick), Command: "quick access", Aliases: []string{"favorites", "projects", "recent"},
 				Does: kit.CommandGo, Priority: 13, Run: func(tui.Tab) tea.Cmd { return q.open() }},
 			{Action: letter(actBookmark, "*", textBookmark, textExplainBookmark), Command: "favorite", Aliases: []string{"bookmark"},
-				Does: kit.CommandDo, Priority: 10, Ready: needsPlace, Run: func(t tui.Tab) tea.Cmd { return q.bookmark(places(t)) }},
+				Does: kit.CommandDo, Priority: 10, Ready: needsPlace, OnEntry: tui.OneEntry, Run: func(t tui.Tab) tea.Cmd { return q.bookmark(places(t)) }},
 		},
 		Keys: []kit.Action{button(actNewTab, "f6", textNewTab, textExplainNewTab), button(actEdit, "f7", textEdit, textExplainEdit),
 			button(actRemove, "ctrl+x", textRemove, textExplainRemove)},

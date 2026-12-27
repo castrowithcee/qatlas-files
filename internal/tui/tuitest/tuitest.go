@@ -284,6 +284,28 @@ func (s *Screen) ClickAt(x, y int) {
 	s.press(x, y)
 }
 
+// RightClick clicks with the right button on the first place the screen shows text.
+func (s *Screen) RightClick(text string) {
+	s.t.Helper()
+	s.Hold(text, tea.MouseRight, 0, 0)
+}
+
+// Hold presses button together with mod on the first place the screen shows text, and lets go after the time.
+func (s *Screen) Hold(text string, button tea.MouseButton, mod tea.KeyMod, after time.Duration) {
+	s.t.Helper()
+	x, y := s.find(text)
+	s.HoldAt(x, y, button, mod, after)
+}
+
+// HoldAt is Hold on a cell.
+func (s *Screen) HoldAt(x, y int, button tea.MouseButton, mod tea.KeyMod, after time.Duration) {
+	s.Wait(kit.DoubleClickTime + time.Millisecond)
+	mouse := tea.Mouse{X: x, Y: y, Button: button, Mod: mod}
+	s.Send(tea.MouseClickMsg(mouse))
+	s.Wait(after)
+	s.Send(tea.MouseReleaseMsg(mouse))
+}
+
 func (s *Screen) press(x, y int) {
 	mouse := tea.Mouse{X: x, Y: y, Button: tea.MouseLeft}
 	s.Send(tea.MouseClickMsg(mouse))

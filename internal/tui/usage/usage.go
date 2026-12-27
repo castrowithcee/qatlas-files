@@ -64,6 +64,10 @@ func open(s *tui.Shell) tui.Action {
 	return tui.Action{
 		Action:  kit.Action{ID: actUsage, Level: kit.LevelLetter, DefaultKeys: []string{"%"}, Help: textUsage, Explain: textExplainUsage, Pages: []string{string(folder.Kind)}},
 		Command: "disk usage", Aliases: []string{"size of folders"}, Does: kit.CommandGo, Priority: 9, Writes: true,
+		OnEntry: func(t tui.Tab, several bool) bool {
+			_, file := t.(*folder.Tab).File()
+			return !file && !several
+		},
 		Run: func(t tui.Tab) tea.Cmd {
 			in := t.(*folder.Tab)
 			to, marked := in.Selected()

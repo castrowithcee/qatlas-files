@@ -86,6 +86,7 @@ func frameScreens() []screen {
 	return []screen{
 		page("files", nil, "ctrl+]"),
 		window("menu", nil, "m"), window("help", nil, "?"), window("actions", nil, "k"), window("commands", nil, ":"),
+		window("contextmenu", nil, menu),
 		window("tabs", nil, "t", "f3"),
 		window("messages", brokenConfig, `"`),
 		window("leave", inEditor, "'x", "ctrl+]"), window("quit", nil, "e", "'x", "ctrl+pgup", "q"),

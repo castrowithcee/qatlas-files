@@ -17,7 +17,9 @@ func compareActions() []tui.Action {
 	return []tui.Action{{
 		Action:  kit.Action{ID: actCompare, Level: kit.LevelLetter, DefaultKeys: []string{"="}, Help: textCompare, Explain: textExplainCompare, Pages: []string{string(Kind)}},
 		Command: "compare", Aliases: []string{"diff"}, Does: kit.CommandDo, Priority: 9,
-		Ready: func(t tui.Tab) kit.TextID { return t.(*Tab).toCompare().why },
+		// Without a selection two folders side by side are what it compares, not the marked entries.
+		OnEntry: func(t tui.Tab, _ bool) bool { return !t.(*Tab).split || t.(*Tab).selected() > 0 },
+		Ready:   func(t tui.Tab) kit.TextID { return t.(*Tab).toCompare().why },
 		Run: func(t tui.Tab) tea.Cmd {
 			two, opts := t.(*Tab).toCompare(), t.(*Tab).opts
 			if two.folders {
@@ -38,7 +40,7 @@ type pair struct {
 // toCompare are the two selected entries, or one of each of two folders side by side. Where nothing is selected, it is
 // those folders themselves.
 func (t *Tab) toCompare() pair {
-	from, selected := []*pane{t.here()}, 0
+	from := []*pane{t.here()}
 	if t.split {
 		from = t.panes
 	}
@@ -46,9 +48,8 @@ func (t *Tab) toCompare() pair {
 		if p.browser == nil {
 			return pair{why: textNotOpen}
 		}
-		selected += p.browser.SelectionCount()
 	}
-	if t.split && selected == 0 {
+	if t.split && t.selected() == 0 {
 		return shownFolders(from[0].at.location(), from[1].at.location())
 	}
 	if t.here().browser.SelectionCount() == 2 {
@@ -73,6 +74,15 @@ func (t *Tab) toCompare() pair {
 		out.why = textCompareKinds
 	}
 	return out
+}
+
+// selected counts the selected entries of both folders, which are open.
+func (t *Tab) selected() int {
+	n := 0
+	for _, p := range t.panes {
+		n += p.browser.SelectionCount()
+	}
+	return n
 }
 
 func shownFolders(left, right fsys.Location) pair {

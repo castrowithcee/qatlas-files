@@ -1,8 +1,8 @@
 ---
 title: Actions and help
 order: 3
-keywords: [actions, commands, keys, help, footer, mouse, clipboard, theme, language, answer]
-screens: [commands, actions, help]
+keywords: [actions, commands, keys, help, footer, mouse, right click, context menu, clipboard, theme, language, answer]
+screens: [commands, actions, help, contextmenu]
 ---
 # Every action has a name
 
@@ -23,6 +23,13 @@ The actions of the page stand in one bar under the header, the most important fi
 - In the editor and in input fields, `ctrl+a` selects everything, `ctrl+c` copies, `ctrl+x` cuts, `ctrl+v` pastes, `ctrl+z` undoes and `ctrl+y` redoes. `ctrl+c` quits only outside of them.
 - In dialogs and forms the answers stand at the lower right, the most important last.
 - What just happened shows in a small card that goes by itself, see the page about messages.
+
+# Context menu
+
+- A click with the right button on an entry of a folder, a click with `alt` or a long press marks the entry and opens a small menu with what can be done with it now. Each action stands there with its key and also in the list that {keys} opens.
+- {up} and {down} move in the menu and {enter} runs the marked action, and so do a click and the key of the action. {back} or a click beside the menu closes it.
+- An action asks the same as by its key. If the entry or the selection changes while the menu is open, nothing is done.
+- Some terminals use the right button themselves. **Right click** in the settings turns it off here, and the two other ways stay.
 
 # This help
 

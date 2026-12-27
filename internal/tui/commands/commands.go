@@ -87,9 +87,9 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 				{Action: letter(ActShell, "$", textShell, textExplainShell), Command: "shell", Aliases: []string{"terminal"}, Does: kit.CommandGo,
 					Priority: 9, Writes: true, Ready: needsFolder, Run: a.startShell},
 				{Action: letter(actRun, "!", textRun, textExplainRun), Command: "run command", Does: kit.CommandDo,
-					Priority: 9, Writes: true, Ready: needsFolder, Run: a.ask},
+					Priority: 9, Writes: true, Ready: needsFolder, OnEntry: takesEntries, Run: a.ask},
 				{Action: letter(actSnippets, "&", textSnippets, textExplainSnippets), Command: "snippets", Does: kit.CommandGo,
-					Writes: true, Ready: needsFolder, Run: a.list},
+					Writes: true, Ready: needsFolder, OnEntry: takesEntries, Run: a.list},
 				{Action: again, Command: "run again", Does: kit.CommandDo, Priority: 1, Ready: needsEnd,
 					Run: func(t tui.Tab) tea.Cmd { return t.(*output).start() }},
 			},
@@ -115,6 +115,12 @@ func needsFolder(t tui.Tab) kit.TextID {
 		return textNoFolder
 	}
 	return ""
+}
+
+// takesEntries reports whether a command gets the entries a context menu is about, and not only their folder.
+func takesEntries(t tui.Tab, several bool) bool {
+	at, _ := workplace(t)
+	return len(at.Selected) > 0 && several == (len(at.Selected) > 1)
 }
 
 func needsEnd(t tui.Tab) kit.TextID {
