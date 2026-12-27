@@ -1,29 +1,17 @@
 package archive
 
 import (
-	"bytes"
-	"cmp"
 	"context"
 	"errors"
-	"io/fs"
-	"maps"
-	"path"
-	"slices"
 	"strings"
-	"unicode/utf8"
+
+	kit "github.com/castrowithcee/qatlas-kit/archive"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
 
 // Stem is name without the ending of an archive. It is not ok for any other name.
-func Stem(name string) (stem string, ok bool) {
-	for _, e := range endings {
-		if at := len(name) - len(e.ending); at > 0 && strings.EqualFold(name[at:], e.ending) {
-			return name[:at], true
-		}
-	}
-	return name, false
-}
+func Stem(name string) (stem string, ok bool) { return kit.Stem(name, Zstd) }
 
 // Kind tells by the content what the file at name is, as "zip", "tar", "tar.gz", "tar.zst" or "" for no archive.
 func Kind(ctx context.Context, files fsys.FS, name string) (string, error) {
@@ -32,16 +20,11 @@ func Kind(ctx context.Context, files fsys.FS, name string) (string, error) {
 		return "", err
 	}
 	defer func() { _ = file.Close() }()
-	info, err := file.Stat(ctx)
+	kind, err := kit.Detect(ctx, File(file), Options())
 	if err != nil {
-		return "", err
+		return "", Translate(fsys.OpOpen, name, err)
 	}
-	src := newSource(ctx, file, info.Size)
-	found, err := detect(src)
-	if err != nil {
-		return "", src.fail(fsys.OpOpen, name, err)
-	}
-	return map[format]string{zipped: "zip", plainTar: "tar", gzipTar: "tar.gz", zstdTar: "tar.zst"}[found], nil
+	return kind, nil
 }
 
 // Entry is something an archive holds.
@@ -59,11 +42,6 @@ type Entry struct {
 	Err error
 }
 
-// maxPath is longer than the path any system takes.
-const maxPath = 4 << 10
-
-var errLongPath = errors.New("a path in the archive is too long")
-
 // Entries returns all the archive at name holds, a folder before what is in it, and then everything else in the order
 // that reads the archive only once.
 func (f *FS) Entries(ctx context.Context, name string) ([]Entry, error) {
@@ -75,42 +53,29 @@ func (f *FS) Entries(ctx context.Context, name string) ([]Entry, error) {
 		return nil, err
 	}
 	defer v.close()
-	var folders, rest []Entry
-	index := map[string]int{}
-	var walk func(dir string, n *node) error
-	walk = func(dir string, n *node) error {
-		for _, kid := range slices.Sorted(maps.Keys(n.children)) {
-			n, at := n.children[kid], path.Join(dir, kid)
-			if len(at) > maxPath {
-				return v.fail(fsys.ErrUnsupported, errLongPath)
-			}
-			e, err := v.entry(at, n)
-			if err != nil {
-				return err
-			}
-			if !n.info.Mode.IsDir() {
-				rest = append(rest, e)
-				index[at] = n.index
-				continue
-			}
-			folders = append(folders, e)
-			if err := walk(at, n); err != nil {
-				return err
-			}
+	found, err := v.ar.Entries(ctx)
+	if err != nil {
+		var done *fsys.Error
+		switch {
+		case errors.As(err, &done):
+			return nil, done
+		case ctx.Err() != nil:
+			return nil, v.fail(nil, err)
 		}
-		return nil
+		return nil, v.fail(fsys.ErrUnsupported, err) // a path that is too long
 	}
-	if err := walk("", v.cat.root); err != nil {
-		return nil, err
-	}
-	slices.SortStableFunc(rest, func(a, b Entry) int { return cmp.Compare(index[a.Name], index[b.Name]) })
-	for i := range rest[min(1, len(rest)):] {
-		first, again := rest[i], &rest[i+1]
-		if index[first.Name] == index[again.Name] && first.Err == nil && again.Info.Mode.IsRegular() {
-			again.Same = cmp.Or(first.Same, first.Name)
+	out := make([]Entry, len(found))
+	for i, e := range found {
+		out[i] = Entry{Name: e.Name, Info: FromKit(e.Info), Implied: e.Implied, Odd: e.Odd, Same: e.Same}
+		if e.Err != nil {
+			op := fsys.OpOpen
+			if errors.Is(e.Err, ErrDamaged) {
+				op = fsys.OpReadLink
+			}
+			out[i].Err = Translate(op, name+"/"+e.Name, e.Err)
 		}
 	}
-	return append(folders, rest...), nil
+	return out, nil
 }
 
 // ArchiveOf implements fsys.Archiver.
@@ -140,40 +105,13 @@ func (f *FS) Sequence(ctx context.Context, at string, names []string) []string {
 		return nil
 	}
 	defer v.close()
-	if v.cat.format != gzipTar && v.cat.format != zstdTar {
-		return nil
+	rests := make([]string, len(names))
+	for i, name := range names {
+		rests[i] = strings.TrimPrefix(name, at)
 	}
-	index := make(map[string]int, len(names))
-	for _, name := range names {
-		v.rest = strings.TrimPrefix(name, at)
-		if n, err := v.find(false); err == nil {
-			index[name] = n.index
-		}
+	out := v.ar.Sequence(ctx, rests)
+	for i := range out {
+		out[i] = at + out[i]
 	}
-	out := slices.Clone(names)
-	slices.SortStableFunc(out, func(a, b string) int { return cmp.Compare(index[a], index[b]) })
 	return out
-}
-
-func (v *view) entry(at string, n *node) (Entry, error) {
-	info, err := v.info(n)
-	if err != nil {
-		return Entry{}, err
-	}
-	e := Entry{Name: at, Info: info, Implied: n.implied, Odd: n.again}
-	switch {
-	case n.unsafe:
-		e.Err = &fsys.Error{Op: fsys.OpOpen, Path: v.name + "/" + at, Kind: fsys.ErrUnsupported, Err: ErrUnsafe}
-	case n.zip != nil && n.zip.Flags&1 != 0:
-		e.Err = &fsys.Error{Op: fsys.OpOpen, Path: v.name + "/" + at, Kind: fsys.ErrUnsupported, Err: ErrEncrypted}
-	case info.Mode.Type() == fs.ModeSymlink && info.Link == "":
-		e.Err = &fsys.Error{Op: fsys.OpReadLink, Path: v.name + "/" + at, Err: ErrDamaged}
-	}
-	if n.zip != nil && !e.Odd {
-		const unix = 3
-		plain := !n.zip.NonUTF8 || n.zip.CreatorVersion>>8 == unix && utf8.ValidString(n.zip.Name) || !strings.ContainsFunc(n.zip.Name, func(r rune) bool { return r >= utf8.RuneSelf })
-		// "up" begins a field that gives the name once more.
-		e.Odd = !plain || bytes.Contains(n.zip.Extra, []byte("up"))
-	}
-	return e, nil
 }
