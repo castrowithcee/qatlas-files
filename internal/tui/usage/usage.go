@@ -64,6 +64,10 @@ func open(s *tui.Shell) tui.Action {
 	return tui.Action{
 		Action:  kit.Action{ID: actUsage, Level: kit.LevelLetter, DefaultKeys: []string{"%"}, Help: textUsage, Explain: textExplainUsage, Pages: []string{string(folder.Kind)}},
 		Command: "disk usage", Aliases: []string{"size of folders"}, Does: kit.CommandGo, Priority: 9, Writes: true,
+		OnEntry: func(t tui.Tab, several bool) bool {
+			_, file := t.(*folder.Tab).File()
+			return !file && !several
+		},
 		Run: func(t tui.Tab) tea.Cmd {
 			in := t.(*folder.Tab)
 			to, marked := in.Selected()
@@ -86,10 +90,11 @@ func actions() []tui.Action {
 	again := on(kit.Action{ID: actSudo, Level: kit.LevelLetter, DefaultKeys: []string{"y"}, Help: textSudo}, "count with more rights", 2, textExplainSudo, (*Tab).cannotSudo, func(t *Tab) tea.Cmd { return t.count(true) })
 	again.Aliases = []string{"try sudo"}
 	again.Label = func(t tui.Tab) kit.TextID { return t.(*Tab).rights(textSudo) }
+	remove := on(tui.Standard(kit.ActionDelete), "delete", 2, textExplainDelete, (*Tab).cannotDelete, (*Tab).delete)
+	remove.OnEntry = tui.EachEntry
 	return []tui.Action{
 		on(kit.Action{ID: actParent, Level: kit.LevelLetter, DefaultKeys: []string{"u"}, Help: textParent}, "counted folder above", 1, textExplainParent, (*Tab).cannotLeave, (*Tab).leave),
-		on(tui.Standard(kit.ActionDelete), "delete", 2, textExplainDelete, (*Tab).cannotDelete, (*Tab).delete),
-		again,
+		remove, again,
 		on(tui.Standard(kit.ActionReload), "count again", 6, textExplainReload, always, func(t *Tab) tea.Cmd { return t.count(t.sudo) }),
 	}
 }

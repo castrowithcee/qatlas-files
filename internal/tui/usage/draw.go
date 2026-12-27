@@ -23,7 +23,7 @@ func (t *Tab) build() {
 	old := t.list
 	t.list, t.broken = kit.NewList(kit.ListSpec{
 		Columns: []kit.Column{{Title: textColumnUsed, Right: true}, {Title: textColumnShare}, {Title: textColumnName, Flex: true}},
-		Keys:    keys, Ticks: true, Empty: textEmpty,
+		Keys:    keys, Ticks: true, Menu: true, Empty: textEmpty,
 	}, t.shell.Keys(Kind), t.shell.Text())
 	t.fill()
 	if old == nil || t.broken != nil {

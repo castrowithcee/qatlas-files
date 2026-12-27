@@ -23,7 +23,7 @@ func (p *pane) build(host string, v store.FolderView) error {
 		return err
 	}
 	b, err := kit.NewFileBrowser(kit.FileBrowserSpec{
-		Keys: browserKeys(), RootLabel: p.tab.shell.HostName(host), Select: true, Marks: true, Hidden: hidden,
+		Keys: browserKeys(), RootLabel: p.tab.shell.HostName(host), Select: true, Marks: true, Menu: true, Hidden: hidden,
 		Sort:    kit.FileSort{By: kit.FileSortName + kit.FileSortBy(max(slices.Index(store.FolderSorts, v.Sort), 0)), Descending: v.Descending, DirsFirst: v.FoldersFirst},
 		Columns: &kit.FileColumns{Size: on("size"), Modified: on("modified"), Rights: on("rights"), Owner: on("owner"), Group: on("group")},
 	}, keys, p.tab.shell.Text())

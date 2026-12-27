@@ -1,7 +1,7 @@
 ---
 title: Folders
 order: 2
-keywords: [files, columns, sort, select, preview, host, path, hidden, dual, options, checksum, sha256, archive, zip, tar, read-only]
+keywords: [files, columns, sort, select, context menu, preview, host, path, hidden, dual, options, checksum, sha256, archive, zip, tar, read-only]
 screens: [folder, folder/dual, folder/inside, folder/sudo, folder/go, folder/view, folder/checksum]
 ---
 # Moving around
@@ -29,9 +29,9 @@ screens: [folder, folder/dual, folder/inside, folder/sudo, folder/go, folder/vie
 
 # Selecting
 
-- {toggle} or a click on the box selects an entry. The selection stays when you go to another folder.
-- {back} or a click on `clear selection` under the list clears the selection.
+- {toggle} or a click on the box selects an entry. The selection stays when you go to another folder. {back} or a click on `clear selection` under the list clears it.
 - {folder.range} starts a range at the marked entry, and once more ends it.
+- A right click on an entry opens a menu with what can be done with it, see the page about actions.
 - The line under the list counts the selection with its size. The content of folders is not part of it.
 
 # Two folders

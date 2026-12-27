@@ -78,7 +78,7 @@ func (t *Tab) build() {
 	}
 	t.list, t.broken = kit.NewList(kit.ListSpec{
 		Columns: []kit.Column{{Title: textColumnFile, Tone: tone}, {Title: textColumnWhere, Flex: true, Dimmed: true, Optional: true}},
-		Keys:    tickKeys(), Ticks: true, Outline: true, Empty: textAllCommitted,
+		Keys:    tickKeys(), Ticks: true, Outline: true, Menu: true, Empty: textAllCommitted,
 	}, t.area.shell.Keys(Kind), t.area.shell.Text())
 	if t.broken == nil {
 		t.list.SetGrouped(true)

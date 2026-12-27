@@ -156,7 +156,9 @@ type Appearance struct {
 	// Nil is the default, which is on.
 	Pictures *bool `yaml:"pictures,omitempty"`
 	Mouse    *bool `yaml:"mouse,omitempty"`
-	Footer   int   `yaml:"footer,omitempty"`
+	// RightClick is whether the right button opens the context menu.
+	RightClick *bool `yaml:"right_click,omitempty"`
+	Footer     int   `yaml:"footer,omitempty"`
 }
 
 // FolderView is how folders show on this device.

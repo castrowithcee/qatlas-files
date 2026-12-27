@@ -40,7 +40,11 @@ type Action struct {
 	Ready func(Tab) kit.TextID
 	// Writes keeps the action from a tab that is ReadOnly.
 	Writes bool
-	Run    func(Tab) tea.Cmd
+	// OnEntry puts the action into the context menu of an entry: it reports whether the action is about that entry, or
+	// with several about all the selected ones it is among. OneEntry and EachEntry are the usual answers. Nil is for what
+	// is about anything else, such as the folder or the program.
+	OnEntry func(t Tab, several bool) bool
+	Run     func(Tab) tea.Cmd
 }
 
 // Area is what one area brings to the frame.

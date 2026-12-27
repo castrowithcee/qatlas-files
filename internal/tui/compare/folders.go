@@ -3,6 +3,7 @@ package compare
 import (
 	"cmp"
 	"context"
+	"fmt"
 	"path"
 	"slices"
 	"strconv"
@@ -113,6 +114,7 @@ func folderActions() []tui.Action {
 	contents := on(kit.Action{ID: actContents, Level: kit.LevelLetter, DefaultKeys: []string{"="}, Help: textContents}, "compare contents", 1, textExplainContents, (*FolderTab).check)
 	contents.Ready = func(t tui.Tab) kit.TextID { return t.(*FolderTab).cannotCheck() }
 	take := on(tui.Standard(kit.ActionCopy), "copy from comparison", 2, textExplainCopy, (*FolderTab).copy)
+	take.OnEntry = tui.EachEntry
 	take.Ready = func(t tui.Tab) kit.TextID {
 		if len(t.(*FolderTab).chosen()) == 0 {
 			return textNoEntry
@@ -349,7 +351,20 @@ func (t *FolderTab) mouse(r kit.MouseResult) tea.Cmd {
 		t.list.Wheel(r.WheelSteps)
 		return nil
 	}
+	tui.DropTicks(t.list, r)
 	return t.opened(t.list.Click(r))
+}
+
+// PointAt implements tui.EntryPointer. A side that no longer has the entry makes it another one, since a copy would then
+// take what lies on the other side.
+func (t *FolderTab) PointAt(r kit.MouseResult) (tui.Pointed, bool) {
+	return tui.PointInList(t.list, r, func(id kit.ItemID) string {
+		e, ok := t.entry(id)
+		if !ok {
+			return ""
+		}
+		return fmt.Sprintf("%q %q %t %t", t.on(treediff.Left, e), t.on(treediff.Right, e), e.State == treediff.OnlyLeft, e.State == treediff.OnlyRight)
+	})
 }
 
 // touched reports whether the folders of c lie in one of the two that are compared.

@@ -94,13 +94,16 @@ func transferActions() []tui.Action {
 	twice := add(kit.ActionClone, kit.LevelLetter, "C", "duplicate", "", "", 5, chosen, (*Tab).duplicate)
 	twice.Action = tui.Standard(kit.ActionClone, Kind)
 	twice.Help, twice.Explain = textDuplicate, textExplainDuplicate
-	return []tui.Action{
+	out := []tui.Action{
 		add(actCopyOver, kit.LevelLetter, ">", "copy over", textCopyOver, textExplainCopyOver, 3, over, func(t *Tab) tea.Cmd { return t.over(false) }),
 		add(actMoveOver, kit.LevelGlobal, "f6", "move over", textMoveOver, textExplainMoveOver, 4, over, func(t *Tab) tea.Cmd { return t.over(true) }),
 		take, twice,
 		add(actCut, kit.LevelLetter, "x", "cut", textCut, textExplainCut, 4, chosen, func(t *Tab) tea.Cmd { return t.hold(true) }),
-		add(actPaste, kit.LevelLetter, "v", "paste", textPaste, textExplainPaste, 3, waiting, (*Tab).pasteHeld),
 	}
+	for i := range out {
+		out[i].OnEntry = tui.EachEntry
+	}
+	return append(out, add(actPaste, kit.LevelLetter, "v", "paste", textPaste, textExplainPaste, 3, waiting, (*Tab).pasteHeld))
 }
 
 func transferKeys() []kit.Action {
