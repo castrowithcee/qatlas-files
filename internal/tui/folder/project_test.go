@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	kit "github.com/castrowithcee/qatlas-kit/tui"
+
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/projects"
@@ -151,8 +153,9 @@ func TestHostWithoutGit(t *testing.T) {
 func TestPinRenameAndUnpin(t *testing.T) {
 	s := startProjects(t, hosts{"": repository(t, answer{status: states})}, 100, data)
 	s.Has("data looks like a project. + pins it.")
+	s.Wait(kit.ToastDuration)
 	s.Press("R")
-	s.Lacks("looks like a project")
+	s.Lacks("looks like a project") // and reading again does not say it again
 	s.Press("+")
 	s.Has("Pin project", "/srv/data", "archive")
 	if n := strings.Count(s.Text(), "Repository"); n != 2 {

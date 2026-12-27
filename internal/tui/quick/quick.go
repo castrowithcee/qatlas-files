@@ -113,11 +113,16 @@ func (q *Quick) Visits(kind history.Kind, tab tui.Kind) func(fsys.Location) tea.
 		if q.History == nil {
 			return nil
 		}
-		return func() tea.Msg {
-			// A visit that is not counted is no reason to disturb anyone.
-			_ = q.History.Visit(context.Background(), history.Place{Location: loc, Kind: kind, Tab: string(tab)}, time.Now())
+		var err error
+		return q.shell.Background(func() {
+			err = q.History.Visit(context.Background(), history.Place{Location: loc, Kind: kind, Tab: string(tab)}, time.Now())
+		}, func() tea.Cmd {
+			// A visit that is not counted is no reason for a toast.
+			if err != nil {
+				q.shell.Report(kit.MessageError, err.Error())
+			}
 			return nil
-		}
+		})
 	}
 }
 
@@ -175,7 +180,7 @@ func (q *Quick) open() tea.Cmd {
 	var err error
 	return q.shell.Background(func() { all, err = q.gather() }, func() tea.Cmd {
 		if err != nil {
-			q.shell.Notify(kit.MessageWarning, q.text(textUnread, err.Error()))
+			q.shell.Warn(q.text(textUnread, err.Error()))
 		}
 		groups, items := q.rows(all)
 		return q.shell.Pick(tui.Pick{

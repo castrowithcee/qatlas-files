@@ -8,6 +8,8 @@ import (
 	"testing"
 	"time"
 
+	kit "github.com/castrowithcee/qatlas-kit/tui"
+
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
@@ -183,12 +185,14 @@ func TestMarkedEntryIsGone(t *testing.T) {
 	s.Press("R")
 	s.settled()
 	s.Has("> [ ]   backup.sh")
+	s.Wait(kit.ToastDuration) // the toast about its going stands on until then
 	s.Lacks(gone)
 
 	must(t, f.Remove(t.Context(), "/srv/data/backup.sh"))
 	s.Press("R")
 	s.settled()
 	s.Click("archive/")
+	s.Wait(kit.ToastDuration)
 	s.Lacks(gone, "old.tar")
 	s.Press("down", "d")
 	if got := s.deleted(t); got != "/srv/data/app.conf" {

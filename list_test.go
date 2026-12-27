@@ -87,6 +87,7 @@ func frameScreens() []screen {
 		page("files", nil, "ctrl+]"),
 		window("menu", nil, "m"), window("help", nil, "?"), window("actions", nil, "k"), window("commands", nil, ":"),
 		window("tabs", nil, "t", "f3"),
+		window("messages", brokenConfig, `"`),
 		window("leave", inEditor, "'x", "ctrl+]"), window("quit", nil, "e", "'x", "ctrl+pgup", "q"),
 		window("update", release(nil), "U"), window("update/done", release(nil), "U", "y"),
 		window("update/failed", release(errors.New("the invented server is away")), "U"),
@@ -94,6 +95,13 @@ func frameScreens() []screen {
 		window("update/change", versions(nil), ":", "'change version", "enter", "down", "down", "enter"),
 		window("update/loses", versions([]tui.Unreadable{{Format: "tabs.yaml", Holds: "the pinned tabs"}}), ":", "'change version", "enter", "down", "down", "enter"),
 	}
+}
+
+// brokenConfig makes qfiles warn at the start, so that the messages hold one.
+func brokenConfig(w *world) {
+	path := w.files.Config.Path()
+	w.must(os.MkdirAll(filepath.Dir(path), 0o700))
+	w.must(os.WriteFile(path, []byte("- broken\n"), 0o600))
 }
 
 // onWindows makes this device one with Windows, where the user has every right from the folder.

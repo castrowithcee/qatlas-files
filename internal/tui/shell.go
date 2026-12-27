@@ -28,6 +28,8 @@ type Options struct {
 	Root, Admin bool
 	// Newer names a newer release of qfiles, or "". It runs once in the background; nil asks nothing.
 	Newer func(context.Context) (string, error)
+	// Version is the running release the header names; "" names none and no newer one either.
+	Version string
 	// Update looks for the release to install when the person asks for it; nil in a build that cannot update.
 	Update func(context.Context) (Release, error)
 	// ChangeVersion lists the releases a person may change to. It fails with ErrDevelopmentBuild or ErrNoNetwork where
@@ -118,6 +120,10 @@ type Shell struct {
 	message    *kit.Message
 	notified   time.Time // when message came
 	refused    refused
+	// tick asks for msg after d, and ticking says that one is on its way.
+	tick    func(d time.Duration, msg tea.Msg) tea.Cmd
+	ticking bool
+	inbox   kit.Inbox
 
 	width, height int
 	mouse         *kit.MouseMap
@@ -148,7 +154,7 @@ func (s *Shell) Windows() bool { return s.term.Windows }
 
 func newShell(opts Options, term Terminal) (*Shell, error) {
 	s := &Shell{opts: opts, term: term, kinds: map[Kind]KindSpec{}, keysWith: map[Kind]*kit.Keymap{}, mouse: kit.NewMouseMap(nil, false, nil),
-		send: func(tea.Msg) {}, now: time.Now, ended: make(chan struct{})}
+		send: func(tea.Msg) {}, now: time.Now, tick: tickAfter, ended: make(chan struct{})}
 	s.clicks.Now = func() time.Time { return s.now() }
 	if err := cmp.Or(s.register(), s.loadIcons()); err != nil {
 		return nil, err
@@ -165,7 +171,7 @@ func newShell(opts Options, term Terminal) (*Shell, error) {
 		return nil, err
 	}
 	if len(warnings) > 0 {
-		s.Notify(kit.MessageWarning, warnings[0].Format(s.text))
+		s.Warn(warnings[0].Format(s.text))
 	}
 	// The command search checks every command, so a mistake in an area shows at the start.
 	s.openCommands()
@@ -179,7 +185,7 @@ func newShell(opts Options, term Terminal) (*Shell, error) {
 
 // register takes what the areas bring, the frame first.
 func (s *Shell) register() error {
-	areas := []Area{s.frameArea(), s.updateArea(), {Texts: keyTexts()}, {Texts: pinTexts()}, {Texts: versionTexts()}, {Texts: shortcutTexts()}}
+	areas := []Area{s.frameArea(), s.messagesArea(), s.updateArea(), {Texts: keyTexts()}, {Texts: pinTexts()}, {Texts: versionTexts()}, {Texts: shortcutTexts()}}
 	for _, build := range s.opts.Areas {
 		areas = append(areas, build(s))
 	}
@@ -220,7 +226,7 @@ func (s *Shell) register() error {
 	}
 	areas = append(areas, Area{Actions: s.navActions()}, Area{Actions: s.tabActions()})
 	actions, err := newActionSet(areas)
-	table = append(actions.table(), table...)
+	table = addKeys(actions.table(), table)
 	// A form prompt reads the key to save, which areas bring only for their own kinds of tab.
 	if i := slices.IndexFunc(table, func(a kit.Action) bool { return a.ID == kit.ActionSave }); i < 0 {
 		table = append(table, Standard(kit.ActionSave, FormPage))
@@ -302,18 +308,6 @@ func (s *Shell) KeysWith(k Kind, keyless ...kit.Action) (*kit.Keymap, error) {
 }
 
 func (s *Shell) pageKeys() *kit.Keymap { return s.Keys(s.activeKind()) }
-
-// Notify shows text in a toast until the next key or click. A drawing after its time is over leaves it out as well.
-func (s *Shell) Notify(kind kit.MessageKind, text string) {
-	s.message, s.notified = &kit.Message{Kind: kind, Text: text}, s.now()
-}
-
-func (s *Shell) toast() kit.Toast {
-	if s.message == nil {
-		return kit.Toast{}
-	}
-	return kit.Toast{Kind: s.message.Kind, Text: s.message.Text, Shown: s.notified}
-}
 
 // tabMsg is a message for one tab.
 type tabMsg struct {

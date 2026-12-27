@@ -25,7 +25,6 @@ func (s *Shell) glide(msg tea.Msg) bool {
 func (s *Shell) mouseEvent(msg tea.MouseMsg) tea.Cmd {
 	if p, ok := s.Active().(Pointer); ok && s.top() == nil && p.Point(s.mouse, msg) {
 		s.sel.Clear()
-		s.message = nil
 		return nil
 	}
 	if text, copied := s.sel.Mouse(s.mouse, msg); copied {
@@ -59,9 +58,11 @@ func (s *Shell) act(o overlay, r kit.MouseResult, msg tea.MouseMsg) tea.Cmd {
 	if _, wheel := msg.(tea.MouseWheelMsg); wheel {
 		return s.wheel(o, r)
 	}
-	s.message = nil
 	switch {
 	case r.Item == kit.ItemToast:
+		if _, ok := msg.(tea.MouseClickMsg); ok {
+			s.message = nil
+		}
 		return nil
 	case o != nil:
 		return s.clickOver(o, r)

@@ -54,7 +54,7 @@ func Area(files *store.Store, windows bool) func(*tui.Shell) tui.Area {
 // report says at the start which file qfiles cannot use.
 func report(s *tui.Shell, files *store.Store) tea.Cmd {
 	if found := files.Check(); len(found) > 0 {
-		s.Notify(kit.MessageWarning, s.Text().Lookup(textBroken, found[0].Error()))
+		s.Warn(s.Text().Lookup(textBroken, found[0].Error()))
 	}
 	return nil
 }
@@ -140,7 +140,7 @@ func (p *page) save() tea.Cmd {
 			return p.askReload(p.files.Config.Path())
 		}
 		if err != nil {
-			p.problem("", err.Error(), textFixFile)
+			p.unsaved(err)
 			return nil
 		}
 		p.shown.config = next.config
@@ -153,18 +153,24 @@ func (p *page) save() tea.Cmd {
 			return p.askReload(p.files.Updates.Path())
 		}
 		if err != nil {
-			p.problem("", err.Error(), textFixFile)
+			p.unsaved(err)
 			return nil
 		}
 	}
 	cmd, err := p.shell.SetPreferences(next.look)
 	p.load()
 	if err != nil {
-		p.problem("", err.Error(), textFixFile)
+		p.unsaved(err)
 		return cmd
 	}
 	p.shell.Notify(kit.MessageResult, p.shell.Text().Lookup(textSaved))
 	return cmd
+}
+
+// unsaved says on the page why nothing was saved, and keeps it in the messages for after the page.
+func (p *page) unsaved(err error) {
+	p.problem("", err.Error(), textFixFile)
+	p.shell.Report(kit.MessageError, err.Error())
 }
 
 // askReload is the answer to a file that changed while someone typed here: it never wins silently.

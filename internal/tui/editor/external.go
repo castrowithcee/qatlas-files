@@ -438,7 +438,7 @@ func (r *run) askAgain(err error) tea.Cmd {
 	return r.shell.Background(func() { _, err = r.shell.Ask(context.Background(), p) }, func() tea.Cmd {
 		if err != nil {
 			r.done()
-			r.shell.Notify(kit.MessageWarning, r.say(textNotSaved))
+			r.shell.Warn(r.say(textNotSaved))
 			return nil
 		}
 		if c != nil {

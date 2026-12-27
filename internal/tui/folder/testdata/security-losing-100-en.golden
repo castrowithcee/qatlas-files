@@ -34,7 +34,7 @@ Qatlas Files
                                                            │                                        
                                                            │                                        
                                                            │                                        
-  0 selected · range · clear selection · sort: name        │                                        
-  ▲ ascending · [x] folders first · [ ] hidden entries     │                                        
-  columns                                                  │                                        
-  --- full HOST\user                                       │                                        
+  0 selected · range · clear selection · sort: name        │            ╭─────────────────────────╮ 
+  ▲ ascending · [x] folders first · [ ] hidden entries     │            │ ● Counting the entries… │ 
+  columns                                                  │            │ ━━━━━━━━━━━━━━━━━━━━━━━ │ 
+  --- full HOST\user                                       │            ╰─────────────────────────╯ 

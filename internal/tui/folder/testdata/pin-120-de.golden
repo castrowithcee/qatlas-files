@@ -18,7 +18,7 @@ Qatlas Files
                             ║                                                              ║                            
                             ║                                  [ Abbrechen ]  [ Anheften ] ║                            
                             ╚══════════════════════════════════════════════════════════════╝                            
-                                                                       │                                                
-  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name           │                                                
-  ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten│                                                
-  rwxr-xr-x user:user  Git: ignoriert                                  │                                                
+                                                                       │    ╭─────────────────────────────────────────╮ 
+  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name           │    │ ● data looks like a project. + pins it. │ 
+  ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten│    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ │ 
+  rwxr-xr-x user:user  Git: ignoriert                                  │    ╰─────────────────────────────────────────╯ 

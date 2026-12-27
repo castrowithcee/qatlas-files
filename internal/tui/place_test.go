@@ -150,7 +150,7 @@ func TestHeaderShowsOnlyStates(t *testing.T) {
 	if line(s, 0) != "Qatlas Files" {
 		t.Errorf("without a state the header says %q", line(s, 0))
 	}
-	s, _ = start(t, tuitest.Plain, 80, 24, tui.Options{Root: true, Newer: func(context.Context) (string, error) { return "v9.0.0", nil }})
+	s, _ = start(t, tuitest.Plain, 80, 24, tui.Options{Root: true, Version: "v0.1.0", Newer: func(context.Context) (string, error) { return "v9.0.0", nil }})
 	if got := line(s, 0); !strings.Contains(got, "root") || !strings.Contains(got, "v9.0.0") {
 		t.Errorf("the header says %q", got)
 	}

@@ -31,7 +31,10 @@ func New(opts Options, term Terminal) (Model, error) {
 func (m Model) Attach(send func(tea.Msg)) { m.s.send = send }
 
 // Clock replaces the clock for tests.
-func (m Model) Clock(now func() time.Time) { m.s.now = now }
+func (m Model) Clock(now func() time.Time) {
+	m.s.now = now
+	m.s.notified = now() // what was told at the start stands from now on
+}
 
 // Close releases the tabs and everyone who still waits for an answer. Nothing may run after it.
 func (m Model) Close() {
@@ -58,9 +61,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	if m.s.glide(msg) {
 		return m, nil
 	}
+	if _, ok := msg.(toastTick); ok {
+		m.s.ticking = false
+	}
 	cmd := m.Take(msg)
 	m.Draw()
-	return m, tea.Batch(cmd, m.s.pics.take())
+	return m, tea.Batch(cmd, m.s.pics.take(), m.s.nextTick())
 }
 
 // Take is Update without the drawing. Only tests split the two, to draw once for many messages.
@@ -178,7 +184,6 @@ func (s *Shell) key(msg tea.KeyPressMsg) tea.Cmd {
 		return s.Copy(text)
 	}
 	s.sel.Clear()
-	s.message = nil
 	if s.keys.Is(msg, kit.ActionForceQuit, s.focus()) {
 		return s.requestQuit()
 	}
@@ -257,7 +262,7 @@ func (s *Shell) draw() {
 	}
 	spec := s.navigation()
 	spec.Width, spec.Height, spec.FooterRows, spec.Product = s.width, s.height, s.prefs.FooterRows, s.text.Lookup(textProduct)
-	spec.Status, spec.Input, spec.Footer, spec.Toast, spec.Now = s.marks(), s.input(), s.hints(), s.toast(), s.now()
+	spec.Status, spec.Input, spec.Footer, spec.Version = s.marks(), s.input(), s.hints(), s.headerVersion()
 	frame := kit.NewFrame(s.pageKeys(), s.text)
 	room := frame.Workspace(spec)
 	var inner []kit.Target
@@ -277,6 +282,7 @@ func (s *Shell) draw() {
 			view, targets = s.drawOver(o, spec, view)
 		}
 	}
+	view, targets = s.drawToast(frame, spec, view, targets)
 	s.settleAsks()
 	s.screen, s.images = s.icons.Place(s.styles, s.styles.Paint(view, s.width, s.height), s.width, s.height)
 	s.mouse = kit.NewMouseMap(targets, s.prefs.MouseEnabled, &s.clicks)
@@ -303,7 +309,7 @@ func (s *Shell) drawOver(o overlay, spec kit.FrameSpec, behind string) (string, 
 	if view, targets, ok := o.Overlay(s.styles, behind, s.width, s.height, whole); ok {
 		return view, targets
 	}
-	spec.Footer, spec.Input, spec.Toast = o.Hints(), o.Input(), kit.Toast{}
+	spec.Footer, spec.Input = o.Hints(), o.Input()
 	frame := kit.NewFrame(o.table(), s.text)
 	room := frame.Workspace(spec)
 	var inner []kit.Target
@@ -336,8 +342,8 @@ func (s *Shell) marks() []kit.StatusMark {
 			out = append(out, m)
 		}
 	}
-	if s.newer != "" {
-		out = append(out, kit.StatusMark{Kind: kit.StatusOK, Text: s.text.Lookup(textNewer, s.named(s.newer)), Short: []string{s.newer}, NoGlyph: true, Action: kit.ActionUpdate})
+	if m, ok := s.inbox.Mark(s.text); ok {
+		out = append(out, m)
 	}
 	if s.opts.Root {
 		out = append(out, kit.StatusMark{Kind: kit.StatusWarn, Text: s.text.Lookup(textRoot), Short: []string{"root"}, Rank: kit.MarkAlways})
@@ -346,6 +352,15 @@ func (s *Shell) marks() []kit.StatusMark {
 		out = append(out, kit.StatusMark{Kind: kit.StatusWarn, Text: s.text.Lookup(textRoot + WindowsEnding), Short: []string{"admin"}, Rank: kit.MarkAlways})
 	}
 	return out
+}
+
+// headerVersion is the running version, or the note on a newer one, which a click installs.
+func (s *Shell) headerVersion() kit.HeaderVersion {
+	v := kit.HeaderVersion{Running: s.opts.Version, Action: kit.ActionUpdate}
+	if s.newer != "" {
+		v.Newer = s.named(s.newer)
+	}
+	return v
 }
 
 // HostName is the name the interface shows for a host.

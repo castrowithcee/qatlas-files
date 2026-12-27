@@ -18,7 +18,7 @@ Qatlas Files
                                                                                                     
                                                                                                     
                                                                                                     
-                                                                                                    
-  0 selected · range · clear selection · sort: name · ▲ ascending · [x] folders first               
-  [ ] hidden entries · columns                                                                      
-  rwx------ user:user                                                                               
+                                                                       ╭──────────────────────────╮ 
+  0 selected · range · clear selection · sort: name · ▲ ascending · [x]│ ● Done: delete backup.sh │ 
+  [ ] hidden entries · columns                                         │ ━━━━━━━━━━━━━━━━━━────── │ 
+  rwx------ user:user                                                  ╰──────────────────────────╯ 

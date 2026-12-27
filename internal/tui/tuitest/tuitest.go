@@ -39,6 +39,8 @@ type Screen struct {
 	HidePlace bool
 	// now is the clock of the interface. It moves only with Wait and WaitFor.
 	now time.Time
+	// due is the message the interface waits for, which Wait delivers.
+	due tea.Msg
 	end sync.Once
 }
 
@@ -67,9 +69,13 @@ func start(t *testing.T, term tui.Terminal, width, height int, opts tui.Options,
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := &Screen{t: t, model: m, inbox: make(chan tea.Msg, 64), async: async, now: time.Unix(1e9, 0)}
+	s := &Screen{t: t, model: m, inbox: make(chan tea.Msg, 64), async: async, now: time.Date(2001, 9, 9, 3, 46, 40, 0, time.Local)}
 	m.Attach(func(msg tea.Msg) { s.inbox <- msg })
 	m.Clock(func() time.Time { return s.now })
+	m.Ticker(func(_ time.Duration, msg tea.Msg) tea.Cmd {
+		s.due = msg
+		return nil
+	})
 	t.Cleanup(s.End)
 	s.do(m.Init())
 	s.Send(tea.WindowSizeMsg{Width: width, Height: height})
@@ -158,8 +164,14 @@ func (s *Screen) Drain() {
 	}
 }
 
-// Wait lets time pass for the interface.
-func (s *Screen) Wait(d time.Duration) { s.now = s.now.Add(d) }
+// Wait lets time pass for the interface, and hands it what it asked to hear after a while.
+func (s *Screen) Wait(d time.Duration) {
+	s.now = s.now.Add(d)
+	if msg := s.due; msg != nil {
+		s.due = nil
+		s.Send(msg)
+	}
+}
 
 // WaitFor takes messages of background work until the screen shows text, and leaves the person the time to read it.
 func (s *Screen) WaitFor(text string) {

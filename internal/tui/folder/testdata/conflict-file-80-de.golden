@@ -24,7 +24,7 @@ Qatlas Files                                                   ● Aufträge: 1,
                                        │                                        
                                        │                                        
   0 ausgewählt · Bereich               │  0 ausgewählt · Bereich                
-  Auswahl aufheben · Sortiert: Name    │  Auswahl aufheben · Sortiert: Name     
-  ▲ Aufsteigend · [x] Ordner zuerst    │  ▲ Aufsteigend · [x] Ordner zuerst     
-  [ ] Versteckte Einträge · Spalten    │  [ ] Versteckte Einträge · Spalten     
-  Ziel für Kopieren und Verschieben    │  r--r--r-- user:user  12 B  schreibges…
+  Auswahl aufheben · Sortiert: Name  ╭────────────────────────────────────────╮ 
+  ▲ Aufsteigend · [x] Ordner zuerst  │ ● Done: copy archive to web1:/srv/logs │ 
+  [ ] Versteckte Einträge · Spalten  │ ━━━━━━━━━━━━━━━━━━━─────────────────── │ 
+  Ziel für Kopieren und Verschieben  ╰────────────────────────────────────────╯…

@@ -7,6 +7,8 @@ import (
 	"testing"
 	"time"
 
+	kit "github.com/castrowithcee/qatlas-kit/tui"
+
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
@@ -256,6 +258,7 @@ func TestMarkedResultIsGone(t *testing.T) {
 	must(t, f.Remove(t.Context(), "/srv/app/src/config.go"))
 	s.Press("R", "down")
 	s.Has("> config/")
+	s.Wait(kit.ToastDuration)
 	s.Lacks(gone)
 	s.Press("R", "O")
 	s.Has("> [ ]   config/", "web1 / srv / app")

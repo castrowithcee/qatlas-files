@@ -17,6 +17,8 @@ import (
 
 	"github.com/castrowithcee/qatlas-kit/uiprefs"
 
+	kit "github.com/castrowithcee/qatlas-kit/tui"
+
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/guard"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
@@ -274,6 +276,7 @@ func TestGoneAndGrown(t *testing.T) {
 	s.Lacks("reload, lose mine")
 	s.Press("esc")
 	s.WaitFor("Not saved.")
+	s.Wait(kit.ToastDuration) // the next "Not saved." must not be this one
 	if _, err := f.Stat(t.Context(), conf); !errors.Is(err, fsys.ErrNotExist) {
 		t.Fatalf("the file came back: %v", err)
 	}

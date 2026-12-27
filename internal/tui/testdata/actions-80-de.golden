@@ -9,7 +9,7 @@ no║   n                Neu              Geht nie.                           �
   ║                                     Tab.                                ▐║  
   ║   ctrl+]           Tab schließen    Schließt den Tab und fragt vorher   ▐║  
   ║                                     bei ungespeicherten Änderungen.     ▐║  
-  ║   F3               alle Tabs        Zeigt alle offenen Tabs zum         ▐║  
+  ║   F3               alle Tabs        Zeigt alle offenen Tabs zum         ▕║  
   ║                                     Wechseln, Verschieben und Schließen.▕║  
   ║   ctrl+pgup        voriger Tab      Wechselt zum Tab links davon.       ▕║  
   ║   ctrl+pgdown      nächster Tab     Wechselt zum Tab rechts davon.      ▕║  

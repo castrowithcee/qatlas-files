@@ -32,11 +32,11 @@ func TestUpdateByKeyCommandAndClick(t *testing.T) {
 	for name, ask := range map[string]func(*tuitest.Screen){
 		"key":     func(s *tuitest.Screen) { s.Press("U") },
 		"command": func(s *tuitest.Screen) { s.Press(":"); s.Type("update"); s.Press("enter") },
-		"click":   func(s *tuitest.Screen) { s.Click("v0.2.0 is out") },
+		"click":   func(s *tuitest.Screen) { s.Click("Update v0.1.0") },
 	} {
 		t.Run(name, func(t *testing.T) {
 			u := &updater{version: "v0.2.0", others: 2}
-			s, _ := start(t, tuitest.Plain, 100, 24, tui.Options{Update: u.update, Newer: func(context.Context) (string, error) { return "v0.2.0", nil }})
+			s, _ := start(t, tuitest.Plain, 100, 24, tui.Options{Version: "v0.1.0", Update: u.update, Newer: func(context.Context) (string, error) { return "v0.2.0", nil }})
 			ask(s)
 			s.Has("Update qfiles from v0.1.0 to v0.2.0?", "until you quit", "other qfiles processes: 2")
 			s.Wait(time.Second)
@@ -49,7 +49,7 @@ func TestUpdateByKeyCommandAndClick(t *testing.T) {
 			s.Wait(time.Second)
 			s.Press("y")
 			s.Has("qfiles v0.2.0 is installed and runs from the next start on.")
-			s.Lacks("is out")
+			s.Lacks("→")
 			s.Wait(time.Second)
 			s.Press("esc")
 			s.Lacks("is installed and runs")
