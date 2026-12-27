@@ -11,52 +11,36 @@ package sudo
 import (
 	"context"
 	"errors"
-	"fmt"
-	"io"
 	"sync"
 	"time"
 
+	"github.com/castrowithcee/qatlas-kit/sudosftp"
+
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
-	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
 )
 
 // The reasons why there are no more rights; test for them with errors.Is. Window brings those of package admin as well.
 var (
 	// ErrDeclined means that the person does not want sudo.
-	ErrDeclined = errors.New("sudo declined")
+	ErrDeclined = sudosftp.ErrDeclined
 	// ErrWrong means that sudo took none of the passwords.
-	ErrWrong = errors.New("wrong password for sudo")
+	ErrWrong = sudosftp.ErrWrong
 	// ErrNotAllowed means that the user may not use sudo on the host, or not for this.
-	ErrNotAllowed = errors.New("sudo is not allowed")
+	ErrNotAllowed = sudosftp.ErrNotAllowed
 	// ErrNoSudo means that the host has no sudo.
-	ErrNoSudo = errors.New("sudo is not installed")
+	ErrNoSudo = sudosftp.ErrNoSudo
 	// ErrNoServer means that the host has no SFTP service of OpenSSH.
-	ErrNoServer = errors.New("sftp-server is not installed")
-	// ErrFailed is every other failure of sudo.
-	ErrFailed = errors.New("sudo failed")
-
+	ErrNoServer = sudosftp.ErrNoServer
 	// ErrRoot means that the user is root, or an administrator with all rights, so that there are no more.
-	ErrRoot = errors.New("already root")
+	ErrRoot = sudosftp.ErrRoot
+
 	// errQuiet means that nobody may be asked.
 	errQuiet = errors.New("nobody to ask")
 )
 
-// Error says why sudo gave no rights.
-type Error struct {
-	// Kind is one of the errors above or of package admin, or fsys.ErrNotOnWindows on another host with Windows.
-	Kind error
-	// Detail is what sudo or Windows said last, empty where Kind says it all. It is untrusted text.
-	Detail string
-}
-
-func (e *Error) Error() string {
-	if e.Detail == "" {
-		return e.Kind.Error()
-	}
-	return fmt.Sprintf("%v: %q", e.Kind, e.Detail)
-}
-
-func (e *Error) Unwrap() error { return e.Kind }
+// Error says why there are no more rights. Its Kind is one of the errors above, sudosftp.ErrFailed, an error of package
+// admin, or fsys.ErrNotOnWindows on another host with Windows. Its Detail is untrusted text.
+type Error = sudosftp.Error
 
 // Question asks whether to go on with more rights.
 type Question struct {
@@ -78,19 +62,11 @@ type Question struct {
 // the answer any more. The text returned is overwritten after use.
 type Asker func(ctx context.Context, q Question) ([]byte, error)
 
-// Starter runs a script in the standard shell of a host with the rights of the user and returns its input and output.
-// Its error output goes to said, all of it before a Read fails. Closing closes the input of the script.
-type Starter interface {
-	Start(ctx context.Context, script string, said io.Writer) (io.ReadWriteCloser, error)
-}
+// Starter runs the script that starts sudo in the standard shell of a host.
+type Starter = sudosftp.Starter
 
 // Device is the Starter for this device.
-type Device struct{}
-
-// Start implements Starter.
-func (Device) Start(_ context.Context, script string, said io.Writer) (io.ReadWriteCloser, error) {
-	return local.Start([]string{"/bin/sh", "-c", script}, said)
-}
+type Device = sudosftp.Device
 
 // The lengths that are no time, as New takes them.
 const (

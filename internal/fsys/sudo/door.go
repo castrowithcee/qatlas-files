@@ -6,6 +6,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/castrowithcee/qatlas-kit/sudosftp"
+
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
 
@@ -198,8 +200,8 @@ func (d *door) begin(ctx context.Context, a *start, name string) {
 	defer a.cancel()
 	length := a.length
 	_, window := d.start.(Opener)
-	service, err := d.serve(ctx, func(ctx context.Context, password, again bool) ([]byte, error) {
-		return d.keeper.ask(ctx, Question{Host: d.host, Path: name, Password: password, Again: again, Window: window, Length: length})
+	service, err := d.serve(ctx, func(ctx context.Context, q sudosftp.Question) ([]byte, error) {
+		return d.keeper.ask(ctx, Question{Host: d.host, Path: name, Password: q.Password, Again: q.Again, Window: window, Length: length})
 	}, length)
 	d.keeper.mu.Lock()
 	if err == nil && (d.keeper.closed || a.waiting == 0) {
