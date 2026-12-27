@@ -55,8 +55,7 @@ func sectionViewer(t *testing.T, s *scenario) {
 	term.waitFor("OPENED")
 	term.send("e")
 	term.waitFor(atStart)
-	term.send("\x03")
-	term.exit(0)
+	quitEditor(term)
 	if strings.Contains(string(term.term.Output()), title) {
 		t.Error("the content of a file has changed the title of the terminal")
 	}

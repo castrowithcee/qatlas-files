@@ -37,7 +37,7 @@ func updateInside(t *testing.T, dir string) {
 	start := func(key string) *terminal {
 		term := c.start(t, releaseServer(dir), "serve", filepath.Join(dir, key), "v0.1.1="+filepath.Join(dir, "v0.1.1"),
 			"--", qfiles, filepath.Join(c.home, "work"))
-		term.waitFor("v0.1.1 is out")
+		term.waitFor("→ v0.1.1")
 		term.send("U")
 		term.answer("Update qfiles from v0.1.0 to v0.1.1?", "y")
 		return term
@@ -45,7 +45,7 @@ func updateInside(t *testing.T, dir string) {
 	term := start("foreign")
 	// A key right behind escape would read as one with alt, so the screen has to come back first.
 	term.answer("The update failed.", "\x1b")
-	term.waitNext("v0.1.1 is out")
+	term.waitNext("→ v0.1.1")
 	term.send("q")
 	term.exit(0)
 	isVersion(t, qfiles, "v0.1.0")
@@ -92,12 +92,12 @@ func changeVersionInside(t *testing.T, c *client, dir, qfiles string) {
 	// v0.1.0 runs, and v0.1.1 is not offered again.
 	term = start("v0.1.1", "v0.1.0")
 	term.send("U")
-	term.waitNext("v0.1.1 is skipped")
+	term.waitToast("v0.1.1 is skipped")
 	term.send("q")
 	term.exit(0)
 
 	term = start("v0.1.2", "v0.1.1", "v0.1.0")
-	term.waitNext("v0.1.2 is out")
+	term.waitNext("→ v0.1.2")
 	term.send("U")
 	term.answer("Update qfiles from v0.1.0 to v0.1.2?", "y")
 	term.answer("is installed and runs from the next start on", "\x1b")
@@ -132,22 +132,22 @@ func channelInside(t *testing.T, dir string) {
 	check("qfiles v0.1.2 is up to date")
 	term := start()
 	term.send("U")
-	term.waitNext("v0.1.2 is up to date")
-	chooseChannel(t, term, "\x1b[C")
+	term.waitToast("v0.1.2 is up to date")
+	chooseChannel(t, term, "\x1b[B")
 
 	check("can be updated to v0.1.3-rc.1 (release candidate)")
 	term = start()
-	term.waitFor("v0.1.3-rc.1 (release candidate) is out")
+	term.waitFor("→ v0.1.3-rc.1 (release candidate)")
 	term.send("U")
 	term.answer("to v0.1.3-rc.1 (release", "y")
 	term.answer("is installed", "\x1b")
 	term.waitNext("inner")
-	chooseChannel(t, term, "\x1b[D")
+	chooseChannel(t, term, "\x1b[A")
 
 	check("qfiles v0.1.3-rc.1 is up to date")
 	term = start()
 	term.send("U")
-	term.waitNext("v0.1.3-rc.1 is up to date")
+	term.waitToast("v0.1.3-rc.1 is up to date")
 	term.send("q")
 	term.exit(0)
 	updated(t, c, qfiles, "v0.1.3-rc.1")
@@ -185,7 +185,8 @@ func updated(t *testing.T, c *client, qfiles, want string) {
 	}
 }
 
-// chooseChannel takes the other channel with key in the settings, whose last field it is, and quits.
+// chooseChannel takes the other channel in the settings, whose last field it is, with key as the step in its list,
+// and quits.
 func chooseChannel(t *testing.T, term *terminal, key string) {
 	t.Helper()
 	term.send(":")
@@ -194,9 +195,9 @@ func chooseChannel(t *testing.T, term *terminal, key string) {
 	term.waitFor("Folder for clones") // a field with the same name on every system
 	term.send("\x1b[Z")               // back from the first field is the last one
 	term.waitFor("This device only.")
-	term.send(key)
-	term.send(keyF2)
-	term.waitFor("Settings saved.")
+	term.send("\r" + key + "\r")
+	term.send(keySave)
+	term.waitToast("Settings saved.")
 	term.send("q")
 	term.exit(0)
 }

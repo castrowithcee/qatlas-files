@@ -1,17 +1,17 @@
 Qatlas Files                                                                                                            
   [▱ Dateien]  ⊡ Aufträge   ↺ Ungesichert   ✲ Einstellungen                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-  [▱ data ×]  ▾             ╔═ Ansicht ════════════════════════════════════════════════════╗                            
-  dieses Gerät / srv / data ║ Zum Suchen tippen                                            ║                            
-        NAME ▲              ║       OPTION                                                 ║                            
-        ────────────────────║       ───────────────────────                                ║                            
-> [ ]   archive/            ║   ▾ Sortieren nach                                           ║-17 09:30:00                
-  [ ]   app.conf           1║ >     (x) Name                                               ║-x                          
-  [ ]   backup.sh           ║       ( ) Größe                                              ║                            
-  [ ] r locked.txt          ║       ( ) Datum                                              ║                            
-  [ ]   logs -> /srv/logs   ║       ( ) Art                                                ║                            
-  [ ]   report 2026.csv    2║   ▾ Reihenfolge                                              ║                            
-                            ║       (x) Aufsteigend                                        ║                            
+ Öffnen • Neu • Umbenennen •╔═ Ansicht ════════════════════════════════════════════════ × ═╗lizieren • Aktionen • Hilfe 
+  [▱ data ×]  ▾             ║ Zum Suchen tippen                                            ║                            
+  dieses Gerät / srv / data ║       OPTION                                                 ║                            
+        NAME ▲              ║       ───────────────────────                                ║                            
+        ────────────────────║   ▾ Sortieren nach                                           ║                            
+> [ ]   archive/            ║ >     (x) Name                                               ║-17 09:30:00                
+  [ ]   app.conf           1║       ( ) Größe                                              ║-x                          
+  [ ]   backup.sh           ║       ( ) Datum                                              ║                            
+  [ ] r locked.txt          ║       ( ) Art                                                ║                            
+  [ ]   logs -> /srv/logs   ║   ▾ Reihenfolge                                              ║                            
+  [ ]   report 2026.csv    2║       (x) Aufsteigend                                        ║                            
                             ║       ( ) Absteigend                                         ║                            
                             ║   ▾ Anzeigen                                                 ║                            
                             ║       [x] Ordner zuerst                                      ║                            
@@ -23,8 +23,8 @@ Qatlas Files
                             ║       [x] Besitzer                                           ║                            
                             ║       [ ] Gruppe                                             ║                            
                             ║                                                              ║                            
-  0 ausgewählt · Bereich · A║ enter Auswählen  esc Zurück                 ↑ Hoch  ↓ Runter ║                            
-  ▲ Aufsteigend · [x] Ordner╚══════════════════════════════════════════════════════════════╝                            
+                            ║ enter Öffnen  esc Zurück                                     ║                            
+                            ╚══════════════════════════════════════════════════════════════╝                            
+  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name           │                                                
+  ▲ Aufsteigend · [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten│                                                
   rwxr-xr-x user:user                                                  │                                                
-[ n Neu ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ] [ / Suchen ] [ N Neuer Ordner ] [ x Ausschneiden ]              
-[ C Duplizieren ] [ a Rechte ] [ g Pfad öffnen ] [ m Menü ] [ k Aktionen ] [ : Befehle ] [ ? Hilfe ] [ q Beenden ]      

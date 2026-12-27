@@ -142,9 +142,10 @@ func TestCloneFromTheList(t *testing.T) {
 	s.Press("enter")
 	s.Has("git@example.com:team/site.git", "SSH", "web1", "~/repos")
 	// The way changes the URL, and the next clone begins with it.
-	s.Press("tab", "right")
+	s.Press("tab")
+	s.Choose(1)
 	s.Has("https://example.com/team/site.git")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.WaitFor("README")
 	s.Press("@")
 	s.WaitFor("me/tool")

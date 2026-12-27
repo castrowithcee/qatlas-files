@@ -224,7 +224,7 @@ func (o *output) Draw(r tui.Room) (string, []kit.Target) {
 	return strings.Join(append(append([]string{line}, rows...), state), "\n"), kit.OffsetTargets(targets, 0, 1)
 }
 
-// drawView draws the output without the buttons the kit puts below it: the footer names the same actions. What else
+// drawView draws the output without the buttons the kit puts below it: the action bar has the same actions. What else
 // stands in that row goes into note. While a search is on, the row holds its text, so it stays.
 func (o *output) drawView(styles kit.Styles, width, height int) (string, []kit.Target) {
 	o.note = ""

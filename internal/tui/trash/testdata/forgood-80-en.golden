@@ -1,24 +1,24 @@
 Qatlas Files                                                       ● jobs: 1, 0%
   [▱ Files]  ♲ Trash   ⊡ Jobs                                                   
 ────────────────────────────────────────────────────────────────────────────────
+ open • new • rename • copy • delete • search • new folder       actions • help 
   [▱ srv ×]  ▾                                                                  
   this device / srv                                                             
         NAME ▲     SIZE  MODIFIED          RIGHTS     OWNER                     
-        ───────────────────────────────────────────────────                     
-> [ ]   ╔═ No trash ═══════════════════════════════════════════════════╗        
-  [ ]   ║ ⚠ 2 entries cannot go to the trash. The disk is full.        ║        
+        ╔═ No trash ═══════════════════════════════════════════════ × ═╗        
+> [ ]   ║ ⚠ 2 entries cannot go to the trash. The disk is full.        ║        
   [ ]   ║                                                              ║        
-        ║ Deleting for good cannot be undone.                          ║        
+  [ ]   ║ Deleting for good cannot be undone.                          ║        
         ║ /srv/app.conf                                                ║        
         ║ /srv/backup.sh                                               ║        
         ║                                                              ║        
-        ║ [ delete for good ]  [ keep ]                                ║        
-        ║ y delete for good  esc keep                                  ║        
+        ║                                [ keep ]  [!delete for good ] ║        
         ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
+                                                                                
                                                                                 
                                                                                 
   0 selected · range · clear selection · sort: name · ▲ ascending               
   [x] folders first · [ ] hidden entries · columns                              
   rwx------ user:user                                                           
-[ n new ] [ r rename ] [ c copy ] [ d delete ] [ / search ] [ N new folder ]    
-[ x cut ] [ C duplicate ] [ m menu ] [ k actions ] [ ? help ] [ q quit ]        

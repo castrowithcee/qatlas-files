@@ -1,6 +1,7 @@
 Qatlas Files                                                                    
   [▱ Files]                                                                     
 ────────────────────────────────────────────────────────────────────────────────
+ take • edit • new tab • close tab                               actions • help 
    ◊ one ×  [◊ nginx.conf · web1 ● ×]  ◊ fstab ×   ▾                            
 note /etc/nginx/nginx.conf                                                      
                                                                                 
@@ -20,5 +21,4 @@ note /etc/nginx/nginx.conf
                                                                                 
                                                                                 
                                                                                 
-[ e edit ] [ t new tab ] [ ctrl+] close tab ] [ m menu ] [ k actions ]          
-[ : commands ] [ ? help ] [ q quit ]                                    ↑/↓ move
+                                                                                

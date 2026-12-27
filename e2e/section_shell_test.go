@@ -70,7 +70,7 @@ func snipFromShell(t *testing.T, s *scenario) {
 	}
 
 	term := c.start(t, "/bin/sh", "-c", `cd "$HOME/here" && exec "$HOME/bin/qfiles" snip whe`)
-	term.waitFor("enter choose")
+	term.waitFor("enter open")
 	term.send("\r")
 	term.waitFor("use line")
 	term.send("\r")
@@ -98,7 +98,7 @@ func snipFromShell(t *testing.T, s *scenario) {
 			return strings.Contains(screen, text)
 		})
 	}
-	shows("enter choose")
+	shows("enter open")
 	tmux("send-keys", "Enter")
 	shows("use line")
 	tmux("send-keys", "Enter")

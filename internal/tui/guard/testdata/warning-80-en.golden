@@ -1,10 +1,11 @@
 Qatlas Files                                                       ● jobs: 1, 0%
   [▱ Files]  ⊡ Jobs                                                             
 ────────────────────────────────────────────────────────────────────────────────
+ open • new • edit • rename • copy • delete • search             actions • help 
   [▱ etc ×]  ▾                                                                  
   this device / etc                                                             
         NAME ▲  SIZE  MODIFIED          RIGHTS     OWNER                        
-        ╔═ System folder ══════════════════════════════════════════════╗        
+        ╔═ System folder ══════════════════════════════════════════ × ═╗        
   [ ]   ║ ⚠ This changes something in /etc, which belongs to the       ║        
 > [ ]   ║   operating system.                                          ║        
         ║                                                              ║        
@@ -12,13 +13,12 @@ Qatlas Files                                                       ● jobs: 1, 
         ║ working.                                                     ║        
         ║ /etc/a.conf                                                  ║        
         ║                                                              ║        
-        ║ [ go on ]  [ do not warn here again ]  [ cancel ]            ║        
-        ║ y go on  w do not warn here again  esc cancel                ║        
+        ║            [ do not warn here again ]  [ cancel ]  [!go on ] ║        
         ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
                                                                                 
                                                                                 
   0 selected · range · clear selection · sort: name · ▲ ascending               
   [x] folders first · [ ] hidden entries · columns                              
   rw-r--r-- user:user  1 B                                                      
-[ n new ] [ e edit ] [ r rename ] [ c copy ] [ d delete ] [ / search ]          
-[ N new folder ] [ x cut ] [ m menu ] [ k actions ] [ ? help ] [ q quit ]       

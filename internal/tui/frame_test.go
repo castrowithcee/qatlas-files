@@ -50,7 +50,8 @@ func (n *note) Input() kit.InputFocus {
 	return kit.InputNavigation
 }
 func (n *note) Hints() []kit.Hint {
-	return []kit.Hint{{Action: tui.ActUp, Label: "note.move", Kind: kit.HintNavigation}, {Action: tui.ActDown, Label: "note.move", Kind: kit.HintNavigation}}
+	return []kit.Hint{{Action: tui.ActUp, Label: "note.move", Kind: kit.HintNavigation}, {Action: tui.ActDown, Label: "note.move", Kind: kit.HintNavigation},
+		{Action: tui.ActEnter, Label: "note.take"}}
 }
 func (n *note) Close() { n.closed++ }
 func (n *note) Selected() (tui.Target, bool) {
@@ -92,9 +93,9 @@ func (w *world) area(s *tui.Shell) tui.Area {
 		},
 		Texts: i18n.Catalogs[kit.TextID]{
 			i18n.English: {"note.name": "note", "note.single": "single", "single.edit.explain": "Changes the single.", "note.edit.explain": "Changes the note.",
-				"note.never.explain": "Never works.", "note.reason": "The note is asleep.", "note.move": "move"},
+				"note.never.explain": "Never works.", "note.reason": "The note is asleep.", "note.move": "move", "note.take": "take"},
 			i18n.German: {"note.name": "Notiz", "note.single": "Einzeln", "single.edit.explain": "Ändert das Einzelne.", "note.edit.explain": "Ändert die Notiz.",
-				"note.never.explain": "Geht nie.", "note.reason": "Die Notiz schläft.", "note.move": "Bewegen"},
+				"note.never.explain": "Geht nie.", "note.reason": "Die Notiz schläft.", "note.move": "Bewegen", "note.take": "Nehmen"},
 		},
 	}
 }
@@ -121,7 +122,7 @@ func open(s *tuitest.Screen, w *world, host, path string, where tui.Where) {
 
 func TestEveryActionIsInTheSearchAndRunsByClick(t *testing.T) {
 	names := []string{"actions", "help", "theme", "language", "update", "change version", "quit", "stay and quit", "new tab", "close tab", "all tabs", "previous tab",
-		"next tab", "move tab left", "move tab right", "pin tab", "edit note", "never", "menu"}
+		"next tab", "move tab left", "move tab right", "pin tab", "messages", "edit note", "never", "menu"}
 	// The command "files" shares its name with the product above.
 	if got := len(tui.Commands(func() *tui.Shell { _, w := plain(t); return w.shell }())); got != len(names)+1 {
 		t.Fatalf("%d commands, the test knows %d", got, len(names)+1)
@@ -148,7 +149,7 @@ func TestEveryActionIsInTheSearchAndRunsByClick(t *testing.T) {
 	}
 }
 
-func TestActionsRunByKeyButtonFooterAndOverview(t *testing.T) {
+func TestActionsRunByKeyButtonSearchAndOverview(t *testing.T) {
 	ways := map[string]func(*tuitest.Screen){
 		"key":      func(s *tuitest.Screen) { s.Press("e") },
 		"button":   func(s *tuitest.Screen) { s.Click("edit") },
@@ -163,9 +164,11 @@ func TestActionsRunByKeyButtonFooterAndOverview(t *testing.T) {
 		}
 	}
 	s, _ := plain(t)
+	s.Click("actions")
+	s.Press("end")
 	s.Click("quit")
 	if !s.Quit {
-		t.Error("a click on the footer does not quit")
+		t.Error("a click in the overview does not quit")
 	}
 }
 
@@ -199,13 +202,12 @@ func TestUnavailableActionSaysWhy(t *testing.T) {
 
 func TestChangedTabNeverClosesWithoutAQuestion(t *testing.T) {
 	ways := map[string]func(*tuitest.Screen, *world){
-		"key":       func(s *tuitest.Screen, _ *world) { s.Press("ctrl+]") },
-		"command":   func(s *tuitest.Screen, _ *world) { s.Press(":"); s.Type("close tab"); s.Press("enter") },
-		"list":      func(s *tuitest.Screen, _ *world) { s.Press("f3", "ctrl+]") },
-		"replace":   func(s *tuitest.Screen, w *world) { open(s, w, "", "/srv/two", tui.Here) },
-		"quit":      func(s *tuitest.Screen, _ *world) { s.Press("q") },
-		"ctrl+c":    func(s *tuitest.Screen, _ *world) { s.Press("ctrl+c", "ctrl+c", "ctrl+c") },
-		"ctrl+c in": func(s *tuitest.Screen, _ *world) { s.Press(":", "ctrl+c") },
+		"key":     func(s *tuitest.Screen, _ *world) { s.Press("ctrl+]") },
+		"command": func(s *tuitest.Screen, _ *world) { s.Press(":"); s.Type("close tab"); s.Press("enter") },
+		"list":    func(s *tuitest.Screen, _ *world) { s.Press("f3", "ctrl+]") },
+		"replace": func(s *tuitest.Screen, w *world) { open(s, w, "", "/srv/two", tui.Here) },
+		"quit":    func(s *tuitest.Screen, _ *world) { s.Press("q") },
+		"ctrl+c":  func(s *tuitest.Screen, _ *world) { s.Press("ctrl+c", "ctrl+c", "ctrl+c") },
 	}
 	for name, way := range ways {
 		s, w := plain(t)
@@ -290,7 +292,7 @@ func TestTextInputKeepsItsLetters(t *testing.T) {
 	s, w := plain(t)
 	w.tabs[0].typing = true
 	s.Type("qe:")
-	s.Has("qe:", "F4")
+	s.Has("qe:")
 	s.Press("f4")
 	s.Has("Actions")
 	s.Press("esc")
@@ -307,8 +309,9 @@ func TestTabGetsItsClicksAndHints(t *testing.T) {
 	if !ok || r.Item != "row" {
 		t.Fatalf("got %+v", w.tabs[0].got)
 	}
-	s.Click("move")
-	if id, ok := w.tabs[0].got[len(w.tabs[0].got)-1].(kit.ActionID); !ok || id != tui.ActUp && id != tui.ActDown {
+	s.Lacks("move")
+	s.Click("take")
+	if id, ok := w.tabs[0].got[len(w.tabs[0].got)-1].(kit.ActionID); !ok || id != tui.ActEnter {
 		t.Fatalf("got %+v", w.tabs[0].got)
 	}
 }
@@ -490,14 +493,14 @@ func TestLanguageAndThemeAreKept(t *testing.T) {
 	}
 	s.Command("theme")
 	s.Command("language")
-	s.Has("Beenden", "k Aktionen")
+	s.Has("Bearbeiten", "Aktionen")
 	if w.tabs[0].got[len(w.tabs[0].got)-1] != (tui.LanguageChanged{}) {
 		t.Error("the tab does not learn about the language")
 	}
 	again, _ := start(t, tuitest.Plain, 100, 24, tui.Options{Store: tuitest.Store(t, dir)})
-	again.Has("Beenden")
+	again.Has("Bearbeiten")
 	again.Command("language")
-	again.Has("quit")
+	again.Has("edit", "actions")
 }
 
 func TestGoldenScreens(t *testing.T) {

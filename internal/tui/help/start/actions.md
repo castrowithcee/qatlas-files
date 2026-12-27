@@ -12,18 +12,26 @@ Most actions have a key, and all of them can be clicked or found by name.
 - {keys} lists the actions of the screen you are on with their keys and a sentence each. Search it, and {enter} runs the marked one. While you type text, {keys.f4} does the same.
 - In a dialog or a form the list holds the answers and fields of that window. {back} closes it, and everything you typed stays.
 
-# The footer
+# The action bar
 
-The footer names the main actions for what is marked, and then the keys that work everywhere. Click one to run it. Everything else is under {keys}.
+The actions of the page stand in one bar under the header, the most important first and without their keys. A click runs one. What does not fit is in the list that {keys} opens. The footer at the bottom only shows states, such as the position in a list.
+
+# Mouse and keys
+
+- A click marks a line, a double click opens it like {enter}. Where a line can do nothing but open, one click is enough.
+- {save} saves, `f2` renames and {delete} deletes.
+- In the editor and in input fields, `ctrl+a` selects everything, `ctrl+c` copies, `ctrl+x` cuts, `ctrl+v` pastes, `ctrl+z` undoes and `ctrl+y` redoes. `ctrl+c` quits only outside of them.
+- In dialogs and forms the answers stand at the lower right, the most important last.
+- What just happened shows in a small card that goes by itself, see the page about messages.
 
 # This help
 
 - {help} opens the page for the screen you are on, also from a dialog or a form, where {help.f9} works while you type. Closing it brings you back with every input kept.
 - Search for a word to find it in all pages, and {back} closes the help.
 
-# The top line
+# The header
 
-It stays empty beside the name until something needs you: open rights of sudo or of an administrator, a login as root, jobs that run or failed, a lost connection, a newer release or a question that came up while you were typing. A click leads to the page or the action for it, and {answer} shows the waiting question.
+Beside the name stands the running version. When there is a newer release, `Update` with the old and the new version stands there instead, and a click on it starts the update. Further right the header shows what needs you: open rights of sudo or of an administrator, a login as root, jobs that run or failed, a lost connection, the number of messages or a question that came up while you were typing. A click leads to the page or the action for it, and {answer} shows the waiting question.
 
 # Screen
 

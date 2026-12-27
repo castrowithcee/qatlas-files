@@ -89,7 +89,7 @@ func (b bin) delete(t *testing.T, c *client, s *scenario) *terminal {
 	}
 	b.waitTree(t, "")
 	b.waitTrash(t, true)
-	term.waitNext("Done")
+	term.waitToast("Done")
 	return term
 }
 
@@ -107,7 +107,7 @@ func (b bin) check(t *testing.T, c *client, s *scenario) {
 	term.send("\x1ay")
 	b.waitTree(t, want)
 	b.waitTrash(t, false)
-	term.waitNext("undo:") // the console of Windows does not write "Done" again where it stands
+	term.waitToast("Done: undo:")
 	term.send("q")
 	term.exit(0)
 
@@ -117,7 +117,7 @@ func (b bin) check(t *testing.T, c *client, s *scenario) {
 	term.send("b")
 	b.waitTree(t, want)
 	b.waitTrash(t, false)
-	term.waitNext("store") // of "restore", which shares letters with "delete" before it
+	term.waitToast("Done: restore")
 	term.send("q")
 	term.exit(0)
 
@@ -131,7 +131,7 @@ func (b bin) check(t *testing.T, c *client, s *scenario) {
 	} else {
 		term.send("Ey")
 		b.waitTrash(t, false)
-		term.waitNext("Done")
+		term.waitToast("Done")
 	}
 	term.send("q")
 	term.exit(0)
@@ -222,7 +222,7 @@ func (b bin) share(t *testing.T, c *client, s *scenario) {
 	term.waitNext("Lies in")
 	term.send("b")
 	b.waitTree(t, want)
-	term.waitNext("Done")
+	term.waitToast("Done")
 	term.send("q")
 	term.exit(0)
 }

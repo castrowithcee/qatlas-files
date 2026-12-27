@@ -9,7 +9,7 @@ import (
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 )
 
-// EditorView draws e without the row of buttons the kit puts below the text: the footer names the same actions.
+// EditorView draws e without the row of buttons the kit puts below the text: the action bar has the same actions.
 func EditorView(e *kit.Editor, styles kit.Styles, width, height int) (string, []kit.Target) {
 	view, targets := e.View(styles, width, height+1)
 	lines := strings.Split(view, "\n")
@@ -22,7 +22,7 @@ func EditorNote(text kit.Translator, e *kit.Editor) string {
 	return text.Lookup(kit.TextEditorPosition, line, column)
 }
 
-// EditorHints are the keys of e for the footer, after the main actions of its tab.
+// EditorHints are the actions of e for the action bar, after the main ones of its tab.
 func EditorHints(e *kit.Editor) []kit.Hint {
 	out := e.Hints()
 	for i := range out {
@@ -41,7 +41,8 @@ func CutTargets(targets []kit.Target, height int) []kit.Target {
 
 // EditorActions are the keys the editor of the kit reads, for tabs of kind k.
 func EditorActions(k Kind) []kit.Action {
-	out := kit.EditorActions()
+	// The second way of undo has a key undo holds itself.
+	out := slices.DeleteFunc(kit.EditorActions(), func(a kit.Action) bool { return a.ID == kit.ActionEditorUndoZ })
 	for i := range out {
 		out[i].Pages = []string{string(k)}
 	}
@@ -76,6 +77,9 @@ func EditorInput(e *kit.Editor, msg tea.Msg) kit.EditorResult {
 		res, _ = e.Click(msg)
 	default:
 		e.Handle(msg)
+	}
+	if res.Paste {
+		res, _ = e.Paste(res.Text)
 	}
 	return res
 }

@@ -6,7 +6,7 @@ screens: [folder, folder/dual, folder/inside, folder/sudo, folder/go, folder/vie
 ---
 # Moving around
 
-- {enter} or a second click opens the marked folder, or the marked file in the editor, and so does {edit} for a file. {folder.view} only shows the file, such as a log that grows.
+- {enter} or a double click opens the marked folder, or the marked file in the editor, and so does {edit} for a file. {folder.view} only shows the file, such as a log that grows.
 - {folder.parent} goes to the folder above, and so does a click on the path.
 - {folder.back} and {folder.forward} go through the folders you have seen.
 - {folder.go} asks for a path, see below.
@@ -43,7 +43,7 @@ screens: [folder, folder/dual, folder/inside, folder/sudo, folder/go, folder/vie
 
 # Looking into an archive
 
-- {enter} or a second click on a `.zip`, `.tar`, `.tar.gz`, `.tgz`, `.tar.zst` or `.tzst` shows what is in it like a folder. The line with the path says `archive, read-only`.
+- {enter} or a double click on a `.zip`, `.tar`, `.tar.gz`, `.tgz`, `.tar.zst` or `.tzst` shows what is in it like a folder. The line with the path says `archive, read-only`.
 - {folder.parent} goes up and out of it again. {search}, {info} and {folder.split} work as in a folder, and {enter} shows a file.
 - {copy} and then {folder.paste} in another folder takes entries out, also to another host. {folder.copy.over} does so with two folders. The job asks about names that are taken, and {folder.undo} takes the copy back. A copy belongs to you.
 - Nothing changes in an archive. What would change something or run a command there says so, and so do the searches below a folder. Copy out what you need, or use {folder.extract} on the archive for all of it.

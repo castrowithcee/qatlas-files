@@ -1,17 +1,17 @@
 Qatlas Files                                                                                                            
   [▱ Files]  ⊡ Jobs   ↺ Unsaved   ✲ Settings                                                                            
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-  [▱ data ×]  ▾             ╔═ view options ═══════════════════════════════════════════════╗                            
-  this device / srv / data  ║ Type to search                                               ║                            
-        NAME ▲              ║       OPTION                                                 ║                            
-        ────────────────────║       ──────────────────                                     ║                            
-> [ ]   archive/            ║   ▾ Sort by                                                  ║-17 09:30:00                
-  [ ]   app.conf           1║ >     (x) name                                               ║-x                          
-  [ ]   backup.sh           ║       ( ) size                                               ║                            
-  [ ] r locked.txt          ║       ( ) date                                               ║                            
-  [ ]   logs -> /srv/logs   ║       ( ) type                                               ║                            
-  [ ]   report 2026.csv    2║   ▾ Order                                                    ║                            
-                            ║       (x) ascending                                          ║                            
+ open • new • rename • copy ╔═ view options ═══════════════════════════════════════════ × ═╗go to path • actions • help 
+  [▱ data ×]  ▾             ║ Type to search                                               ║                            
+  this device / srv / data  ║       OPTION                                                 ║                            
+        NAME ▲              ║       ──────────────────                                     ║                            
+        ────────────────────║   ▾ Sort by                                                  ║                            
+> [ ]   archive/            ║ >     (x) name                                               ║-17 09:30:00                
+  [ ]   app.conf           1║       ( ) size                                               ║-x                          
+  [ ]   backup.sh           ║       ( ) date                                               ║                            
+  [ ] r locked.txt          ║       ( ) type                                               ║                            
+  [ ]   logs -> /srv/logs   ║   ▾ Order                                                    ║                            
+  [ ]   report 2026.csv    2║       (x) ascending                                          ║                            
                             ║       ( ) descending                                         ║                            
                             ║   ▾ Show                                                     ║                            
                             ║       [x] folders first                                      ║                            
@@ -23,8 +23,8 @@ Qatlas Files
                             ║       [x] Owner                                              ║                            
                             ║       [ ] Group                                              ║                            
                             ║                                                              ║                            
-  0 selected · range · clear║ enter choose  esc back                          ↑ up  ↓ down ║                            
-  [x] folders first · [ ] hi╚══════════════════════════════════════════════════════════════╝                            
+                            ║ enter open  esc back                                         ║                            
+                            ╚══════════════════════════════════════════════════════════════╝                            
+  0 selected · range · clear selection · sort: name · ▲ ascending      │                                                
+  [x] folders first · [ ] hidden entries · columns                     │                                                
   rwxr-xr-x user:user                                                  │                                                
-[ n new ] [ r rename ] [ c copy ] [ d delete ] [ / search ] [ N new folder ] [ x cut ] [ C duplicate ] [ a attributes ] 
-[ g go to path ] [ i info ] [ V view options ] [ u up ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]   

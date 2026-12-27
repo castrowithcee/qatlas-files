@@ -28,6 +28,8 @@ type Options struct {
 	Root, Admin bool
 	// Newer names a newer release of qfiles, or "". It runs once in the background; nil asks nothing.
 	Newer func(context.Context) (string, error)
+	// Version is the running release the header names; "" names none and no newer one either.
+	Version string
 	// Update looks for the release to install when the person asks for it; nil in a build that cannot update.
 	Update func(context.Context) (Release, error)
 	// ChangeVersion lists the releases a person may change to. It fails with ErrDevelopmentBuild or ErrNoNetwork where
@@ -86,7 +88,9 @@ type Shell struct {
 	pics     pictures
 
 	keys *kit.Keymap
-	text kit.Translator
+	// keysWith are those of KeysWith.
+	keysWith map[Kind]*kit.Keymap
+	text     kit.Translator
 	// shared is text for other goroutines.
 	shared atomic.Pointer[kit.Translator]
 	docs   *kit.DocTabs
@@ -114,14 +118,24 @@ type Shell struct {
 	newer      string // the newer release, once known
 	update     updating
 	message    *kit.Message
+	notified   time.Time // when message came
 	refused    refused
+	// toasted says that the last drawing shows the toast.
+	toasted bool
+	// tick asks for msg after d, and ticking says that one is on its way.
+	tick    func(d time.Duration, msg tea.Msg) tea.Cmd
+	ticking bool
+	inbox   kit.Inbox
 
 	width, height int
 	mouse         *kit.MouseMap
-	// footer are the hints of the last drawing.
-	footer []kit.Hint
-	sel    kit.TextSelection
-	view   string
+	// bar are the hints of the last drawing.
+	bar []kit.Hint
+	sel kit.TextSelection
+	// screen is the finished drawing, and view that with what lies under the pointer highlighted.
+	screen, view string
+	clicks       kit.Clicks
+	hover        kit.Hover
 	// sized is what was active at the last drawing, which tells it how large it is.
 	sized Tab
 
@@ -141,8 +155,9 @@ type Shell struct {
 func (s *Shell) Windows() bool { return s.term.Windows }
 
 func newShell(opts Options, term Terminal) (*Shell, error) {
-	s := &Shell{opts: opts, term: term, kinds: map[Kind]KindSpec{}, mouse: kit.NewMouseMap(nil, false),
-		send: func(tea.Msg) {}, now: time.Now, ended: make(chan struct{})}
+	s := &Shell{opts: opts, term: term, kinds: map[Kind]KindSpec{}, keysWith: map[Kind]*kit.Keymap{}, mouse: kit.NewMouseMap(nil, false, nil),
+		send: func(tea.Msg) {}, now: time.Now, tick: tickAfter, ended: make(chan struct{})}
+	s.clicks.Now = func() time.Time { return s.now() }
 	if err := cmp.Or(s.register(), s.loadIcons()); err != nil {
 		return nil, err
 	}
@@ -158,7 +173,7 @@ func newShell(opts Options, term Terminal) (*Shell, error) {
 		return nil, err
 	}
 	if len(warnings) > 0 {
-		s.Notify(kit.MessageWarning, warnings[0].Format(s.text))
+		s.Warn(warnings[0].Format(s.text))
 	}
 	// The command search checks every command, so a mistake in an area shows at the start.
 	s.openCommands()
@@ -172,7 +187,7 @@ func newShell(opts Options, term Terminal) (*Shell, error) {
 
 // register takes what the areas bring, the frame first.
 func (s *Shell) register() error {
-	areas := []Area{s.frameArea(), s.updateArea(), {Texts: keyTexts()}, {Texts: pinTexts()}, {Texts: versionTexts()}, {Texts: shortcutTexts()}}
+	areas := []Area{s.frameArea(), s.messagesArea(), s.updateArea(), {Texts: keyTexts()}, {Texts: pinTexts()}, {Texts: versionTexts()}, {Texts: shortcutTexts()}}
 	for _, build := range s.opts.Areas {
 		areas = append(areas, build(s))
 	}
@@ -213,7 +228,7 @@ func (s *Shell) register() error {
 	}
 	areas = append(areas, Area{Actions: s.navActions()}, Area{Actions: s.tabActions()})
 	actions, err := newActionSet(areas)
-	table = append(actions.table(), table...)
+	table = addKeys(actions.table(), table)
 	// A form prompt reads the key to save, which areas bring only for their own kinds of tab.
 	if i := slices.IndexFunc(table, func(a kit.Action) bool { return a.ID == kit.ActionSave }); i < 0 {
 		table = append(table, Standard(kit.ActionSave, FormPage))
@@ -275,9 +290,12 @@ func (s *Shell) Text() kit.Translator { return *s.shared.Load() }
 // Keys returns the keys that act in tabs of kind k.
 func (s *Shell) Keys(k Kind) *kit.Keymap { return s.keys.Page(string(k)) }
 
-// KeysWith is Keys with actions that have no key. Some parts of the kit insist on one, so theirs is a key no terminal
-// sends.
+// KeysWith is Keys with actions that have no key, always the same ones for a kind. Some parts of the kit insist on a key,
+// so theirs is one no terminal sends.
 func (s *Shell) KeysWith(k Kind, keyless ...kit.Action) (*kit.Keymap, error) {
+	if keys := s.keysWith[k]; keys != nil {
+		return keys, nil
+	}
 	table := s.keys.Actions()
 	for i, a := range keyless {
 		a.Level, a.DefaultKeys = kit.LevelGlobal, []string{"none-" + strconv.Itoa(i)}
@@ -287,21 +305,11 @@ func (s *Shell) KeysWith(k Kind, keyless ...kit.Action) (*kit.Keymap, error) {
 	if err != nil {
 		return nil, err
 	}
-	return keys.Page(string(k)), nil
+	s.keysWith[k] = keys.Page(string(k))
+	return s.keysWith[k], nil
 }
 
 func (s *Shell) pageKeys() *kit.Keymap { return s.Keys(s.activeKind()) }
-
-// Notify shows text under the tab until the next key or click.
-func (s *Shell) Notify(kind kit.MessageKind, text string) {
-	s.message = &kit.Message{Kind: kind, Text: text}
-}
-
-// Copy hands text to the clipboard of the terminal, also from a remote host and from inside tmux.
-func (s *Shell) Copy(text string) tea.Cmd {
-	s.Notify(kit.MessageStatus, s.text.Lookup(kit.TextCopyHandedOver))
-	return tea.Raw(clipboardSequence(text, s.term.Tmux))
-}
 
 // tabMsg is a message for one tab.
 type tabMsg struct {

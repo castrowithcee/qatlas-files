@@ -1,14 +1,14 @@
 Qatlas Files                            
   [Files]  Jobs   Unsaved   Settings    
 ────────────────────────────────────────
-  …                                     
-              ╔════════════════════════╗
-> Entry       ║ allow read: HOST\ot… ▾ ║
-              ╚════════════════════════╝
-              Stays as it is until you  
-              choose something else.    
-  …                                     
+ choose • apply          actions • help 
+               ╔══════════════════════╗▕
+ > Entry       ║ allow read: HOST\… ▾ ║▕
+               ╚══════════════════════╝▕
+               Stays as it is until you▐
+               choose something else.  ▐
+               ╭──────────────────────╮▕
+   Entry       │ allow special: BU… ▾ │▕
+               ╰──────────────────────╯▕
                                         
-[ F2 apply ]  [ esc cancel ]            
-[ enter choose ] [ F2 apply ]           
-[ k actions ]             tab next field
+                  [ cancel ]  [ apply ] 

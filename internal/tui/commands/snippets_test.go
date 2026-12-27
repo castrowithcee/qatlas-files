@@ -163,26 +163,26 @@ func TestSnippetsSaveAndReplace(t *testing.T) {
 	s, _ := snippetScreen(t, "version: 1\nsnippets:\n  - name: keep\n    command: ls\n    keys: {other: x}\n    note: mine\n")
 	s.Press("!")
 	s.Type("du -sh {}")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("Name and command are required", "du -sh {}")
 	s.Type("size")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("Saved the snippet size.")
 	if all := stored(t, s); len(all) != 2 || all[1].Name != "size" || all[1].Command != "du -sh {}" {
 		t.Fatalf("stored %+v", all)
 	}
 	s.Press("!")
 	s.Type("du {}")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Type("keep")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("A snippet named keep exists.")
 	s.Press("esc")
 	s.Has("Name and command are required", "du {}", "keep")
 	if stored(t, s)[0].Command != "ls" {
 		t.Fatal("replaced after a no")
 	}
-	s.Press("f2", "y")
+	s.Press("ctrl+s", "y")
 	s.Has("Saved the snippet keep.")
 	all := stored(t, s)
 	if len(all) != 2 || all[0].Command != "du {}" || all[0].Keys["other"] != "x" {
@@ -201,7 +201,7 @@ func TestSnippetsSaveAndReplace(t *testing.T) {
 func TestSnippetsMissingBrokenAndNewer(t *testing.T) {
 	s, _ := snippetScreen(t, "")
 	s.Press("&")
-	s.Has("No snippets yet. Press F2")
+	s.Has("No snippets yet. Press ctrl+s")
 	for name, text := range map[string]string{"broken": "snippets: [", "newer": "version: 99\nsnippets: []\n"} {
 		t.Run(name, func(t *testing.T) {
 			s, _ := snippetScreen(t, text)
@@ -209,9 +209,9 @@ func TestSnippetsMissingBrokenAndNewer(t *testing.T) {
 			s.Has("The snippets")
 			s.Press("esc", "!")
 			s.Type("ls")
-			s.Press("f2")
+			s.Press("ctrl+s")
 			s.Type("new")
-			s.Press("f2")
+			s.Press("ctrl+s")
 			s.Has("The snippet was not saved")
 			s.Press("esc", ":")
 			s.Type("run command")
@@ -232,7 +232,7 @@ func TestGoldenSnippets(t *testing.T) {
 	s.Press("esc", "!")
 	s.Type("du -sh {}")
 	s.Golden("ask-save-80-en")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Golden("snippets-save-80-en")
 	s.Press("esc")
 	s.Command("language")

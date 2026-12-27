@@ -1,6 +1,7 @@
 Qatlas Files                                                                    
    ▱ Files  [■ Vault]                                                           
 ────────────────────────────────────────────────────────────────────────────────
+ create vault • back                                             actions • help 
                                                                                 
 There is no vault, and qfiles works without one. It keeps SSH keys, tokens for  
 Git hosts and unsaved changes to protected files encrypted on this device.      
@@ -20,5 +21,4 @@ n creates the vault.
                                                                                 
                                                                                 
                                                                                 
-[ n create vault ] [ esc back ] [ m menu ] [ k actions ] [ : commands ]         
-[ ? help ] [ q quit ]                                                           
+                                                                                

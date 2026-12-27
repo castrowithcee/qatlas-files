@@ -310,9 +310,8 @@ func (t *contentTab) mouse(r kit.MouseResult) tea.Cmd {
 	if !ok {
 		return nil
 	}
-	again := i == t.list.mark
 	t.list.move(i - t.list.mark)
-	if again {
+	if r.Double {
 		return t.openMarked()
 	}
 	return nil

@@ -1,18 +1,18 @@
 Qatlas Files                                                                    
    ▱ Files  [■ Vault]                                                           
 ────────────────────────────────────────────────────────────────────────────────
+ lock or unlock vault • new SSH key • import SSH key • choose    actions • help 
   The vault is empty.                                                           
                                                                                 
                                                                                 
                                                                                 
-        ╔═ Git accounts ═══════════════════════════════════════════════╗        
+        ╔═ Git accounts ═══════════════════════════════════════════ × ═╗        
         ║ ⚠ The token may do more than read. Keep it all the same?     ║        
         ║                                                              ║        
         ║ qfiles only reads, but whoever gets the token can do more.   ║        
         ║ repo                                                         ║        
         ║                                                              ║        
-        ║ [ keep ]  [ cancel ]                                         ║        
-        ║ y keep  esc cancel                                           ║        
+        ║                                         [ cancel ]  [ keep ] ║        
         ╚══════════════════════════════════════════════════════════════╝        
                                                                                 
                                                                                 
@@ -20,5 +20,5 @@ Qatlas Files
                                                                                 
                                                                                 
                                                                                 
-[ ctrl+l lock or unlock vault ] [ n new SSH key ] [ I import SSH key ]          
-[ enter choose ] [ / search ] [ m menu ] [ k actions ] [ ? help ] [ q quit ]    
+                                                                                
+                                                                                

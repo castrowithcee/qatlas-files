@@ -1,24 +1,24 @@
 Qatlas Files                                                                    
-  ╔═ Help ═══════════════════════════════════════════════════════════════════╗  
-──║ Start                                                                    ║──
+  ╔═ Help ═══════════════════════════════════════════════════════════════ × ═╗  
+──║ Start                                                                   ▐║──
+ t║                                                                         ▐║p 
+  ║ What qfiles is for                                                      ▐║  
+no║ qfiles is a file manager for the terminal. It works on the files of this▐║  
+  ║ device and of the hosts you reach over SSH: it shows, edits, copies,    ▐║  
+  ║ moves and deletes them, shows Git projects and keeps your SSH keys in a ▐║  
+  ║ vault. Keyboard and mouse can do the same.                              ▐║  
+  ║                                                                         ▐║  
+  ║ The seven areas                                                         ▕║  
+  ║ • Files: folders, files, projects, searches and command output, each in ▕║  
+  ║   a tab of its own.                                                     ▕║  
+  ║ • Hosts: the hosts of your SSH configuration.                           ▕║  
+  ║ • Jobs: what runs in the background, such as copying, cloning and what  ▕║  
+  ║   Git fetches or pushes.                                                ▕║  
+  ║ • Trash: what you deleted, ready to bring back.                         ▕║  
+  ║ • Unsaved: changes that an earlier start of qfiles could not save.      ▕║  
+  ║ • Vault: SSH keys and unsaved changes of protected files, kept          ▕║  
+  ║   encrypted.                                                            ▕║  
   ║                                                                          ║  
-no║ What qfiles is for                                                       ║  
-  ║ qfiles is a file manager for the terminal. It works on the files of this ║  
-  ║ device and of the hosts you reach over SSH: it shows, edits, copies,     ║  
-  ║ moves and deletes them, shows Git projects and keeps your SSH keys in a  ║  
-  ║ vault. Keyboard and mouse can do the same.                               ║  
-  ║                                                                          ║  
-  ║ The seven areas                                                          ║  
-  ║ • Files: folders, files, projects, searches and command output, each in  ║  
-  ║   a tab of its own.                                                      ║  
-  ║ • Hosts: the hosts of your SSH configuration.                            ║  
-  ║ • Jobs: what runs in the background, such as copying, cloning and what   ║  
-  ║   Git fetches or pushes.                                                 ║  
-  ║ • Trash: what you deleted, ready to bring back.                          ║  
-  ║ • Unsaved: changes that an earlier start of qfiles could not save.       ║  
-  ║ • Vault: SSH keys and unsaved changes of protected files, kept           ║  
-  ║ lines 1-17 of 40                                                         ║  
-  ║                                                                          ║  
-  ║ o overview  / search  ←/→/tab/shift+tab topic  ↑/↓ scroll  esc/? close   ║  
-[ ╚══════════════════════════════════════════════════════════════════════════╝  
-[ : commands ] [ ? help ] [ q quit ]                                    ↑/↓ move
+  ║ o overview  / search  ←/→/tab/shift+tab topic  esc/? close               ║  
+  ╚══════════════════════════════════════════════════════════════════════════╝  
+                                                                                

@@ -12,7 +12,7 @@ screens: [history, history/commit, history/message]
 
 # One commit
 
-- {enter} or a second click shows a commit with its message and the files it changes. {info} shows the whole message in a notice, which {back} closes.
+- {enter} or a double click shows a commit with its message and the files it changes. {info} shows the whole message in a notice, which {back} closes.
 - On a wide screen the marked file stands beside the list, and {next} goes there and back. {enter} compares it in a tab of its own.
 - A merge is compared with the branch it went into.
 - {back} goes back to the list.

@@ -1,6 +1,7 @@
 Qatlas Files                                                                                                            
   [▱ Files]                                                                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ open • delete • try sudo • toggle • search • back • reload • new tab • close tab                        actions • help 
    ▱ / ×  [◔ usage: srv ×]  ▾                                                                                           
  this device /srv                                                                                                       
  ≥ 5.1 MiB in this folder · 1018.3 MiB free of 1.0 GiB                                                                  
@@ -20,5 +21,4 @@ Qatlas Files
                                                                                                                         
                                                                                                                         
                                                                                                                         
-[ d delete ] [ y try sudo ] [ enter open ] [ space toggle ] [ / search ] [ esc back ] [ R reload ] [ t new tab ]        
-[ ctrl+] close tab ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]                          ↑ up  ↓ down
+                                                                                                                        

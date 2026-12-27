@@ -13,6 +13,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	kit "github.com/castrowithcee/qatlas-kit/tui"
+
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/local"
@@ -134,7 +136,7 @@ func TestGoldenProject(t *testing.T) {
 	s.Type("A better name")
 	s.Golden("commit-80-en")
 	s.Press("f4")
-	s.Has("alt+z/ctrl+z", "undo")
+	s.Has("ctrl+z/alt+z", "undo")
 	s.Lacks("esc/k")
 	s.Press("esc", "esc")
 	s.Command("language")
@@ -196,7 +198,7 @@ func TestStaging(t *testing.T) {
 	}
 	s.Has("staged: 2")
 	mark(t, s, "main.go")
-	s.Has("s unstage")
+	s.Has("• unstage •")
 	s.Press("s")
 	if got := staged(t, root); len(got) > 0 {
 		t.Errorf("staged is %q", got)
@@ -222,7 +224,7 @@ func TestStaging(t *testing.T) {
 	s.Press("space")
 	mark(t, s, "notes.md")
 	s.Press("space")
-	s.Has("s stage")
+	s.Has("• stage •")
 	s.Press("s")
 	if got := staged(t, root); !slices.Equal(got, []string{"notes.md", "todo.txt"}) {
 		t.Errorf("staged is %q", got)
@@ -267,7 +269,7 @@ func TestCommitting(t *testing.T) {
 	s := start(t, root, 100, 30, project.Kind)
 	s.Press("K")
 	s.Has("Commit in shop on main")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("A commit needs a message.")
 	s.Type("Better name")
 	s.Press("enter", "enter")
@@ -276,7 +278,7 @@ func TestCommitting(t *testing.T) {
 	s.Has("staged: 1")
 	s.Press("K")
 	s.Has("It is new.")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.WaitFor("Committed: [main ")
 	if got := run(t, root, "log", "-1", "--format=%B"); got != "Better name\n\nIt is new.\n\n" {
 		t.Errorf("the message is %q", got)
@@ -286,7 +288,8 @@ func TestCommitting(t *testing.T) {
 	s.Press("A")
 	s.Has("Change the last commit in shop on main", "It is new.")
 	s.Type("Really. ")
-	s.Press("f2")
+	s.Wait(kit.ToastDuration) // the first commit says the same
+	s.Press("ctrl+s")
 	s.WaitFor("Committed: [main ")
 	if got := run(t, root, "log", "--format=%s"); got != "Really. Better name\nfirst\n" {
 		t.Errorf("the commits are %q", got)
@@ -370,19 +373,19 @@ func TestHooks(t *testing.T) {
 	s := start(t, root, 100, 30, project.Kind)
 	s.Press("K")
 	s.Type("Try")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.WaitFor("Git did not commit in shop.")
 	s.Has("the code is ugly")
 	s.Press("esc")
 	s.Has("Commit in shop on main", "Try", "the code is ugly")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.WaitFor("Git did not commit in shop.")
 	s.Press("y")
 	if !strings.Contains(s.Raw, "shell started") {
 		t.Error("no shell opens")
 	}
 	hook(t, root, "echo 'well done'")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.WaitFor("well done")
 	s.Press("esc")
 	s.Has("changed: 2")
@@ -396,7 +399,7 @@ func TestStoppingACommit(t *testing.T) {
 	s.WaitFor("staged: 1")
 	s.Press("K")
 	s.Type("Try")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.WaitFor("takes long")
 	s.Has("Committing…")
 	s.Press("q")
@@ -432,7 +435,7 @@ func TestConflict(t *testing.T) {
 	s.Press("s")
 	s.Press("K")
 	s.Has("Merge branch 'other'")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.WaitFor("Committed: [main ")
 	s.Lacks("merging")
 }

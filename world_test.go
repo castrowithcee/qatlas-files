@@ -8,6 +8,8 @@ import (
 	"testing"
 	"time"
 
+	tea "charm.land/bubbletea/v2"
+
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 	kittest "github.com/castrowithcee/qatlas-kit/tuitest"
 
@@ -158,6 +160,7 @@ func (w *world) build(env kittest.Env, plain bool, prepare func(*world), later f
 	m, err := tui.New(w.opts, tui.Terminal{Profile: colors, Charset: kit.CharsetUnicode, Environ: env.Environ})
 	w.must(err)
 	m.Clock(time.Now)
+	m.Ticker(func(time.Duration, tea.Msg) tea.Cmd { return nil }) // a toast is dismissed by the stage
 	return m
 }
 

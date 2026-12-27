@@ -56,7 +56,7 @@ func TestStagingLines(t *testing.T) {
 	s.Press("enter")
 	s.Has("Staged: notes.md", "+line B2")
 	s.Click("+line B2")
-	s.Has("*+line B2", "s unstage")
+	s.Has("*+line B2", "• unstage •")
 	s.Press("s")
 	if got := run(t, root, "show", ":notes.md"); !strings.HasPrefix(got, "line a\nline B\nline c\n") {
 		t.Errorf("the index holds %q", got)

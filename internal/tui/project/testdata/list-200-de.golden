@@ -1,6 +1,7 @@
 Qatlas Files                                                                                                                                                                                            
   [▱ Dateien]  ↺ Ungesichert                                                                                                                                                                            
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Öffnen • Vormerken • Commit • Push • Fetch • Umschalten • Suchen • Verwerfen • Branches • Verlauf • Zurück • Ändern • Neu laden • Neuer Branch • Projekt • Shell • Befehl             Aktionen • Hilfe 
   [◆ shop ×]  ▾                                                                                                                                                                                         
 (place)
           DATEI                                        ORDNER                   │  @@ -1,7 +1,7 @@                                                                                                      
@@ -20,5 +21,4 @@ Qatlas Files
                                                                                 │                                                                                                                       
                                                                                 │                                                                                                                       
                                                                                 │                                                                                                                       
-[ s Vormerken ] [ K Commit ] [ P Push ] [ enter Auswählen ] [ F Fetch ] [ space Umschalten ] [ / Suchen ] [ e Öffnen ] [ d Verwerfen ] [ B Branches ] [ h Verlauf ] [ esc Zurück ] [ A Ändern ]         
-[ R Neu laden ] [ n Neuer Branch ] [ G Projekt ] [ $ Shell ] [ ! Befehl ] [ t Neuer Tab ] [ ctrl+] Tab schließen ] [ m Menü ] [ k Aktionen ] [ : Befehle ] [ ? Hilfe ] [ q Beenden ]    ↑ Hoch  ↓ Runter
+                                                                                │                                                                                                                       

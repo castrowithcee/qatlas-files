@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -16,6 +17,9 @@ import (
 
 	"github.com/castrowithcee/qatlas-files/internal/testwait"
 )
+
+// keySave is ctrl+s, which saves in the editor and answers a form.
+const keySave = "\x13"
 
 // stepTimeout bounds each wait and each helper command before scaling.
 const stepTimeout = 15 * time.Second
@@ -107,8 +111,11 @@ func (c *client) sh(t *testing.T, script string, args ...string) (string, error)
 type terminal struct {
 	t    *testing.T
 	term *ptytest.Terminal
-	// read is how much of the output waitNext has passed.
-	read int
+	// read is how much of the output waitNext has passed, and seen how many toasts waitToast has.
+	read, seen int
+	screen     *screen
+	// before is what the screen showed when the last of these waits ended.
+	before string
 }
 
 // programFile is the file of a program of this name on this system.
@@ -125,43 +132,87 @@ func (c *client) start(t *testing.T, name string, args ...string) *terminal {
 	if !filepath.IsAbs(name) {
 		name = filepath.Join(c.home, "bin", name)
 	}
-	term, err := ptytest.Start(ptytest.Command{Path: name, Args: args, Env: c.env, Dir: c.home,
-		Size: ptytest.Size{Columns: 100, Rows: 30}})
+	size := ptytest.Size{Columns: 100, Rows: 30}
+	term, err := ptytest.Start(ptytest.Command{Path: name, Args: args, Env: c.env, Dir: c.home, Size: size})
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = term.Close() })
-	return &terminal{t: t, term: term}
+	return &terminal{t: t, term: term, screen: newScreen(size.Columns, size.Rows)}
 }
 
-// waitFor waits until the output contains text.
+// wait waits for done, which gets the output after the screen has taken it.
+func (p *terminal) wait(d time.Duration, done func(out string) bool) error {
+	return p.term.WaitFor(testwait.Scaled(d), func(out string) bool {
+		p.screen.take(out)
+		return done(out)
+	})
+}
+
+// need is wait for what the test cannot go on without.
+func (p *terminal) need(what string, done func(out string) bool) {
+	p.t.Helper()
+	if err := p.wait(stepTimeout, done); err != nil {
+		p.t.Fatalf("waiting for %s: %v\n%s", what, err, p.report())
+	}
+}
+
+// report is what a failure tells about the terminal.
+func (p *terminal) report() string {
+	p.screen.take(p.term.Output())
+	return fmt.Sprintf("toasts %q, screen\n%s", p.screen.toasts, p.screen.text())
+}
+
+// waitFor waits until text has come, in one piece or as parts that the screen shows together.
 func (p *terminal) waitFor(text string) {
 	p.t.Helper()
-	if err := p.term.WaitForText(testwait.Scaled(stepTimeout), text); err != nil {
-		p.t.Fatalf("waiting for %q: %v\n%q", text, err, p.term.Output())
-	}
+	p.need(strconv.Quote(text), func(out string) bool { return strings.Contains(out, text) || p.screen.shows(text) })
 }
 
 // waitNext waits until text comes after what it found last.
 func (p *terminal) waitNext(text string) {
 	p.t.Helper()
-	err := p.term.WaitFor(testwait.Scaled(stepTimeout), func(out string) bool {
-		i := strings.Index(out[p.read:], text)
-		if i >= 0 {
+	p.need(strconv.Quote(text), func(out string) bool {
+		if i := strings.Index(out[p.read:], text); i >= 0 {
 			p.read += i + len(text)
+		} else if p.screen.shows(text) && !strings.Contains(p.before, text) {
+			p.read = p.screen.read
+		} else {
+			return false
 		}
-		return i >= 0
+		p.before = p.screen.text()
+		return true
 	})
-	if err != nil {
-		p.t.Fatalf("waiting for %q: %v\n%q", text, err, p.term.Output()[p.read:])
-	}
+}
+
+// waitScreen waits until the screen shows text, no matter since when.
+func (p *terminal) waitScreen(text string) {
+	p.t.Helper()
+	p.need(strconv.Quote(text)+" on the screen", func(string) bool { return p.screen.shows(text) })
 }
 
 // until waits for what the program does beside its output.
 func (p *terminal) until(what string, done func() bool) {
 	p.t.Helper()
-	if err := p.term.WaitFor(testwait.Scaled(stepTimeout), func(string) bool { return done() }); err != nil {
-		p.t.Fatalf("waiting for %s: %v\n%q", what, err, p.term.Output())
+	p.need(what, func(string) bool { return done() })
+}
+
+// waitToast waits for a toast that says text and came after the last one it found.
+func (p *terminal) waitToast(text string) {
+	p.t.Helper()
+	p.need("a toast with "+strconv.Quote(text), p.nextToast(text))
+}
+
+func (p *terminal) nextToast(text string) func(string) bool {
+	return func(string) bool {
+		for i, toast := range p.screen.toasts[p.seen:] {
+			if last := p.seen+i == len(p.screen.toasts)-1; toast.says(text) && (p.screen.settled || !last) {
+				p.seen += i + 1
+				p.read, p.before = max(p.read, toast.end), p.screen.text()
+				return true
+			}
+		}
+		return false
 	}
 }
 
@@ -193,7 +244,7 @@ func (p *terminal) answerSecret(prompt, secret string) {
 func (p *terminal) exit(code int) {
 	p.t.Helper()
 	if got, err := p.term.Wait(testwait.Scaled(stepTimeout)); err != nil || got != code {
-		p.t.Fatalf("exit code %d, want %d, err %v\n%q", got, code, err, p.term.Output())
+		p.t.Fatalf("exit code %d, want %d, err %v\n%s", got, code, err, p.report())
 	}
 }
 

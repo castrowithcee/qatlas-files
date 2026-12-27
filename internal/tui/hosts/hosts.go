@@ -59,8 +59,13 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 	}
 	conns := o.Connections
 	return func(s *tui.Shell) tui.Area {
-		l := &link{shell: s, conns: conns, opts: o, known: map[string]*installed{}, busy: map[string]bool{}, sent: map[string]jobs.ID{}, newest: map[hostinstall.Platform]string{}}
-		conns.Attach(l.ask, func(string) { s.Post(l.learn) })
+		l := &link{shell: s, conns: conns, opts: o, known: map[string]*installed{}, busy: map[string]bool{}, sent: map[string]jobs.ID{}, newest: map[hostinstall.Platform]string{}, up: map[string]bool{}}
+		conns.Attach(l.ask, func(host string) {
+			s.Post(func() tea.Cmd {
+				l.watch(host)
+				return l.learn()
+			})
+		})
 		other := tui.Standard(kit.ActionNew, Kind)
 		other.Help, other.Explain = textKeyOther, textExplainOther
 		reload := tui.Standard(kit.ActionReload, Kind)
@@ -94,6 +99,8 @@ type link struct {
 	page *page
 	// known is what each connected host has of qfiles, as far as that was looked up.
 	known map[string]*installed
+	// up are the hosts that were connected, to tell a lost connection from none.
+	up map[string]bool
 	// busy are the hosts an action works on until its question is answered.
 	busy map[string]bool
 	// sent are the last installations by host.
@@ -102,6 +109,19 @@ type link struct {
 	newest map[hostinstall.Platform]string
 	// often is done once the person has read why a host asks for a password again.
 	often sync.Once
+}
+
+// watch warns of a connection that ended on an error.
+func (l *link) watch(host string) {
+	switch state, err := l.conns.State(host); {
+	case state == ssh.Connected:
+		l.up[host] = true
+	case state == ssh.Disconnected && l.up[host]:
+		delete(l.up, host)
+		if err != nil {
+			l.shell.Warn(l.shell.Text().Lookup(textLost, host))
+		}
+	}
 }
 
 // Mark leads to the page that says why there is no connection.

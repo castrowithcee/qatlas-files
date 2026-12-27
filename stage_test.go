@@ -167,15 +167,17 @@ func (s *stage) take(msg tea.Msg) {
 	s.judge(picture{s.model.Seen(), s.model.View()}, typed)
 }
 
-// judge takes the new picture. Only an effect changes the state: not a message, which any key takes away again, nor
+// judge takes the new picture. Only an effect changes the state: not a message, which goes by itself, nor
 // an action that says why it cannot run. So each action of a kind of tab has to do its work on one of the screens.
 func (s *stage) judge(now picture, typed bool) {
 	told, state, bare := s.seen.Message != nil, s.state, s.bare
 	s.picture, s.state, s.bare = now, now.view.Content, now.view.Content
 	if now.seen.Message != nil {
 		s.deliver(press("f12")) // which no part of qfiles reads
+		s.model.Dismiss()
 		s.model.Draw()
 		s.bare = s.model.View().Content
+		s.state = s.bare + "\n" + now.seen.Message.Text // the time a message has left is no effect
 	}
 	if now.seen.Refused {
 		s.state = s.bare
@@ -200,15 +202,26 @@ func (s *stage) rest() (late bool) {
 // outside stands among the keys for what happens outside of qfiles meanwhile.
 const outside = "\x00outside"
 
+// shrunk stands among the keys where the terminal takes its size. Until then it has room for a form.
+const shrunk = "\x00shrunk"
+
 // open leads to a screen in a terminal of the given size, by keys. One that begins with "'" is text to type, with "|"
 // between English and German, which is drawn once, since thousands of programs go there.
 func (s *stage) open(w *world, env kittest.Env, keys []string) {
 	s.size = tea.WindowSizeMsg{Width: env.Width, Height: env.Height}
 	s.do(func() {
-		s.take(s.size)
+		if slices.Contains(keys, shrunk) {
+			s.take(tea.WindowSizeMsg{Width: max(env.Width, 80), Height: max(env.Height, 24)})
+		} else {
+			s.take(s.size)
+		}
 		for _, key := range keys {
-			if key == outside {
+			switch key {
+			case outside:
 				w.outside()
+				continue
+			case shrunk:
+				s.take(s.size)
 				continue
 			}
 			presses := typing(key, env.Language)

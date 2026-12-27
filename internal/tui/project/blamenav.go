@@ -32,7 +32,7 @@ func (t *blameTab) Hints() []kit.Hint {
 	case v.running():
 		out = append(out, kit.Hint{Action: kit.ActionBack, Label: textStop, Kind: kit.HintAnswer})
 	case t.needle != nil:
-		out = append(out, kit.Hint{Action: kit.ActionBack, Label: kit.TextKeyBack, Priority: 3})
+		out = append(out, kit.Hint{Action: kit.ActionBack, Label: textBlameEndSearch, Priority: 3})
 	}
 	if len(v.lines) > 0 {
 		out = append(out, kit.Hint{Action: tui.ActEnter, Label: textBlameShow, Priority: 1}, kit.Hint{Action: kit.ActionSearch, Label: kit.TextKeySearch, Priority: 2})
@@ -93,6 +93,9 @@ func (t *blameTab) mouse(r kit.MouseResult) tea.Cmd {
 	if n, ok := strings.CutPrefix(r.Item, blameRow); ok {
 		if at, err := strconv.Atoi(n); err == nil && at < len(v.lines) {
 			t.step(at - v.at)
+			if r.Double {
+				return t.act(tui.ActEnter)
+			}
 		}
 	}
 	return nil

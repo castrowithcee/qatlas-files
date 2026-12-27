@@ -6,7 +6,7 @@ screens: [settings, settings/edited, settings/changed]
 ---
 # Settings
 
-{save} saves the settings. When you leave this area with a change that is not saved, qfiles asks first: {confirm} drops it, {back} stays.
+{save} saves the settings. While something is changed, buttons to save and to go back stand below the fields. When you leave this area with a change that is not saved, qfiles asks first: {confirm} drops it, {back} stays.
 
 - **Keep sudo open,** on Windows **Administrator rights, sudo:** ask for every operation, for some minutes or until qfiles ends.
 - **Standard editor:** whether a file opens in the editor of qfiles or in an external one.
@@ -21,7 +21,7 @@ These are kept for this device only and work as soon as they are saved:
 - **Icons:** symbols that every font has, the glyphs of a Nerd Font, or none.
 - **Pictures:** whether icons show as pictures where the terminal can draw them. The tabs always show characters.
 - **Mouse:** off leaves clicks and the selection of text to the terminal. Every action has a key as well.
-- **Footer:** whether the keys at the bottom may take one or two lines.
+- **Footer:** whether the line of states at the bottom may take one or two lines.
 - **Update channel:** stable, the default, or release candidates as well, which may contain errors. It counts from the next search for a new version. Going back to stable never installs an older version: the installed one stays until a newer stable release is out. `qfiles update --version` and `change version` do not depend on it.
 
 # When the file changed meanwhile

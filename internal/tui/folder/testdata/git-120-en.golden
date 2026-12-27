@@ -1,6 +1,7 @@
 Qatlas Files                                                                                                            
   [▱ Files]  ✲ Settings                                                                                                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ open • new • rename • copy • delete • search • new folder • cut • duplicate • attributes • go to path • actions • help 
   [▱ data ×]  ▾                                                                                                         
   this device / srv / data                                   git: main │ archive                                        
         NAME ▲              SIZE  MODIFIED          RIGHTS     OWNER   │                                                
@@ -16,9 +17,8 @@ Qatlas Files
                                                                        │ old.tar                                        
                                                                        │                                                
                                                                        │                                                
-  0 selected · range · clear selection · sort: name · ▲ ascending      │                                                
-  [x] folders first · [ ] hidden entries · columns                     │                                                
-  rwxr-xr-x user:user  Git: ignored                                    │                                                
-data looks like a project. + pins it.                                                                                   
-[ n new ] [ r rename ] [ c copy ] [ d delete ] [ / search ] [ N new folder ] [ x cut ] [ C duplicate ] [ a attributes ] 
-[ g go to path ] [ i info ] [ V view options ] [ u up ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]   
+                                                                       │                                                
+                                                                       │    ╭─────────────────────────────────────────╮ 
+  0 selected · range · clear selection · sort: name · ▲ ascending      │    │ ● data looks like a project. + pins it. │ 
+  [x] folders first · [ ] hidden entries · columns                     │    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ │ 
+  rwxr-xr-x user:user  Git: ignored                                    │    ╰─────────────────────────────────────────╯ 

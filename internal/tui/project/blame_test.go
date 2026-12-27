@@ -235,7 +235,7 @@ func TestBlameStopsWithEsc(t *testing.T) {
 	opts := optionsOn(t, filepath.Join(root, "main.go"), project.KindBlame, slow{local.New()})
 	s := tuitest.NewAsync(t, tuitest.Plain, 120, 24, opts)
 	s.WaitFor("Loading the commits")
-	s.Has("const answer = 42", "esc stop")
+	s.Has("const answer = 42", " stop ")
 	s.Press("esc")
 	s.Has("Stopped before the commits were loaded.", "const answer = 42")
 	s.Lacks("Loading the commits")

@@ -3,14 +3,15 @@ package project
 import kit "github.com/castrowithcee/qatlas-kit/tui"
 
 const (
-	textBlame         kit.TextID = "project.blame"
-	textBlameBack     kit.TextID = "project.blame.back"
-	textBlameForward  kit.TextID = "project.blame.forward"
-	textBlameNext     kit.TextID = "project.blame.next"
-	textBlamePrev     kit.TextID = "project.blame.prev"
-	textBlameShow     kit.TextID = "project.blame.show"
-	textBlameSearch   kit.TextID = "project.blame.search"
-	textBlameSearchIn kit.TextID = "project.blame.searchfield"
+	textBlame          kit.TextID = "project.blame"
+	textBlameBack      kit.TextID = "project.blame.back"
+	textBlameEndSearch kit.TextID = "project.blame.endsearch"
+	textBlameForward   kit.TextID = "project.blame.forward"
+	textBlameNext      kit.TextID = "project.blame.next"
+	textBlamePrev      kit.TextID = "project.blame.prev"
+	textBlameShow      kit.TextID = "project.blame.show"
+	textBlameSearch    kit.TextID = "project.blame.search"
+	textBlameSearchIn  kit.TextID = "project.blame.searchfield"
 
 	textExplainBlame        kit.TextID = "project.explain.blame"
 	textExplainBlameBack    kit.TextID = "project.explain.blame.back"
@@ -47,14 +48,15 @@ const (
 
 func blameEnglish() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textBlame:         "blame",
-		textBlameBack:     "back",
-		textBlameForward:  "forward",
-		textBlameNext:     "next match",
-		textBlamePrev:     "previous match",
-		textBlameShow:     "commit",
-		textBlameSearch:   "Search in the file",
-		textBlameSearchIn: "Text",
+		textBlame:          "blame",
+		textBlameBack:      "back",
+		textBlameEndSearch: "end search",
+		textBlameForward:   "forward",
+		textBlameNext:      "next match",
+		textBlamePrev:      "previous match",
+		textBlameShow:      "commit",
+		textBlameSearch:    "Search in the file",
+		textBlameSearchIn:  "Text",
 
 		textExplainBlame:        "Shows beside each line of the marked file the commit that last changed it.",
 		textExplainBlameBack:    "Shows the file as it was before the commit of the marked line.",
@@ -92,14 +94,15 @@ func blameEnglish() map[kit.TextID]string {
 
 func blameGerman() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textBlame:         "Blame",
-		textBlameBack:     "Zurück",
-		textBlameForward:  "Vor",
-		textBlameNext:     "Nächster Treffer",
-		textBlamePrev:     "Voriger Treffer",
-		textBlameShow:     "Commit",
-		textBlameSearch:   "In der Datei suchen",
-		textBlameSearchIn: "Text",
+		textBlame:          "Blame",
+		textBlameBack:      "Zurück",
+		textBlameEndSearch: "Suche beenden",
+		textBlameForward:   "Vor",
+		textBlameNext:      "Nächster Treffer",
+		textBlamePrev:      "Voriger Treffer",
+		textBlameShow:      "Commit",
+		textBlameSearch:    "In der Datei suchen",
+		textBlameSearchIn:  "Text",
 
 		textExplainBlame:        "Zeigt neben jeder Zeile der markierten Datei den Commit, der sie zuletzt geändert hat.",
 		textExplainBlameBack:    "Zeigt die Datei, wie sie vor dem Commit der markierten Zeile war.",

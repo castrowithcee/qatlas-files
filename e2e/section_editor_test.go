@@ -48,13 +48,22 @@ func (p place) run(t *testing.T, script string) {
 	}
 }
 
-// saveWith types text and saves. The wait in between makes sure that the last message leaves the screen, so that the same
-// one shows again.
+// changed is what the tab of an editor shows behind the name of a file with unsaved changes.
+const changed = " ● ×"
+
+// saveWith types text and saves.
 func saveWith(term *terminal, text string) {
 	term.t.Helper()
 	term.send(text)
-	term.waitNext("●")
-	term.send(keyF2)
+	term.waitScreen(changed)
+	term.send(keySave)
+}
+
+// quitEditor closes the tab of a saved editor and quits, since ctrl+c only copies in a text.
+func quitEditor(term *terminal) {
+	term.t.Helper()
+	term.send("\x1d\x03") // ctrl+], then ctrl+c
+	term.exit(0)
 }
 
 // editIn changes a file with a byte order mark and mixed line breaks, and then one that changes from outside.
@@ -65,13 +74,13 @@ func editIn(t *testing.T, c *client, s *scenario, p place) {
 	term.waitNext("> [ ]   notes")
 	term.send("\r")
 	term.waitNext(atStart)
-	term.send(keyF2)
-	term.waitNext("Saved: notes")
+	term.send(keySave)
+	term.waitToast("Saved: notes")
 	if got := p.read(t, "notes"); got != "\xef\xbb\xbfone\r\ntwo\nthree" {
 		t.Errorf("saving without a change made it %q", got)
 	}
 	saveWith(term, "my ")
-	term.waitNext("Saved: notes")
+	term.waitToast("Saved: notes")
 	if got := p.read(t, "notes"); got != "\xef\xbb\xbfmy one\r\ntwo\nthree" {
 		t.Errorf("the file holds %q", got)
 	}
@@ -79,19 +88,18 @@ func editIn(t *testing.T, c *client, s *scenario, p place) {
 	p.run(t, "echo outside >notes")
 	saveWith(term, "new ")
 	term.answer("has changed since it was read", "\x1b")
-	term.waitNext("Not saved")
+	term.waitToast("Not saved")
 	if got := p.read(t, "notes"); got != "outside\n" {
 		t.Errorf("the file was overwritten with %q", got)
 	}
-	term.send(keyF2)
+	term.send(keySave)
 	term.answer("has changed since it was read", "e")
-	term.waitNext("Saved: notes")
+	term.waitToast("Saved: notes")
 	if got := p.read(t, "notes"); got != "\xef\xbb\xbfmy new one\r\ntwo\nthree" {
 		t.Errorf("the file holds %q", got)
 	}
 	// Everything is saved, so quitting asks nothing.
-	term.send("\x03")
-	term.exit(0)
+	quitEditor(term)
 }
 
 // reopen finds the file an earlier qfiles has edited in the quick access.
@@ -103,8 +111,7 @@ func reopen(t *testing.T, c *client, s *scenario, p place) {
 	term.waitNext("Type to search")
 	term.send(p.at + "/notes\r")
 	term.waitNext(atStart)
-	term.send("\x03")
-	term.exit(0)
+	quitEditor(term)
 }
 
 // nature is everything that saving must keep beside the content.
@@ -137,17 +144,16 @@ func (h *host) editHosts(t *testing.T, c *client, s *scenario) {
 	saveWith(term, "# mine ")
 	term.answer("System folder", "y")
 	term.answer("Your password for sudo on "+h.name, s.hosts.password+"\r")
-	term.waitNext("Saved: hosts")
+	term.waitToast("Saved: hosts")
 	check("# mine " + old)
 
 	h.asRoot(t, "sh", "-c", "echo '# outside' >>"+file)
 	saveWith(term, "too ")
 	term.answer("has changed since it was read", "e")
 	term.answer("System folder", "y")
-	term.waitNext("Saved: hosts")
+	term.waitToast("Saved: hosts")
 	check("# mine too " + old)
-	term.send("\x03")
-	term.exit(0)
+	quitEditor(term)
 }
 
 // editSecret changes a file only root can read, and looks for its content on this device.
@@ -171,13 +177,12 @@ func (h *host) editSecret(t *testing.T, c *client, s *scenario) {
 	term.waitNext(atStart)
 	kept()
 	saveWith(term, "my ")
-	term.waitNext("Saved: e2e-editor")
+	term.waitToast("Saved: e2e-editor")
 	if got := h.asRoot(t, "cat", file); got != "my "+mark+"\n" || h.nature(t, file) != nature {
 		t.Errorf("the file holds %q and is %s", got, h.nature(t, file))
 	}
 	kept()
-	term.send("\x03")
-	term.exit(0)
+	quitEditor(term)
 	kept()
 }
 
@@ -205,9 +210,8 @@ done 2>/dev/null; true`, "sh", name, program, userPassword)
 	if got := p.read(t, "lost"); got != "old\n" {
 		t.Errorf("the file holds %q", got)
 	}
-	term.send(keyF2)
-	term.waitNext("Saved: lost")
+	term.send(keySave)
+	term.waitToast("Saved: lost")
 	testwait.Until(t, stepTimeout, "the new content", func() bool { return p.read(t, "lost") == "my old\n" })
-	term.send("\x03")
-	term.exit(0)
+	quitEditor(term)
 }

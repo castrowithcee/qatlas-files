@@ -6,7 +6,7 @@ keywords: [du, ncdu, Größe, Speicherplatz, belegt, Platte voll, Ordnergröße,
 
 - {usage.open} im Ordner zählt den markierten Ordner mit allem darunter, oder den gezeigten, wenn eine Datei markiert ist. Das Größte steht oben, jeweils mit seinem Anteil am Ordner.
 - Die erste Zeile nennt die Summe dieses Ordners und was auf seinem Dateisystem frei ist.
-- {enter} oder ein zweiter Klick geht in einen Ordner hinein, {usage.parent} wieder hinaus. Dafür wird nichts neu gezählt. {enter} auf einer Datei zeigt sie in ihrem Ordner, in einem neuen Tab.
+- {enter} oder ein Doppelklick geht in einen Ordner hinein, {usage.parent} wieder hinaus. Dafür wird nichts neu gezählt. {enter} auf einer Datei zeigt sie in ihrem Ordner, in einem neuen Tab.
 - {reload} zählt noch einmal. {back} bricht ab, was zu lange dauert. Was bis dahin gefunden ist, bleibt.
 - {search} filtert die Liste nach Namen.
 

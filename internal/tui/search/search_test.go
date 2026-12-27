@@ -7,6 +7,8 @@ import (
 	"testing"
 	"time"
 
+	kit "github.com/castrowithcee/qatlas-kit/tui"
+
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
@@ -123,7 +125,34 @@ func TestTypingAndMoving(t *testing.T) {
 	s.Has("> README.md")
 	s.Press("esc")
 	s.Click("README.md")
+	s.Lacks("# App")
+	s.DoubleClick("README.md")
 	s.Has("# App")
+}
+
+func TestQueryHasTheKeysOfATextField(t *testing.T) {
+	s := start(t, host(t), 80, search.Kind, false)
+	s.Type("reader")
+	s.Press("ctrl+c")
+	if s.Quit || s.Raw != "" {
+		t.Errorf("ctrl+c without a selection: quit %v, copied %q", s.Quit, s.Raw)
+	}
+	s.Press("ctrl+a", "ctrl+x")
+	s.Has("11 of 11")
+	if s.Raw == "" {
+		t.Error("nothing is cut")
+	}
+	s.Press("ctrl+v")
+	s.Has("Find: reader", "1 of 11")
+	s.Press("ctrl+z")
+	s.Lacks("Find: reader")
+	s.Press("ctrl+y")
+	s.Has("Find: reader")
+	s.Press("ctrl+a")
+	s.Type("md")
+	s.Has("Find: md", "1 of 11")
+	s.Press("ctrl+z", "ctrl+z")
+	s.Has("Find: reader")
 }
 
 func TestLeftOut(t *testing.T) {
@@ -229,6 +258,7 @@ func TestMarkedResultIsGone(t *testing.T) {
 	must(t, f.Remove(t.Context(), "/srv/app/src/config.go"))
 	s.Press("R", "down")
 	s.Has("> config/")
+	s.Wait(kit.ToastDuration)
 	s.Lacks(gone)
 	s.Press("R", "O")
 	s.Has("> [ ]   config/", "web1 / srv / app")

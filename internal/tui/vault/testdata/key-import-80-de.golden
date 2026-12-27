@@ -1,9 +1,10 @@
 Qatlas Files                                                                    
    ▱ Dateien  [■ Tresor]                                                        
 ────────────────────────────────────────────────────────────────────────────────
+ Tresor sperren oder öffnen • Neuer SSH-Schlüssel              Aktionen • Hilfe 
   Der Tresor ist leer.                                                          
                                                                                 
-        ╔═ SSH-Schlüssel übernehmen ═══════════════════════════════════╗        
+        ╔═ SSH-Schlüssel übernehmen ═══════════════════════════════ × ═╗        
         ║                      ╔═════════════════════════════════════╗ ║        
         ║ > Privater Schlüssel ║ ~/.ssh/_                            ║ ║        
         ║                      ╚═════════════════════════════════════╝ ║        
@@ -13,12 +14,11 @@ Qatlas Files
         ║   Hosts              │ leer                                │ ║        
         ║                      ╰─────────────────────────────────────╯ ║        
         ║                                                              ║        
-        ║ [ F2 Übernehmen ]  [ esc Abbrechen ]                         ║        
-        ║                                                              ║        
-        ║ F2 Speichern       tab Nächstes Feld  shift+tab Voriges Feld ║        
+        ║                                [ Abbrechen ]  [ Übernehmen ] ║        
         ╚══════════════════════════════════════════════════════════════╝        
                                                                                 
                                                                                 
                                                                                 
-[ ctrl+l Tresor sperren oder öffnen ] [ n Neuer SSH-Schlüssel ] [ m Menü ]      
-[ k Aktionen ] [ ? Hilfe ] [ q Beenden ]                                        
+                                                                                
+                                                                                
+                                                                                

@@ -76,7 +76,7 @@ func line(s *tuitest.Screen, y int) string {
 func TestPlaceStandsOverTheTabWithItsBranch(t *testing.T) {
 	r := &repos{branch: tui.Branch{Name: "topic"}}
 	s, tab, shell := startPlaced(t, 60, tui.Target{Path: "/srv/shop/main.go"}, r, &hosts{})
-	if got, want := line(s, 4), " this device /srv/shop/main.go           line 7  git: topic"; strings.Join(strings.Fields(got), " ") != strings.Join(strings.Fields(want), " ") || len(got) != 60 {
+	if got, want := line(s, 5), " this device /srv/shop/main.go           line 7  git: topic"; strings.Join(strings.Fields(got), " ") != strings.Join(strings.Fields(want), " ") || len(got) != 60 {
 		t.Errorf("got  %q\nwant %q", got, want)
 	}
 	if line(s, 0) != "Qatlas Files" {
@@ -110,8 +110,8 @@ func TestPlaceStandsOverTheTabWithItsBranch(t *testing.T) {
 	s.Has("/main.go  line 7  git: main")
 	tab.typed = strings.Repeat("long words ", 9)
 	s.Send(nil)
-	if s.Has("…", "long words"); len([]rune(line(s, 4))) > 40 {
-		t.Errorf("the line is too long: %q", line(s, 4))
+	if s.Has("…", "long words"); len([]rune(line(s, 5))) > 40 {
+		t.Errorf("the line is too long: %q", line(s, 5))
 	}
 	tab.typed = ""
 	r.branch = tui.Branch{Failed: true}
@@ -150,7 +150,7 @@ func TestHeaderShowsOnlyStates(t *testing.T) {
 	if line(s, 0) != "Qatlas Files" {
 		t.Errorf("without a state the header says %q", line(s, 0))
 	}
-	s, _ = start(t, tuitest.Plain, 80, 24, tui.Options{Root: true, Newer: func(context.Context) (string, error) { return "v9.0.0", nil }})
+	s, _ = start(t, tuitest.Plain, 80, 24, tui.Options{Root: true, Version: "v0.1.0", Newer: func(context.Context) (string, error) { return "v9.0.0", nil }})
 	if got := line(s, 0); !strings.Contains(got, "root") || !strings.Contains(got, "v9.0.0") {
 		t.Errorf("the header says %q", got)
 	}

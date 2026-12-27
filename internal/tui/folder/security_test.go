@@ -78,10 +78,14 @@ func (s screen) tabs(n int) {
 	}
 }
 
-// choose steps to the choice that shows text.
+// choose steps to the next choice that shows text, first those below and then from the top on.
 func (s screen) choose(text string) {
-	for range 8 {
-		s.Press("right")
+	for i := range 16 {
+		if i == 8 {
+			s.Press("enter", "home", "enter")
+		} else {
+			s.Choose(1)
+		}
 		if strings.Contains(s.Text(), text) {
 			return
 		}
@@ -105,7 +109,7 @@ func TestGoldenSecurity(t *testing.T) {
 	s.choose("allow modify: HOST")
 	s.Press("pgdown")
 	s.Type("users; nobody")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("nobody: The host does not know this name.")
 	s.Golden("security-new-100-en")
 	s.Press("esc")
@@ -119,7 +123,8 @@ func TestGoldenSecurity(t *testing.T) {
 	}
 	// The name is cut in the field of a narrow terminal, but stands below it in full.
 	s = start(t, hosts{"": f}, 40, 14, tui.Target{Path: me})
-	s.Press("home", "a", "pgdown", "tab", "right", "right")
+	s.Press("home", "a", "pgdown", "tab")
+	s.Choose(2)
 	s.Has("Now: allow read:", `HOST\other.`)
 	s.Golden("security-changed-40-en")
 }
@@ -133,7 +138,7 @@ func TestSecurityOfOneFile(t *testing.T) {
 	s.Type("other;USERS")
 	s.tabs(1)
 	s.choose("deny read")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	// The user is one of the users.
 	s.Has("Take rights away from yourself? Entries: 1")
 	s.Press("y")
@@ -143,10 +148,10 @@ func TestSecurityOfOneFile(t *testing.T) {
 	s.WaitFor("--S ")
 	s.Press("a", "pgdown", "tab")
 	s.choose("remove")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.WaitFor("Done: permissions of notes.txt")
 	wantList(t, f, notes, "-200a9 users, "+fromFolder)
-	s.Press("a", "f2")
+	s.Press("a", "ctrl+s")
 	s.Has("Nothing to change.")
 	s.Press("alt+z", "y")
 	s.WaitFor("Done: undo")
@@ -158,17 +163,17 @@ func TestInheritedEntriesChangeOnlyThroughTheInheritance(t *testing.T) {
 	s := start(t, hosts{"": f}, 100, 40, mine)
 	s.Press("a", "pgdown", "tab", "right", "right")
 	s.Has("Inherited", `allow full: NT AUTHORITY\SYSTEM`, "Comes from the folder and changes there.")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("Nothing to change.")
 	s.Press("a", "pgdown")
 	s.choose("off, keep entries")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.WaitFor("Done: permissions of notes.txt")
 	wantList(t, f, notes, strings.ReplaceAll(fromFolder, " inherited", ""))
 	s.Press("a", "pgdown")
 	s.Has("stays off")
 	s.choose(" on ")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.WaitFor("Done: permissions of notes.txt")
 	if got := list(t, f, notes); !strings.HasSuffix(got, fromFolder) {
 		t.Errorf("nothing comes from the folder: %s", got)
@@ -185,14 +190,14 @@ func TestUntouchedEntriesStay(t *testing.T) {
 	s.Has(`Now: allow read: HOST\other.`)
 	s.tabs(1)
 	s.Has(`allow special: BUILTIN\Users`, "Finer rights than read, modify or full.")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.WaitFor("Done: permissions of notes.txt")
 	if got := list(t, f, notes); !strings.Contains(got, fmt.Sprintf("+%x users", finer)) || !strings.Contains(got, "+1f01ff other") || strings.Contains(got, "+1200a9") {
 		t.Errorf("got %s", got)
 	}
 	s.Press("a", "pgdown", "tab")
 	s.choose("allow read: BUILTIN")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.WaitFor("Done: permissions of notes.txt")
 	if got := list(t, f, notes); strings.Contains(got, fmt.Sprintf("+%x users", finer)) || !strings.Contains(got, "+1200a9 users") {
 		t.Errorf("got %s", got)
@@ -210,7 +215,7 @@ func TestSecurityOfSeveralEntries(t *testing.T) {
 	s.Has("only some")
 	s.choose("allow read: HOST")
 	s.Has("only some. All")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.WaitFor("Done: permissions of 2 entries")
 	wantList(t, f, shut, "+1200a9 other, "+fromFolder)
 	for name, want := range map[string]fsys.Security{notes: {Owner: memfs.Other, Attributes: fsys.SystemEntry}, shut: {Owner: memfs.User, Attributes: fsys.SystemEntry | fsys.ReadOnly}} {
@@ -237,7 +242,7 @@ func TestFileAndFolderShareALine(t *testing.T) {
 	s.Lacks("only")
 	s.tabs(1)
 	s.choose(`allow modify: HOST\other`)
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.WaitFor("Done: permissions of 2 entries")
 	wantList(t, f, me+"/plans", "+1301bf other 3, "+fromFolderIn)
 	wantList(t, f, me+"/plans/a.txt", "+1301bf other inherited, "+fromFolder)
@@ -252,9 +257,9 @@ func TestOwnerOfTheContent(t *testing.T) {
 	s.Press("home", "a", "space", "tab", "tab")
 	s.Has("stays as it is")
 	s.Type("user")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("Change 3 entries?", `Owner: HOST\user`)
-	s.Click("y apply")
+	s.Click("apply ]")
 	s.WaitFor("Done: permissions of me")
 	if got, err := f.Security(t.Context(), notes); err != nil || got.Owner != memfs.User {
 		t.Errorf("got %+v, %v", got, err)
@@ -287,10 +292,10 @@ func TestOwnerOnWindows(t *testing.T) {
 	s.Press("enter")
 	s.Has("no answer")
 	s.Type("s")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("The host does not know this name.")
 	s.Press("backspace")
-	s.Click("F2 apply")
+	s.Click("apply ]")
 	s.WaitFor("Done: permissions of notes.txt")
 	s.WaitFor(`HOST\other`)
 	if got, err := f.Security(t.Context(), notes); err != nil || got.Owner != memfs.Other {
@@ -314,7 +319,7 @@ func TestGoldenSecurityOfTheContent(t *testing.T) {
 	s.Has("Only for the chosen entries.")
 	s.Press("pgdown")
 	s.Type("users")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("Change 3 entries?", "Folders: 1, files: 2. Undo takes it back.", "Attributes on: hidden", "Inheritance: off, drop entries", `New entry: allow read: BUILTIN\Users`)
 	s.Golden("security-ask-100-en")
 	s.Press("y")
@@ -329,7 +334,7 @@ func TestGoldenSecurityOfTheContent(t *testing.T) {
 	s.choose("off, drop entries")
 	s.Press("pgdown")
 	s.Type("users")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("Take rights away from yourself? Entries: 3")
 	s.Press("y")
 	s.WaitFor("Done: permissions of me")

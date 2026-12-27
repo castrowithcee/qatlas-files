@@ -1,6 +1,7 @@
 Qatlas Files                                                
   [▱ Files]  ↺ Unsaved                                      
 ────────────────────────────────────────────────────────────
+ open • stage • commit • push • fetch        actions • help 
   [◆ shop ×]  ▾                                             
 (place)
           FILE                                              
@@ -20,5 +21,4 @@ Qatlas Files
                                                             
                                                             
                                                             
-[ s stage ] [ K commit ] [ P push ] [ enter choose ]        
-[ F fetch ] [ m menu ] [ k actions ] [ ? help ] [ q quit ]  
+                                                            

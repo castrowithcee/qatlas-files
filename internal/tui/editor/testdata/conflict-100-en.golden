@@ -1,14 +1,14 @@
 Qatlas Files                                                                                        
   [▱ Files]  ↺ Unsaved                                                                              
 ────────────────────────────────────────────────────────────────────────────────────────────────────
+ search • undo • copy • cut • redo • wrap lines • select all • indent • outdent      actions • help 
   [✎ app.yaml ● ×]  ▾                                                                               
  this device /srv/app.yaml                                                 saving…  line 1, column 8
-1 # mine |# Where the service listens.                                                              
-2 listen:         ╔═ save ═══════════════════════════════════════════════════════╗                  
-3   host: 127.0.0.║ ⚠ app.yaml has changed since it was read.                    ║                  
-4   port: 8080    ║                                                              ║                  
-5                 ║ Overwriting loses what is only in the file. Reloading loses  ║                  
-                  ║ your changes.                                                ║                  
+1 # mine |# Where ╔═ save ═══════════════════════════════════════════════════ × ═╗                  
+2 listen:         ║ ⚠ app.yaml has changed since it was read.                    ║                  
+3   host: 127.0.0.║                                                              ║                  
+4   port: 8080    ║ Overwriting loses what is only in the file. Reloading loses  ║                  
+5                 ║ your changes.                                                ║                  
                   ║ - only in the file, + only in your text                      ║                  
                   ║                                                              ║                  
                   ║ - 1  # Where the service listens.                            ║                  
@@ -18,13 +18,13 @@ Qatlas Files
                   ║ - 4    port: 9090                                            ║                  
                   ║ + 4    port: 8080                                            ║                  
                   ║                                                              ║                  
-                  ║ [ overwrite ]  [ reload, lose mine ]  [ save as ]            ║                  
-                  ║ [ cancel ]                                                   ║                  
-                  ║ e overwrite  l reload, lose mine  u save as  esc cancel      ║                  
+                  ║               [ reload, lose mine ]  [ save as ]  [ cancel ] ║                  
+                  ║                                                [!overwrite ] ║                  
                   ╚══════════════════════════════════════════════════════════════╝                  
                                                                                                     
                                                                                                     
                                                                                                     
                                                                                                     
-[ alt+s search ] [ alt+z undo ] [ alt+c copy ] [ ctrl+x cut ] [ ctrl+y redo ] [ alt+w wrap lines ]  
-[ alt+a select all ] [ tab indent ] [ shift+tab outdent ] [ F4 actions ] [ F9 help ] [ ctrl+c quit ]
+                                                                                                    
+                                                                                                    
+                                                                                                    

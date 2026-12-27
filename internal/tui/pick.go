@@ -46,7 +46,9 @@ type Picker struct {
 // Pick shows p.
 func (s *Shell) Pick(p Pick) tea.Cmd {
 	list, err := kit.NewList(kit.ListSpec{Title: p.Title, Empty: p.Empty, Columns: p.Columns, Buttons: p.Buttons, Keys: ListKeys(),
-		Search: kit.SearchAsTyped, Outline: true, CloseOutside: true, ClickOpens: true}, s.Keys(PickPage), s.text)
+		Search: kit.SearchAsTyped, Outline: true, CloseOutside: true,
+		// One click is enough where nothing else can be done with an entry.
+		ClickOpens: len(p.Buttons) == 0}, s.Keys(PickPage), s.text)
 	if err != nil {
 		return s.show(nil, err)
 	}
@@ -85,6 +87,13 @@ func (o *Picker) Close() {
 }
 
 func (o *Picker) key(msg tea.KeyPressMsg) tea.Cmd {
+	// In the filter ctrl+x cuts what is selected, before it is the key of a button.
+	if kit.KeyName(msg) == "ctrl+x" {
+		o.Update(msg)
+		if text, cut := o.s.keys.TakeCopy(); cut {
+			return o.s.Copy(text)
+		}
+	}
 	for _, b := range o.pick.Buttons {
 		if o.s.Keys(PickPage).Is(msg, b.Action, o.Input()) {
 			return o.press(b.Action)

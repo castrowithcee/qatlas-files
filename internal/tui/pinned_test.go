@@ -46,7 +46,7 @@ func (w *window) area(s *tui.Shell) tui.Area {
 			{Kind: "file", Icon: icons.FileText, Single: true, Pin: tui.PinFile, Open: open},
 			{Kind: "output", Icon: icons.Window, Open: open},
 		},
-		Texts: i18n.Catalogs[kit.TextID]{i18n.English: {"note.move": "move"}, i18n.German: {"note.move": "Bewegen"}},
+		Texts: i18n.Catalogs[kit.TextID]{i18n.English: {"note.move": "move", "note.take": "take"}, i18n.German: {"note.move": "Bewegen", "note.take": "Nehmen"}},
 	}
 }
 
@@ -80,7 +80,7 @@ func kept(t *testing.T, dir string) string {
 
 // line is the line of the tabs with single blanks and without their icons.
 func (w *window) line() string {
-	line := strings.Split(w.Text(), "\n")[3]
+	line := strings.Split(w.Text(), "\n")[4]
 	line = strings.NewReplacer("▱", "", "▤", "", "◫", "", "≡", "", "▾", "").Replace(line)
 	return strings.Join(strings.Fields(line), " ")
 }

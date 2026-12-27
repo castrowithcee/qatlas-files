@@ -1,6 +1,7 @@
 Qatlas Files                                      
   [▱ Files]  ↺ Unsaved                            
 ──────────────────────────────────────────────────
+ commit • search • reload          actions • help 
   [new.txt ×]  ▾                                  
 (place)
  deep/new.txt  working tree                       
@@ -20,5 +21,4 @@ Qatlas Files
                                                   
                                                   
                                                   
-[ enter commit ] [ / search ] [ m menu ]          
-[ k actions ] [ : commands ] [ ? help ] [ q quit ]
+                                                  

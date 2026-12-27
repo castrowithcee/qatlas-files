@@ -1,6 +1,7 @@
 Qatlas Files                                                                                                                                                    
    ▱ Files  [■ Vault]                                                                                                                                           
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ lock or unlock vault • open • new SSH key • delete • import SSH key • search • change passphrase • new recovery key • back                      actions • help 
       NAME                 FOR  CHANGED                                                                                                                         
       ─────────────────────────────────────────────                                                                                                             
   ▾ ■ SSH keys (1)                                                                                                                                              
@@ -17,8 +18,7 @@ Qatlas Files
                                                                                                                                                                 
                                                                                                                                                                 
                                                                                                                                                                 
-                                                                                                                                                                
-                                                                                                                                                                
-The vault is open.                                                                                                                                              
-[ ctrl+l lock or unlock vault ] [ n new SSH key ] [ d delete ] [ I import SSH key ] [ enter choose ] [ / search ] [ p change passphrase ] [ g new recovery key ]
-[ esc back ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]                                                                          ↑ up  ↓ down
+                                                                                                                                       ╭──────────────────────╮ 
+                                                                                                                                       │ ✓ The vault is open. │ 
+                                                                                                                                       │ ━━━━━━━━━━━━━━━───── │ 
+                                                                                                                                       ╰──────────────────────╯ 

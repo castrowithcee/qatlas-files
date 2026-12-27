@@ -121,6 +121,10 @@ type Pointer interface {
 	Point(at *kit.MouseMap, msg tea.MouseMsg) bool
 }
 
+// Unfolder is a Tab with a form whose list of values may be open. While it is, the tab gets every click, also one that hit
+// nothing, since that closes the list.
+type Unfolder interface{ Unfolded() bool }
+
 // Awaiter is a Tab that does what the person has just asked for and may need an answer.
 type Awaiter interface {
 	// Awaits reports whether that still runs and no key has come since. A question then shows at once, although keys

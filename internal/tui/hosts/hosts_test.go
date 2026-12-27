@@ -12,6 +12,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	kit "github.com/castrowithcee/qatlas-kit/tui"
+
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
@@ -354,4 +356,18 @@ func TestGoldenScreens(t *testing.T) {
 			s.Golden(c.name)
 		})
 	}
+}
+
+func TestALostConnectionIsKeptInTheMessages(t *testing.T) {
+	f := &fake{names: []string{"web1"}}
+	s := start(t, f, list, 110, 30)
+	s.WaitFor("deploy@web1-internal")
+	f.set("web1", ssh.Connected, nil)
+	s.Drain()
+	f.set("web1", ssh.Disconnected, fsys.ErrDisconnected)
+	s.Drain()
+	s.Has("The connection to web1 is lost.", "1 message")
+	s.Wait(kit.ToastDuration)
+	s.Press(`"`)
+	s.Has("The connection to web1 is lost.")
 }

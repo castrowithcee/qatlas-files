@@ -1,6 +1,7 @@
 Qatlas Files                                                                                                            
   [▱ Files]  ↺ Unsaved                                                                                                  
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ open • whole message • search • back • reload • project • shell • run • new tab • close tab             actions • help 
    ◆ shop ×  [↺ shop ×]  ▾                                                                                              
 (place)
  raise the answer                                                                                                       
@@ -20,5 +21,4 @@ Qatlas Files
                                                 │   4     -const answer = 41                                            
                                                 │      4  +const answer = 42                                            
                                                 │   5  5                                                                
-[ i whole message ] [ enter choose ] [ / search ] [ esc back ] [ R reload ] [ G project ] [ $ shell ] [ ! run ]         
-[ t new tab ] [ ctrl+] close tab ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]            ↑ up  ↓ down
+                                                │   6  6   func main() {                                                

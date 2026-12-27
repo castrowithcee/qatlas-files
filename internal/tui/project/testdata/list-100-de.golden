@@ -1,10 +1,11 @@
 Qatlas Files                                                                                        
   [▱ Dateien]  ↺ Ungesichert                                                                        
 ────────────────────────────────────────────────────────────────────────────────────────────────────
+ Öffnen • Vormerken • Commit • Push • Fetch • Umschalten • Suchen • Verwerfen      Aktionen • Hilfe 
   [◆ shop ×]  ▾                                                                                     
 (place)
           DATEI                         │  @@ -1,7 +1,7 @@                                          
-          ──────────────────────────────│   1  1   package main                                     
+          ───────────────────────────── │   1  1   package main                                     
     shop  main  kein Remote-Branch      │   2  2                                                    
   ▾ vorgemerkt: 1                       │   3  3   // answer is known.                              
       [ ] R new name.txt                │   4     -const answer = 41                                
@@ -13,12 +14,11 @@ Qatlas Files
       [ ] D notes.md                    │   6  6   func main() {                                    
   ▾ neu: 1                              │   7  7       println(answer)                              
       [ ] + todo.txt                    │                                                           
-    tool  main  noch kein Commit  nicht…│                                                           
+    tool  main  noch kein Commit  nich… │                                                           
                                         │                                                           
                                         │                                                           
                                         │                                                           
                                         │                                                           
                                         │                                                           
                                         │                                                           
-[ s Vormerken ] [ K Commit ] [ P Push ] [ enter Auswählen ] [ F Fetch ] [ space Umschalten ]        
-[ / Suchen ] [ e Öffnen ] [ d Verwerfen ] [ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]       
+                                        │                                                           

@@ -1,6 +1,7 @@
 Qatlas Files                                                
   [▱ Dateien]  ⊡ Aufträge   ↺ Ungesichert   ✲ Einstellungen 
 ────────────────────────────────────────────────────────────
+ Öffnen • Neu • Umbenennen • Kopieren      Aktionen • Hilfe 
   [▱ srv · web1 ×]  ▾                                       
   web1 / srv                 │  dieses Gerät / srv / data   
         NAME ▲  GRÖßE        │        NAME ▲                
@@ -12,6 +13,7 @@ Qatlas Files
                              │  [ ]   report 2026.csv       
                              │                              
                              │                              
+                             │                              
   0 ausgewählt · Bereich     │  0 ausgewählt · Bereich      
   Auswahl aufheben           │  Auswahl aufheben            
   Sortiert: Name             │  Sortiert: Name              
@@ -20,5 +22,3 @@ Qatlas Files
   [ ] Versteckte Einträge    │  [ ] Versteckte Einträge     
   Spalten                    │  Spalten                     
   rwxr-xr-x user:user        │  Ziel für Kopieren und Versc…
-[ n Neu ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ]     
-[ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]         

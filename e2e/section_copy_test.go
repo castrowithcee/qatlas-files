@@ -88,7 +88,7 @@ func transfer(t *testing.T, c *client, s *scenario, from, to place, key string) 
 		left, err := to.sh(`find "$1" -name '.qfiles-*'`, to.dir)
 		return err == nil && left == ""
 	})
-	term.waitFor("Done")
+	term.waitToast("Done")
 	term.send("q")
 	term.exit(0)
 }
