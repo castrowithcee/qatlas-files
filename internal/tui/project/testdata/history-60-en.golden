@@ -1,13 +1,13 @@
 Qatlas Files                                                
   [▱ Files]  ↺ Unsaved                                      
 ────────────────────────────────────────────────────────────
- open • search • back • reload • project     actions • help 
+ open • compare • toggle • search • back     actions • help 
    ◆ shop ×  [↺ shop ×]  ▾                                  
 (place)
-  COMMIT    MESSAGE                AUTHOR  TIME             
-  ───────────────────────────────────────────────────────── 
-> bab5a4db  (HEAD -> main) raise…  Test    2026-01-02 03:04 
-  c7fba448  first                  Test    2026-01-01 00:00 
+      COMMIT    MESSAGE            AUTHOR  TIME             
+      ───────────────────────────────────────────────────── 
+> [ ] bab5a4db  (HEAD -> main) r…  Test    2026-01-02 03:04 
+  [ ] c7fba448  first              Test    2026-01-01 00:00 
                                                             
                                                             
                                                             

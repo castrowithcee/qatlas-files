@@ -82,6 +82,10 @@ func (t *Tab) pickBranch(r repo, all []git.Branch) tea.Cmd {
 		Columns: []kit.Column{{Title: textBranch}, {Title: textColumnWhen, Optional: true, Dimmed: true}, {Title: textColumnSubject, Optional: true, Flex: true, Dimmed: true}},
 		Groups:  []kit.ListGroup{{Key: here, Title: t.text(textBranchesHere)}, {Key: there, Title: t.text(textBranchesThere)}},
 		Items:   items,
+		Buttons: []kit.FormButton{{Action: actCompareBranch, Label: textCompareStates}},
+		Press: func(_ kit.ActionID, id kit.ItemID, p *tui.Picker) tea.Cmd {
+			return t.compareBranch(r, all, known[id], p)
+		},
 		Menu: func(id kit.ItemID) kit.TextID {
 			if to(id).Current || canBranch(t) != "" {
 				return ""

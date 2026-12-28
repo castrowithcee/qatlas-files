@@ -1,13 +1,13 @@
 Qatlas Files                                                
   [▱ Dateien]  ↺ Ungesichert                                
 ────────────────────────────────────────────────────────────
- Öffnen • Suchen • Zurück • Neu laden      Aktionen • Hilfe 
+ Öffnen • Vergleichen • Umschalten         Aktionen • Hilfe 
    ◆ shop ×  [↺ shop ×]  ▾                                  
 (place)
-  COMMIT    NACHRICHT               AUTOR  ZEIT             
-  ───────────────────────────────────────────────────────── 
-> bab5a4db  (HEAD -> main) raise …  Test   2026-01-02 03:04 
-  c7fba448  first                   Test   2026-01-01 00:00 
+      COMMIT    NACHRICHT           AUTOR  ZEIT             
+      ───────────────────────────────────────────────────── 
+> [ ] bab5a4db  (HEAD -> main) ra…  Test   2026-01-02 03:04 
+  [ ] c7fba448  first               Test   2026-01-01 00:00 
                                                             
                                                             
                                                             

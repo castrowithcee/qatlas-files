@@ -51,11 +51,12 @@ cat "$HOME/.local/share/Trash/files/other.txt" "$HOME/.Trash/other.txt" 2>/dev/n
 	}
 }
 
-// sectionProject commits a part of the changes of a project on this device.
+// sectionProject commits a part of the changes of a project on this device and compares two branches of another.
 func sectionProject(t *testing.T, s *scenario) {
 	c := newClient(t, nil)
 	sh := func(script string) (string, error) { return c.run(t, "", "/bin/sh", "-c", script) }
 	commitFile(t, s, c, c.home+"/ledger", sh)
+	compareBranches(t, s, c, c.home+"/pair", sh)
 	blameFile(t, s, c, c.home+"/annals", sh)
 }
 
@@ -67,12 +68,13 @@ func sectionProjectHosts(t *testing.T, s *scenario) {
 				return runCommand(t, nil, "", "docker", "exec", "--user", userPassword, "--env", "HOME=/home/"+userPassword, h.container, "sh", "-c", script)
 			}
 			t.Cleanup(func() {
-				if _, err := sh(`cd "$HOME" && rm -rf ledger .local/share/Trash`); err != nil {
+				if _, err := sh(`cd "$HOME" && rm -rf ledger pair .local/share/Trash`); err != nil {
 					t.Error(err)
 				}
 			})
 			c := newClient(t, s.hosts)
 			commitFile(t, s, c, h.name+":ledger", sh)
+			compareBranches(t, s, c, h.name+":pair", sh)
 			blameFile(t, s, c, h.name+":annals", sh)
 		})
 	}

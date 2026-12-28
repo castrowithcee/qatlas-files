@@ -49,4 +49,16 @@ func (v *commitView) pointAt(r kit.MouseResult) (tui.Pointed, bool) {
 	return at, ok
 }
 
+// PointAt implements tui.EntryPointer. Both commits are part of what an entry is, since a branch may move.
+func (t *rangeTab) PointAt(r kit.MouseResult) (tui.Pointed, bool) {
+	at, ok := tui.PointInList(t.list, r, func(id kit.ItemID) string {
+		return fmt.Sprintf("%q %s %s %q", fsys.Location{Host: t.at.Host, Path: t.at.Path}, t.got.parent, t.got.now, t.entries[id].change.Path)
+	})
+	if ok {
+		s, _ := t.marked()
+		at.NoEnter, at.Enter = !s.compares(), textCompare
+	}
+	return at, ok
+}
+
 func (t *historyTab) place() fsys.Location { return fsys.Location{Host: t.at.Host, Path: t.at.Path} }

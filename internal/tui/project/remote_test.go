@@ -133,7 +133,7 @@ func TestWhatHasNoRemote(t *testing.T) {
 	s.Has("No branch is checked out.")
 }
 
-func TestBranches(t *testing.T) {
+func TestGoldenBranches(t *testing.T) {
 	fixTime(t)
 	root, other := shared(t)
 	run(t, other, "checkout", "-qb", "topic")

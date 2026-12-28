@@ -66,6 +66,8 @@ const (
 	commit1 = "1111111111111111111111111111111111111111"
 	commit2 = "2222222222222222222222222222222222222222"
 	hashes  = "100644 100644 100644 " + commit1 + " " + commit2
+	// raw starts a record of git diff-tree, which names two modes and two hashes before the kind.
+	raw = ":100644 100644 " + commit1 + " " + commit2 + " "
 
 	gitStatus = "# branch.oid " + commit2 + "\x00# branch.head main\x00# branch.upstream origin/main\x00# branch.ab +1 -1\x00" +
 		"1 M. N... " + hashes + " ready.txt\x001 .M N... " + hashes + " notes.txt\x00? new.txt\x00"
@@ -103,6 +105,7 @@ func gitBlame() string {
 var gitSays = []struct{ command, says string }{
 	{"rev-parse --is-inside-work-tree", "true\n\n"},
 	{"rev-parse", commit2 + "\n"},
+	{"merge-base", commit1 + "\n"},
 	{"ls-tree -z --name-only", "notes.txt\x00"},
 	{"ls-tree", "100644 blob " + commit1 + "\tnotes.txt\x00"},
 	{"cat-file", "an older line\n"},
@@ -110,7 +113,8 @@ var gitSays = []struct{ command, says string }{
 	{"symbolic-ref", "main\n"},
 	{"status", gitStatus},
 	{"log", gitLog},
-	{"diff-tree -r --root --no-commit-id --find-renames -z --raw", ":" + hashes + " M\x00notes.txt\x00"},
+	{"diff-tree -r --root --no-commit-id --find-renames -z --raw", raw + "M\x00notes.txt\x00" + raw + "M\x00ready.txt\x00"},
+	{"diff-tree -r --root --no-commit-id --find-renames -z --numstat", "1\t1\tnotes.txt\x001\t1\tready.txt\x00"},
 	{"diff", gitDiff},
 	{"config", "core.hookspath\n/dev/null\x00"},
 	{"remote", "origin\n"},

@@ -1,13 +1,13 @@
 Qatlas Files                                                                                                            
   [▱ Files]  ↺ Unsaved                                                                                                  
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- open • search • back • reload • project • shell • run • new tab • close tab                             actions • help 
+ open • compare • toggle • search • back • reload • project • shell • run • new tab • close tab          actions • help 
    ◆ shop ×  [↺ shop ×]  ▾                                                                                              
 (place)
-  COMMIT    MESSAGE                          AUTHOR  TIME                                                               
-  ───────────────────────────────────────────────────────────────────                                                   
-> bab5a4db  (HEAD -> main) raise the answer  Test    2026-01-02 03:04                                                   
-  c7fba448  first                            Test    2026-01-01 00:00                                                   
+      COMMIT    MESSAGE                          AUTHOR  TIME                                                           
+      ───────────────────────────────────────────────────────────────────                                               
+> [ ] bab5a4db  (HEAD -> main) raise the answer  Test    2026-01-02 03:04                                               
+  [ ] c7fba448  first                            Test    2026-01-01 00:00                                               
                                                                                                                         
                                                                                                                         
                                                                                                                         
