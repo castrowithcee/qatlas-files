@@ -2,7 +2,10 @@ package git
 
 import (
 	"context"
+	"io"
 	"net/url"
+	"path"
+	"slices"
 	"strings"
 
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
@@ -28,9 +31,44 @@ func Origins(ctx context.Context, files fsys.FS, below string, dirs []string) (m
 			}
 		}
 	}}
-	_, err := files.Run(fsys.OwnRights(ctx), fsys.Command{Args: append([]string{"sh", "-c", originsScript, "sh", below}, dirs...), Dir: "/", Stdout: read})
+	ctx = fsys.OwnRights(ctx)
+	var err error
+	if files.Can(fsys.WindowsNames) {
+		err = originsOneByOne(ctx, files, below, dirs, read)
+	} else {
+		_, err = files.Run(ctx, fsys.Command{Args: append([]string{"sh", "-c", originsScript, "sh", below}, dirs...), Dir: "/", Stdout: read})
+	}
 	read.end()
 	return out, err
+}
+
+// originsOneByOne does what originsScript does on a host without sh.
+func originsOneByOne(ctx context.Context, files fsys.FS, below string, dirs []string, out io.Writer) error {
+	level := []string{below}
+	dirs = slices.Clone(dirs)
+	for range 2 {
+		var next []string
+		for _, dir := range level {
+			// What cannot be read holds nothing here.
+			held, _ := fsys.Entries(ctx, files, dir)
+			for name, info := range held {
+				if info.Mode.IsDir() && name[0] != '.' {
+					next = append(next, path.Join(dir, name))
+				}
+			}
+		}
+		dirs, level = append(dirs, next...), next
+	}
+	for _, dir := range dirs {
+		if info, err := files.Stat(ctx, path.Join(dir, ".git/config")); err != nil || !info.Mode.IsRegular() {
+			continue
+		}
+		if _, err := files.Run(ctx, fsys.Command{Args: []string{"git", "config", "--file", ".git/config", "--get-regexp", `^remote\..*\.url$`},
+			Dir: dir, Stdout: out}); err != nil {
+			return err
+		}
+	}
+	return ctx.Err()
 }
 
 // PlaceOf is the host and the path a URL names, the same for every way to the same repository. It is empty for a URL

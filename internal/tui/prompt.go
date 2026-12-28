@@ -35,6 +35,10 @@ type Prompt struct {
 	No kit.TextID
 	// Danger marks a yes that destroys something.
 	Danger bool
+	// Also, where it names an action, is a second yes of an Input for AskText, which runs AlsoThen with the text. Its
+	// key is no text.
+	Also     kit.Answer
+	AlsoThen func(text string) tea.Cmd
 	// Choices are the answers in place of one yes, for AskChoice.
 	Choices []Choice
 	// Single leaves out the answer for all further questions of the kind.
@@ -59,6 +63,8 @@ type answer struct {
 // ask is a prompt in the queue. Only the first one that is not held shows, see Shell.held.
 type ask struct {
 	dialog *kit.Dialog
+	// keys are those the dialog reads.
+	keys   *kit.Keymap
 	prompt Prompt
 	// all says that the answer counts for every further question of this kind.
 	all  bool
@@ -98,6 +104,9 @@ func (s *Shell) Decide(p Prompt, then func(yes bool) tea.Cmd) tea.Cmd {
 // AskText asks p, which has an Input, and runs then with the text. It is for the event loop; a command uses Ask.
 func (s *Shell) AskText(p Prompt, then func(text string) tea.Cmd) tea.Cmd {
 	s.ask(p, func(a answer) tea.Cmd {
+		if a.ok && p.Also.Action != "" && a.choice == p.Also.Action {
+			return p.AlsoThen(a.text)
+		}
 		if a.ok {
 			return then(a.text)
 		}
@@ -226,13 +235,17 @@ func (s *Shell) withdraw(a *ask) {
 
 // ask queues p. A prompt the dialog refuses counts as a no, so that nobody waits for it.
 func (s *Shell) ask(p Prompt, done func(answer) tea.Cmd) *ask {
-	d, err := kit.NewDialog(p.spec(), s.keys, s.text)
+	keys := s.keys
+	if p.Also.Action != "" {
+		keys = s.Keys(FormPage) // where the key to save is
+	}
+	d, err := kit.NewDialog(p.spec(), keys, s.text)
 	if err != nil {
 		s.Notify(kit.MessageError, err.Error())
 		done(answer{})
 		return nil
 	}
-	a := &ask{dialog: d, prompt: p, done: done, while: p.While}
+	a := &ask{dialog: d, keys: keys, prompt: p, done: done, while: p.While}
 	if p.urgent {
 		s.asks = slices.Insert(s.asks, 0, a)
 	} else {
@@ -255,6 +268,9 @@ func (p Prompt) spec() kit.DialogSpec {
 	case p.Input || p.Secret:
 		spec.Input = &kit.DialogInput{Masked: p.Secret, Value: p.Value}
 		spec.Answers = []kit.Answer{{Action: ActEnter, Label: orText(p.Yes, textOK)}, no}
+		if p.Also.Action != "" {
+			spec.Answers = slices.Insert(spec.Answers, 1, p.Also)
+		}
 		spec.Default = ActEnter
 	case len(p.Choices) > 0:
 		p.choices(&spec, no)
@@ -282,7 +298,7 @@ type askOverlay struct {
 }
 
 func (o askOverlay) screen() string     { return o.a.prompt.Screen }
-func (o askOverlay) table() *kit.Keymap { return o.s.keys }
+func (o askOverlay) table() *kit.Keymap { return o.a.keys }
 
 func (o askOverlay) key(msg tea.KeyPressMsg) tea.Cmd {
 	if o.a.early(o.s.now()) {
@@ -313,7 +329,7 @@ func (o askOverlay) take(id kit.ActionID, _ bool) tea.Cmd {
 		o.a.turnAll(o.s)
 		return nil
 	default:
-		if !o.a.prompt.offers(id) {
+		if !o.a.prompt.offers(id) && (id == "" || id != o.a.prompt.Also.Action) {
 			return nil
 		}
 	}

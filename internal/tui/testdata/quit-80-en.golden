@@ -1,18 +1,18 @@
 Qatlas Files                                                                    
   [▱ Files]                                                                     
 ────────────────────────────────────────────────────────────────────────────────
+ take • edit • new tab • close tab                               actions • help 
    ◊ one ×  [◊ nginx.conf · web1 ● ×]  ◊ fstab ×   ▾                            
 note /etc/nginx/nginx.conf                                                      
                                                                                 
                                                                                 
-        ╔═ Unsaved changes ════════════════════════════════════════════╗        
+        ╔═ Unsaved changes ════════════════════════════════════════ × ═╗        
         ║ ⚠ Some tabs have unsaved changes. Discard them and quit?     ║        
         ║                                                              ║        
         ║ Leaving drops them.                                          ║        
         ║ nginx.conf (web1)                                            ║        
         ║                                                              ║        
-        ║ [ discard and quit ]  [ cancel ]                             ║        
-        ║ y discard and quit  esc cancel                               ║        
+        ║                             [ cancel ]  [!discard and quit ] ║        
         ╚══════════════════════════════════════════════════════════════╝        
                                                                                 
                                                                                 
@@ -20,5 +20,5 @@ note /etc/nginx/nginx.conf
                                                                                 
                                                                                 
                                                                                 
-[ e edit ] [ t new tab ] [ ctrl+] close tab ] [ m menu ] [ k actions ]          
-[ : commands ] [ ? help ] [ q quit ]                                    ↑/↓ move
+                                                                                
+                                                                                

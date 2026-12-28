@@ -1,24 +1,24 @@
-Qa╔═ Aktionen ═══════════════════════════════════════════════════════════════╗  
+Qa╔═ Aktionen ═══════════════════════════════════════════════════════════ × ═╗  
   ║ / suchen…                                                                ║  
 ──║                                                                          ║──
-  ║ Dieser Bildschirm                                                        ║  
-no║ > e                Bearbeiten       Ändert die Notiz.                    ║  
-  ║   n                Neu              Geht nie.                            ║  
-  ║   t                Neuer Tab        Öffnet den markierten Eintrag oder   ║  
-  ║                                     den aktuellen Ort in einem neuen     ║  
-  ║                                     Tab.                                 ║  
-  ║   ctrl+]           Tab schließen    Schließt den Tab und fragt vorher    ║  
-  ║                                     bei ungespeicherten Änderungen.      ║  
-  ║   F3               alle Tabs        Zeigt alle offenen Tabs zum          ║  
-  ║                                     Wechseln, Verschieben und Schließen. ║  
-  ║   ctrl+pgup        voriger Tab      Wechselt zum Tab links davon.        ║  
-  ║   ctrl+pgdown      nächster Tab     Wechselt zum Tab rechts davon.       ║  
-  ║   alt+shift+left   Tab nach links   Verschiebt den Tab um einen Platz    ║  
-  ║                                     nach links.                          ║  
-  ║   alt+shift+right  Tab nach rechts  Verschiebt den Tab um einen Platz    ║  
-  ║                                     nach rechts.                         ║  
+ N║ Dieser Bildschirm                                                       ▐║e 
+  ║ > e                Bearbeiten       Ändert die Notiz.                   ▐║  
+no║   n                Neu              Geht nie.                           ▐║  
+  ║   t                Neuer Tab        Öffnet den markierten Eintrag oder  ▐║  
+  ║                                     den aktuellen Ort in einem neuen    ▐║  
+  ║                                     Tab.                                ▐║  
+  ║   ctrl+]           Tab schließen    Schließt den Tab und fragt vorher   ▐║  
+  ║                                     bei ungespeicherten Änderungen.     ▐║  
+  ║   F3               alle Tabs        Zeigt alle offenen Tabs zum         ▕║  
+  ║                                     Wechseln, Verschieben und Schließen.▕║  
+  ║   ctrl+pgup        voriger Tab      Wechselt zum Tab links davon.       ▕║  
+  ║   ctrl+pgdown      nächster Tab     Wechselt zum Tab rechts davon.      ▕║  
+  ║   alt+shift+left   Tab nach links   Verschiebt den Tab um einen Platz   ▕║  
+  ║                                     nach links.                         ▕║  
+  ║   alt+shift+right  Tab nach rechts  Verschiebt den Tab um einen Platz   ▕║  
+  ║                                     nach rechts.                        ▕║  
+  ║   enter            Nehmen           Öffnet oder übernimmt, was markiert ▕║  
+  ║                                     ist.                                ▕║  
   ║                                                                          ║  
-  ║ 1-9 von 17                                                               ║  
-  ║                                                                          ║  
-[ ║ enter ausführen  / Suchen  esc/k Schließen              ↑ Hoch  ↓ Runter ║  
-[ ╚══════════════════════════════════════════════════════════════════════════╝en
+  ║ enter ausführen  / Suchen  esc/k Schließen                               ║  
+  ╚══════════════════════════════════════════════════════════════════════════╝  

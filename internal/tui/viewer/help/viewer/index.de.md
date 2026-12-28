@@ -16,6 +16,14 @@ keywords: [Ansicht, Text, Bytes, Hex, Log, Mitlaufen, Suche, groß]
 - Steuerzeichen erreichen nie dein Terminal. Sie erscheinen als Text, etwa `\x1b`.
 - {info} zeigt Größe, Zeit, Rechte und Besitzer.
 
+# Bilder
+
+- PNG-, JPEG-, GIF- und WebP-Dateien erscheinen als Bild, erkannt am Inhalt und nicht am Namen. Von einem bewegten GIF erscheint das erste Bild, und ein JPEG wird so gedreht, wie die Kamera es vermerkt hat.
+- Ein Bild braucht ein Terminal, das Bilder zeichnet, etwa mit Bildern nach Kitty, iTerm2 oder Sixel, und in den Einstellungen eingeschaltete Bilder. Ohne beides stehen Format und Größe in Pixeln über den Bytes.
+- {viewer.hex} wechselt zwischen Bild und Bytes. Ein Bild, das lädt, bricht {back} ab.
+- Die Vorschau neben einer Liste zeigt das Bild ebenfalls. Auf einem anderen Host lädt sie von selbst nur kleine Bilder. Ein größeres siehst du, wenn du die Datei öffnest.
+- Ein Bild über 40 Millionen Pixel oder 32 MiB wird nicht gezeigt.
+
 # Suchen
 
 - {search} fragt in einem Formular nach dem Text, das die letzte Suche enthält. {save} sucht vom oberen Bildschirmrand an in der ganzen Datei, und ein leerer Text beendet die Suche. Groß- und Kleinschreibung sind gleich.

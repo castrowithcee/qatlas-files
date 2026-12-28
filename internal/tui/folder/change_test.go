@@ -56,7 +56,7 @@ func TestRenaming(t *testing.T) {
 	f := host(t)
 	must(t, f.Mkdir(t.Context(), "/srv/line\nbreak", 0o755))
 	s := start(t, hosts{"": f}, 100, 30, tui.Target{Path: "/srv/data/report 2026.csv"})
-	s.Press("r")
+	s.Press("f2")
 	s.Type("sum")
 	s.Press("enter")
 	s.Has("> [ ]   sum.csv")

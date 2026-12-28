@@ -13,6 +13,14 @@ screens: [editor/openwith, editor/stillopen, editor/notsaved]
 - The copy of a file that only root can read lies in memory. macOS has no folder for that, so such a file opens here. An editor qfiles does not know may keep a history of its own.
 - An editor with a window of its own has to wait until you close the file, such as `code --wait`.
 
+# On Windows
+
+- Without a setting, `VISUAL` and `EDITOR`, your external editor is Notepad. A console editor takes the terminal, a program with its own window runs beside qfiles.
+- The list also offers `Windows default program`, which opens the file as a double click does. qfiles cannot tell when you are done there, so it asks: save first, then `take over`. Files that Windows would run or install, such as `.exe`, `.bat`, `.ps1`, `.vbs`, `.lnk`, `.msi` or `.reg`, are refused.
+- A command names an `.exe` or `.com` file, from `PATH` or with its full path, in double quotes where it has spaces: `"C:\Program Files\Notepad++\notepad++.exe" -multiInst`. `.cmd` and `.bat` files are refused, because they would read the file name as a command.
+- The copy lies in your temporary folder, which only you and Windows can read. There is no folder in memory. Where a program still holds it, qfiles says so and tries to remove it again when it ends.
+- Your editor may keep backups or a history of its own.
+
 # The list of programs
 
 {openwith} in a folder or the viewer lists what the file can open in: the editor of qfiles, your external editor and the programs from `config.yaml` that fit the name. {enter} opens it there.

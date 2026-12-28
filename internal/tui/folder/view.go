@@ -149,9 +149,7 @@ func (p *pane) status(styles kit.Styles, width int, active bool) string {
 			text, style = p.tab.text(fileinfo.TextUnsafe), kit.StyleFail
 		} else if ok && !info.NameOnly {
 			var say []string
-			if fileinfo.HasRights(info) {
-				say = append(say, fileinfo.Rights(info.Mode)+" "+fileinfo.Owner(info)+":"+fileinfo.Group(info))
-			}
+			say = append(say, p.rightsLine(info)...)
 			if info.Mode.IsRegular() {
 				say = append(say, fileinfo.Size(info.Size))
 			}
@@ -180,11 +178,14 @@ func (t *Tab) drawPreview(styles kit.Styles, width, height int) []string {
 	if _, word := p.gitState(info.Name); word != "" {
 		git = append(git, fileinfo.Fact{Label: textGit, Value: t.text(word)})
 	}
-	for _, line := range fileinfo.Draw(styles, t.shell.Text(), info, p.at.archive == "" && p.me.readOnly(info), room, git...) {
+	for _, line := range fileinfo.Draw(styles, t.shell.Text(), info, p.at.archive == "" && p.me.readOnly(info) && !p.sees(), room, git...) {
+		lines = append(lines, " "+line)
+	}
+	for _, line := range fileinfo.DrawFacts(styles, t.shell.Text(), p.rightsFacts(info), room) {
 		lines = append(lines, " "+line)
 	}
 	lines = append(lines, "")
-	for _, line := range t.preview.Draw(styles, t.shell.Text(), t.shell.Hosts(), room, height-len(lines)) {
+	for _, line := range t.preview.Draw(t.shell, styles, t.shell.Text(), t.shell.Hosts(), room, height-len(lines)) {
 		lines = append(lines, " "+line)
 	}
 	return lines

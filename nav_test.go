@@ -95,7 +95,7 @@ func TestBackLeadsWhereOneCameFrom(t *testing.T) {
 	s.Press("esc")
 	at("Files")
 	s.Click("Trash")
-	s.Click("esc")
+	s.Click("back")
 	at("Files")
 	s.Press("H", "J", "D", "Y", ",")
 	at("Files")
@@ -138,7 +138,7 @@ func TestLeavingChangedSettingsAsks(t *testing.T) {
 	for name, way := range ways {
 		s, _ := startAll(t, 120, 30)
 		s.Click("Settings")
-		s.Press("right")
+		s.Choose(1)
 		way(s)
 		s.Has("Settings has unsaved changes. Discard them?")
 		s.Press("esc")

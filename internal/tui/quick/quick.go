@@ -82,7 +82,7 @@ func (q *Quick) Area(s *tui.Shell) tui.Area {
 			{Action: letter(actOpen, "o", textQuick, textExplainQuick), Command: "quick access", Aliases: []string{"favorites", "projects", "recent"},
 				Does: kit.CommandGo, Priority: 13, Run: func(tui.Tab) tea.Cmd { return q.open() }},
 			{Action: letter(actBookmark, "*", textBookmark, textExplainBookmark), Command: "favorite", Aliases: []string{"bookmark"},
-				Does: kit.CommandDo, Priority: 10, Ready: needsPlace, Run: func(t tui.Tab) tea.Cmd { return q.bookmark(places(t)) }},
+				Does: kit.CommandDo, Priority: 10, Ready: needsPlace, OnEntry: tui.OneEntry, Run: func(t tui.Tab) tea.Cmd { return q.bookmark(places(t)) }},
 		},
 		Keys: []kit.Action{button(actNewTab, "f6", textNewTab, textExplainNewTab), button(actEdit, "f7", textEdit, textExplainEdit),
 			button(actRemove, "ctrl+x", textRemove, textExplainRemove)},
@@ -113,11 +113,16 @@ func (q *Quick) Visits(kind history.Kind, tab tui.Kind) func(fsys.Location) tea.
 		if q.History == nil {
 			return nil
 		}
-		return func() tea.Msg {
-			// A visit that is not counted is no reason to disturb anyone.
-			_ = q.History.Visit(context.Background(), history.Place{Location: loc, Kind: kind, Tab: string(tab)}, time.Now())
+		var err error
+		return q.shell.Background(func() {
+			err = q.History.Visit(context.Background(), history.Place{Location: loc, Kind: kind, Tab: string(tab)}, time.Now())
+		}, func() tea.Cmd {
+			// A visit that is not counted is no reason for a toast.
+			if err != nil {
+				q.shell.Report(kit.MessageError, err.Error())
+			}
 			return nil
-		}
+		})
 	}
 }
 
@@ -175,7 +180,7 @@ func (q *Quick) open() tea.Cmd {
 	var err error
 	return q.shell.Background(func() { all, err = q.gather() }, func() tea.Cmd {
 		if err != nil {
-			q.shell.Notify(kit.MessageWarning, q.text(textUnread, err.Error()))
+			q.shell.Warn(q.text(textUnread, err.Error()))
 		}
 		groups, items := q.rows(all)
 		return q.shell.Pick(tui.Pick{
@@ -309,9 +314,9 @@ func (q *Quick) bookmark(places []tui.Bookmark) tea.Cmd {
 	for i, p := range places {
 		choices = append(choices, kit.Choice{ID: kit.ChoiceID(strconv.Itoa(i)), Text: kit.Escape(fsys.Location(p.Kept()).String())})
 	}
-	old, _ := q.favorites.At(places[0].Place)
+	old, there := q.favorites.At(places[0].Place)
 	fields := []kit.FormField{{ID: fieldWhat, Kind: kit.FieldChoice, Label: textColumnPlace, Choices: choices, Value: kit.FormValue{Choice: choices[0].ID}}}
-	return q.shell.AskForm(tui.FormPrompt{Screen: "quick/favorite", Title: textBookmarkTitle, Yes: textSave, Fields: append(fields, nameAndTags(old)...),
+	return q.shell.AskForm(tui.FormPrompt{Screen: "quick/favorite", Edits: there, Title: textBookmarkTitle, Yes: textSave, Fields: append(fields, nameAndTags(old)...),
 		Done: func(values map[kit.FieldID]kit.FormValue) tea.Cmd {
 			i, _ := strconv.Atoi(string(values[fieldWhat].Choice))
 			place := places[i]
@@ -334,7 +339,7 @@ func nameAndTags(f store.Favorite) []kit.FormField {
 
 // edit changes a favorite and comes back to the list.
 func (q *Quick) edit(e entry) tea.Cmd {
-	return q.shell.AskForm(tui.FormPrompt{Screen: "quick/edit", Title: textEditTitle, Yes: textSave, Fields: nameAndTags(store.Favorite{Name: e.name, Tags: e.tags}),
+	return q.shell.AskForm(tui.FormPrompt{Screen: "quick/edit", Edits: true, Title: textEditTitle, Yes: textSave, Fields: nameAndTags(store.Favorite{Name: e.name, Tags: e.tags}),
 		Done: func(values map[kit.FieldID]kit.FormValue) tea.Cmd {
 			if err := q.favorites.Change(e.loc, values[fieldName].Text, favorites.Tags(values[fieldTags].Text)); err != nil {
 				q.shell.Notify(kit.MessageError, err.Error())

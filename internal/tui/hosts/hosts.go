@@ -7,6 +7,7 @@ import (
 	"embed"
 	"errors"
 	"strings"
+	"sync"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -58,8 +59,13 @@ func Area(o Options) func(*tui.Shell) tui.Area {
 	}
 	conns := o.Connections
 	return func(s *tui.Shell) tui.Area {
-		l := &link{shell: s, conns: conns, opts: o, known: map[string]*installed{}, busy: map[string]bool{}, sent: map[string]jobs.ID{}, newest: map[hostinstall.Platform]string{}}
-		conns.Attach(l.ask, func(string) { s.Post(l.learn) })
+		l := &link{shell: s, conns: conns, opts: o, known: map[string]*installed{}, busy: map[string]bool{}, sent: map[string]jobs.ID{}, newest: map[hostinstall.Platform]string{}, up: map[string]bool{}}
+		conns.Attach(l.ask, func(host string) {
+			s.Post(func() tea.Cmd {
+				l.watch(host)
+				return l.learn()
+			})
+		})
 		other := tui.Standard(kit.ActionNew, Kind)
 		other.Help, other.Explain = textKeyOther, textExplainOther
 		reload := tui.Standard(kit.ActionReload, Kind)
@@ -93,12 +99,29 @@ type link struct {
 	page *page
 	// known is what each connected host has of qfiles, as far as that was looked up.
 	known map[string]*installed
+	// up are the hosts that were connected, to tell a lost connection from none.
+	up map[string]bool
 	// busy are the hosts an action works on until its question is answered.
 	busy map[string]bool
 	// sent are the last installations by host.
 	sent map[string]jobs.ID
 	// newest are the releases the list has looked up, "" where that failed.
 	newest map[hostinstall.Platform]string
+	// often is done once the person has read why a host asks for a password again.
+	often sync.Once
+}
+
+// watch warns of a connection that ended on an error.
+func (l *link) watch(host string) {
+	switch state, err := l.conns.State(host); {
+	case state == ssh.Connected:
+		l.up[host] = true
+	case state == ssh.Disconnected && l.up[host]:
+		delete(l.up, host)
+		if err != nil {
+			l.shell.Warn(l.shell.Text().Lookup(textLost, host))
+		}
+	}
 }
 
 // Mark leads to the page that says why there is no connection.
@@ -125,8 +148,8 @@ func (l *link) Explain(err error) string {
 		kind error
 		id   kit.TextID
 	}{
-		{fsys.ErrNotOnWindows, textNotOnWindows}, {ssh.ErrNoProgram, textNoProgram}, {ssh.ErrKeyChanged, textKeyChanged}, {ssh.ErrDeclined, textDeclined},
-		{ssh.ErrLogin, textLogin}, {fsys.ErrDisconnected, textLost},
+		{ssh.ErrNoProgram, textNoProgram}, {ssh.ErrOldProgram, textOldProgram}, {ssh.ErrKeyChanged, textKeyChanged}, {ssh.ErrDeclined, textDeclined},
+		{ssh.ErrLogin, textLogin}, {fsys.ErrUnasked, textUnasked}, {fsys.ErrDisconnected, textLost},
 	} {
 		if errors.Is(err, c.kind) {
 			id = c.id

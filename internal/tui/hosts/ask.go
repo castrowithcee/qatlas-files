@@ -40,6 +40,9 @@ func (l *link) prompt(q ssh.Question) tui.Prompt {
 	if q.Again {
 		details = append(details, text.Lookup(textWrong))
 	}
+	if q.More {
+		l.often.Do(func() { details = append(details, text.Lookup(textOften)) })
+	}
 	return tui.Prompt{Screen: "hosts/login", Title: textAskTitle, Question: last, Secret: true, Details: append(details, about, text.Lookup(textKept))}
 }
 

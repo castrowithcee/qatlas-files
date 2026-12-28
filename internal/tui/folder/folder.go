@@ -130,7 +130,7 @@ func actions() []tui.Action {
 	info.Action = tui.Standard(kit.ActionInfo, Kind)
 	info.Explain = textExplainInfo
 	view := add(actView, "W", "view file", textView, textExplainView, (*Tab).viewFile)
-	view.Ready = needsFile
+	view.Ready, view.OnEntry = needsFile, tui.OneEntry
 	rename := add(actRenamePin, "", "rename project", textRenamePin, textExplainRenamePin, func(t *Tab) tea.Cmd { return t.here().renamePin() })
 	rename.DefaultKeys = nil
 	options := weight(also(add(actOptions, "V", "view options", textOptions, textExplainOptions, (*Tab).askView), "sorting", "columns of the list"), 8)

@@ -17,7 +17,7 @@ func DrawPlain(p *Preview, width, height int) []string {
 	if err != nil {
 		panic(err)
 	}
-	out := p.Draw(kit.Styles{}, text, nil, width, height)
+	out := p.Draw(nil, kit.Styles{}, text, nil, width, height)
 	for i := range out {
 		out[i] = ansi.Strip(out[i])
 	}

@@ -1,8 +1,9 @@
 Qatlas Files                                                                    
   [▱ Dateien]  ⇄ Hosts                                                          
 ────────────────────────────────────────────────────────────────────────────────
+ Abbrechen • Pfad öffnen • Info • Hoch • Zwei Ordner           Aktionen • Hilfe 
    ▱ / ×  [▱ ~ · web1 ×]  ▾                                                     
-  web1 ~╔═ Neuer Host ═════════════════════════════════════════════════╗        
+  web1 ~╔═ Neuer Host ═════════════════════════════════════════════ × ═╗        
         ║ ⚠ Diesem neuen Host-Schlüssel vertrauen?                     ║        
   Öffnet║                                                              ║        
         ║ ssh merkt sich dann den Schlüssel und verbindet. Vergleiche  ║        
@@ -14,11 +15,10 @@ Qatlas Files
         ║ SHA256:Vbn4bQ5n9hZ6v1wBqJ3r7uKcXo2TtYf8sLmPdRaEgHi           ║        
         ║ This key is not known by any other names.                    ║        
         ║                                                              ║        
-        ║ [ Vertrauen ]  [ Abbrechen ]                                 ║        
-        ║ y Vertrauen  esc Abbrechen                                   ║        
+        ║                                 [ Abbrechen ]  [ Vertrauen ] ║        
         ╚══════════════════════════════════════════════════════════════╝        
                                                                                 
                                                                                 
                                                                                 
-[ esc Abbrechen ] [ g Pfad öffnen ] [ i Info ] [ u Hoch ] [ D Zwei Ordner ]     
-[ m Menü ] [ k Aktionen ] [ : Befehle ] [ ? Hilfe ] [ q Beenden ]               
+                                                                                
+                                                                                

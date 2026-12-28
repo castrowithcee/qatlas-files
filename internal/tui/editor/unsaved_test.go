@@ -126,7 +126,7 @@ func TestRestoring(t *testing.T) {
 	// Kept by this program now, so the old one is gone from the list.
 	p.Click("Unsaved")
 	p.Has("Nothing is left unsaved.")
-	p.Press("esc", "f2")
+	p.Press("esc", "ctrl+s")
 	p.Has("Saved: app.yaml")
 	if got := content(t, f, conf); got != "# mine "+config {
 		t.Errorf("the file holds %q", got)
@@ -154,7 +154,7 @@ func TestRestoringOverAnotherChange(t *testing.T) {
 	s.WaitFor("app.yaml")
 	s.Press("enter")
 	s.WaitFor("# mine # Where")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.WaitFor("has changed since it was read")
 	if got := content(t, f, conf); got != "outside\n" {
 		t.Errorf("the file holds %q", got)
@@ -178,7 +178,7 @@ func TestChangesThatNobodyWants(t *testing.T) {
 
 	p = h.start(conf)
 	p.Type("x")
-	p.Press("ctrl+c")
+	quit(p.Screen)
 	p.Wait(time.Second)
 	p.Press("y")
 	if !p.Quit {
@@ -215,7 +215,7 @@ func TestSavedRightBeforeTheEnd(t *testing.T) {
 	p = h.start("")
 	p.Press("enter")
 	p.Has("app.yaml holds this text already.")
-	p.Lacks("●")
+	p.Lacks("app.yaml ●")
 	p.breakOff()
 	h.left(0)
 }
@@ -229,7 +229,7 @@ func TestFileIsNoTextAnyMore(t *testing.T) {
 	put(t, f, conf, "\x00\x01")
 	p = h.start("")
 	p.Press("enter")
-	p.Has("# mine # Where", "●")
+	p.Has("# mine # Where", "app.yaml ●")
 	p.Press("f6", "end")
 	p.Type(".mine")
 	p.Press("enter")

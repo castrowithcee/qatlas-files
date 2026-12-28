@@ -18,6 +18,7 @@ import (
 
 // FS is the way to this device. It is safe for concurrent use.
 type FS struct {
+	securer
 	users, groups names
 	// write stands in for a full disk in tests.
 	write func(f *os.File, p []byte, off int64) (int, error)

@@ -85,7 +85,7 @@ func (t *rangeTab) build() {
 	t.list, t.broken = kit.NewList(kit.ListSpec{
 		Columns: []kit.Column{{Title: textColumnFile, Tone: tone}, {Title: textColumnLines, Right: true},
 			{Title: textColumnWhere, Flex: true, Dimmed: true, Optional: true}},
-		Keys: tui.ListKeys(), Empty: textRangeEmpty,
+		Keys: tui.ListKeys(), Menu: true, Empty: textRangeEmpty,
 	}, shell.Keys(KindRange), shell.Text())
 	t.fill()
 	if t.broken == nil {

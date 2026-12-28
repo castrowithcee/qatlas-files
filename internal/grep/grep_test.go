@@ -41,7 +41,7 @@ func ways(t *testing.T, root string) map[string]Tree {
 		"grep": {Files: without{local.New(), "rg"}, Root: root, Remote: true},
 		"rg":   {Files: local.New(), Root: root, Remote: true},
 	}
-	if !local.New().Can(fsys.CanRun) {
+	if local.New().Can(fsys.WindowsNames) {
 		return map[string]Tree{"": out[""]}
 	}
 	if code, err := local.New().Run(t.Context(), fsys.Command{Args: []string{"rg", "--version"}}); err != nil || code != 0 {

@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/pkg/sftp"
@@ -79,11 +80,36 @@ const (
 		"refs/remotes/origin/other\x00 \x00\x00\x00other\x00900000000\x00First commit\n"
 )
 
+// gitBlame is the porcelain blame of the 80 lines of the invented notes: the first ten are from the second commit, which has one before it.
+func gitBlame() string {
+	var out strings.Builder
+	for i := range 80 {
+		id, details := commit1, ""
+		if i < 10 {
+			id = commit2
+		}
+		if i == 0 || i == 10 {
+			details = "author Bea\nauthor-time 1000000000\nsummary A commit\nfilename notes.txt\n"
+			if i == 0 {
+				details += "previous " + commit1 + " notes.txt\n"
+			} else {
+				details += "boundary\n"
+			}
+		}
+		fmt.Fprintf(&out, "%s %d %d 1\n%s\tline %s of the notes\n", id, i+1, i+1, details, strings.Repeat("x", i))
+	}
+	return out.String()
+}
+
 // gitSays are the answers of git by the beginning of the command, the first that fits.
 var gitSays = []struct{ command, says string }{
 	{"rev-parse --is-inside-work-tree", "true\n\n"},
 	{"rev-parse", commit2 + "\n"},
 	{"merge-base", commit1 + "\n"},
+	{"ls-tree -z --name-only", "notes.txt\x00"},
+	{"ls-tree", "100644 blob " + commit1 + "\tnotes.txt\x00"},
+	{"cat-file", "an older line\n"},
+	{"blame", gitBlame()},
 	{"symbolic-ref", "main\n"},
 	{"status", gitStatus},
 	{"log", gitLog},
@@ -209,8 +235,10 @@ func (noShell) SetStderr(io.Writer) {}
 type becomesRoot struct{ password bool }
 
 func (b becomesRoot) Start(_ context.Context, script string, said io.Writer) (io.ReadWriteCloser, error) {
-	_, rest, _ := strings.Cut(script, `echo "`)
-	mark, _, _ := strings.Cut(rest, " ")
+	// The script holds the mark in two quoted parts.
+	_, rest, _ := strings.Cut(script, "\nm=")
+	mark, _, _ := strings.Cut(rest, "\n")
+	mark = strings.ReplaceAll(mark, "'", "")
 	near, far := net.Pipe()
 	go func() {
 		defer far.Close()
@@ -232,4 +260,12 @@ func (b becomesRoot) Start(_ context.Context, script string, said io.Writer) (io
 		_ = server.Close()
 	}()
 	return near, nil
+}
+
+// refuses is this device with Windows and a person who refuses in its window.
+type refuses struct{ becomesRoot }
+
+func (refuses) Available() error { return nil }
+func (refuses) Open(context.Context, time.Duration) (sudo.Service, error) {
+	return nil, sudo.ErrDeclined
 }

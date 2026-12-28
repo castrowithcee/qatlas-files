@@ -1,8 +1,9 @@
 Qatlas Files                                                                    
   [▱ Files]  ⊡ Jobs   ↺ Unsaved   ✲ Settings                                    
 ────────────────────────────────────────────────────────────────────────────────
+ open • new • rename • copy • delete • search • new folder       actions • help 
   [▱ data ×]  ▾                                                                 
-  this d╔═ Go to path ═════════════════════════════════════════════════╗        
+  this d╔═ Go to path ═════════════════════════════════════════════ × ═╗        
         ║        ╔═══════════════════════════════════════════════════╗ ║        
         ║ > Path ║ /srv/data/_                                       ║ ║        
 > [ ]   ║        ╚═══════════════════════════════════════════════════╝ ║        
@@ -13,12 +14,11 @@ Qatlas Files
         ║          /srv/data/report 2026.csv                           ║        
         ║        host:/path for another host                           ║        
         ║                                                              ║        
-        ║ [ F2 open ]  [ esc cancel ]                                  ║        
-        ║                                                              ║        
-        ║ F2 save                         ↑ up  ↓ down  tab next field ║        
+        ║                                         [ cancel ]  [ open ] ║        
         ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
+                                                                                
   0 selected · range · clear selection · sort: name · ▲ ascending               
   [x] folders first · [ ] hidden entries · columns                              
   rwxr-xr-x user:user                                                           
-[ n new ] [ r rename ] [ c copy ] [ d delete ] [ / search ] [ N new folder ]    
-[ x cut ] [ C duplicate ] [ m menu ] [ k actions ] [ ? help ] [ q quit ]        

@@ -143,25 +143,40 @@ func TestHostOpensItsHome(t *testing.T) {
 
 func TestMouse(t *testing.T) {
 	s := start(t, 100, fill(t))
-	s.Click("k actions")
+	s.Click("actions")
 	s.Press("/")
 	s.Type("favorite, project")
 	s.Click("quick access")
 	s.Has("Favorites")
 	s.Click("My notes")
+	s.Has("Favorites")
+	s.DoubleClick("My notes")
 	s.Has("user / notes")
 	s.Press("o")
-	s.Click("Shop")
+	s.DoubleClick("Shop")
 	s.Has("web1 / srv / www")
 	s.Press("o")
 	s.Type("shop")
-	s.Click("F6 new tab")
+	s.Click("new tab ]")
 	if n := strings.Count(s.Text(), "▱ www"); n != 2 {
 		t.Errorf("%d tabs show the project:\n%s", n, s.Text())
 	}
 	s.Press("o")
 	s.ClickAt(1, 22)
 	s.Lacks("Favorites")
+}
+
+// TestFilterCuts cuts the filter with the key that else takes a place off the list.
+func TestFilterCuts(t *testing.T) {
+	s := start(t, 100, fill(t))
+	s.Press("o")
+	s.Type("shop")
+	s.Lacks("My notes")
+	s.Press("ctrl+a", "ctrl+x")
+	s.Has("My notes")
+	s.Lacks("Remove")
+	s.Press("ctrl+v")
+	s.Lacks("My notes")
 }
 
 func TestVisitedFoldersAreForgotten(t *testing.T) {
@@ -198,7 +213,7 @@ func TestKeepingFavorites(t *testing.T) {
 	s.Type("Web root")
 	s.Press("down")
 	s.Type("www, site")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("Favorite saved: www")
 	if got := favorites(t, s); len(got) != 1 || got[0].Path != "/srv/www" || got[0].Kind != store.Folder || got[0].Name != "Web root" || len(got[0].Tags) != 2 {
 		t.Fatalf("got %+v", got)
@@ -208,7 +223,7 @@ func TestKeepingFavorites(t *testing.T) {
 	s.Press("f7")
 	s.Has("Change favorite", "Web root")
 	s.Type("s")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("Web roots", "Favorites")
 	s.Type("roots")
 	s.Press("ctrl+x", "y")

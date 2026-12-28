@@ -2,6 +2,7 @@ package usage
 
 import (
 	"context"
+	"fmt"
 	"path"
 	"slices"
 	"strconv"
@@ -266,9 +267,21 @@ func (t *Tab) input(msg tea.Msg) tea.Cmd {
 			t.list.Wheel(msg.WheelSteps)
 			return nil
 		}
+		tui.DropTicks(t.list, msg)
 		return t.opened(t.list.Click(msg))
 	}
 	return nil
+}
+
+// PointAt implements tui.EntryPointer. The sum of the smaller entries is none.
+func (t *Tab) PointAt(r kit.MouseResult) (tui.Pointed, bool) {
+	return tui.PointInList(t.list, r, func(id kit.ItemID) string {
+		e, ok := t.entry(id)
+		if !ok {
+			return ""
+		}
+		return fmt.Sprintf("%q %q", t.root.Host, t.place(e.Name))
+	})
 }
 
 // touched reports whether c is about a folder below the root.
@@ -341,9 +354,14 @@ func (t *Tab) cannotSudo() kit.TextID {
 	case t.stop != nil:
 		return textBusy
 	case t.status.Unreadable == 0 || t.sudo || t.files == nil || !t.files.Can(fsys.CanRoot):
-		return textNoSudo
+		return t.rights(textNoSudo)
 	}
 	return ""
+}
+
+// rights is the text id for the rights the host has beyond those of the user.
+func (t *Tab) rights(id kit.TextID) kit.TextID {
+	return tui.RightsText(t.files != nil && t.files.Can(fsys.WindowsNames), id)
 }
 
 // chosen are the names of the ticked entries, or of the marked one.

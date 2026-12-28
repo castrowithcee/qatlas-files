@@ -1,6 +1,7 @@
 Qatlas Files                                                                    
   [▱ Files]  ⊡ Jobs   ↺ Unsaved   ✲ Settings                                    
 ────────────────────────────────────────────────────────────────────────────────
+ open • new • rename • copy • delete • copy over • search        actions • help 
   [▱ srv · web1 ×]  ▾                                                           
   web1 / srv                           │  this device / srv / data              
         NAME ▲  SIZE  MODIFIED         │        NAME ▲              SIZE        
@@ -15,10 +16,9 @@ Qatlas Files
                                        │                                        
                                        │                                        
                                        │                                        
+                                       │                                        
   0 selected · range · clear selection │  0 selected · range · clear selection  
   sort: name · ▲ ascending             │  sort: name · ▲ ascending              
   [x] folders first                    │  [x] folders first · [ ] hidden entries
   [ ] hidden entries · columns         │  columns                               
   rwxr-xr-x user:user                  │  Copies and moves go here              
-[ n new ] [ r rename ] [ c copy ] [ d delete ] [ > copy over ] [ / search ]     
-[ N new folder ] [ F6 move over ] [ m menu ] [ k actions ] [ ? help ] [ q quit ]

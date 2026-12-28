@@ -47,7 +47,7 @@ func (t *FolderTab) build() {
 	t.list, t.broken = kit.NewList(kit.ListSpec{
 		Columns: []kit.Column{{Title: textColumnName}, {Title: textColumnState, Tone: func(cell string) kit.TextStyle { return tones[cell] }},
 			{Title: textColumnWhy, Optional: true}, {Title: textFolder, Flex: true, Dimmed: true}},
-		Keys: keys, Ticks: true, Empty: textNothingHere,
+		Keys: keys, Ticks: true, Menu: true, Empty: textNothingHere,
 	}, t.shell.Keys(KindFolders), t.shell.Text())
 	t.fill()
 	if old == nil || t.broken != nil {

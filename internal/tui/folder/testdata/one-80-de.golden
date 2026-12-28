@@ -1,6 +1,7 @@
 Qatlas Files                                                                    
   [▱ Dateien]  ⊡ Aufträge   ↺ Ungesichert   ✲ Einstellungen                     
 ────────────────────────────────────────────────────────────────────────────────
+ Öffnen • Neu • Umbenennen • Kopieren • Löschen • Suchen       Aktionen • Hilfe 
   [▱ srv · web1 ×]  ▾                                                           
   web1 / srv                                                                    
         NAME ▲  GRÖßE  GEÄNDERT          RECHTE     BESITZER                    
@@ -17,8 +18,7 @@ Qatlas Files
                                                                                 
                                                                                 
                                                                                 
+                                                                                
   0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name · ▲ Aufsteigend    
   [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten                         
   rwxr-xr-x user:user                                                           
-[ n Neu ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ] [ / Suchen ]            
-[ N Neuer Ordner ] [ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]          

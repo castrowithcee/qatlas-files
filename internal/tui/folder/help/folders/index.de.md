@@ -1,10 +1,10 @@
 ---
 title: Ordner
-keywords: [Dateien, Spalten, Sortieren, Auswahl, Vorschau, Host, Pfad, versteckt, zwei Ordner, Optionen, Prüfsumme, SHA-256, Archiv, zip, tar, nur lesen]
+keywords: [Dateien, Spalten, Sortieren, Auswahl, Kontextmenü, Vorschau, Host, Pfad, versteckt, zwei Ordner, Optionen, Prüfsumme, SHA-256, Archiv, zip, tar, nur lesen]
 ---
 # Bewegen
 
-- {enter} oder ein zweiter Klick öffnet den markierten Ordner, oder die markierte Datei im Editor, bei einer Datei auch {edit}. {folder.view} zeigt die Datei nur an, etwa ein Log, das wächst.
+- {enter} oder ein Doppelklick öffnet den markierten Ordner, oder die markierte Datei im Editor, bei einer Datei auch {edit}. {folder.view} zeigt die Datei nur an, etwa ein Log, das wächst.
 - {folder.parent} geht in den Ordner darüber, ebenso ein Klick auf den Pfad.
 - {folder.back} und {folder.forward} gehen durch die besuchten Ordner.
 - {folder.go} fragt nach einem Pfad, siehe unten.
@@ -27,9 +27,9 @@ keywords: [Dateien, Spalten, Sortieren, Auswahl, Vorschau, Host, Pfad, versteckt
 
 # Auswählen
 
-- {toggle} oder ein Klick auf das Kästchen wählt einen Eintrag aus. Die Auswahl bleibt, wenn du den Ordner wechselst.
-- {back} oder ein Klick auf „Auswahl aufheben“ unter der Liste hebt die Auswahl auf.
+- {toggle} oder ein Klick auf das Kästchen wählt einen Eintrag aus. Die Auswahl bleibt, wenn du den Ordner wechselst. {back} oder ein Klick auf „Auswahl aufheben“ unter der Liste hebt sie auf.
 - {folder.range} beginnt einen Bereich beim markierten Eintrag und beendet ihn beim zweiten Mal.
+- Ein Rechtsklick auf einen Eintrag öffnet ein Menü mit dem, was sich mit ihm tun lässt, siehe die Seite über Aktionen.
 - Die Zeile unter der Liste zählt die Auswahl mit ihrer Größe. Der Inhalt von Ordnern ist nicht enthalten.
 
 # Zwei Ordner
@@ -41,7 +41,7 @@ keywords: [Dateien, Spalten, Sortieren, Auswahl, Vorschau, Host, Pfad, versteckt
 
 # In ein Archiv sehen
 
-- {enter} oder ein zweiter Klick auf ein `.zip`, `.tar`, `.tar.gz`, `.tgz`, `.tar.zst` oder `.tzst` zeigt seinen Inhalt wie einen Ordner. In der Zeile mit dem Pfad steht `Archiv, nur lesen`.
+- {enter} oder ein Doppelklick auf ein `.zip`, `.tar`, `.tar.gz`, `.tgz`, `.tar.zst` oder `.tzst` zeigt seinen Inhalt wie einen Ordner. In der Zeile mit dem Pfad steht `Archiv, nur lesen`.
 - {folder.parent} geht nach oben und wieder aus ihm heraus. {search}, {info} und {folder.split} gehen wie in einem Ordner, und {enter} zeigt eine Datei.
 - {copy} und dann {folder.paste} in einem anderen Ordner holt Einträge heraus, auch auf einen anderen Host. Mit zwei Ordnern macht das {folder.copy.over}. Der Auftrag fragt bei vergebenen Namen, und {folder.undo} nimmt die Kopie zurück. Eine Kopie gehört dir.
 - In einem Archiv ändert sich nichts. Was dort etwas ändern oder einen Befehl ausführen würde, sagt das, ebenso die Suchen unterhalb eines Ordners. Kopiere heraus, was du brauchst, oder nimm {folder.extract} auf dem Archiv für alles.

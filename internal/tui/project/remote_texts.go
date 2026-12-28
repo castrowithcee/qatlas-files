@@ -20,6 +20,7 @@ const (
 	textBranchesThere  kit.TextID = "project.branches.there"
 	textNoBranches     kit.TextID = "project.branches.none"
 	textAlreadyOn      kit.TextID = "project.branches.already"
+	textSwitch         kit.TextID = "project.switch"
 	textSwitched       kit.TextID = "project.switched"
 	textNoSwitch       kit.TextID = "project.noswitch"
 	textNewBranchTitle kit.TextID = "project.newbranch.title"
@@ -64,6 +65,7 @@ func remoteEnglish() map[kit.TextID]string {
 		textBranchesThere:  "on the remote",
 		textNoBranches:     "There is no branch yet.",
 		textAlreadyOn:      "You are on %s already.",
+		textSwitch:         "switch",
 		textSwitched:       "Now on %s.",
 		textNoSwitch:       "Git did not switch to %s.",
 		textNewBranchTitle: "New branch",
@@ -107,6 +109,7 @@ func remoteGerman() map[kit.TextID]string {
 		textBranchesThere:  "auf dem Remote",
 		textNoBranches:     "Es gibt noch keinen Branch.",
 		textAlreadyOn:      "Du bist schon auf %s.",
+		textSwitch:         "wechseln",
 		textSwitched:       "Jetzt auf %s.",
 		textNoSwitch:       "Git hat nicht zu %s gewechselt.",
 		textNewBranchTitle: "Neuer Branch",

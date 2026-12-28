@@ -132,7 +132,7 @@ func (s *Shell) seekBranch() tea.Cmd {
 	t.asked, t.stale = at, false
 	tab := t.tab
 	var found Branch
-	return s.Background(func() { found = s.repos.Branch(fsys.OwnRights(context.Background()), at) }, func() tea.Cmd {
+	return s.Background(func() { found = s.repos.Branch(fsys.Quiet(fsys.OwnRights(context.Background())), at) }, func() tea.Cmd {
 		for i := range s.tabs {
 			if s.tabs[i].tab == tab && s.tabs[i].asked == at {
 				s.tabs[i].branch = found

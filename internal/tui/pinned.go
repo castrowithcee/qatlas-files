@@ -95,7 +95,7 @@ func (s *Shell) openStart() tea.Cmd {
 			at.Path = fullPath(home, pin.Path)
 		}
 		if s.kinds[at.Kind].Pin == PinNever {
-			s.Notify(kit.MessageWarning, s.text.Lookup(textNoKind, pin.Kind))
+			s.Warn(s.text.Lookup(textNoKind, pin.Kind))
 			continue
 		}
 		if s.showing(at) < 0 {

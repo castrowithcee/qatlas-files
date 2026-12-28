@@ -52,7 +52,7 @@ type looked struct {
 
 // look asks for what surrounds dir. The list is usable meanwhile.
 func look(ctx context.Context, files fsys.FS, dir string, answer looked) tea.Cmd {
-	ctx = fsys.OwnRights(ctx)
+	ctx = fsys.Quiet(fsys.OwnRights(ctx))
 	return func() tea.Msg {
 		answer.project, answer.found = projects.Find(ctx, files, dir)
 		if answer.project.Git {
@@ -138,6 +138,7 @@ func (p *pane) entry(info fsys.Info) kit.FileEntry {
 		return e
 	}
 	e := entry(info, p.me)
+	p.rightsCells(&e, info)
 	if mark, word := p.gitState(info.Name); word != "" && (word != textGitIgnored || e.Mark.Sign == "") {
 		e.Mark = mark
 	}
@@ -180,7 +181,8 @@ func (p *pane) showPin(msg projectSeen) tea.Cmd {
 		return nil
 	}
 	at, title, yes, name := p.place(msg.root), textPinTitle, textPinYes, path.Base(msg.root)
-	if pinned, ok := p.tab.opts.Projects.At(at); ok {
+	pinned, there := p.tab.opts.Projects.At(at)
+	if there {
 		title, yes, name = textRenameTitle, textRenameYes, projects.Name(pinned)
 	}
 	fields := []kit.FormField{
@@ -195,7 +197,7 @@ func (p *pane) showPin(msg projectSeen) tea.Cmd {
 		fields = append(fields, kit.FormField{ID: kit.FieldID(fieldRepo + strconv.Itoa(i)), Kind: kit.FieldReadOnly, Label: textRepo,
 			Value: kit.FormValue{Text: kit.Escape(rel)}})
 	}
-	return p.tab.shell.AskForm(tui.FormPrompt{Screen: "folder/pin", Title: title, Yes: yes, Fields: fields, Done: func(values map[kit.FieldID]kit.FormValue) tea.Cmd {
+	return p.tab.shell.AskForm(tui.FormPrompt{Screen: "folder/pin", Edits: there, Title: title, Yes: yes, Fields: fields, Done: func(values map[kit.FieldID]kit.FormValue) tea.Cmd {
 		if err := p.tab.opts.Projects.Pin(at, values[fieldProject].Text); err != nil {
 			p.tab.shell.Notify(kit.MessageError, err.Error())
 			return nil

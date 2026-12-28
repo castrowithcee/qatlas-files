@@ -61,11 +61,13 @@ func (d *Door) keyActions() []tui.Action {
 		}
 		return textNewKey
 	}
+	public := on(info, "public ssh key", 2, (*page).needsKey, (*page).showPublic)
+	hosts := on(letter(ActHosts, "h", textHosts, textExplainHosts), "hosts of ssh key", 3, (*page).needsKey, (*page).askHosts)
+	public.OnEntry, hosts.OnEntry = tui.OneEntry, tui.OneEntry
 	return []tui.Action{
 		create,
 		on(letter(ActImport, "I", textImport, textExplainImport), "import ssh key", 2, open, func(*page) tea.Cmd { return d.importKey() }),
-		on(info, "public ssh key", 2, (*page).needsKey, (*page).showPublic),
-		on(letter(ActHosts, "h", textHosts, textExplainHosts), "hosts of ssh key", 3, (*page).needsKey, (*page).askHosts),
+		public, hosts,
 	}
 }
 
@@ -216,7 +218,7 @@ func (d *Door) showPublic(key store.Key) tea.Cmd {
 func (p *page) askHosts() tea.Cmd {
 	key, _ := p.markedKey()
 	d := p.door
-	return d.shell.AskForm(tui.FormPrompt{Screen: "vault/hosts", Title: textHosts, Yes: textSetHosts, Check: d.check, Fields: []kit.FormField{d.hostsField(key.Hosts)},
+	return d.shell.AskForm(tui.FormPrompt{Screen: "vault/hosts", Edits: true, Title: textHosts, Yes: textSetHosts, Check: d.check, Fields: []kit.FormField{d.hostsField(key.Hosts)},
 		Done: func(values map[kit.FieldID]kit.FormValue) tea.Cmd {
 			hosts, _ := sshkeys.ParseHosts(values[fieldHosts].Text)
 			return d.work(func() error { return d.keys.Assign(key.ID, hosts) }, func(err error) tea.Cmd {

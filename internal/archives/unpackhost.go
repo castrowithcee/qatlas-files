@@ -98,9 +98,14 @@ func (t tools) untar(kind Format, do, at, to string) *program {
 	return p
 }
 
+// entries reads the directory of the archive.
+func (r *unpacking) entries(ctx context.Context) ([]archive.Entry, error) {
+	return archive.New(r.files).Entries(archive.WithProgress(ctx, r.reading), r.archive)
+}
+
 // listZip takes the directory of a zip archive, which is small, from qfiles.
 func (r *unpacking) listZip(ctx context.Context) (*listing, error) {
-	found, err := r.entries(ctx, archive.New(r.files))
+	found, err := r.entries(ctx)
 	if err != nil {
 		return nil, err
 	}

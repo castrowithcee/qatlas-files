@@ -9,7 +9,6 @@ import (
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
-	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
@@ -51,7 +50,7 @@ func (p *page) build() {
 	s := p.link.shell
 	p.list, p.broken = kit.NewList(kit.ListSpec{Columns: []kit.Column{{Title: textColumnHost}, {Title: textColumnState, Dimmed: true},
 		{Title: textColumnProgram, Dimmed: true}},
-		Keys: tui.ListKeys(), Empty: textEmpty}, s.Keys(Kind), s.Text())
+		Keys: tui.ListKeys(), Menu: true, Empty: textEmpty}, s.Keys(Kind), s.Text())
 	p.shown = nil
 }
 
@@ -148,13 +147,18 @@ func (p *page) Update(msg tea.Msg) tea.Cmd {
 	return p.inquire()
 }
 
+// PointAt implements tui.EntryPointer.
+func (p *page) PointAt(r kit.MouseResult) (tui.Pointed, bool) {
+	return tui.PointInList(p.list, r, func(id kit.ItemID) string { return string(id) })
+}
+
 func (p *page) take(msg loaded) {
 	text := p.link.shell.Text()
 	p.names, p.shown = msg.names, nil
 	clear(p.values)
 	switch {
-	case errors.Is(msg.missing, fsys.ErrNotOnWindows):
-		p.list.SetNote(text.Lookup(tui.TextNotOnWindows), true)
+	case errors.Is(msg.missing, ssh.ErrOldProgram):
+		p.list.SetNote(text.Lookup(textOldProgram), true)
 	case msg.missing != nil:
 		p.list.SetNote(text.Lookup(textNoProgram), true)
 	case msg.err != nil:

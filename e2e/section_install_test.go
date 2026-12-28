@@ -32,7 +32,7 @@ func sectionInstallHosts(t *testing.T, s *scenario) {
 			term.send("I")
 			term.answer("Install qfiles v0.1.1 on "+h.name+"?", "y")
 			h.waitVersion(t, ownProgram, "v0.1.1")
-			term.waitNext("Done: Install qfiles v0.1.1")
+			term.waitToast("Done: Install qfiles v0.1.1")
 			term.send("s")
 			term.waitNext("only-there")
 			term.send("q")
@@ -74,7 +74,7 @@ func (h *host) refuseForeign(t *testing.T, c *client, dir string) {
 	term := c.listHosts(t, dir, "foreign")
 	term.send("I")
 	term.answer("Install qfiles v0.1.1 on "+h.name+"?", "y")
-	term.waitNext("Not complete: Install qfiles v0.1.1")
+	term.waitToast("Not complete: Install qfiles v0.1.1")
 	term.send("q")
 	term.exit(0)
 	if left := h.run(t, "sh", "-c", "ls -A ~/.local/bin 2>/dev/null; true"); left != "" {
@@ -95,7 +95,7 @@ func (h *host) removeQfiles(t *testing.T, term *terminal) {
 	term.waitNext("ommand")
 	term.send("remove qfiles\r")
 	term.answer("Remove qfiles v0.1.1 from "+h.name+"?", "y")
-	term.waitNext("qfiles is gone from " + h.name)
+	term.waitToast("qfiles is gone from " + h.name)
 	left := h.run(t, "sh", "-c", `cd && find .local -name '*qfiles*'; ls -d .qatlas/files`)
 	if left != ".qatlas/files\n" {
 		t.Errorf("after the removal the host has %q", left)
@@ -108,7 +108,9 @@ func (h *host) updateShared(t *testing.T, term *terminal, dir, password string) 
 	mustRun(t, "", "docker", "cp", filepath.Join(dir, "v0.1.0"), h.container+":"+sharedProgram)
 	h.asRoot(t, "chown", "root:root", sharedProgram)
 	h.asRoot(t, "chmod", "755", sharedProgram)
-	t.Cleanup(func() { h.asRoot(t, "rm", "-f", sharedProgram, "/usr/local/share/man/man1/qfiles.1") })
+	t.Cleanup(func() {
+		h.asRoot(t, "rm", "-f", sharedProgram, "/usr/local/bin/qsn", "/usr/local/bin/qsnip", "/usr/local/share/man/man1/qfiles.1")
+	})
 	term.send("R")
 	// The terminal may get the cell in two parts.
 	term.waitNext("(v0.1.1 is out)")
@@ -117,7 +119,10 @@ func (h *host) updateShared(t *testing.T, term *terminal, dir, password string) 
 	term.answer("System folder", "y")
 	term.answer("Your password for sudo on "+h.name, password+"\r")
 	h.waitVersion(t, sharedProgram, "v0.1.1")
-	term.waitNext("Done: Install qfiles v0.1.1")
+	term.waitToast("Done: Install qfiles v0.1.1")
+	if got := h.asRoot(t, "readlink", "/usr/local/bin/qsn", "/usr/local/bin/qsnip"); got != "qfiles\nqfiles\n" {
+		t.Errorf("after the update the short names are %q", got)
+	}
 	if got := h.asRoot(t, "sh", "-c", `stat -c '%U:%G %a' "$1"; ls -A /usr/local/bin | grep '^\.'; ls /usr/local/share/man/man1`, "sh", sharedProgram); got != "root:root 755\nqfiles.1\n" {
 		t.Errorf("after the update the host has %q", got)
 	}

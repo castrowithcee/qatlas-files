@@ -8,6 +8,8 @@ Dieser Bereich zeigt die Hosts deiner SSH-Konfiguration, auch die aus eingebunde
 
 qfiles verbindet sich mit dem `ssh` dieses Geräts. Konfiguration, Zwischenhosts, Schlüssel und Agent gelten deshalb wie gewohnt. Alle Tabs eines Hosts teilen sich eine Verbindung.
 
+Unter Windows kann `ssh` keine Verbindung teilen. Dort meldet sich qfiles mehrmals an und hält diese Anmeldungen offen. Mit einem Passwort fragt der Host deshalb öfter, mit einem Schlüssel nicht: Nimm einen im Tresor oder im `ssh-agent` von Windows. Mit einem Passwort zeigen Ordner die Namen der Besitzer und den Stand von Git erst nach einem Befehl, den du dort ausgeführt hast. Fehlt `ssh`, installiere das optionale Feature OpenSSH-Client in den Einstellungen von Windows unter Optionale Features.
+
 # qfiles auf einem Host
 
 Auf einem Host, an dem du dich oft anmeldest, kannst du qfiles selbst installieren. Bei verbundenen Hosts zeigt die Liste die Version dort und ob eine neuere da ist.
@@ -26,6 +28,7 @@ Auf einem Host, an dem du dich oft anmeldest, kannst du qfiles selbst installier
 - Ein Ja oder Nein von `ssh`, etwa ob ein Schlüssel benutzt werden darf, nimmt {confirm} für Ja und {back} für Nein.
 - Ein Passwort oder eine Passphrase tippst du verdeckt. {enter} gibt sie an `ssh`, {back} gibt die Anmeldung auf. Nach einer falschen fragt der Dialog erneut.
 - Ein Hinweis sagt, worauf `ssh` wartet, etwa auf eine Berührung deines Sicherheitsschlüssels. {back} schließt ihn.
+- Unter Windows melden sich eine Shell und ein qfiles auf einem Host selbst an. `ssh` fragt dann direkt im Terminal.
 - Eine Frage, die während einer Eingabe kommt, wartet in der Kopfzeile, bis du {answer} drückst.
 - Vergleiche bei einem neuen Host den Fingerprint, bevor du ihm vertraust. Mit einem Host, dessen Schlüssel sich geändert hat, verbindet sich qfiles nie.
 

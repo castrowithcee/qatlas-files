@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -40,8 +41,11 @@ type ended struct {
 	said string
 }
 
+// oldPath is the warning of Git for Windows about the hooksPath of look, which leads to nothing there as well.
+var oldPath = regexp.MustCompile(`(?m)^.*'%\(prefix\)/dev/null'.*\n?`)
+
 func (e ended) refusal() *Error {
-	text := strings.Join(strings.Fields(e.said), " ")
+	text := strings.Join(strings.Fields(oldPath.ReplaceAllString(e.said, "")), " ")
 	if text == "" {
 		text = fmt.Sprintf("git ended with code %d", e.code)
 	}

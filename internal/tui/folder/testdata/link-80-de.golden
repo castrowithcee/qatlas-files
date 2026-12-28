@@ -1,12 +1,13 @@
 Qatlas Files                                                                    
   [▱ Dateien]  ⊡ Aufträge   ↺ Ungesichert   ✲ Einstellungen                     
 ────────────────────────────────────────────────────────────────────────────────
+ Öffnen • Neu • Bearbeiten • Umbenennen • Kopieren • Löschen • Aktionen • Hilfe 
   [▱ data ×]  ▾                                                                 
   dieses Gerät / srv / data                                                     
         NAME ▲             GRÖßE  GEÄNDERT          RECHTE     BESITZER         
         ───────────────────────────────────────────────────────────────         
   [ ]   archive/                  2026-05-17 09:30  rwxr-xr-x  user             
-  [ ]   ╔═ Neuer Link ═════════════════════════════════════════════════╗        
+  [ ]   ╔═ Neuer Link ═════════════════════════════════════════════ × ═╗        
   [ ]   ║            ╔═══════════════════════════════════════════════╗ ║        
   [ ] r ║ > Name     ║ app.conf_                                     ║ ║        
 > [ ]   ║            ╚═══════════════════════════════════════════════╝ ║        
@@ -16,15 +17,14 @@ Qatlas Files
         ║   Führt zu │ report 2026.csv                               │ ║        
         ║            ╰───────────────────────────────────────────────╯ ║        
         ║                                                              ║        
-        ║ [ F2 Anlegen ]  [ esc Abbrechen ]                            ║        
-        ║                                                              ║        
-        ║ F2 Speichern       tab Nächstes Feld  shift+tab Voriges Feld ║        
+        ║                                   [ Abbrechen ]  [ Anlegen ] ║        
         ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
+                                                                                
                                                                                 
                                                                                 
                                                                                 
   0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name · ▲ Aufsteigend    
   [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten                         
   rw-r----- user:user  2.0 MiB                                                  
-[ n Neu ] [ e Bearbeiten ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ]        
-[ / Suchen ] [ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]                

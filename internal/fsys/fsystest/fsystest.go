@@ -35,6 +35,13 @@ type Target struct {
 	SetFree func(n int64)
 }
 
+// Security checks only the calls that need fsys.CanSecurity, for a way that is like Windows in nothing else.
+func Security(t *testing.T, target Target) {
+	ctx, cancel := context.WithTimeout(t.Context(), testwait.Scaled(patience))
+	defer cancel()
+	checkSecurity(&kit{T: t, Target: target, ctx: ctx})
+}
+
 // Run checks the way that open returns; every check gets its own target.
 func Run(t *testing.T, open func(t *testing.T) Target) {
 	checks := []struct {
@@ -57,6 +64,7 @@ func Run(t *testing.T, open func(t *testing.T) Target) {
 		{"attributes", checkAttributes},
 		{"permissions", checkPermissions},
 		{"space", checkSpace},
+		{"security", checkSecurity},
 		{"replace", checkReplace},
 		{"replace keeps the file", checkReplaceKeeps},
 		{"replace after a change", checkReplaceChanged},

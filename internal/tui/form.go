@@ -3,6 +3,7 @@ package tui
 import (
 	"context"
 	"maps"
+	"reflect"
 	"slices"
 
 	tea "charm.land/bubbletea/v2"
@@ -19,6 +20,8 @@ type FormPrompt struct {
 	Fields []kit.FormField
 	// Sections are the ones the fields name, if any.
 	Sections []kit.FormSection
+	// Edits says that the values are those of something that is there already, so each change is marked beside its field.
+	Edits bool
 	// Yes is the word on the button that takes the values.
 	Yes kit.TextID
 	// Complete answers what a path field asks while someone types. It runs outside the event loop, and ctx ends
@@ -27,6 +30,10 @@ type FormPrompt struct {
 	// Check says what is wrong with the values, by field. It runs after every change on the event loop, and a yes
 	// waits until nothing is wrong. Nil takes everything.
 	Check func(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]string
+	// Settle, where not nil, names what Check has to find out outside the event loop before a yes, such as whether a host
+	// knows a name: work does that, and then takes the answer on the event loop. The prompt stays open meanwhile. A nil
+	// work says that all is known.
+	Settle func(values map[kit.FieldID]kit.FormValue) (work, then func())
 	// Follow returns new values for fields that go with others. It runs after every change on the event loop, before
 	// Check, and leaves out the field someone types in.
 	Follow func(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]kit.FormValue
@@ -72,14 +79,12 @@ type formMsg struct {
 
 // AskForm shows p.
 func (s *Shell) AskForm(p FormPrompt) tea.Cmd {
-	keys := kit.FormKeys{Up: ActUp, Down: ActDown, Next: ActNext, Prev: ActPrevious, PageUp: ActPageUp, PageDown: ActPageDown,
-		Left: ActLeft, Right: ActRight, First: ActFirst, Last: ActLast, Enter: ActEnter, Toggle: ActToggle, Save: kit.ActionSave, Back: kit.ActionBack}
 	buttons := []kit.FormButton{{Action: kit.ActionSave, Label: p.Yes, Primary: true}, {Action: kit.ActionBack, Label: textCancel}}
 	if p.Button.Action != "" {
 		buttons = slices.Insert(buttons, 1, p.Button)
 	}
-	form, err := kit.NewForm(kit.FormSpec{Title: p.Title, Fields: p.Fields, Sections: p.Sections, Keys: keys, CloseOutside: true,
-		Buttons: buttons}, s.Keys(FormPage), s.text)
+	form, err := kit.NewForm(kit.FormSpec{Title: p.Title, Fields: p.Fields, Sections: p.Sections, Keys: FormKeys(), CloseOutside: true,
+		Buttons: buttons, ButtonsBelow: true, Creates: !p.Edits}, s.Keys(FormPage), s.text)
 	o := &formOverlay{Form: form, s: s, prompt: p, fresh: p.Replace > 0, stop: func() {}}
 	if cmd := s.show(o, err); err != nil {
 		return cmd
@@ -90,10 +95,12 @@ func (s *Shell) AskForm(p FormPrompt) tea.Cmd {
 			o.Act(ActRight)
 		}
 	}
+	cmd := o.changed()
+	o.MarkSaved() // what the prompt filled in itself is no change, and the first values may have held a secret
 	if p.Offer != nil {
-		return tea.Batch(o.changed(), tea.ReadClipboard)
+		return tea.Batch(cmd, tea.ReadClipboard)
 	}
-	return o.changed()
+	return cmd
 }
 
 // offer hands the clipboard to the prompt.
@@ -141,7 +148,7 @@ func (o *formOverlay) key(msg tea.KeyPressMsg) tea.Cmd {
 
 func (o *formOverlay) click(r kit.MouseResult) tea.Cmd {
 	o.fresh = false
-	if r.Action != "" && r.Item == "" {
+	if r.Action != "" && r.Item == "" && !o.Unfolded() {
 		return o.take(o.Act(r.Action))
 	}
 	return o.take(o.Click(r))
@@ -171,18 +178,7 @@ func (o *formOverlay) take(id kit.ActionID, _ bool) tea.Cmd {
 	switch {
 	case id == "":
 	case id == kit.ActionSave:
-		o.refused = true
-		if wrong := o.check(); len(wrong) > 0 {
-			for _, f := range o.prompt.Fields {
-				if wrong[f.ID] != "" {
-					o.Focus(f.ID)
-					break
-				}
-			}
-			return nil
-		}
-		o.close()
-		return o.prompt.Done(maps.Clone(o.Values()))
+		return o.save()
 	case id == kit.ActionBack:
 		o.close()
 		return nil
@@ -191,6 +187,39 @@ func (o *formOverlay) take(id kit.ActionID, _ bool) tea.Cmd {
 		return o.prompt.Other()
 	}
 	return o.changed()
+}
+
+// save takes a yes.
+func (o *formOverlay) save() tea.Cmd {
+	o.refused = true
+	if wrong := o.check(); len(wrong) > 0 {
+		for _, f := range o.prompt.Fields {
+			if wrong[f.ID] != "" {
+				o.Focus(f.ID)
+				break
+			}
+		}
+		return nil
+	}
+	values := maps.Clone(o.Values())
+	if o.prompt.Settle != nil {
+		if work, then := o.prompt.Settle(values); work != nil {
+			return o.s.Background(work, func() tea.Cmd {
+				then()
+				if o.s.over != overlay(o) {
+					return nil
+				}
+				// Other values by now are no part of that yes.
+				if !reflect.DeepEqual(values, o.Values()) {
+					o.check()
+					return nil
+				}
+				return o.save()
+			})
+		}
+	}
+	o.close()
+	return o.prompt.Done(values)
 }
 
 // changed follows the last key or click.

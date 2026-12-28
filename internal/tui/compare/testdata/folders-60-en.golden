@@ -1,6 +1,7 @@
 Qatlas Files                                                
   [▱ Files]                                                 
 ────────────────────────────────────────────────────────────
+ open • compare contents • copy • filter     actions • help 
    ▱ etc ×  [site ×]  ▾                                     
  Left   this device: /etc/site                              
  Right  web1: /etc/site                                     
@@ -20,5 +21,4 @@ Qatlas Files
                                                             
                                                             
                                                             
-[ = compare contents ] [ c copy ] [ f filter ] [ m menu ]   
-[ k actions ] [ ? help ] [ q quit ]                         
+                                                            

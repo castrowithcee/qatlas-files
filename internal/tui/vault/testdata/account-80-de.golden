@@ -1,7 +1,8 @@
 Qatlas Files                                                                    
    ▱ Dateien  [■ Tresor]                                                        
 ────────────────────────────────────────────────────────────────────────────────
-  Der Tr╔═ Git-Konto anlegen ══════════════════════════════════════════╗        
+ Tresor sperren oder öffnen • Neuer SSH-Schlüssel              Aktionen • Hilfe 
+  Der Tr╔═ Git-Konto anlegen ══════════════════════════════════════ × ═╗        
         ║            ╔═══════════════════════════════════════════════╗ ║        
         ║ > Git-Host ║ GitHub                                      ▾ ║ ║        
         ║            ╚═══════════════════════════════════════════════╝ ║        
@@ -14,11 +15,10 @@ Qatlas Files
         ║   Name     │ leer                                          │ ║        
         ║            ╰───────────────────────────────────────────────╯ ║        
         ║                                                              ║        
-        ║ [ F2 Weiter ]  [ esc Abbrechen ]                             ║        
-        ║                                                              ║        
-        ║ enter Auswählen  F2 Speichern              tab Nächstes Feld ║        
+        ║                                    [ Abbrechen ]  [ Weiter ] ║        
         ╚══════════════════════════════════════════════════════════════╝        
                                                                                 
                                                                                 
-[ ctrl+l Tresor sperren oder öffnen ] [ n Neuer SSH-Schlüssel ] [ m Menü ]      
-[ k Aktionen ] [ ? Hilfe ] [ q Beenden ]                                        
+                                                                                
+                                                                                
+                                                                                

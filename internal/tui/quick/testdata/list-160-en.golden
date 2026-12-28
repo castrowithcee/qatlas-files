@@ -1,24 +1,24 @@
 Qatlas Files                                                                                                                                                    
-  [▱ Files]                                     ╔═ quick access ═══════════════════════════════════════════════╗                                                
+  [▱ Files]                                     ╔═ quick access ═══════════════════════════════════════════ × ═╗                                                
 ────────────────────────────────────────────────║ Type to search                                               ║────────────────────────────────────────────────
-  [▱ srv ×]  ▾                                  ║         NAME        PLACE                       TAGS         ║                                                
-  this device / srv                             ║         ─────────────────────────────────────────────        ║                                                
-        NAME ▲  SIZE  MODIFIED          RIGHTS  ║   ▾ Favorites                                                ║                                                
-        ────────────────────────────────────────║ >       nginx.conf  web1:/etc/nginx/nginx.conf  proxy        ║ folder                                         
-> [ ]   www/          2026-05-17 09:30  rwxr-xr-║         My notes    ~/notes                                  ║ 2026-05-17 09:30:00                            
-                                                ║         gone        web1:~/gone                              ║ rwxr-xr-x                                      
-                                                ║   ▾ Projects                                                 ║ user                                           
+ open • new • rename • copy • delete • search • ║         NAME        PLACE                       TAGS         ║view options • up • dual         actions • help 
+  [▱ srv ×]  ▾                                  ║         ─────────────────────────────────────────────        ║                                                
+  this device / srv                             ║   ▾ Favorites                                                ║                                                
+        NAME ▲  SIZE  MODIFIED          RIGHTS  ║ >       nginx.conf  web1:/etc/nginx/nginx.conf  proxy        ║                                                
+        ────────────────────────────────────────║         My notes    ~/notes                                  ║ folder                                         
+> [ ]   www/          2026-05-17 09:30  rwxr-xr-║         gone        web1:~/gone                              ║ 2026-05-17 09:30:00                            
+                                                ║   ▾ Projects                                                 ║ rwxr-xr-x                                      
                                                 ║         Shop        web1:/srv/www                            ║ user                                           
-                                                ║   ▾ Visited                                                  ║                                                
+                                                ║   ▾ Visited                                                  ║ user                                           
                                                 ║       ▱ etc         web1:/etc                                ║                                                
                                                 ║       ▱ srv         /srv                                     ║                                                
                                                 ║   ▾ Hosts                                                    ║                                                
                                                 ║         web1                                                 ║                                                
                                                 ║         db.example                                           ║                                                
                                                 ║                                                              ║                                                
-                                                ║ [ F6 new tab ]  [ F7 edit ]  [ ctrl+x remove ]               ║                                                
-  0 selected · range · clear selection · sort: n║                                                              ║                                                
-  [ ] hidden entries · columns                  ║ enter choose  esc back                          ↑ up  ↓ down ║                                                
-  rwxr-xr-x user:user                           ╚══════════════════════════════════════════════════════════════╝                                                
-[ n new ] [ r rename ] [ c copy ] [ d delete ] [ / search ] [ N new folder ] [ x cut ] [ C duplicate ] [ a attributes ] [ g go to path ] [ i info ]             
-[ V view options ] [ u up ] [ D dual ] [ * favorite ] [ t new tab ] [ ctrl+] close tab ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]          
+                                                ║ [ new tab ]  [ edit ]  [ remove ]                            ║                                                
+                                                ║                                                              ║                                                
+                                                ║ enter open  esc back                                         ║                                                
+  0 selected · range · clear selection · sort: n╚══════════════════════════════════════════════════════════════╝                                                
+  [ ] hidden entries · columns                                                                     │                                                            
+  rwxr-xr-x user:user                                                                              │                                                            

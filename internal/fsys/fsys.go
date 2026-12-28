@@ -34,14 +34,17 @@ const (
 	CanSpace
 	// CanSymlink is Writer.Symlink.
 	CanSymlink
-	// CanRoot means that the way can get the rights of root where those of the user do not do.
+	// CanRoot means that the way can get the rights of root, or of an administrator on Windows, where those of the user
+	// do not do.
 	CanRoot
 	// CanRights is Writer.Chmod and Writer.Chown. Without it the permissions in Info.Mode say only whether the entry
 	// may be changed at all and are what a copy on another host gets, and UID and GID are -1.
 	CanRights
 	// WindowsNames is a limit: the way makes only entries with a name that Windows allows, see CheckName. A host with
-	// it runs Windows.
+	// it runs Windows, so its commands are not those of Unix.
 	WindowsNames
+	// CanSecurity is Reader.Security, Reader.Identity, Reader.Accounts and Writer.SetSecurity, which only Windows has.
+	CanSecurity
 )
 
 // Reader reads files and directories.
@@ -58,6 +61,14 @@ type Reader interface {
 	Open(ctx context.Context, path string) (File, error)
 	// Space describes the file system that holds path.
 	Space(ctx context.Context, path string) (Space, error)
+	// Security describes what Windows keeps about who may do what with the entry at path. Unlike Stat it never follows
+	// a symlink at the end of path: the rights are those of the link itself.
+	Security(ctx context.Context, path string) (Security, error)
+	// Identity is the user with all groups, as Windows knows them.
+	Identity(ctx context.Context) (Identity, error)
+	// Accounts finds an account of Windows for each of asked, which is a name or a SID. A SID without a name is its own
+	// name, and a name nobody has gives an Account without a SID.
+	Accounts(ctx context.Context, asked []string) ([]Account, error)
 }
 
 // Writer changes files and directories.
@@ -92,6 +103,14 @@ type Writer interface {
 	Chown(ctx context.Context, path string, uid, gid int) error
 	// SetModTime sets the time of the last change, as finely as the way can.
 	SetModTime(ctx context.Context, path string, t time.Time) error
+	// SetSecurity makes was, which Security returned, to now and writes nothing but what differs. Group, Folder and Link
+	// do not change. What lies in a folder keeps its own rights, also those it has from the folder.
+	//
+	// Unlike Chmod and Chown it never follows a symlink at the end of path, so that nobody can lead a change somewhere
+	// else by putting a link in place of the entry. An entry that is not as was any more stays untouched and gives
+	// ErrChanged; Windows leaves a moment between that look and the change. After any other error the entry is as was,
+	// as far as the host allows to go back. A drive itself is ErrOnlyDrives.
+	SetSecurity(ctx context.Context, path string, was, now Security) error
 }
 
 // Runner runs commands on the host.
@@ -105,9 +124,14 @@ type Runner interface {
 	Run(ctx context.Context, cmd Command) (int, error)
 }
 
+// PowerShell as the program of a Command is the one of a host with WindowsNames: PowerShell 7 where it has that, else
+// Windows PowerShell.
+const PowerShell = "powershell"
+
 // Command is one program call. No shell reads Args, so they need no quoting.
 type Command struct {
-	// Args holds the program, looked up in the PATH of the host unless it has a slash, and its arguments.
+	// Args holds the program, looked up in the PATH of the host unless it has a slash, and its arguments. The program env
+	// with settings and the option -u works on every host.
 	Args []string
 	// Dir is the working directory; empty means the home directory.
 	Dir string
@@ -158,6 +182,8 @@ type Info struct {
 	Link string
 	// Hidden marks an entry the system hides whatever its name is. One with a dot in front is hidden without it.
 	Hidden bool
+	// Attributes are those of Windows, without any on other hosts.
+	Attributes Attributes
 	// NameOnly marks an entry of a directory that lets the user see only Name and the type in Mode.
 	NameOnly bool
 	// Disk is what the file system keeps for the entry.

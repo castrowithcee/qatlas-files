@@ -35,6 +35,9 @@ func (s *Shell) loadIcons() error {
 		return err
 	}
 	s.icons = set
+	if s.pics.area, err = set.NewImageView(); err != nil {
+		return err
+	}
 	return set.Check(used...)
 }
 

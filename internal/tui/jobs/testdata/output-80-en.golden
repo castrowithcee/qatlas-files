@@ -1,6 +1,7 @@
-Qatlas Files                                                                    
+Qatlas Files                                                         ✗ 1 message
    ▱ Files  [⊡ Jobs]                                                            
 ────────────────────────────────────────────────────────────────────────────────
+ open • start • empty • search • back                            actions • help 
   JOB        STATE   DONE  SPEED                                                
   ──────────────────────────────                                                
 > push main  failed    0%                                                       
@@ -9,16 +10,15 @@ Qatlas Files
   push main                                                                     
   ▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖▖                  
                                                                                 
+  line 19                                                                       
   line 20                                                                       
   line 21                                                                       
   line 22                                                                       
   line 23                                                                       
   line 24                                                                       
   line 25                                                                       
-  line 26                                                                       
-  line 27                                                                       
-  line 28                                                                       
-  line 29                                                                       
-  a hook said no                                                                
-[ s start ] [ E empty ] [ enter choose ] [ / search ] [ esc back ] [ m menu ]   
-[ k actions ] [ : commands ] [ ? help ] [ q quit ]                  ↑ up  ↓ down
+  line 26                          ╭──────────────────────────────────────────╮ 
+  line 27                          │ ✗ Not complete: push main. The area Jobs │ 
+  line 28                          │   shows why.                             │ 
+  line 29                          │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━────────── │ 
+  a hook said no                   ╰──────────────────────────────────────────╯ 

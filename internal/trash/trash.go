@@ -1,8 +1,9 @@
 // Package trash puts entries into the trash of the host they lie on, lists what is there and takes it out again.
 //
 // On Linux it follows the trash specification of freedesktop.org, so that other programs share the trash. On macOS it
-// uses ~/.Trash and keeps there where each entry came from. An entry only ever moves within its file system, and a
-// trash that is a link or belongs to somebody else is never used.
+// uses ~/.Trash and keeps there where each entry came from. On Windows it keeps the Recycle Bin in the form of the
+// Explorer. An entry only ever moves within its file system, and a trash that is a link or belongs to somebody else is
+// never used.
 package trash
 
 import (
@@ -30,7 +31,15 @@ var (
 	ErrFileSystem = errors.New("the file system has no trash")
 	// ErrInTrash means that the entry is the trash, lies in it or holds it.
 	ErrInTrash = errors.New("it belongs to the trash itself")
+	// ErrOff means that the Recycle Bin of Windows is turned off.
+	ErrOff = errors.New("the trash is turned off")
+	// ErrTooLarge means that Windows would not keep an entry of this size.
+	ErrTooLarge = errors.New("it is larger than the trash may be")
 )
+
+// ErrAdmin means that only administrator rights move the entry on Windows. They never reach the Recycle Bin, which
+// belongs to the user.
+var ErrAdmin = errors.New("only administrator rights can move it")
 
 // noTrash is ErrNone with its reason.
 type noTrash struct{ why error }
@@ -57,11 +66,13 @@ type Trash struct {
 	files fsys.FS
 	// none is why the host has no trash that qfiles knows, nil where it has.
 	none error
-	root bool
-	uid  int
-	mac  bool
-	zone *time.Location
-	home *folder
+	// recycler holds the Recycle Bins of Windows, nil on any other system.
+	recycler recycler
+	root     bool
+	uid      int
+	mac      bool
+	zone     *time.Location
+	home     *folder
 	// tops returns the roots of the other file systems.
 	tops func() ([]string, error)
 
@@ -80,7 +91,10 @@ type folder struct {
 // Open finds the trash of the user. local says that files is the way to this device.
 func Open(ctx context.Context, files fsys.FS, local bool) (*Trash, error) {
 	if files.Can(fsys.WindowsNames) {
-		return &Trash{files: files, none: fsys.ErrNotOnWindows}, nil
+		if !local {
+			return &Trash{files: files, none: fsys.ErrNotOnWindows}, nil
+		}
+		return &Trash{files: files, recycler: device{}}, nil
 	}
 	ctx = fsys.OwnRights(ctx)
 	home, err := files.Home(ctx)
@@ -101,8 +115,11 @@ func Open(ctx context.Context, files fsys.FS, local bool) (*Trash, error) {
 	return t, nil
 }
 
-// OpenRoot finds the trash of root on a host that offers fsys.CanRoot.
+// OpenRoot finds the trash of root on a host that offers fsys.CanRoot. Windows has none, which Put says with ErrAdmin.
 func OpenRoot(ctx context.Context, files fsys.FS, local bool) (*Trash, error) {
+	if files.Can(fsys.WindowsNames) {
+		return &Trash{files: files, none: ErrAdmin}, nil
+	}
 	// Every user may read what this takes. The first question for more rights then names the entry.
 	ctx = fsys.OwnRights(ctx)
 	who := ask(ctx, files)
@@ -158,10 +175,14 @@ func (t *Trash) rights(ctx context.Context) context.Context {
 // Put moves the entry at name into the trash. An error that is ErrNone means that no trash takes it; any other one is
 // about the entry itself, such as fsys.ErrPermission.
 func (t *Trash) Put(ctx context.Context, name string) (Item, error) {
+	ctx = t.rights(ctx) // for every kind of trash
 	if t.none != nil {
 		return Item{}, &noTrash{t.none}
 	}
-	return t.put(t.rights(ctx), name)
+	if t.recycler != nil {
+		return t.recycle(ctx, name)
+	}
+	return t.put(ctx, name)
 }
 
 func (t *Trash) put(ctx context.Context, name string) (Item, error) {

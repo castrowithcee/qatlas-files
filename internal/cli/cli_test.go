@@ -17,7 +17,7 @@ import (
 func run(t *testing.T, args ...string) (int, string, string) {
 	t.Helper()
 	var out, errOut bytes.Buffer
-	code := Run(args, &out, &errOut, nil)
+	code := Run(args, &out, &errOut, nil, nil)
 	return code, out.String(), errOut.String()
 }
 
@@ -75,7 +75,7 @@ func TestPlaceOpensTheInterface(t *testing.T) {
 		var out, errOut bytes.Buffer
 		var host, at string
 		opened := false
-		code := Run(c.args, &out, &errOut, func(h, p string) error { host, at, opened = h, p, true; return nil })
+		code := Run(c.args, &out, &errOut, func(h, p string) error { host, at, opened = h, p, true; return nil }, nil)
 		if code != c.code || opened != (c.code == 0) || host != c.host || at != c.path {
 			t.Errorf("%q: code %d, opened %v, host %q, path %q, stderr %q", c.args, code, opened, host, at, errOut.String())
 		}

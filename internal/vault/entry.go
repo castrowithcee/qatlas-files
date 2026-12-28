@@ -59,6 +59,9 @@ func (e Entry) check() error {
 // schema is the version of document.
 const schema = 1
 
+// SchemaVersion is the version of the document that holds the entries.
+func SchemaVersion() int { return schema }
+
 // document is everything in the vault.
 type document struct {
 	Schema  int     `json:"schema"`

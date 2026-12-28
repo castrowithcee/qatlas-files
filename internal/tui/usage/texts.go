@@ -3,6 +3,8 @@ package usage
 import (
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
+
+	"github.com/castrowithcee/qatlas-files/internal/tui"
 )
 
 const (
@@ -61,7 +63,7 @@ func english() map[kit.TextID]string {
 		textExplainUsage:  "Shows what takes the room in the marked folder, or in this one, the largest entries first.",
 		textExplainParent: "Goes to the folder above, up to the one that was counted.",
 		textExplainDelete: "Puts the selected entries into the trash and takes them out of the sums.",
-		textExplainSudo:   "Counts once more and reads with sudo what your rights do not reach.",
+		textExplainSudo:   "Counts once more and reads with more rights what yours do not reach.",
 		textExplainReload: "Counts everything again.",
 
 		textColumnUsed:  "Used",
@@ -88,6 +90,10 @@ func english() map[kit.TextID]string {
 		textBusy:    "qfiles is still counting.",
 		textNoSudo:  "There is nothing sudo could add here.",
 		textNoEntry: "No entry is marked.",
+
+		textSudo + tui.WindowsEnding:      "try administrator rights",
+		textOfferSudo + tui.WindowsEnding: "{usage.sudo} counts again with administrator rights.",
+		textNoSudo + tui.WindowsEnding:    "Administrator rights add nothing here, or you cannot get them.",
 	}
 }
 
@@ -103,7 +109,7 @@ func german() map[kit.TextID]string {
 		textExplainUsage:  "Zeigt, was im markierten Ordner oder in diesem den Platz belegt, das Größte zuerst.",
 		textExplainParent: "Geht in den Ordner darüber, bis zu dem, der gezählt wurde.",
 		textExplainDelete: "Legt die ausgewählten Einträge in den Papierkorb und nimmt sie aus den Summen.",
-		textExplainSudo:   "Zählt noch einmal und liest mit sudo, wofür deine Rechte nicht reichen.",
+		textExplainSudo:   "Zählt noch einmal und liest mit mehr Rechten, wofür deine nicht reichen.",
 		textExplainReload: "Zählt alles noch einmal.",
 
 		textColumnUsed:  "Belegt",
@@ -130,5 +136,9 @@ func german() map[kit.TextID]string {
 		textBusy:    "qfiles zählt noch.",
 		textNoSudo:  "Mit sudo kommt hier nichts dazu.",
 		textNoEntry: "Kein Eintrag ist markiert.",
+
+		textSudo + tui.WindowsEnding:      "Mit Administratorrechten zählen",
+		textOfferSudo + tui.WindowsEnding: "{usage.sudo} zählt noch einmal mit Administratorrechten.",
+		textNoSudo + tui.WindowsEnding:    "Administratorrechte ändern hier nichts, oder du kannst sie nicht bekommen.",
 	}
 }

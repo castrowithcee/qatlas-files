@@ -1,6 +1,7 @@
 Qatlas Files                                                                    
   [▱ Dateien]  ⊡ Aufträge   ↺ Ungesichert   ✲ Einstellungen                     
-────────╔═ Repository klonen ══════════════════════════════════════════╗────────
+────────────────────────────────────────────────────────────────────────────────
+ Öffnen ╔═ Repository klonen ══════════════════════════════════════ × ═╗• Hilfe 
   [▱ dat║             ╔══════════════════════════════════════════════╗ ║        
   dieses║ > URL       ║ git@example.com:group/tool.git_              ║ ║        
         ║             ╚══════════════════════════════════════════════╝ ║R       
@@ -16,9 +17,8 @@ Qatlas Files
         ║   Host      │ dieses Gerät                                 │ ║        
         ║             ╰──────────────────────────────────────────────╯ ║        
         ║                                                              ║        
-        ║ [ F2 Klonen ]  [ esc Abbrechen ]                             ║        
-  0 ausg║                                                              ║gend    
-  [x] Or║ F2 Speichern       tab Nächstes Feld  shift+tab Voriges Feld ║        
-  rwxr-x╚══════════════════════════════════════════════════════════════╝        
-[ n Neu ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ] [ / Suchen ]            
-[ N Neuer Ordner ] [ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]          
+        ║                                    [ Abbrechen ]  [ Klonen ] ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name · ▲ Aufsteigend    
+  [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten                         
+  rwxr-xr-x user:user                                                           

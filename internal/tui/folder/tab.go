@@ -81,7 +81,7 @@ func (t *Tab) Workplace() (tui.Workplace, bool) {
 	if p.browser == nil {
 		return tui.Workplace{}, false
 	}
-	out := tui.Workplace{Host: p.at.host, Dir: p.at.dir}
+	out := tui.Workplace{Host: p.at.host, Dir: p.at.dir, Windows: p.files.Can(fsys.WindowsNames)}
 	for _, names := range p.browser.Selection() {
 		out.Selected = append(out.Selected, join(names))
 	}
@@ -153,7 +153,11 @@ func (t *Tab) Input() kit.InputFocus {
 
 // Update implements tui.Tab.
 func (t *Tab) Update(msg tea.Msg) tea.Cmd {
-	return tea.Batch(t.handle(msg), t.look())
+	cmd := t.handle(msg)
+	if d, ok := msg.(described); ok {
+		cmd = d.pane.described(d)
+	}
+	return tea.Batch(cmd, t.look(), t.seeRights())
 }
 
 // look lets the preview follow the marked entry. It reads nothing while there is no room to show it.
@@ -259,6 +263,13 @@ func (t *Tab) mouse(r kit.MouseResult) tea.Cmd {
 		return nil
 	}
 	p, id := t.panes[i], r.Action
+	if r.Menu { // PointAt has set the mark
+		if _, among := p.pointed(); among == nil {
+			p.browser.ClearSelection()
+			p.sum()
+		}
+		return p.do(tui.ActDown, func(*kit.FileBrowser) (kit.FileResult, bool) { return kit.FileResult{}, true })
+	}
 	if id == tui.ActBranch {
 		t.active = i
 		return t.shell.Do(t.opts.Project)
@@ -272,11 +283,7 @@ func (t *Tab) mouse(r kit.MouseResult) tea.Cmd {
 	// The list names an entry by its quoted name. A click on one marks it as the keys do.
 	if strings.HasSuffix(r.Item, `"`) {
 		id = tui.ActDown
-		if p.browser != nil && p.lost != "" {
-			p.browser.SetFocused(false)
-		}
 	}
-	// The list still knows here whether it had the focus: without it, a click on the marked entry only takes it.
 	cmd := p.do(id, func(b *kit.FileBrowser) (kit.FileResult, bool) { return b.Click(r) })
 	t.active = i
 	return cmd
@@ -289,6 +296,7 @@ func (t *Tab) Hints() []kit.Hint {
 	if p.busy() {
 		out = append(out, kit.Hint{Action: kit.ActionBack, Label: textStop, Kind: kit.HintAnswer})
 	}
+	named := []kit.ActionID{tui.ActEnter, kit.ActionSearch}
 	picked := p.browser != nil && p.browser.SelectionCount() > 0
 	if picked && !p.busy() {
 		out = append(out, kit.Hint{Action: kit.ActionBack, Label: kit.TextFileUnselect, Priority: 3})
@@ -296,7 +304,7 @@ func (t *Tab) Hints() []kit.Hint {
 	if p.browser != nil {
 		for _, h := range p.browser.Hints() {
 			if !registered[h.Action] && !((p.busy() || picked) && h.Action == kit.ActionBack) {
-				if h.Kind == kit.HintNormal && h.Action != kit.ActionSearch && p.browser.Input() == kit.InputNavigation {
+				if h.Kind == kit.HintNormal && !slices.Contains(named, h.Action) && p.browser.Input() == kit.InputNavigation {
 					h.Kind = kit.HintNavigation
 				}
 				out = append(out, h)

@@ -7,6 +7,7 @@ keywords: [Rechte, Besitzer, Gruppe, chmod, chown, oktal, setuid, sticky]
 - {folder.attributes} ändert Rechte, Besitzer und Gruppe der ausgewählten Einträge. Die Kästchen und der Oktalwert folgen einander.
 - Wo sich die Einträge unterscheiden, zeigt der Oktalwert ein `?`. Was du nicht anfasst, bleibt, wie es ist.
 - Links bleiben außen vor.
+- Auf diesem Gerät mit Windows sieht das Formular anders aus, siehe die Seite über Rechte unter Windows.
 
 # Das Formular
 
@@ -16,7 +17,7 @@ keywords: [Rechte, Besitzer, Gruppe, chmod, chown, oktal, setuid, sticky]
 
 # Alles darin
 
-Für den Inhalt von Ordnern sagt eine zweite Frage zuerst, wie viele Ordner und Dateien sich ändern und dass sich das nicht rückgängig machen lässt.
+Für den Inhalt von Ordnern sagt eine zweite Frage zuerst, wie viele Ordner und Dateien sich ändern und dass sich das nicht rückgängig machen lässt. Unter Windows nimmt {folder.undo} es zurück.
 
 - {confirm} wendet es als Auftrag an.
 - {back} ändert nichts.

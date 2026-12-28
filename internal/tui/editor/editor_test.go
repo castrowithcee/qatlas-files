@@ -17,6 +17,8 @@ import (
 
 	"github.com/castrowithcee/qatlas-kit/uiprefs"
 
+	kit "github.com/castrowithcee/qatlas-kit/tui"
+
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/guard"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
@@ -131,10 +133,17 @@ func TestGoldenConflict(t *testing.T) {
 		s.WaitFor(first)
 		put(t, f, conf, strings.Replace(config, "8080", "9090", 1))
 		s.Type("# mine ")
-		s.Press("f2")
+		s.Press("ctrl+s")
 		s.WaitFor("port: 9090")
 		s.Golden("conflict-100-" + lang)
 	}
+}
+
+// quit leaves the editor through the action overview, since letters and ctrl+c belong to the text.
+func quit(s *tuitest.Screen) {
+	s.Press("f4", "/")
+	s.Type("quit")
+	s.Press("enter", "enter")
 }
 
 func TestSaving(t *testing.T) {
@@ -144,9 +153,9 @@ func TestSaving(t *testing.T) {
 	s.Press("down", "end", "enter")
 	s.Type("a: q?:1") // letters of actions are text here
 	s.Has("3 a: q?:1", "app.yaml ●")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("Saved: app.yaml")
-	s.Lacks("●")
+	s.Lacks("app.yaml ●")
 	if got, want := content(t, f, conf), strings.Replace(config, "listen:\n", "listen:\na: q?:1\n", 1); got != want {
 		t.Errorf("the file holds %q", got)
 	}
@@ -154,14 +163,33 @@ func TestSaving(t *testing.T) {
 	s.Has("app.yaml ●")
 	s.Press("ctrl+]")
 	s.Has("app.yaml has unsaved changes. Discard them?")
-	s.Press("esc", "ctrl+c")
+	s.Press("esc", "ctrl+c") // which only copies here
+	s.Lacks("Some tabs have unsaved changes.")
+	quit(s)
 	s.Has("Some tabs have unsaved changes.", "app.yaml (this device)")
+}
+
+func TestDesktopKeys(t *testing.T) {
+	s := show(t, device(t, map[string]string{conf: config}), conf, 100, 24)
+	s.Press("ctrl+a", "ctrl+x")
+	s.Lacks("Where the service listens")
+	if s.Raw == "" {
+		t.Error("nothing reached the clipboard")
+	}
+	s.Press("ctrl+v", "ctrl+v")
+	if n := strings.Count(s.Text(), "Where the service listens"); n != 2 {
+		t.Errorf("%d copies:\n%s", n, s.Text())
+	}
+	s.Press("ctrl+z", "ctrl+z")
+	s.Lacks("Where the service listens")
+	s.Press("ctrl+y")
+	s.Has("Where the service listens")
 }
 
 func TestIndentFollowsTheFile(t *testing.T) {
 	f := device(t, map[string]string{conf: config, "/srv/go": "a\n\tb\n", "/srv/new.yml": "a:\n", "/srv/four": "a\n    b\n"})
 	for name, want := range map[string]string{conf: "  " + config, "/srv/go": "\ta\n\tb\n", "/srv/new.yml": "  a:\n", "/srv/four": "    a\n    b\n"} {
-		show(t, f, name, 80, 20).Press("tab", "f2")
+		show(t, f, name, 80, 20).Press("tab", "ctrl+s")
 		if got := content(t, f, name); got != want {
 			t.Errorf("%s holds %q", name, got)
 		}
@@ -179,7 +207,7 @@ func TestLanguageKeepsTheUndo(t *testing.T) {
 	s.Press("ctrl+pgdown")
 	s.Has("Zeile 1, Spalte 2", "app.yaml ●")
 	s.Press("alt+z")
-	s.Lacks("●")
+	s.Lacks("app.yaml ●")
 }
 
 func TestConflictChoices(t *testing.T) {
@@ -189,7 +217,7 @@ func TestConflictChoices(t *testing.T) {
 		s := showAsync(t, f, conf)
 		put(t, f, conf, theirs)
 		s.Type("#")
-		s.Press("f2")
+		s.Press("ctrl+s")
 		s.WaitFor("app.yaml has changed since it was read.")
 		s.Has("- 4    port: 9090", "+ 4    port: 8080", "+ 1  ## Where")
 		return f, s
@@ -202,7 +230,7 @@ func TestConflictChoices(t *testing.T) {
 		t.Error("the file was overwritten")
 	}
 
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.WaitFor("has changed")
 	put(t, f, conf, theirs+"more: true\n")
 	s.Press("e")
@@ -218,7 +246,7 @@ func TestConflictChoices(t *testing.T) {
 	s.WaitFor("port: 9090")
 	s.Lacks("●", "#|# Where", "has changed")
 	s.Type("#")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.WaitFor("Saved: app.yaml")
 	if got := content(t, f, conf); got != "#"+theirs {
 		t.Errorf("the file holds %q", got)
@@ -243,22 +271,23 @@ func TestGoneAndGrown(t *testing.T) {
 	s := showAsync(t, f, conf)
 	s.Type("#")
 	must(t, f.Remove(t.Context(), conf))
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.WaitFor("app.yaml is gone.")
 	s.Lacks("reload, lose mine")
 	s.Press("esc")
 	s.WaitFor("Not saved.")
+	s.Wait(kit.ToastDuration) // the next "Not saved." must not be this one
 	if _, err := f.Stat(t.Context(), conf); !errors.Is(err, fsys.ErrNotExist) {
 		t.Fatalf("the file came back: %v", err)
 	}
 	put(t, f, conf, strings.Repeat("x", 9<<20))
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.WaitFor("does not overwrite it")
 	s.Lacks("e overwrite", "make it again")
 	s.Press("esc")
 	s.WaitFor("Not saved.")
 	must(t, f.Remove(t.Context(), conf))
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.WaitFor("is gone")
 	s.Press("e")
 	s.WaitFor("Saved: app.yaml")
@@ -282,13 +311,13 @@ func TestTypingWhileSaving(t *testing.T) {
 	s := showAsync(t, f, conf)
 	slow.Store(true)
 	s.Type("a")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	<-reached
 	s.Has("saving…")
 	s.Type("b")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("Wait until the file is read or saved.")
-	s.Press("ctrl+c")
+	quit(s)
 	s.Has("Some tabs have unsaved changes.", "saving /srv/app.yaml")
 	s.Press("esc")
 	slow.Store(false)
@@ -302,7 +331,7 @@ func TestTypingWhileSaving(t *testing.T) {
 	put(t, f, conf, "theirs\n")
 	hold = make(chan struct{})
 	slow.Store(true)
-	s.Press("f2")
+	s.Press("ctrl+s")
 	<-reached
 	s.Type("e")
 	slow.Store(false)
@@ -313,6 +342,7 @@ func TestTypingWhileSaving(t *testing.T) {
 	if got := content(t, f, conf); got != "theirs\n" {
 		t.Errorf("typing has overwritten the file with %q", got)
 	}
+	s.Wait(kit.ToastDuration) // the first save says the same
 	s.Press("f8", "e")
 	s.WaitFor("Saved: app.yaml")
 	s.Has("app.yaml ●")
@@ -326,7 +356,7 @@ func TestFailedSaves(t *testing.T) {
 	s := show(t, f, conf, 100, 24)
 	s.Type("a")
 	must(t, f.Chmod(t.Context(), conf, 0o444))
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("Not saved: You have no permission for this.", "app.yaml ●")
 	must(t, f.Chmod(t.Context(), conf, 0o644))
 	writes := 0
@@ -339,7 +369,7 @@ func TestFailedSaves(t *testing.T) {
 		return nil
 	}
 	s.Type("b")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("Not saved: The connection to the host is lost.", "mix of old and new content", "Your whole text is still here", "ab|# Where")
 	s.Press("alt+z")
 	s.Has("mix of old and new", "a|# Where")
@@ -350,12 +380,12 @@ func TestFailedSaves(t *testing.T) {
 		return nil
 	}
 	put(t, f, conf, strings.Repeat(config, 4000))
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("Not saved.")
 	s.Lacks("mix of")
 
 	s = show(t, f, "/nowhere/file", 100, 24)
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("Not saved: The folder /nowhere does not exist.")
 }
 
@@ -368,9 +398,9 @@ func TestNewFile(t *testing.T) {
 	s.Has("Name a file, not a folder.")
 	s.Type("fresh")
 	s.Press("enter")
-	s.Has("this device /srv/fresh", "new file: F2 creates it")
-	s.Lacks("●")
-	s.Press("f2")
+	s.Has("this device /srv/fresh", "new file: ctrl+s creates it")
+	s.Lacks("app.yaml ●")
+	s.Press("ctrl+s")
 	s.Has("Saved: fresh")
 	s.Lacks("new file:")
 	s.Press("ctrl+pgup")
@@ -399,7 +429,7 @@ func TestNameIsTakenMeanwhile(t *testing.T) {
 	s := showAsync(t, f, conf)
 	s.Type("mine")
 	put(t, f, conf, "theirs\n")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.WaitFor("app.yaml exists already.")
 	s.Has("- 1  theirs", "+ 1  mine (no line break)", "reload, lose mine")
 	s.Press("esc")
@@ -442,7 +472,7 @@ func TestSaveAs(t *testing.T) {
 	s.Press("e")
 	s.WaitFor("Saved: other")
 	s.Has("this device /srv/other")
-	s.Lacks("●")
+	s.Lacks("app.yaml ●")
 	if now, _ := f.Inode("/srv/other"); now != inode || content(t, f, "/srv/other") != "#"+config || content(t, f, conf) != config {
 		t.Error("the files hold something else")
 	}
@@ -463,7 +493,7 @@ func TestReload(t *testing.T) {
 	s.Has("app.yaml has unsaved changes. Reload the file?")
 	s.Press("y")
 	s.Has("1 |theirs")
-	s.Lacks("●")
+	s.Lacks("app.yaml ●")
 	must(t, f.Remove(t.Context(), conf))
 	reload()
 	s.Has("Not reloaded: It does not exist.", "1 |theirs")
@@ -555,7 +585,7 @@ func TestUnreadable(t *testing.T) {
 	must(t, f.Chmod(t.Context(), conf, 0))
 	s := show(t, f, conf, 100, 24)
 	s.Has("Could not open this file: You have no permission for this.")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("No file is open here.")
 	must(t, f.Chmod(t.Context(), conf, 0o600))
 	s.Press("R")
@@ -574,7 +604,7 @@ func TestSystemFolder(t *testing.T) {
 	s := tuitest.NewAsync(t, tuitest.Plain, 100, 24, opts)
 	s.WaitFor("line 1, column 1")
 	s.Type("#")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.WaitFor("This changes something in /etc")
 	s.Press("esc")
 	s.WaitFor("Not saved.")
@@ -582,7 +612,7 @@ func TestSystemFolder(t *testing.T) {
 	if got := content(t, f, hosts); got != "old\n" {
 		t.Errorf("the file holds %q after a no", got)
 	}
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.WaitFor("This changes something in /etc")
 	s.Press("y")
 	s.WaitFor("Saved: hosts")
@@ -611,7 +641,7 @@ func TestMouse(t *testing.T) {
 	s.Has("2 |:")
 	s.Click("undo")
 	s.Has("listen|:")
-	s.Click("F2 save")
+	s.Click(" save •")
 	s.Has("Saved: app.yaml")
 }
 
@@ -622,7 +652,7 @@ func TestContentStaysAwayFromTheTerminal(t *testing.T) {
 	s := showAsync(t, f, conf)
 	s.Type("#")
 	put(t, f, conf, evil+evil)
-	s.Press("f2")
+	s.Press("ctrl+s")
 	for _, text := range []string{"owned", "has changed"} {
 		s.WaitFor(text)
 		for _, bad := range []string{"\x1b]0;", "\x1b[2J", "\a", "\u009b", "\u202e"} {
@@ -636,7 +666,7 @@ func TestContentStaysAwayFromTheTerminal(t *testing.T) {
 func TestHelp(t *testing.T) {
 	f := device(t, map[string]string{conf: config})
 	opts := options(t, f, tui.Target{Path: conf})
-	opts.Areas = append(opts.Areas, settings.Area(opts.Store)) // its keys are in the help of folders
+	opts.Areas = append(opts.Areas, settings.Area(opts.Store, false)) // its keys are in the help of folders
 	s := tuitest.New(t, tuitest.Plain, 120, 60, opts)
 	s.Press("enter")
 	for _, want := range []string{"When the file has changed", "Wenn sich die Datei geändert hat"} {
@@ -652,7 +682,7 @@ func TestHelp(t *testing.T) {
 func TestActionsWhileTyping(t *testing.T) {
 	s := show(t, device(t, map[string]string{conf: config}), conf, 100, 60)
 	s.Press("f4")
-	s.Has("alt+s/ctrl+f", "alt+z/ctrl+z", "F2 ", "F9 ", "ctrl+c", "--               reload")
+	s.Has("alt+s/ctrl+f", "ctrl+z/alt+z", "ctrl+s ", "F9 ", "ctrl+c", "--               reload")
 	for line := range strings.Lines(s.Text()) {
 		if key := regexp.MustCompile(`║ [> ] (\S) `).FindStringSubmatch(line); key != nil {
 			t.Errorf("%q is text here:\n%s", key[1], line)

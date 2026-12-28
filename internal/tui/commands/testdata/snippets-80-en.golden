@@ -1,0 +1,24 @@
+Qatlas Files                                                                    
+  [▱ Files]                                                                     
+────────────────────────────────────────────────────────────────────────────────
+ open • new • edit • rename • copy • delete • search             actions • help 
+  [▱ srv ×]  ▾                                                                  
+  this device / srv                                                             
+        NAME ▲   SIZE  MODIFIED          RIGHTS     OWNER                       
+        ╔═ Snippets ═══════════════════════════════════════════════ × ═╗        
+> [ ]   ║ Type to search                                               ║        
+  [ ]   ║   NAME         COMMAND          TAGS                         ║        
+  [ ]   ║   ──────────────────────────────────                         ║        
+  [ ]   ║ > Count Lines  wc -l {}         text                         ║        
+        ║   Greet        echo {{who}} {}                               ║        
+        ║                                                              ║        
+        ║ enter open  esc back                                         ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+  0 selected · range · clear selection · sort: name · ▲ ascending               
+  [x] folders first · [ ] hidden entries · columns                              
+  rw-r--r-- user:user  0 B                                                      

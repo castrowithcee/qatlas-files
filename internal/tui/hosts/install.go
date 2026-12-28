@@ -39,11 +39,11 @@ func (l *link) installActions() []tui.Action {
 	}
 	return []tui.Action{
 		{Action: action(actInstall, "I", textInstall, textExplainInstall), Command: "install qfiles", Aliases: []string{"update host"}, Does: kit.CommandDo,
-			Priority: 3, Ready: l.needsRelease, Run: func(t tui.Tab) tea.Cmd { return l.install(t.(*page).marked()) }},
+			Priority: 3, Ready: l.needsRelease, OnEntry: tui.OneEntry, Run: func(t tui.Tab) tea.Cmd { return l.install(t.(*page).marked()) }},
 		{Action: action(actStart, "s", textStart, textExplainStart), Command: "start qfiles", Does: kit.CommandGo,
-			Priority: 3, Ready: l.needsHost, Run: func(t tui.Tab) tea.Cmd { return l.start(t.(*page).marked()) }},
+			Priority: 3, Ready: l.needsHost, OnEntry: tui.OneEntry, Run: func(t tui.Tab) tea.Cmd { return l.start(t.(*page).marked()) }},
 		{Action: action(actRemove, "", textRemove, textExplainRemove), Command: "remove qfiles", Aliases: []string{"uninstall"}, Does: kit.CommandDo,
-			Ready: l.needsHost, Run: func(t tui.Tab) tea.Cmd { return l.remove(t.(*page).marked()) }},
+			Ready: l.needsHost, OnEntry: tui.OneEntry, Run: func(t tui.Tab) tea.Cmd { return l.remove(t.(*page).marked()) }},
 	}
 }
 
@@ -121,8 +121,9 @@ func (l *link) look(host string) tea.Cmd {
 	var err error
 	return l.shell.Background(func() {
 		var files fsys.FS
-		if files, err = l.opts.Connect(context.Background(), host); err == nil {
-			k.found, err = hostinstall.Find(context.Background(), files)
+		ctx := fsys.Quiet(context.Background())
+		if files, err = l.opts.Connect(ctx, host); err == nil {
+			k.found, err = hostinstall.Find(ctx, files)
 		}
 	}, func() tea.Cmd {
 		k.ready = err == nil

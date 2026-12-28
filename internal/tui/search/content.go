@@ -298,6 +298,9 @@ func (t *contentTab) act(id kit.ActionID) tea.Cmd {
 	return nil
 }
 
+// PointAt implements tui.EntryPointer.
+func (t *contentTab) PointAt(r kit.MouseResult) (tui.Pointed, bool) { return t.list.pointAt(r, t.at) }
+
 func (t *contentTab) mouse(r kit.MouseResult) tea.Cmd {
 	if r.WheelSteps != 0 {
 		t.list.move(r.WheelSteps)
@@ -310,9 +313,8 @@ func (t *contentTab) mouse(r kit.MouseResult) tea.Cmd {
 	if !ok {
 		return nil
 	}
-	again := i == t.list.mark
 	t.list.move(i - t.list.mark)
-	if again {
+	if r.Double {
 		return t.openMarked()
 	}
 	return nil

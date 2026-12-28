@@ -1,6 +1,9 @@
 package e2e
 
-import "testing"
+import (
+	"path/filepath"
+	"testing"
+)
 
 // syncScript makes the repository ledger with a remote, to which someone has pushed a commit from another clone.
 const syncScript = `set -e
@@ -28,20 +31,20 @@ func syncRepo(t *testing.T, s *scenario, c *client, at string, sh func(string) (
 	term.send("G")
 	term.waitFor("nothing to commit")
 	term.send("p")
-	term.waitFor("Done: pull topic")
+	term.waitToast("Done: pull topic")
 	term.send("n")
 	term.waitFor("Name of the new branch in ledger")
 	term.send("feature\r")
-	term.waitFor("Now on feature.")
+	term.waitToast("Now on feature.")
 	term.waitFor("no remote branch")
 	term.send("P")
-	term.waitFor("Done: push feature")
+	term.waitToast("Done: push feature")
 	if out, err := sh(apartScript); err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
 	term.send("P")
 	term.answer("Git did not push in ledger.", "y")
-	term.waitFor("Done: fetch in")
+	term.waitToast("Done: fetch in")
 	term.send("h")
 	term.waitFor("from elsewhere")
 	term.send("/from elsewhere\r\r")
@@ -58,7 +61,7 @@ git -C "$HOME/far.git" log -1 --format=%s feature`)
 // sectionSync exchanges commits with a remote on this device.
 func sectionSync(t *testing.T, s *scenario) {
 	c := newClient(t, nil)
-	syncRepo(t, s, c, c.home+"/ledger", func(script string) (string, error) { return c.run(t, "", "/bin/sh", "-c", script) })
+	syncRepo(t, s, c, filepath.Join(c.home, "ledger"), func(script string) (string, error) { return c.sh(t, script) })
 }
 
 // sectionSyncHosts does the same on every host with the git there.

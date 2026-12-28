@@ -19,6 +19,11 @@ const (
 	textEntries     kit.TextID = "viewer.entries"
 	textMoreEntries kit.TextID = "viewer.entries.more"
 
+	textPictureLarge  kit.TextID = "viewer.picture.large"
+	textPictureBroken kit.TextID = "viewer.picture.broken"
+	textPictureOpen   kit.TextID = "viewer.picture.open"
+	textPictureAgain  kit.TextID = "viewer.picture.again"
+
 	textBytes       kit.TextID = "viewer.bytes"
 	textPlain       kit.TextID = "viewer.plain"
 	textPart        kit.TextID = "viewer.part"
@@ -73,6 +78,11 @@ func english() map[kit.TextID]string {
 		textEntries:     "Entries: %d",
 		textMoreEntries: "Entries: more than %d",
 
+		textPictureLarge:  "This picture is too large to show.",
+		textPictureBroken: "This picture cannot be shown.",
+		textPictureOpen:   "Open the file to see the picture.",
+		textPictureAgain:  "Reload the file to see the picture.",
+
 		textBytes:       "bytes",
 		textPlain:       "text",
 		textPart:        "%d %%",
@@ -100,7 +110,7 @@ func english() map[kit.TextID]string {
 
 		textExplainGo:      "Goes to a share of the file, a byte or an address.",
 		textExplainFollow:  "Goes to the end and shows what is added to the file.",
-		textExplainHex:     "Shows the file as bytes, or as text again.",
+		textExplainHex:     "Shows the file as bytes, or as text or picture again.",
 		textExplainWrap:    "Wraps long lines, or cuts them at the edge.",
 		textExplainNumbers: "Shows or hides the line numbers.",
 		textExplainInfo:    "Shows or hides size, time, rights and owner.",
@@ -119,6 +129,11 @@ func german() map[kit.TextID]string {
 		textStopped:     "Abgebrochen.",
 		textEntries:     "Einträge: %d",
 		textMoreEntries: "Einträge: mehr als %d",
+
+		textPictureLarge:  "Dieses Bild ist zu groß zum Anzeigen.",
+		textPictureBroken: "Dieses Bild kann nicht gezeigt werden.",
+		textPictureOpen:   "Öffne die Datei, um das Bild zu sehen.",
+		textPictureAgain:  "Lade die Datei neu, um das Bild zu sehen.",
 
 		textBytes:       "Bytes",
 		textPlain:       "Text",
@@ -147,7 +162,7 @@ func german() map[kit.TextID]string {
 
 		textExplainGo:      "Geht zu einem Anteil der Datei, einem Byte oder einer Adresse.",
 		textExplainFollow:  "Geht ans Ende und zeigt, was zur Datei dazukommt.",
-		textExplainHex:     "Zeigt die Datei als Bytes oder wieder als Text.",
+		textExplainHex:     "Zeigt die Datei als Bytes oder wieder als Text oder Bild.",
 		textExplainWrap:    "Bricht lange Zeilen um oder schneidet sie am Rand ab.",
 		textExplainNumbers: "Blendet die Zeilennummern ein oder aus.",
 		textExplainInfo:    "Blendet Größe, Zeit, Rechte und Besitzer ein oder aus.",

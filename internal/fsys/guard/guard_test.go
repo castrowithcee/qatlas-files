@@ -66,6 +66,15 @@ func writes(t *testing.T, f fsys.FS, name, fresh string) map[string]func() error
 		"Chmod":      func() error { return f.Chmod(ctx, name, 0o600) },
 		"Chown":      func() error { return f.Chown(ctx, name, -1, -1) },
 		"SetModTime": func() error { return f.SetModTime(ctx, name, time.Unix(1, 0)) },
+		"SetSecurity": func() error {
+			was, err := f.Security(ctx, name)
+			if err != nil {
+				return err
+			}
+			now := was
+			now.Attributes = fsys.HiddenEntry
+			return f.SetSecurity(ctx, name, was, now)
+		},
 	}
 }
 
@@ -77,6 +86,7 @@ func TestEveryChangeAsks(t *testing.T) {
 		t.Run(method, func(t *testing.T) {
 			for _, dir := range []string{"/etc", memfs.HomeDir + "/to-etc"} {
 				f, g, p := machine(t)
+				f.Windows = method == "SetSecurity"
 				call := writes(t, g, dir+"/conf", dir+"/fresh")[method]
 				if call == nil {
 					t.Fatal("this test does not know the method")
@@ -88,7 +98,7 @@ func TestEveryChangeAsks(t *testing.T) {
 					t.Errorf("%s: asked %+v", dir, p.asked)
 				}
 				found, err := fsys.Entries(t.Context(), f, "/etc")
-				if info := found["conf"]; err != nil || len(found) != 2 || info.Size != 3 || info.Mode != fs.FileMode(0o644) || info.ModTime.Unix() == 1 {
+				if info := found["conf"]; err != nil || len(found) != 2 || info.Size != 3 || info.Mode != fs.FileMode(0o644) || info.Hidden || info.ModTime.Unix() == 1 {
 					t.Errorf("%s: changed without a yes: %+v, %v", dir, found, err)
 				}
 				p.answer = guard.Once

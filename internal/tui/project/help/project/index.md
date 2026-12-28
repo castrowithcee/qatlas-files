@@ -2,7 +2,7 @@
 title: Projects and changes
 order: 3
 keywords: [git, project, changes, diff, compare, stage, unstage, discard, conflict]
-screens: [project, diff, project/discard, project/errors]
+screens: [project, project/file, diff, project/discard, project/errors]
 ---
 # What the list shows
 
@@ -14,8 +14,9 @@ screens: [project, diff, project/discard, project/errors]
 # Comparing
 
 - On a wide screen the marked file stands beside the list. {next} goes there and back.
-- {enter} or a second click compares the file in a tab of its own. Where the tab has room, the two sides stand side by side.
+- {enter} or a double click compares the file in a tab of its own. Where the tab has room, the two sides stand side by side.
 - {edit} opens the file itself.
+- `blame` shows beside each line of the marked file the commit that last changed it. See the page on blame.
 
 # Staging
 

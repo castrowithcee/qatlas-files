@@ -164,6 +164,9 @@ func MergeMessage(ctx context.Context, files fsys.FS, root string) (string, erro
 		return "", err
 	}
 	name = strings.TrimSuffix(name, "\n")
+	if files.Can(fsys.WindowsNames) {
+		name = fsys.ParsePath(name)
+	}
 	if !path.IsAbs(name) {
 		name = path.Join(root, name)
 	}

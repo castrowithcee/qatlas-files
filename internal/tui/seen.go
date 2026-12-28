@@ -4,7 +4,9 @@ import (
 	"io/fs"
 	"maps"
 	"slices"
+	"time"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/castrowithcee/qatlas-kit/i18n"
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 )
@@ -20,7 +22,7 @@ type Seen struct {
 	Input  kit.InputFocus
 	// Overview is the open action overview, else nil.
 	Overview *kit.ActionOverview
-	// Message is the one that shows until the next key, else nil.
+	// Message is what the toast was last told, until a click on it takes it away, else nil.
 	Message *kit.Message
 	// Refused says that Message tells why an action of this kind of tab cannot run now.
 	Refused bool
@@ -31,7 +33,7 @@ type Seen struct {
 // Seen is what shows since the last Update.
 func (m Model) Seen() Seen {
 	s := m.s
-	out := Seen{Screen: string(s.activeKind()), Mouse: s.mouse, Keys: s.pageKeys(), Hints: s.footer, Input: s.input(), Message: s.message,
+	out := Seen{Screen: string(s.activeKind()), Mouse: s.mouse, Keys: s.pageKeys(), Hints: s.bar, Input: s.input(), Message: s.message,
 		Look: s.prefs.Theme + " " + s.prefs.Language}
 	out.Refused = s.message != nil && s.message == s.refused.message && len(s.refused.action.Pages) > 0
 	if o := s.top(); o != nil {
@@ -43,6 +45,16 @@ func (m Model) Seen() Seen {
 	}
 	return out
 }
+
+// Dismiss takes the toast away as its time would.
+func (m Model) Dismiss() { m.s.message = nil }
+
+// Ticker replaces what asks for a message after a while, for tests.
+func (m Model) Ticker(tick func(d time.Duration, msg tea.Msg) tea.Cmd) { m.s.tick = tick }
+
+// Unsized reports that another tab or page shows than at the last Draw, which does not know how large it is yet. Update
+// never leaves it like that.
+func (m Model) Unsized() bool { return m.s.Active() != m.s.sized }
 
 // Texts are those of the frame and of every area.
 func (m Model) Texts() i18n.Catalogs[kit.TextID] { return m.s.texts }

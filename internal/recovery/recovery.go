@@ -19,6 +19,9 @@ import (
 	"github.com/castrowithcee/qatlas-files/internal/vault"
 )
 
+// FormatVersion is the version of the files.
+const FormatVersion = format
+
 const (
 	// format is the version of the files.
 	format = 1

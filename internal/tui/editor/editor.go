@@ -172,7 +172,7 @@ func (a *area) actions() []tui.Action {
 			at.Kind = Kind
 			return a.shell.Open(at, tui.InNewTab)
 		}},
-		{Action: with, Command: "open with", Does: kit.CommandGo, Priority: 7, Writes: true, Run: a.openWith, Ready: func(t tui.Tab) kit.TextID {
+		{Action: with, Command: "open with", Does: kit.CommandGo, Priority: 7, Writes: true, OnEntry: tui.OneEntry, Run: a.openWith, Ready: func(t tui.Tab) kit.TextID {
 			if _, ok := fileOf(t); !ok || a.opts.Copies == nil {
 				return textNoFileMarked
 			}

@@ -1,17 +1,17 @@
 Qatlas Files                                                                    
   [▱ Dateien]  ⊡ Aufträge   ↺ Ungesichert   ✲ Einstellungen                     
 ────────────────────────────────────────────────────────────────────────────────
-  [▱ dat╔═ Ansicht ════════════════════════════════════════════════════╗        
-  dieses║ Zum Suchen tippen                                            ║        
-        ║       OPTION                                                 ║R       
-        ║       ───────────────────────                                ║─       
-> [ ]   ║   ▾ Sortieren nach                                           ║        
-  [ ]   ║ >     (x) Name                                               ║        
+ Öffnen ╔═ Ansicht ════════════════════════════════════════════════ × ═╗• Hilfe 
+  [▱ dat║ Zum Suchen tippen                                            ║        
+  dieses║       OPTION                                                 ║        
+        ║       ───────────────────────                                ║R       
+        ║   ▾ Sortieren nach                                           ║─       
+> [ ]   ║ >     (x) Name                                               ║        
   [ ]   ║       ( ) Größe                                              ║        
-  [ ] r ║       ( ) Datum                                              ║        
-  [ ]   ║       ( ) Art                                                ║        
+  [ ]   ║       ( ) Datum                                              ║        
+  [ ] r ║       ( ) Art                                                ║        
   [ ]   ║   ▾ Reihenfolge                                              ║        
-        ║       (x) Aufsteigend                                        ║        
+  [ ]   ║       (x) Aufsteigend                                        ║        
         ║       ( ) Absteigend                                         ║        
         ║   ▾ Anzeigen                                                 ║        
         ║       [x] Ordner zuerst                                      ║        
@@ -23,8 +23,8 @@ Qatlas Files
         ║       [x] Besitzer                                           ║        
         ║       [ ] Gruppe                                             ║        
         ║                                                              ║        
-  0 ausg║ enter Auswählen  esc Zurück                 ↑ Hoch  ↓ Runter ║gend    
-  [x] Or╚══════════════════════════════════════════════════════════════╝        
+        ║ enter Öffnen  esc Zurück                                     ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name · ▲ Aufsteigend    
+  [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten                         
   rwxr-xr-x user:user                                                           
-[ n Neu ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ] [ / Suchen ]            
-[ N Neuer Ordner ] [ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]          

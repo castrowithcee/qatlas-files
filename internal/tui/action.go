@@ -1,11 +1,15 @@
 package tui
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"io/fs"
 	"slices"
+	"strconv"
+	"strings"
+	"unicode"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -13,7 +17,7 @@ import (
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 )
 
-// Action is one thing a person can do. The key table, the command search, the action overview and the footer
+// Action is one thing a person can do. The key table, the command search, the action overview and the action bar
 // all come from it.
 type Action struct {
 	// Action holds the ID, the key, the short name in Help and the sentence in Explain. Pages names the kinds of
@@ -26,17 +30,21 @@ type Action struct {
 	Aliases []string
 	// Does is the prefix of the command, kit.CommandGo or kit.CommandDo.
 	Does kit.CommandKind
-	// Priority puts the action into the footer, where the lowest, 1, stands first and stays longest. The main actions
+	// Priority puts the action into the action bar, where the lowest, 1, stands first and stays longest. The main actions
 	// of a tab have 1 or 2. With 0 the action is only in the overview and in the command search.
 	Priority int
-	// Short, where not empty, is the name in the footer in place of Help.
+	// Short, where not empty, is the name in the action bar in place of Help.
 	Short kit.TextID
 	// Ready returns the text that says why the action cannot run now, or "". Nil is always ready. The tab is nil
 	// while none is open.
 	Ready func(Tab) kit.TextID
 	// Writes keeps the action from a tab that is ReadOnly.
 	Writes bool
-	Run    func(Tab) tea.Cmd
+	// OnEntry puts the action into the context menu of an entry: it reports whether the action is about that entry, or
+	// with several about all the selected ones it is among. OneEntry and EachEntry are the usual answers. Nil is for what
+	// is about anything else, such as the folder or the program.
+	OnEntry func(t Tab, several bool) bool
+	Run     func(Tab) tea.Cmd
 }
 
 // Area is what one area brings to the frame.
@@ -55,6 +63,12 @@ type Area struct {
 	Home func(ctx context.Context, host string) (string, error)
 	// Mark, where not nil, stands in the header while it returns true. It is only for what the person has to react to.
 	Mark func() (kit.StatusMark, bool)
+	// Entries, where not nil, are the further commands of the command search. It runs on the event loop each time that
+	// opens, with the active tab, which is nil while none is open.
+	Entries func(Tab) []Entry
+	// Shortcuts, where not nil, returns the keys of the person's own, each of which passed KeyTaken and none of which
+	// is there twice. It runs on the event loop with every key and must not wait.
+	Shortcuts func() []Shortcut
 	// Texts are English and German.
 	Texts i18n.Catalogs[kit.TextID]
 	// Help holds one folder of Markdown pages per topic, as HelpPages returns it; nil for none.
@@ -63,6 +77,17 @@ type Area struct {
 	Work func() []string
 	// Start, where not nil, runs once when the interface starts.
 	Start func() tea.Cmd
+}
+
+// Entry is a command of the command search that no action stands for, such as one for each stored command.
+type Entry struct {
+	// Of is the action the entry is a case of; it is listed only where that can run.
+	Of kit.ActionID
+	// Name is what a person calls it. The search shows it in lower case, told apart from the other commands.
+	Name        string
+	Description kit.TextID
+	Args        []any
+	Run         func(Tab) tea.Cmd
 }
 
 // actionSet holds every registered action. Several areas may bring the same action, such as delete, each for its
@@ -197,6 +222,9 @@ func (s *Shell) Do(id kit.ActionID) tea.Cmd { return s.run(id) }
 
 // run does what a key, a click or a command asked for. An action of no area is a key the active tab reads.
 func (s *Shell) run(id kit.ActionID) tea.Cmd {
+	if cmd, ok := s.runShortcut(id); ok {
+		return cmd
+	}
 	a, ok := s.action(id)
 	if !ok && id == kit.ActionBack && s.page.tab != nil {
 		return s.back()
@@ -216,10 +244,15 @@ func (s *Shell) run(id kit.ActionID) tea.Cmd {
 	return a.Run(s.Active())
 }
 
-// commands are the entries of the command search, one for every action but its own.
-func (s *Shell) commands() []kit.Command {
-	out := make([]kit.Command, 0, len(s.actions.ids))
+// commands are the entries of the command search: one for every action but its own, then those of the areas, whose
+// run functions runs holds by the action they are given.
+func (s *Shell) commands() (out []kit.Command, runs map[kit.ActionID]func(Tab) tea.Cmd) {
+	out = make([]kit.Command, 0, len(s.actions.ids))
+	taken := map[string]bool{}
 	for _, a := range s.actions.in(s.activeKind()) {
+		for _, name := range append([]string{a.Command}, a.Aliases...) {
+			taken[name] = true
+		}
 		if a.ID == kit.ActionCommand || a.ID == ActAnswer && s.heldAsk() == nil {
 			continue // it would do nothing from here
 		}
@@ -231,5 +264,35 @@ func (s *Shell) commands() []kit.Command {
 			},
 		})
 	}
+	runs = map[kit.ActionID]func(Tab) tea.Cmd{}
+	for _, entries := range s.entries {
+		for _, e := range entries(s.Active()) {
+			if of, ok := s.action(e.Of); !ok || s.refusal(of) != "" {
+				continue
+			}
+			id := kit.ActionID("entry." + strconv.Itoa(len(runs)))
+			runs[id] = e.Run
+			out = append(out, kit.Command{Name: entryName(e.Name, taken), Description: e.Description, DescriptionArgs: e.Args,
+				Action: id, Available: kit.Always})
+		}
+	}
+	return out, runs
+}
+
+// entryName is name as the command search takes it: lower case, single blanks, and like no name in taken, to which it
+// is added.
+func entryName(name string, taken map[string]bool) string {
+	name = strings.Map(func(r rune) rune {
+		if unicode.IsUpper(r) || !unicode.IsPrint(r) && !unicode.IsSpace(r) {
+			return -1
+		}
+		return r
+	}, strings.ToLower(name))
+	base := cmp.Or(strings.Join(strings.Fields(name), " "), "snippet")
+	out := base
+	for n := 2; taken[out]; n++ {
+		out = base + " (" + strconv.Itoa(n) + ")"
+	}
+	taken[out] = true
 	return out
 }

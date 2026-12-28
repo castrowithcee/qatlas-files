@@ -1,6 +1,7 @@
 Qatlas Files                                                                                        
    ▱ Files  [↺ Unsaved]                                                                             
 ────────────────────────────────────────────────────────────────────────────────────────────────────
+ open • restore • compare • discard • search • back                                  actions • help 
                                                                                                     
  These changes were not saved when qfiles ended. They stay until you restore or discard them.       
                                                                                                     
@@ -26,5 +27,4 @@ Qatlas Files
                                                                                                     
                                                                                                     
                                                                                                     
-[ b restore ] [ v compare ] [ enter choose ] [ d discard ] [ / search ] [ esc back ] [ m menu ]     
-[ k actions ] [ : commands ] [ ? help ] [ q quit ]                                      ↑ up  ↓ down
+                                                                                                    

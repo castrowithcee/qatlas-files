@@ -67,8 +67,8 @@ func TestListTakesItsHints(t *testing.T) {
 		Items: []kit.ListItem{{ID: "a", Cells: []string{"first"}}, {ID: "b", Cells: []string{"second"}}},
 		Open:  func(id kit.ItemID) tea.Cmd { got = id; return nil }}))
 	s.Send(nil)
-	s.Click("↓ down")
-	s.Click("enter choose")
+	s.Press("down")
+	s.Click("enter open")
 	if got != "b" {
 		t.Errorf("the clicks chose %q:\n%s", got, s.Text())
 	}

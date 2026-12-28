@@ -1,12 +1,12 @@
 Qatlas Files                                                
-  ╔═ quick access ═══════════════════════════════════════╗  
+  ╔═ quick access ═══════════════════════════════════ × ═╗  
 ──║ w_                                                   ║──
-  ║         NAME        PLACE                      TAGS  ║  
+ o║         NAME        PLACE                      TAGS  ║p 
   ║         ──────────────────────────────────────────── ║  
   ║   ▾ Favorites                                        ║  
   ║ >       nginx.conf  web1:/etc/nginx/nginx.co…  proxy ║  
-> ║         gone        web1:~/gone                      ║  
-  ║   ▾ Projects                                         ║  
+  ║         gone        web1:~/gone                      ║  
+> ║   ▾ Projects                                         ║  
   ║         Shop        web1:/srv/www                    ║  
   ║   ▾ Visited                                          ║  
   ║       ▱ etc         web1:/etc                        ║  
@@ -16,9 +16,9 @@ Qatlas Files
   ║                                                      ║  
   ║                                                      ║  
   ║                                                      ║  
-  ║ [ F6 new tab ]  [ F7 edit ]  [ ctrl+x remove ]       ║  
+  ║ [ new tab ]  [ edit ]  [ remove ]                    ║  
   ║                                                      ║  
-  ║ enter choose  esc back                  ↑ up  ↓ down ║  
+  ║ enter open  esc back                                 ║  
   ╚══════════════════════════════════════════════════════╝  
-[ n new ] [ r rename ] [ c copy ] [ d delete ] [ / search ] 
-[ m menu ] [ k actions ] [ ? help ] [ q quit ]              
+  columns                                                   
+  rwxr-xr-x user:user                                       

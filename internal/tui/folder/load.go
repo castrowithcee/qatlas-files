@@ -80,7 +80,7 @@ func resolve(ctx context.Context, connect func(context.Context, string) (fsys.FS
 	if at.archive == "" {
 		at.archive = fsys.ArchiveOf(ctx, files, at.dir)
 	}
-	return at, files, whoami(ctx, files), nil
+	return at, files, whoami(fsys.Quiet(ctx), files), nil
 }
 
 // part is some entries of a folder, the last one with done or err.

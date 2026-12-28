@@ -27,8 +27,9 @@ func TestMakingAnArchive(t *testing.T) {
 	s.Has("app.conf.zip is there already.")
 	s.Type("two")
 	s.Lacks("is there already")
-	s.Press("tab", "right")
-	s.Press("f2")
+	s.Press("tab")
+	s.Choose(1)
+	s.Press("ctrl+s")
 	s.WaitFor("> [ ]   two.tar.gz")
 
 	// The next form begins with the last format, also in another tab, and with the name of the folder for several entries.
@@ -109,7 +110,9 @@ func TestExtractingDamaged(t *testing.T) {
 // TestFormatStays keeps the last format when the list changes its view.
 func TestFormatStays(t *testing.T) {
 	s := start(t, hosts{"": host(t)}, 120, 30, data)
-	s.Press("down", "M", "tab", "right", "right", "f2")
+	s.Press("down", "M", "tab")
+	s.Choose(2)
+	s.Press("ctrl+s")
 	s.WaitFor("> [ ]   app.conf.tar.zst")
 	s.Press(".", "home", "M")
 	s.Has("│ .tar.zst")
@@ -237,18 +240,24 @@ func TestCopyingOutOfAnArchive(t *testing.T) {
 	}
 }
 
-func TestUnsafeEntry(t *testing.T) {
-	f := host(t)
+// packed puts an archive with files of these names at the path at.
+func packed(t *testing.T, f *memfs.FS, at string, names ...string) {
+	t.Helper()
 	var out bytes.Buffer
 	w := zip.NewWriter(&out)
-	for _, name := range []string{"../up", "good"} {
+	for _, name := range names {
 		to, err := w.Create(name)
 		must(t, err)
 		_, err = to.Write([]byte("x"))
 		must(t, err)
 	}
 	must(t, w.Close())
-	must(t, f.Create(t.Context(), "/srv/data/a.zip", 0o644, &out))
+	must(t, f.Create(t.Context(), at, 0o644, &out))
+}
+
+func TestUnsafeEntry(t *testing.T) {
+	f := host(t)
+	packed(t, f, "/srv/data/a.zip", "../up", "good")
 	s := start(t, hosts{"": f}, 120, 30, tui.Target{Path: "/srv/data/a.zip/"})
 	s.WaitFor("[ ] ! (..⧵up)")
 	s.Has("The archive puts it at a place that is not allowed.")

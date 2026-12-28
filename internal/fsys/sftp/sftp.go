@@ -32,6 +32,7 @@ type Host interface {
 // FS is the way to the files of one host. It starts the service with the first call and again after it has ended. It
 // is safe for concurrent use.
 type FS struct {
+	fsys.NoSecurity
 	host Host
 	// turn holds the running service. Who takes it out starts the next one while the others wait.
 	turn chan *conn
@@ -46,8 +47,10 @@ func New(host Host) *FS {
 
 var _ fsys.FS = (*FS)(nil)
 
-// Can is true for everything but more rights, because any OpenSSH of the last ten years offers it.
-func (f *FS) Can(c fsys.Capability) bool { return c != fsys.CanRoot && c != fsys.WindowsNames }
+// Can is true for everything but more rights and what only Windows has, because any OpenSSH of the last ten years offers it.
+func (f *FS) Can(c fsys.Capability) bool {
+	return c != fsys.CanRoot && c != fsys.WindowsNames && c != fsys.CanSecurity
+}
 
 // Close ends the service.
 func (f *FS) Close() {

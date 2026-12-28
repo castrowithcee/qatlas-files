@@ -70,6 +70,7 @@ func (k *oneKey) For(_ context.Context, hosts []string, own string) Login {
 	return k
 }
 func (k *oneKey) Public() []string    { return []string{"ssh-ed25519 AAAA vault"} }
+func (k *oneKey) Prepare()            {}
 func (k *oneKey) Serve(conn net.Conn) { _, _ = io.WriteString(conn, "hello") }
 
 func TestKeysForALogin(t *testing.T) {

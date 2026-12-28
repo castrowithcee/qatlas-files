@@ -4,17 +4,17 @@ keywords: [Bearbeiten, Text, Speichern, sudo, Konflikt, Kodierung, neue Datei, R
 ---
 # Schreiben
 
-- Jeder Buchstabe ist hier Text. Alles andere erreichst du über Funktionstasten und die Fußzeile. {keys.f4} zeigt die Aktionen und {help.f9} diese Seite.
+- Jeder Buchstabe ist hier Text. Alles andere erreichst du über Funktionstasten und die Aktionsleiste oben. {keys.f4} zeigt die Aktionen und {help.f9} diese Seite.
 - {next} rückt ein und {previous} nimmt eine Einrückung weg, auch für mehrere ausgewählte Zeilen. Die Einrückung folgt der Datei.
 - {editor.undo} nimmt eine Änderung zurück und {editor.redo} holt sie wieder.
-- Umschalt mit den Pfeiltasten oder Ziehen mit der Maus wählt aus. {editor.copy} kopiert, {editor.cut} schneidet aus, und dein Terminal fügt ein.
+- Umschalt mit den Pfeiltasten oder Ziehen mit der Maus wählt aus. {editor.selectall} wählt alles aus, {editor.copy} kopiert, {editor.cut} schneidet aus, `ctrl+v` fügt das zuletzt Kopierte ein, und dein Terminal fügt seine Zwischenablage ein.
 - {editor.find} sucht. {editor.nextmatch} und {editor.prevmatch} gehen durch die Treffer, {editor.replace} und {editor.replaceall} ersetzen sie. {back} beendet die Suche.
 - {tab.close} schließt den Tab und fragt vorher bei ungespeicherten Änderungen.
 
 # Speichern
 
 - {save} schreibt den Text in seine Datei. Besitzer, Rechte und Links bleiben. Auch Zeilenenden, eine Byte Order Mark und ein fehlender letzter Zeilenumbruch bleiben, wie sie sind.
-- Fehlt dir das Recht, fragt qfiles nach sudo. In einem Systemordner wie `/etc` warnt es vorher.
+- Fehlt dir das Recht, fragt qfiles nach sudo, unter Windows nach Administratorrechten. In einem Systemordner wie `/etc` warnt es vorher.
 - Scheitert das Speichern, bleibt dein Text hier und gilt als ungespeichert. Der Grund steht darüber.
 
 # Speichern unter und neue Datei

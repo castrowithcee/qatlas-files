@@ -5,6 +5,8 @@ import (
 	"strings"
 	"testing"
 
+	kit "github.com/castrowithcee/qatlas-kit/tui"
+
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
 	"github.com/castrowithcee/qatlas-files/internal/hostinstall"
@@ -100,7 +102,7 @@ func TestInstallRefused(t *testing.T) {
 	s.Press("I")
 	s.WaitFor(hostinstalltest.Place + " on web1 is not qfiles")
 	s.Has("another program")
-	s.Press("down")
+	s.Wait(kit.ToastDuration)
 	s.Lacks("is not qfiles")
 	s.Command("remove qfiles")
 	s.WaitFor(hostinstalltest.Place + " on web1 is not qfiles")

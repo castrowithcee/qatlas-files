@@ -25,8 +25,9 @@ type Open func(host, path string) error
 
 // Run executes the command line against the given streams and returns the process exit code. It never
 // terminates the process, so callers and tests share the same path. open is nil without a terminal. It is a
-// parameter because the command line and the terminal interface never import each other.
-func Run(args []string, stdout, stderr io.Writer, open Open) int {
+// parameter because the command line and the terminal interface never import each other; so is pick, which is nil
+// without a terminal as well.
+func Run(args []string, stdout, stderr io.Writer, open Open, pick Pick) int {
 	root := &cobra.Command{
 		Use:   "qfiles [path | host:path]",
 		Short: "Manage files on this machine and on remote hosts in the terminal",
@@ -42,6 +43,7 @@ func Run(args []string, stdout, stderr io.Writer, open Open) int {
 			if open == nil {
 				return needsTerminal(args[0])
 			}
+			cleanUp()
 			return open(host, path)
 		},
 	}
@@ -50,6 +52,12 @@ func Run(args []string, stdout, stderr io.Writer, open Open) int {
 		_, _ = io.WriteString(stderr, "qfiles: "+err.Error()+"\n")
 		return 1
 	}
-	root.AddCommand(newVersionCommand(program), newUpdateCommand(program), newManpageCommand(program), newShellInitCommand())
-	return program.Execute(args, stdout, stderr)
+	// The exit code of a snippet may be one the kit reserves for itself, so it does not travel as an error.
+	code := 0
+	root.AddCommand(newVersionCommand(program), newUpdateCommand(program), newManpageCommand(program), newShellInitCommand(),
+		newSnipCommand(pick, &code))
+	if failed := program.Execute(args, stdout, stderr); failed != 0 {
+		return failed
+	}
+	return code
 }

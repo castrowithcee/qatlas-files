@@ -54,11 +54,11 @@ func TestFormPrompt(t *testing.T) {
 	ask()
 	s.Send(tea.PasteMsg{Content: "c"})
 	s.Has("/ac1")
-	s.Click("F2 move")
+	s.Click("move ]")
 	last("/ac")
 
 	ask()
-	s.Click("esc cancel")
+	s.Click("cancel ]")
 	s.Lacks("/a1")
 	ask()
 	s.Press("esc")

@@ -28,7 +28,7 @@ func commitFile(t *testing.T, s *scenario, c *client, at string, sh func(string)
 	term.waitFor("staged: 1")
 	term.send("K")
 	term.waitFor("Commit in ledger on topic")
-	term.send("raise the price\x1bOQ")
+	term.send("raise the price" + keySave)
 	term.waitFor("the hook ran")
 	term.answer("Git did not commit in ledger.", "\x1b")
 	// A key right behind escape would read as one with alt, so the screen has to come back first.
@@ -36,8 +36,8 @@ func commitFile(t *testing.T, s *scenario, c *client, at string, sh func(string)
 	if out, err := sh(`: >"$HOME/ledger/.git/allow"`); err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
-	term.send("\x1bOQ")
-	term.waitNext("Committed")
+	term.send(keySave)
+	term.waitToast("Committed")
 	// The other file is marked now. Discarding it keeps its content in the trash.
 	term.send("d")
 	term.answer("Discard the changes", "y")
@@ -57,6 +57,7 @@ func sectionProject(t *testing.T, s *scenario) {
 	sh := func(script string) (string, error) { return c.run(t, "", "/bin/sh", "-c", script) }
 	commitFile(t, s, c, c.home+"/ledger", sh)
 	compareBranches(t, s, c, c.home+"/pair", sh)
+	blameFile(t, s, c, c.home+"/annals", sh)
 }
 
 // sectionProjectHosts does the same on every host with the git there.
@@ -74,6 +75,7 @@ func sectionProjectHosts(t *testing.T, s *scenario) {
 			c := newClient(t, s.hosts)
 			commitFile(t, s, c, h.name+":ledger", sh)
 			compareBranches(t, s, c, h.name+":pair", sh)
+			blameFile(t, s, c, h.name+":annals", sh)
 		})
 	}
 }

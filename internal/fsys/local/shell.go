@@ -3,7 +3,10 @@ package local
 import (
 	"errors"
 	"io"
+	"os"
 	"os/exec"
+	"os/signal"
+	"syscall"
 )
 
 // Terminal is a program that takes over the terminal of qfiles until it ends.
@@ -28,4 +31,23 @@ func (t *Terminal) Run() error {
 		return nil
 	}
 	return err
+}
+
+// Code runs the program and returns its exit code, 128 plus the signal where one ended it, as a shell does.
+// Interrupt and quit from the terminal reach the program and do not end qfiles meanwhile. The error says that the
+// program did not start.
+func (t *Terminal) Code() (int, error) {
+	// Caught and not ignored: an ignored signal would stay ignored in the program.
+	caught := make(chan os.Signal, 1)
+	signal.Notify(caught, os.Interrupt, syscall.SIGQUIT)
+	defer signal.Stop(caught)
+	err := t.cmd.Run()
+	exit := (*exec.ExitError)(nil)
+	if !errors.As(err, &exit) {
+		return 0, err
+	}
+	if status, ok := exit.Sys().(syscall.WaitStatus); ok && status.Signaled() {
+		return 128 + int(status.Signal()), nil
+	}
+	return exit.ExitCode(), nil
 }

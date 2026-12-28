@@ -12,9 +12,6 @@ import (
 // Kept is the folder with the settings and data of qfiles, which outlive it on a host.
 const Kept = "~/.qatlas/files/"
 
-// shortNames are the links beside the program that start its snippets.
-var shortNames = []string{"qsn", "qsnip"}
-
 // Remove takes the program, the links to it and its manpage off the host. Settings and data stay.
 func Remove(ctx context.Context, files fsys.FS, found Found) error {
 	if found.Program == "" {

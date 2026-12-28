@@ -110,7 +110,7 @@ func TestPinKeepsThePathBelowTheHome(t *testing.T) {
 func TestStartSaysThatThePinnedTabsCannotBeRead(t *testing.T) {
 	const broken = "tabs: ["
 	st, w := startPinned(t, func(w *world) { w.must(os.WriteFile(w.files.Tabs.Path(), []byte(broken), 0o600)) }, nil)
-	if !strings.Contains(st.text(), "tabs.yaml") || !strings.Contains(st.text(), "ready.txt") {
+	if m := st.seen.Message; m == nil || !strings.Contains(m.Text, "tabs.yaml") || !strings.Contains(st.text(), "ready.txt") {
 		t.Errorf("the start shows:\n%s", st.text())
 	}
 	if got, err := os.ReadFile(w.files.Tabs.Path()); err != nil || string(got) != broken {

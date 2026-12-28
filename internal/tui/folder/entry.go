@@ -70,11 +70,11 @@ type user struct {
 	groups []int
 }
 
-// whoami asks the host. The user stays unknown where it runs no commands.
+// whoami asks the host. The user stays unknown where it runs no commands and on Windows, which has no such numbers.
 func whoami(ctx context.Context, files fsys.FS) user {
 	var out strings.Builder
 	home, _ := files.Home(ctx)
-	if !files.Can(fsys.CanRun) {
+	if !files.Can(fsys.CanRun) || files.Can(fsys.WindowsNames) {
 		return user{home: home}
 	}
 	code, err := files.Run(ctx, fsys.Command{Args: []string{"sh", "-c", "id -u && id -G"}, Stdout: &out})

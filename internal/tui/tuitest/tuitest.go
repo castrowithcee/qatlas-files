@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -16,6 +17,7 @@ import (
 
 	kit "github.com/castrowithcee/qatlas-kit/tui"
 
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/testwait"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
@@ -28,6 +30,8 @@ const updateEnv = "SNAP_UPDATE"
 type Screen struct {
 	t     *testing.T
 	model tea.Model
+	// shell is the frame, nil without an area.
+	shell *tui.Shell
 	inbox chan tea.Msg
 	// async runs commands beside the test, see NewAsync.
 	async bool
@@ -39,6 +43,8 @@ type Screen struct {
 	HidePlace bool
 	// now is the clock of the interface. It moves only with Wait and WaitFor.
 	now time.Time
+	// due is the message the interface waits for, which Wait delivers.
+	due tea.Msg
 	end sync.Once
 }
 
@@ -63,13 +69,23 @@ func start(t *testing.T, term tui.Terminal, width, height int, opts tui.Options,
 	if opts.Store == nil {
 		opts.Store = Store(t, t.TempDir())
 	}
+	s := &Screen{t: t, inbox: make(chan tea.Msg, 64), async: async, now: time.Date(2001, 9, 9, 3, 46, 40, 0, time.Local)}
+	if len(opts.Areas) > 0 {
+		first := opts.Areas[0]
+		opts.Areas = slices.Clone(opts.Areas)
+		opts.Areas[0] = func(shell *tui.Shell) tui.Area { s.shell = shell; return first(shell) }
+	}
 	m, err := tui.New(opts, term)
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := &Screen{t: t, model: m, inbox: make(chan tea.Msg, 64), async: async, now: time.Unix(1e9, 0)}
+	s.model = m
 	m.Attach(func(msg tea.Msg) { s.inbox <- msg })
 	m.Clock(func() time.Time { return s.now })
+	m.Ticker(func(_ time.Duration, msg tea.Msg) tea.Cmd {
+		s.due = msg
+		return nil
+	})
 	t.Cleanup(s.End)
 	s.do(m.Init())
 	s.Send(tea.WindowSizeMsg{Width: width, Height: height})
@@ -99,6 +115,9 @@ func (s *Screen) Send(msg tea.Msg) {
 
 // Run runs a command an area returned outside of Update.
 func (s *Screen) Run(cmd tea.Cmd) { s.do(cmd) }
+
+// Changed tells every tab that the folder at and those below it have changed.
+func (s *Screen) Changed(at fsys.Location) { s.Run(s.shell.Tell(tui.FoldersChanged{Below: &at})) }
 
 func (s *Screen) do(cmd tea.Cmd) {
 	if cmd == nil {
@@ -158,14 +177,20 @@ func (s *Screen) Drain() {
 	}
 }
 
-// Wait lets time pass for the interface.
-func (s *Screen) Wait(d time.Duration) { s.now = s.now.Add(d) }
+// Wait lets time pass for the interface, and hands it what it asked to hear after a while.
+func (s *Screen) Wait(d time.Duration) {
+	s.now = s.now.Add(d)
+	if msg := s.due; msg != nil {
+		s.due = nil
+		s.Send(msg)
+	}
+}
 
 // WaitFor takes messages of background work until the screen shows text, and leaves the person the time to read it.
 func (s *Screen) WaitFor(text string) {
 	s.t.Helper()
 	// Work that repeats itself sends messages without end.
-	for end := time.Now().Add(testwait.Scaled(10 * time.Second)); !strings.Contains(s.Text(), text); {
+	for end := time.Now().Add(testwait.Scaled(10 * time.Second)); !s.shows(text); {
 		if time.Now().After(end) {
 			s.t.Fatalf("the screen never shows %q:\n%s", text, s.Text())
 		}
@@ -181,7 +206,7 @@ var named = map[string]tea.Key{
 	"pgup": {Code: tea.KeyPgUp}, "pgdown": {Code: tea.KeyPgDown},
 	"alt+left": {Code: tea.KeyLeft, Mod: tea.ModAlt}, "alt+right": {Code: tea.KeyRight, Mod: tea.ModAlt},
 	"f2": {Code: tea.KeyF2}, "f3": {Code: tea.KeyF3}, "f4": {Code: tea.KeyF4}, "f5": {Code: tea.KeyF5}, "f6": {Code: tea.KeyF6}, "f7": {Code: tea.KeyF7}, "f8": {Code: tea.KeyF8}, "f9": {Code: tea.KeyF9},
-	"ctrl+c": {Code: 'c', Mod: tea.ModCtrl}, "ctrl+x": {Code: 'x', Mod: tea.ModCtrl}, "ctrl+z": {Code: 'z', Mod: tea.ModCtrl}, "alt+z": {Code: 'z', Mod: tea.ModAlt}, "ctrl+l": {Code: 'l', Mod: tea.ModCtrl}, "ctrl+r": {Code: 'r', Mod: tea.ModCtrl}, "ctrl+]": {Code: ']', Mod: tea.ModCtrl},
+	"ctrl+c": {Code: 'c', Mod: tea.ModCtrl}, "ctrl+x": {Code: 'x', Mod: tea.ModCtrl}, "ctrl+s": {Code: 's', Mod: tea.ModCtrl}, "ctrl+a": {Code: 'a', Mod: tea.ModCtrl}, "ctrl+v": {Code: 'v', Mod: tea.ModCtrl}, "ctrl+y": {Code: 'y', Mod: tea.ModCtrl}, "ctrl+z": {Code: 'z', Mod: tea.ModCtrl}, "alt+z": {Code: 'z', Mod: tea.ModAlt}, "ctrl+l": {Code: 'l', Mod: tea.ModCtrl}, "ctrl+r": {Code: 'r', Mod: tea.ModCtrl}, "ctrl+]": {Code: ']', Mod: tea.ModCtrl},
 	"ctrl+pgup": {Code: tea.KeyPgUp, Mod: tea.ModCtrl}, "ctrl+pgdown": {Code: tea.KeyPgDown, Mod: tea.ModCtrl},
 	"alt+shift+left":  {Code: tea.KeyLeft, Mod: tea.ModAlt | tea.ModShift},
 	"alt+shift+right": {Code: tea.KeyRight, Mod: tea.ModAlt | tea.ModShift},
@@ -203,6 +228,16 @@ func (s *Screen) Press(keys ...string) {
 	}
 }
 
+// Choose takes the value that stands steps below the one in force, for the choice field with the focus.
+func (s *Screen) Choose(steps int) {
+	s.t.Helper()
+	s.Press("enter")
+	for range steps {
+		s.Press("down")
+	}
+	s.Press("enter")
+}
+
 // Type types text one character at a time.
 func (s *Screen) Type(text string) {
 	s.t.Helper()
@@ -222,13 +257,27 @@ func (s *Screen) Command(name string) {
 // Click clicks on the first place the screen shows text.
 func (s *Screen) Click(text string) {
 	s.t.Helper()
+	s.ClickAt(s.find(text))
+}
+
+// DoubleClick is two quick clicks on the first place the screen shows text.
+func (s *Screen) DoubleClick(text string) {
+	s.t.Helper()
+	x, y := s.find(text)
+	s.ClickAt(x, y)
+	s.press(x, y)
+}
+
+// find is the cell where the screen first shows text.
+func (s *Screen) find(text string) (x, y int) {
+	s.t.Helper()
 	for y, line := range strings.Split(s.Text(), "\n") {
 		if before, _, ok := strings.Cut(line, text); ok {
-			s.ClickAt(ansi.StringWidth(before), y)
-			return
+			return ansi.StringWidth(before), y
 		}
 	}
 	s.t.Fatalf("the screen does not show %q:\n%s", text, s.Text())
+	return 0, 0
 }
 
 // ClickArea clicks on an area in the navigation, whose name may be a part of that of the product above.
@@ -242,8 +291,59 @@ func (s *Screen) ClickArea(name string) {
 	s.ClickAt(ansi.StringWidth(before), 1)
 }
 
-// ClickAt clicks on a cell.
+// ClickAt clicks on a cell, slowly enough that no two clicks are a double click.
 func (s *Screen) ClickAt(x, y int) {
+	s.Wait(kit.DoubleClickTime + time.Millisecond)
+	s.press(x, y)
+}
+
+// RightClick clicks with the right button on the first place the screen shows text.
+func (s *Screen) RightClick(text string) {
+	s.t.Helper()
+	s.Hold(text, tea.MouseRight, 0, 0)
+}
+
+// Hold presses button together with mod on the first place the screen shows text, and lets go after the time.
+func (s *Screen) Hold(text string, button tea.MouseButton, mod tea.KeyMod, after time.Duration) {
+	s.t.Helper()
+	x, y := s.find(text)
+	s.HoldAt(x, y, button, mod, after)
+}
+
+// HoldAt is Hold on a cell.
+func (s *Screen) HoldAt(x, y int, button tea.MouseButton, mod tea.KeyMod, after time.Duration) {
+	s.Wait(kit.DoubleClickTime + time.Millisecond)
+	mouse := tea.Mouse{X: x, Y: y, Button: button, Mod: mod}
+	s.Send(tea.MouseClickMsg(mouse))
+	s.Wait(after)
+	s.Send(tea.MouseReleaseMsg(mouse))
+}
+
+// MenuNames are the actions of the open context menu in their order, nil without one.
+func (s *Screen) MenuNames() []string {
+	if s.model.(tui.Model).Seen().Screen != "contextmenu" {
+		return nil
+	}
+	lines := strings.Split(s.Text(), "\n")
+	at, from := 0, 0
+	for i, line := range lines { // a window below the menu begins above it
+		if corner := strings.LastIndex(line, "╔"); corner >= 0 {
+			at, from = ansi.StringWidth(line[:corner]), i+1
+		}
+	}
+	var out []string
+	for _, line := range lines[from:] {
+		row, _, _ := strings.Cut(ansi.TruncateLeft(line, at+4, ""), "║")
+		fields := strings.Fields(row)
+		if len(fields) < 2 || strings.HasPrefix(row, "═") {
+			break
+		}
+		out = append(out, strings.Join(fields[1:], " "))
+	}
+	return out
+}
+
+func (s *Screen) press(x, y int) {
 	mouse := tea.Mouse{X: x, Y: y, Button: tea.MouseLeft}
 	s.Send(tea.MouseClickMsg(mouse))
 	s.Send(tea.MouseReleaseMsg(mouse))
@@ -264,11 +364,49 @@ func (s *Screen) Mouse() bool { return s.model.View().MouseMode != tea.MouseMode
 // Pictures counts the pictures on the screen.
 func (s *Screen) Pictures() int { return len(s.model.View().Images) }
 
+// Photos are the pictures on the screen that are no icons.
+func (s *Screen) Photos() []tea.Image {
+	var out []tea.Image
+	for _, im := range s.model.View().Images {
+		if im.Width != 2 || im.Height != 1 { // icons take two cells of one line
+			out = append(out, im)
+		}
+	}
+	return out
+}
+
+// Toast is what the toast on the screen says in one line, or "".
+func (s *Screen) Toast() string {
+	lines := strings.Split(s.Text(), "\n")
+	for y := len(lines) - 1; y >= 0; y-- {
+		before, _, ok := strings.Cut(lines[y], "╭")
+		if !ok {
+			continue
+		}
+		var words []string
+		left := ansi.StringWidth(before)
+		for _, line := range lines[y+1:] {
+			line = strings.Trim(ansi.TruncateLeft(line, left, ""), "│━ ")
+			if strings.HasPrefix(line, "╰") {
+				break
+			}
+			words = append(words, line)
+		}
+		return strings.TrimSpace(strings.Join(words, " "))
+	}
+	return ""
+}
+
+// shows reports whether the screen shows text, in a toast also over several lines.
+func (s *Screen) shows(text string) bool {
+	return strings.Contains(s.Text(), text) || strings.Contains(s.Toast(), text)
+}
+
 // Has fails unless the screen shows every text.
 func (s *Screen) Has(texts ...string) {
 	s.t.Helper()
 	for _, text := range texts {
-		if !strings.Contains(s.Text(), text) {
+		if !s.shows(text) {
 			s.t.Errorf("the screen lacks %q:\n%s", text, s.Text())
 		}
 	}
@@ -278,7 +416,7 @@ func (s *Screen) Has(texts ...string) {
 func (s *Screen) Lacks(texts ...string) {
 	s.t.Helper()
 	for _, text := range texts {
-		if strings.Contains(s.Text(), text) {
+		if s.shows(text) {
 			s.t.Errorf("the screen shows %q:\n%s", text, s.Text())
 		}
 	}
@@ -288,8 +426,8 @@ func (s *Screen) Lacks(texts ...string) {
 func (s *Screen) Golden(name string) {
 	s.t.Helper()
 	view := s.View()
-	if lines := strings.Split(view, "\n"); s.HidePlace && len(lines) > 4 {
-		lines[4] = "(place)"
+	if lines := strings.Split(view, "\n"); s.HidePlace && len(lines) > 5 {
+		lines[5] = "(place)"
 		view = strings.Join(lines, "\n")
 	}
 	got, file := view+"\n", filepath.Join("testdata", name+".golden")

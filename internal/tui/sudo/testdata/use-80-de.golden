@@ -1,10 +1,11 @@
 Qatlas Files                                                                    
   [▱ Dateien]                                                                   
 ────────────────────────────────────────────────────────────────────────────────
+ Neu • Auswählen • Suchen • Neuer Ordner • Pfad öffnen         Aktionen • Hilfe 
   [▱ user · web1 ×]  ▾                                                          
   web1 / home / user                                                            
   Dieser Ordner ist leer.                                                       
-        ╔═ sudo ═══════════════════════════════════════════════════════╗        
+        ╔═ sudo ═══════════════════════════════════════════════════ × ═╗        
         ║ ⚠ Mit sudo weitermachen? Host: dieses Gerät. sudo will dort  ║        
         ║   kein Passwort.                                             ║        
         ║                                                              ║        
@@ -12,13 +13,12 @@ Qatlas Files
         ║ Dir fehlt das Recht hierfür:                                 ║        
         ║ /root                                                        ║        
         ║                                                              ║        
-        ║ [ sudo nutzen ]  [ Abbrechen ]                               ║        
-        ║ y sudo nutzen  esc Abbrechen                                 ║        
+        ║                               [ Abbrechen ]  [ sudo nutzen ] ║        
         ╚══════════════════════════════════════════════════════════════╝        
+                                                                                
+                                                                                
                                                                                 
                                                                                 
   0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name · ▲ Aufsteigend    
   [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten                         
                                                                                 
-[ n Neu ] [ / Suchen ] [ N Neuer Ordner ] [ g Pfad öffnen ] [ i Info ]          
-[ V Ansicht ] [ m Menü ] [ k Aktionen ] [ : Befehle ] [ ? Hilfe ] [ q Beenden ] 

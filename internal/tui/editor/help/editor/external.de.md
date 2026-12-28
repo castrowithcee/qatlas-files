@@ -11,6 +11,14 @@ keywords: [externer Editor, EDITOR, VISUAL, micro, nano, vi, Öffnen mit, Progra
 - Die Kopie einer Datei, die nur root lesen darf, liegt im Arbeitsspeicher. macOS hat dafür keinen Ordner, deshalb öffnet sich so eine Datei dort hier. Ein Editor, den qfiles nicht kennt, kann einen eigenen Verlauf führen.
 - Ein Editor mit eigenem Fenster muss warten, bis du die Datei schließt, etwa `code --wait`.
 
+# Unter Windows
+
+- Ohne Einstellung, `VISUAL` und `EDITOR` ist Notepad dein externer Editor. Ein Editor der Konsole übernimmt das Terminal, ein Programm mit eigenem Fenster läuft neben qfiles.
+- Die Liste bietet zusätzlich `Standardprogramm von Windows`, das die Datei wie ein Doppelklick öffnet. qfiles kann nicht erkennen, wann du dort fertig bist, und fragt deshalb: erst speichern, dann `Übernehmen`. Dateien, die Windows ausführen oder installieren würde, etwa `.exe`, `.bat`, `.ps1`, `.vbs`, `.lnk`, `.msi` oder `.reg`, werden abgelehnt.
+- Ein Befehl nennt eine `.exe`- oder `.com`-Datei, aus dem `PATH` oder mit vollem Pfad, mit Leerzeichen in Anführungszeichen: `"C:\Program Files\Notepad++\notepad++.exe" -multiInst`. `.cmd`- und `.bat`-Dateien werden abgelehnt, weil sie den Dateinamen als Befehl läsen.
+- Die Kopie liegt in deinem Temp-Ordner, den nur du und Windows lesen können. Einen Ordner im Arbeitsspeicher gibt es nicht. Hält ein Programm sie noch fest, sagt qfiles das und versucht beim Beenden noch einmal, sie zu entfernen.
+- Dein Editor kann eigene Sicherungen oder einen Verlauf führen.
+
 # Die Liste der Programme
 
 {openwith} in einem Ordner oder im Viewer listet, worin sich die Datei öffnen lässt: der Editor von qfiles, dein externer Editor und die Programme aus `config.yaml`, die zum Namen passen. {enter} öffnet sie dort.

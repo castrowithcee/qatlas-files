@@ -11,7 +11,7 @@ keywords: [Git, Verlauf, Log, Commits, Autor, Nachricht]
 
 # Ein Commit
 
-- {enter} oder ein zweiter Klick zeigt einen Commit mit seiner Nachricht und den Dateien, die er ändert. {info} zeigt die ganze Nachricht in einem Hinweis, den {back} schließt.
+- {enter} oder ein Doppelklick zeigt einen Commit mit seiner Nachricht und den Dateien, die er ändert. {info} zeigt die ganze Nachricht in einem Hinweis, den {back} schließt.
 - Auf einem breiten Bildschirm steht die markierte Datei neben der Liste, und {next} wechselt hin und zurück. {enter} vergleicht sie in einem eigenen Tab.
 - Ein Merge wird mit dem Branch verglichen, in den er ging.
 - {back} geht zurück zur Liste.

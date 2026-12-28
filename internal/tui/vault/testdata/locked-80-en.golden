@@ -1,6 +1,7 @@
 Qatlas Files                                                                    
    ▱ Files  [■ Vault]                                                           
 ────────────────────────────────────────────────────────────────────────────────
+ lock or unlock vault • change passphrase • back                 actions • help 
                                                                                 
 The vault is locked. ctrl+l opens it.                                           
                                                                                 
@@ -20,5 +21,4 @@ Forgot the passphrase? p sets a new one with the recovery key.
                                                                                 
                                                                                 
                                                                                 
-[ ctrl+l lock or unlock vault ] [ p change passphrase ] [ esc back ] [ m menu ] 
-[ k actions ] [ : commands ] [ ? help ] [ q quit ]                              
+                                                                                

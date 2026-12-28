@@ -90,6 +90,9 @@ func (t *Trash) List(ctx context.Context) ([]Item, error) {
 	if t.none != nil {
 		return nil, &noTrash{t.none}
 	}
+	if t.recycler != nil {
+		return t.listRecycled(ctx)
+	}
 	ctx = t.rights(ctx)
 	out, err := t.listOne(ctx, t.home)
 	if err != nil && !errors.Is(err, fsys.ErrNotExist) {
@@ -110,13 +113,17 @@ func (t *Trash) List(ctx context.Context) ([]Item, error) {
 			}
 		}
 	}
-	slices.SortStableFunc(out, func(a, b Item) int {
+	newestFirst(out)
+	return out, nil
+}
+
+func newestFirst(items []Item) {
+	slices.SortStableFunc(items, func(a, b Item) int {
 		if c := b.Deleted.Compare(a.Deleted); c != 0 {
 			return c
 		}
 		return strings.Compare(a.Path, b.Path)
 	})
-	return out, nil
 }
 
 func (t *Trash) listOne(ctx context.Context, at *folder) ([]Item, error) {
@@ -146,11 +153,12 @@ func (t *Trash) listOne(ctx context.Context, at *folder) ([]Item, error) {
 		}
 		out = append(out, item)
 	}
-	t.readInfos(ctx, at, out)
+	t.readInfos(ctx, out, func(text string, item *Item) { t.parse(at, text, item) })
 	return out, ctx.Err()
 }
 
-func (t *Trash) readInfos(ctx context.Context, at *folder, out []Item) {
+// readInfos reads the information of every item and gives it to parse.
+func (t *Trash) readInfos(ctx context.Context, out []Item, parse func(string, *Item)) {
 	var workers sync.WaitGroup
 	room := make(chan struct{}, parallel)
 	for i := range out {
@@ -161,16 +169,20 @@ func (t *Trash) readInfos(ctx context.Context, at *folder, out []Item) {
 		workers.Go(func() {
 			defer func() { <-room }()
 			if text, err := read(ctx, t.files, out[i].info, maxInfo); err == nil {
-				t.parse(at, text, &out[i])
+				parse(text, &out[i])
 			}
 		})
 	}
 	workers.Wait()
 }
 
-func rightsOf(ctx context.Context, item Item) context.Context {
-	if item.Root {
+// rightsOf are those for what lies in a trash. The Recycle Bin of Windows gets never more than those of the user.
+func rightsOf(ctx context.Context, files fsys.FS, item Item) context.Context {
+	switch {
+	case item.Root:
 		return fsys.AsRoot(ctx)
+	case files.Can(fsys.WindowsNames):
+		return fsys.OwnRights(ctx)
 	}
 	return ctx
 }
@@ -178,7 +190,7 @@ func rightsOf(ctx context.Context, item Item) context.Context {
 // Restore moves item out of its trash to the path to. It replaces a file there only with over; otherwise that is
 // fsys.ErrExist.
 func Restore(ctx context.Context, files fsys.FS, item Item, to string, over bool) error {
-	ctx = rightsOf(ctx, item)
+	ctx = rightsOf(ctx, files, item)
 	move := files.Rename
 	if over {
 		move = files.RenameOver
@@ -192,7 +204,7 @@ func Restore(ctx context.Context, files fsys.FS, item Item, to string, over bool
 
 // Delete deletes item for good.
 func Delete(ctx context.Context, files fsys.FS, item Item) error {
-	ctx = rightsOf(ctx, item)
+	ctx = rightsOf(ctx, files, item)
 	if err := Erase(ctx, files, item.Path); err != nil {
 		return err
 	}

@@ -24,6 +24,9 @@ type Pick struct {
 	Buttons []kit.FormButton
 	// Open runs after the list has closed on the chosen entry.
 	Open func(kit.ItemID) tea.Cmd
+	// Menu, where not nil, gives the entries a context menu with what Open does. It returns the name of that for an entry,
+	// or "" for one without a menu. The ID of an entry then has to say which one it is, never its place in the list.
+	Menu func(kit.ItemID) kit.TextID
 	// Choose, where not nil, comes in place of Open, and the list stays open.
 	Choose func(kit.ItemID, *Picker) tea.Cmd
 	// Press runs the action of a button on the marked entry. The list stays open until Close.
@@ -32,6 +35,8 @@ type Pick struct {
 	Start func(*Picker) tea.Cmd
 	// Paste, where not nil, gets pasted text first and reports whether it took it. Else it goes to the filter.
 	Paste func(string, *Picker) (tea.Cmd, bool)
+	// Done, where not nil, runs when the list closes.
+	Done func()
 }
 
 // Picker is an open Pick.
@@ -44,7 +49,9 @@ type Picker struct {
 // Pick shows p.
 func (s *Shell) Pick(p Pick) tea.Cmd {
 	list, err := kit.NewList(kit.ListSpec{Title: p.Title, Empty: p.Empty, Columns: p.Columns, Buttons: p.Buttons, Keys: ListKeys(),
-		Search: kit.SearchAsTyped, Outline: true, CloseOutside: true, ClickOpens: true}, s.Keys(PickPage), s.text)
+		Search: kit.SearchAsTyped, Outline: true, CloseOutside: true,
+		// One click is enough where nothing else can be done with an entry.
+		ClickOpens: len(p.Buttons) == 0, Menu: p.Menu != nil}, s.Keys(PickPage), s.text)
 	if err != nil {
 		return s.show(nil, err)
 	}
@@ -76,10 +83,20 @@ func (o *Picker) Showing() bool { return o.s.over == overlay(o) }
 func (o *Picker) Close() {
 	if o.Showing() {
 		o.s.over = nil
+		if o.pick.Done != nil {
+			o.pick.Done()
+		}
 	}
 }
 
 func (o *Picker) key(msg tea.KeyPressMsg) tea.Cmd {
+	// In the filter ctrl+x cuts what is selected, before it is the key of a button.
+	if kit.KeyName(msg) == "ctrl+x" {
+		o.Update(msg)
+		if text, cut := o.s.keys.TakeCopy(); cut {
+			return o.s.Copy(text)
+		}
+	}
 	for _, b := range o.pick.Buttons {
 		if o.s.Keys(PickPage).Is(msg, b.Action, o.Input()) {
 			return o.press(b.Action)
@@ -90,6 +107,9 @@ func (o *Picker) key(msg tea.KeyPressMsg) tea.Cmd {
 }
 
 func (o *Picker) click(r kit.MouseResult) tea.Cmd {
+	if r.Menu {
+		return o.openMenu(r)
+	}
 	if slices.ContainsFunc(o.pick.Buttons, func(b kit.FormButton) bool { return b.Action == r.Action }) {
 		return o.press(r.Action)
 	}
@@ -99,6 +119,24 @@ func (o *Picker) click(r kit.MouseResult) tea.Cmd {
 	}
 	open, handled := act(r)
 	return o.take(open, handled, r.Action == kit.ActionBack || r.Zone == kit.ZoneOutside)
+}
+
+// openMenu lays the context menu of the entry r names over the list, which stays open below it.
+func (o *Picker) openMenu(r kit.MouseResult) tea.Cmd {
+	at, ok := o.MenuEntry(r)
+	if !ok || o.pick.Menu(at) == "" {
+		return nil
+	}
+	menu, err := o.s.newEntryMenu(r, o.table(), []kit.Hint{{Action: ActEnter, Label: o.pick.Menu(at)}}, func(kit.ActionID) bool {
+		_, there := o.MenuEntry(r)
+		return there && o.s.window() == overlay(o)
+	}, func(kit.ActionID) tea.Cmd { return o.take(at, true, false) })
+	if err != nil {
+		o.s.Notify(kit.MessageError, err.Error())
+	} else if menu != nil {
+		o.s.above = append(o.s.above, menu)
+	}
+	return nil
 }
 
 // Overlay is that of the list. Its line for the filter takes no click, since typing filters at once.

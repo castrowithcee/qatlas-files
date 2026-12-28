@@ -93,7 +93,7 @@ func actions() []tui.Action {
 	return []tui.Action{
 		add(letter(actGo, "g", textGo, textExplainGo), "place in file", 3, shown, (*Tab).askPlace),
 		add(letter(actFollow, "L", textFollow, textExplainFollow), "follow", 2, shown, (*Tab).toggleFollow),
-		add(letter(actHex, "H", textHex, textExplainHex), "hex", 5, shown, change(func(p *pager) *bool { return &p.hex })),
+		add(letter(actHex, "H", textHex, textExplainHex), "hex", 5, shown, (*Tab).toggleHex),
 		add(letter(actWrap, "w", kit.TextLogWrap, textExplainWrap), "wrap lines", 4, shown, change(func(p *pager) *bool { return &p.wrap })),
 		add(info, "info", 4, nil, (*Tab).toggleInfo),
 		add(tui.Standard(kit.ActionReload), "reload file", 7, nil, (*Tab).reload),

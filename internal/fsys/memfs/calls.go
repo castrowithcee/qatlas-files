@@ -15,7 +15,9 @@ func (f *FS) Can(c fsys.Capability) bool {
 	switch c {
 	case fsys.WindowsNames:
 		return f.Windows
-	case fsys.CanRights, fsys.CanRun:
+	case fsys.CanSecurity:
+		return f.Windows && !f.Lacks[c]
+	case fsys.CanRights:
 		return !f.Windows && !f.Lacks[c]
 	}
 	return c != fsys.CanRoot && !f.Lacks[c]
@@ -241,7 +243,11 @@ func (f *FS) insert(name string, entry func() *node) error {
 	if err != nil {
 		return err
 	}
-	dir.children[path.Base(name)] = entry()
+	n := entry()
+	if f.Windows {
+		n.secure(dir)
+	}
+	dir.children[path.Base(name)] = n
 	dir.mod = f.now()
 	return nil
 }

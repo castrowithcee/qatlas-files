@@ -21,12 +21,12 @@ const (
 
 // rangeKeys are the keys of the list of branches.
 func rangeKeys() []kit.Action {
-	return []kit.Action{{ID: actCompareBranch, Level: kit.LevelGlobal, DefaultKeys: []string{"ctrl+r"}, Help: textCompare, Explain: textExplainCompareHere,
+	return []kit.Action{{ID: actCompareBranch, Level: kit.LevelGlobal, DefaultKeys: []string{"ctrl+r"}, Help: textCompareStates, Explain: textExplainCompareHere,
 		Pages: []string{tui.PickPage}}}
 }
 
 func (a *area) rangeActions() []tui.Action {
-	compare := kit.Action{ID: actCompare, Level: kit.LevelLetter, DefaultKeys: []string{"="}, Help: textCompare, Explain: textExplainCompare, Pages: []string{string(KindHistory)}}
+	compare := kit.Action{ID: actCompare, Level: kit.LevelLetter, DefaultKeys: []string{"="}, Help: textCompareStates, Explain: textExplainCompare, Pages: []string{string(KindHistory)}}
 	// "~" is the first free key by the rules: "s" and "S" mean stage and search, "ctrl+s" stops the terminal.
 	swap := kit.Action{ID: actSwap, Level: kit.LevelLetter, DefaultKeys: []string{"~"}, Help: textSwap, Explain: textExplainSwap, Pages: []string{string(KindRange)}}
 	base := kit.Action{ID: actBase, Help: textFullDiff, Explain: textExplainBase, Pages: []string{string(KindRange)}}

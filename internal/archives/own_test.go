@@ -1,12 +1,16 @@
 package archives
 
 import (
+	"bytes"
+	"context"
 	"errors"
 	"maps"
 	"strings"
 	"testing"
 
+	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
 	"github.com/castrowithcee/qatlas-files/internal/jobs"
 )
 
@@ -49,5 +53,24 @@ func TestUnpackForWindows(t *testing.T) {
 	}
 	if got := holds(t, p.FS, made[0]); len(got) != 1 || !strings.HasSuffix(got["/good"], "good") {
 		t.Errorf("the folder holds %q", got)
+	}
+}
+
+// TestUnpackLinkFails ends the unpacking with the error of the file access where a link cannot be made.
+func TestUnpackLinkFails(t *testing.T) {
+	files := memfs.New()
+	must(t, files.Create(t.Context(), "/home/user/a.tar", 0o644, bytes.NewReader(archiveOf(t, Tar, member{name: "l", link: "x"}))))
+	files.Before = func(_ context.Context, op fsys.Op, name string) error {
+		if op == fsys.OpSymlink {
+			return &fsys.Error{Op: op, Path: name, Kind: fsys.ErrUnsupported, Err: errors.ErrUnsupported}
+		}
+		return nil
+	}
+	progress := &jobs.Progress{}
+	work := NewUnpack(UnpackSpec{Paths: []string{"/home/user/a.tar"}, Journal: &fileops.Journal{},
+		Connect: func(context.Context, string) (fsys.FS, error) { return files, nil }})
+	must(t, work.Run(t.Context(), progress))
+	if len(work.Made()) != 0 || !progress.Failed() {
+		t.Errorf("made %q, failed %v", work.Made(), progress.Failed())
 	}
 }

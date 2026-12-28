@@ -8,6 +8,8 @@ import (
 	"testing"
 	"time"
 
+	kit "github.com/castrowithcee/qatlas-kit/tui"
+
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/memfs"
@@ -48,7 +50,7 @@ func (g *gate) shut(after int32) {
 
 // settled waits until the folder is read.
 func (s screen) settled() {
-	for strings.Contains(s.Text(), "esc stop") {
+	for strings.Contains(s.Text(), " stop ") {
 		s.Receive()
 	}
 }
@@ -61,7 +63,7 @@ func slow(t *testing.T, f *memfs.FS, dir string) (screen, *gate) {
 	s := screen{tuitest.NewAsync(t, tuitest.Plain, 90, 24, tui.Options{Store: files, Start: tui.Target{Path: dir}, Areas: []func(*tui.Shell) tui.Area{
 		folder.Area(folder.Options{Connect: h.connect, View: files.FolderView, Journal: journal, Jobs: &jobs.Queue{}}),
 		editor.Area(editor.Options{Connect: h.connect})}}), files, journal}
-	s.WaitFor("esc stop")
+	s.WaitFor(" stop ")
 	s.settled()
 	return s, &gate{files: f, dir: dir}
 }
@@ -89,7 +91,7 @@ func TestKeysCountWhileTheFolderIsReadAgain(t *testing.T) {
 		want string
 	}{
 		{"down", func(s screen) { s.Press("down", "d") }, "/srv/data/backup.sh"},
-		{"no move", func(s screen) { s.Press("d") }, "/srv/data/app.conf"},
+		{"no move", func(s screen) { s.Press("delete") }, "/srv/data/app.conf"},
 		{"click", func(s screen) { s.Click("locked.txt"); s.Press("d") }, "/srv/data/locked.txt"},
 		{"range", func(s screen) { s.Press("-", "down", "-", "d") }, "/srv/data/app.conf /srv/data/backup.sh"},
 		{"filter", func(s screen) { s.Press("/"); s.Type("lock"); s.Press("enter", "d") }, "/srv/data/locked.txt"},
@@ -100,7 +102,7 @@ func TestKeysCountWhileTheFolderIsReadAgain(t *testing.T) {
 			s.Press("down")
 			g.shut(0)
 			s.Press("R")
-			s.Has("esc stop", "> [ ]   app.conf")
+			s.Has(" stop ", "> [ ]   app.conf")
 			act.do(s)
 			if got := s.deleted(t); got != act.want {
 				t.Errorf("deleted %s, want %s", got, act.want)
@@ -183,12 +185,14 @@ func TestMarkedEntryIsGone(t *testing.T) {
 	s.Press("R")
 	s.settled()
 	s.Has("> [ ]   backup.sh")
+	s.Wait(kit.ToastDuration) // the toast about its going stands on until then
 	s.Lacks(gone)
 
 	must(t, f.Remove(t.Context(), "/srv/data/backup.sh"))
 	s.Press("R")
 	s.settled()
 	s.Click("archive/")
+	s.Wait(kit.ToastDuration)
 	s.Lacks(gone, "old.tar")
 	s.Press("down", "d")
 	if got := s.deleted(t); got != "/srv/data/app.conf" {
@@ -216,7 +220,7 @@ func TestHalfAListTakesNoActionForTheRest(t *testing.T) {
 	s.Has("> [ ]   file-4999")
 	g.shut(30)
 	s.Press("R")
-	s.Has("> [ ]   file-4999", "esc stop")
+	s.Has("> [ ]   file-4999", " stop ")
 	close(g.open)
 	s.settled()
 	s.Has("> [ ]   file-4999")
@@ -262,7 +266,7 @@ func TestStopReadingAgain(t *testing.T) {
 	s.Press("R")
 	s.Press("esc")
 	s.Has("Stopped.", "> [ ]   app.conf")
-	s.Lacks("esc stop")
+	s.Lacks(" stop ")
 	s.Press("down")
 	s.Has("> [ ]   backup.sh")
 	close(g.open)

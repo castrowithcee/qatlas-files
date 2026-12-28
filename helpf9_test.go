@@ -27,7 +27,7 @@ func TestHelpOverAWindowShowsItsPage(t *testing.T) {
 	s.Press("esc")
 
 	s.Click("Settings")
-	s.Press("right")
+	s.Choose(1)
 	s.Click("Jobs")
 	s.Has("Settings has unsaved changes. Discard them?")
 	s.Press("f9")

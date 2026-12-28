@@ -96,6 +96,8 @@ type Selector interface {
 type Workplace struct {
 	// Dir is an absolute path on Host.
 	Host, Dir string
+	// Windows says that Host runs Windows, where PowerShell takes the commands.
+	Windows bool
 	// Selected are the absolute paths of the selected entries, or of the marked one where none is.
 	Selected []string
 }
@@ -118,6 +120,10 @@ type Pointer interface {
 	// Point reports whether the event was for that part. at is the map of the screen.
 	Point(at *kit.MouseMap, msg tea.MouseMsg) bool
 }
+
+// Unfolder is a Tab with a form whose list of values may be open. While it is, the tab gets every click, also one that hit
+// nothing, since that closes the list.
+type Unfolder interface{ Unfolded() bool }
 
 // Awaiter is a Tab that does what the person has just asked for and may need an answer.
 type Awaiter interface {

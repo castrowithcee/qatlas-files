@@ -102,7 +102,7 @@ type Accounts struct {
 
 // Config holds the settings of qfiles that a person may use on several devices.
 type Config struct {
-	// Sudo is how long sudo stays open on a host.
+	// Sudo is how long sudo stays open on a host, or administrator rights on Windows.
 	Sudo SudoDuration `yaml:"sudo_duration"`
 	// Standard is what a file opens in.
 	Standard StandardEditor `yaml:"standard_editor"`
@@ -156,7 +156,9 @@ type Appearance struct {
 	// Nil is the default, which is on.
 	Pictures *bool `yaml:"pictures,omitempty"`
 	Mouse    *bool `yaml:"mouse,omitempty"`
-	Footer   int   `yaml:"footer,omitempty"`
+	// RightClick is whether the right button opens the context menu.
+	RightClick *bool `yaml:"right_click,omitempty"`
+	Footer     int   `yaml:"footer,omitempty"`
 }
 
 // FolderView is how folders show on this device.

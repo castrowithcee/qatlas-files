@@ -1,12 +1,12 @@
 Qatlas Files                                                                    
   [▱ Dateien]  ⊡ Aufträge   ■ Tresor                                            
 ────────────────────────────────────────────────────────────────────────────────
-  [▱ data ×]  ▾                                                                 
-  ╔═ Repository klonen ══════════════════════════════════════════════════════╗  
+ Öffnen • Neu • Umbenennen • Kopieren • Löschen • Suchen       Aktionen • Hilfe 
+  ╔═ Repository klonen ══════════════════════════════════════════════════ × ═╗  
   ║ Zum Suchen tippen                                                        ║  
   ║   ⚠ codeberg.org: Der Git-Host ist nicht erreichbar.                     ║  
-> ║       REPOSITORY        STATUS                  GEÄNDERT    BESCHREIBUNG ║  
-  ║       ────────────────────────────────────────────────────────────────── ║  
+  ║       REPOSITORY        STATUS                  GEÄNDERT    BESCHREIBUNG ║  
+> ║       ────────────────────────────────────────────────────────────────── ║  
   ║   ▾ Anderes Repository                                                   ║  
   ║ >     URL eingeben                                                       ║  
   ║   ▾ github.com                                                           ║  
@@ -16,9 +16,9 @@ Qatlas Files
   ║   ▾ codeberg.org                                                         ║  
   ║       Erneut fragen                                                      ║  
   ║                                                                          ║  
-  ║ enter Auswählen  esc Zurück                             ↑ Hoch  ↓ Runter ║  
+  ║ enter Öffnen  esc Zurück                                                 ║  
   ╚══════════════════════════════════════════════════════════════════════════╝  
+                                                                                
+  0 ausgewählt · Bereich · Auswahl aufheben · Sortiert: Name · ▲ Aufsteigend    
   [x] Ordner zuerst · [ ] Versteckte Einträge · Spalten                         
   rwxr-xr-x user:user                                                           
-[ n Neu ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ] [ / Suchen ]            
-[ N Neuer Ordner ] [ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]          

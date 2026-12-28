@@ -1,6 +1,7 @@
-Qatlas Files                                                  ● Aufträge: 1, 50%
+Qatlas Files                                     ● Aufträge: 1, 50%  ✗ 1 Meldung
    ▱ Dateien  [⊡ Aufträge]                                                      
 ────────────────────────────────────────────────────────────────────────────────
+ Öffnen • Abbrechen • Leeren • Suchen • Zurück                 Aktionen • Hilfe 
   AUFTRAG                   STAND           FERTIG  TEMPO                       
   ───────────────────────────────────────────────────────                       
 > move logs to /mnt/backup  läuft              50%                              
@@ -16,9 +17,8 @@ Qatlas Files                                                  ● Aufträge: 1, 
                                                                                 
                                                                                 
                                                                                 
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-[ x Abbrechen ] [ E Leeren ] [ enter Auswählen ] [ / Suchen ] [ esc Zurück ]    
-[ m Menü ] [ k Aktionen ] [ : Befehle ] [ ? Hilfe ] [ q Beenden ]         ↑ Hoch
+                                    ╭─────────────────────────────────────────╮ 
+                                    │ ✗ Not complete: copy site to web1:/srv. │ 
+                                    │   The area Jobs shows why.              │ 
+                                    │ ━━━━━━━━━━━━━━━━━━━━─────────────────── │ 
+                                    ╰─────────────────────────────────────────╯ 

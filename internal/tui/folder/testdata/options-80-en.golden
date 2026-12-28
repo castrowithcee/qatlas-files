@@ -1,17 +1,17 @@
 Qatlas Files                                                                    
   [▱ Files]  ⊡ Jobs   ↺ Unsaved   ✲ Settings                                    
 ────────────────────────────────────────────────────────────────────────────────
-  [▱ dat╔═ view options ═══════════════════════════════════════════════╗        
-  this d║ Type to search                                               ║        
-        ║       OPTION                                                 ║        
+ open • ╔═ view options ═══════════════════════════════════════════ × ═╗ • help 
+  [▱ dat║ Type to search                                               ║        
+  this d║       OPTION                                                 ║        
         ║       ──────────────────                                     ║        
-> [ ]   ║   ▾ Sort by                                                  ║        
-  [ ]   ║ >     (x) name                                               ║        
+        ║   ▾ Sort by                                                  ║        
+> [ ]   ║ >     (x) name                                               ║        
   [ ]   ║       ( ) size                                               ║        
-  [ ] r ║       ( ) date                                               ║        
-  [ ]   ║       ( ) type                                               ║        
+  [ ]   ║       ( ) date                                               ║        
+  [ ] r ║       ( ) type                                               ║        
   [ ]   ║   ▾ Order                                                    ║        
-        ║       (x) ascending                                          ║        
+  [ ]   ║       (x) ascending                                          ║        
         ║       ( ) descending                                         ║        
         ║   ▾ Show                                                     ║        
         ║       [x] folders first                                      ║        
@@ -23,8 +23,8 @@ Qatlas Files
         ║       [x] Owner                                              ║        
         ║       [ ] Group                                              ║        
         ║                                                              ║        
-  0 sele║ enter choose  esc back                          ↑ up  ↓ down ║        
-  [x] fo╚══════════════════════════════════════════════════════════════╝        
+        ║ enter open  esc back                                         ║        
+        ╚══════════════════════════════════════════════════════════════╝        
+  0 selected · range · clear selection · sort: name · ▲ ascending               
+  [x] folders first · [ ] hidden entries · columns                              
   rwxr-xr-x user:user                                                           
-[ n new ] [ r rename ] [ c copy ] [ d delete ] [ / search ] [ N new folder ]    
-[ x cut ] [ C duplicate ] [ m menu ] [ k actions ] [ ? help ] [ q quit ]        

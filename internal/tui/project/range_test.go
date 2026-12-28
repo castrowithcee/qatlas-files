@@ -141,8 +141,9 @@ func TestGoldenCompare(t *testing.T) {
 // hasMarkedRow reports whether the marked row of a list names the branch.
 func hasMarkedRow(text, name string) bool {
 	for _, line := range strings.Split(text, "\n") {
-		if _, row, ok := strings.Cut(line, "> "); ok {
-			if f := strings.Fields(strings.TrimPrefix(strings.TrimSpace(row), "* ")); len(f) > 0 && f[0] == name {
+		// The list behind the window may show its own mark further left.
+		if i := strings.LastIndex(line, "> "); i >= 0 {
+			if f := strings.Fields(strings.TrimPrefix(strings.TrimSpace(line[i+2:]), "* ")); len(f) > 0 && f[0] == name {
 				return true
 			}
 		}

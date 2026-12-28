@@ -106,7 +106,7 @@ func (d *Door) actions() []tui.Action {
 		create,
 		here(ActPassphrase, "p", "change vault passphrase", textPassphrase, textExplainPassphrase, d.needsVault, d.changePassphrase),
 		here(ActRecovery, "g", "new vault recovery key", textRecovery, textExplainRecovery, d.needsOpen, d.newRecoveryKey),
-		{Action: remove, Command: "delete vault entry", Does: kit.CommandDo, Priority: 1,
+		{Action: remove, Command: "delete vault entry", Does: kit.CommandDo, Priority: 1, OnEntry: tui.OneEntry,
 			Ready: func(t tui.Tab) kit.TextID { return t.(*page).needsEntry() }, Run: func(t tui.Tab) tea.Cmd { return t.(*page).remove() }},
 	}
 }
@@ -180,11 +180,15 @@ func (d *Door) toggle() tea.Cmd {
 	return d.unlock("", nil)
 }
 
+func (d *Door) whoOpens() string {
+	return d.lookup(tui.RightsText(d.files.Can(fsys.WindowsNames), textAboutOpen))
+}
+
 // Opened runs then with the open vault. Before that it offers to create the vault or asks for its passphrase.
 func (d *Door) Opened(then func() tea.Cmd) tea.Cmd {
 	switch d.vault.State() {
 	case vault.Absent:
-		return d.shell.Confirm(tui.Prompt{Screen: "vault/need", Title: textName, Question: d.lookup(textNeed), Consequence: d.lookup(textAboutOpen), Yes: textCreate},
+		return d.shell.Confirm(tui.Prompt{Screen: "vault/need", Title: textName, Question: d.lookup(textNeed), Consequence: d.whoOpens(), Yes: textCreate},
 			func() tea.Cmd { return d.create(then) })
 	case vault.Locked:
 		return d.unlock("", then)

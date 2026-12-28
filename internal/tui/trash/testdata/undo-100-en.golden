@@ -1,24 +1,24 @@
 Qatlas Files                                                                                        
   [▱ Files]  ♲ Trash   ⊡ Jobs                                                                       
 ────────────────────────────────────────────────────────────────────────────────────────────────────
+ open • new • rename • copy • delete • search • new folder • cut • duplicate         actions • help 
   [▱ srv ×]  ▾                                                                                      
   this device / srv                                                                                 
         NAME ▲  SIZE  MODIFIED          RIGHTS     OWNER                                            
         ────────────────────────────────────────────────                                            
-> [ ]   logs/         2026-05-17 09:30  rwx------  user                                             
-                  ╔═ Undo ═══════════════════════════════════════════════════════╗                  
+> [ ]   logs/     ╔═ Undo ═══════════════════════════════════════════════════ × ═╗                  
                   ║ ⚠ Undo the last operation: delete backup.sh?                 ║                  
                   ║                                                              ║                  
                   ║ It goes back to /srv.                                        ║                  
                   ║                                                              ║                  
-                  ║ [ undo ]  [ cancel ]                                         ║                  
-                  ║ y undo  esc cancel                                           ║                  
+                  ║                                         [ cancel ]  [ undo ] ║                  
                   ╚══════════════════════════════════════════════════════════════╝                  
                                                                                                     
                                                                                                     
                                                                                                     
-  0 selected · range · clear selection · sort: name · ▲ ascending · [x] folders first               
-  [ ] hidden entries · columns                                                                      
-  rwx------ user:user                                                                               
-[ n new ] [ r rename ] [ c copy ] [ d delete ] [ / search ] [ N new folder ] [ x cut ]              
-[ C duplicate ] [ alt+z undo ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]        
+                                                                                                    
+                                                                                                    
+                                                                       ╭──────────────────────────╮ 
+  0 selected · range · clear selection · sort: name · ▲ ascending · [x]│ ● Done: delete backup.sh │ 
+  [ ] hidden entries · columns                                         │ ━━━━━━━━━━━━━━━━━━────── │ 
+  rwx------ user:user                                                  ╰──────────────────────────╯ 

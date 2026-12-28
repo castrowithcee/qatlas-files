@@ -24,6 +24,8 @@ const (
 	Copy   Kind = "copy"
 	Move   Kind = "move"
 	Delete Kind = "delete"
+	// SetRights is a SecurityChange.
+	SetRights Kind = "rights"
 )
 
 // Record is one finished operation with what it takes to undo it.
@@ -34,7 +36,8 @@ type Record struct {
 	// FromHost is where the entries of a Copy or Move came from; they are on Host now.
 	FromHost string
 	// Entries are what the operation left behind: every new entry of a Create, Copy or Move, a folder before what is
-	// in it, or the entries of a Rename under their new paths. Those of a Delete lie in the trash.
+	// in it, or the entries of a Rename under their new paths. Those of a Delete lie in the trash, and those of SetRights
+	// got other rights.
 	Entries []Entry
 	// Left are the folders on FromHost that a Move deleted after everything in them went into folders that were there
 	// already, a folder before what was in it.
@@ -62,6 +65,8 @@ type Entry struct {
 
 	// item is the entry in the trash after a Delete.
 	item trash.Item
+	// was and now are the rights before and after SetRights.
+	was, now *fsys.Security
 }
 
 // maxRecords is how many operations a Journal keeps.

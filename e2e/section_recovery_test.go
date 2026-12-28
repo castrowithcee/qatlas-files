@@ -39,7 +39,7 @@ func sectionRecovery(t *testing.T, s *scenario) {
 			term.send("\r")
 			term.waitNext(atStart)
 			term.send("my ")
-			term.waitNext("●")
+			term.waitScreen(changed)
 			if signal == syscall.SIGKILL {
 				time.Sleep(testwait.Scaled(keepTime))
 			}
@@ -49,13 +49,12 @@ func sectionRecovery(t *testing.T, s *scenario) {
 			term.waitNext("were not saved when")
 			term.send("\r")
 			term.waitNext(atStart)
-			term.send(keyF2)
-			term.waitNext("Saved: notes")
+			term.send(keySave)
+			term.waitToast("Saved: notes")
 			if got, err := os.ReadFile(file); err != nil || string(got) != "my old\n" {
 				t.Errorf("the file holds %q, %v", got, err)
 			}
-			term.send("\x03")
-			term.exit(0)
+			quitEditor(term)
 			noChangeLeft(t, c)
 		})
 	}
@@ -87,7 +86,7 @@ func sectionRecoveryHosts(t *testing.T, s *scenario) {
 				term.send("\r")
 				term.waitNext(atStart)
 				term.send(typed)
-				term.waitNext("●")
+				term.waitScreen(changed)
 				time.Sleep(testwait.Scaled(keepTime))
 				term.endWith(syscall.SIGKILL)
 				for _, mark := range []string{inFile, typed} {
@@ -109,13 +108,12 @@ func sectionRecoveryHosts(t *testing.T, s *scenario) {
 			term.waitNext(atStart)
 			// The cursor stands on the first character.
 			term.waitNext(typed[1:])
-			term.send(keyF2)
-			term.waitNext("Saved: e2e-recovery")
+			term.send(keySave)
+			term.waitToast("Saved: e2e-recovery")
 			if got := h.asRoot(t, "cat", file); got != typed+inFile+"\n" {
 				t.Errorf("the file holds %q", got)
 			}
-			term.send("\x03")
-			term.exit(0)
+			quitEditor(term)
 			noChangeLeft(t, c)
 		})
 	}

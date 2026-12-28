@@ -12,6 +12,8 @@ import (
 	"sync"
 
 	"github.com/castrowithcee/qatlas-kit/localipc"
+
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
 )
 
 // questions takes what one login asks and puts it to the Asker.
@@ -50,6 +52,9 @@ func newQuestions(path, host string, ask Asker, decline func(error)) (*questions
 
 // close ends the channel and every open question.
 func (q *questions) close() {
+	if q == nil {
+		return
+	}
 	q.stop()
 	_ = q.listen.Close()
 	q.serving.Wait()
@@ -90,6 +95,9 @@ func (q *questions) serve(conn net.Conn) {
 	defer func() { clear(text) }()
 	switch {
 	case ctx.Err() != nil:
+		return
+	case errors.Is(err, fsys.ErrUnasked) && question.Kind != Confirm:
+		q.decline(&Error{Host: q.host, Kind: fsys.ErrUnasked})
 		return
 	case question.Kind == Notice:
 		// ssh ends the helper itself once the person has done what the notice says.

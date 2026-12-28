@@ -23,18 +23,19 @@ const Kind tui.Kind = "settings"
 var helpFiles embed.FS
 
 // Area returns the area for the files of s.
-func Area(files *store.Store) func(*tui.Shell) tui.Area {
+// windows says that this device has the rights of an administrator in place of sudo.
+func Area(files *store.Store, windows bool) func(*tui.Shell) tui.Area {
 	return func(s *tui.Shell) tui.Area {
 		save := tui.Standard(kit.ActionSave, Kind)
 		save.Explain = textExplainSave
 		return tui.Area{
 			Kinds: []tui.KindSpec{{Kind: Kind, Name: textName, Icon: icons.Settings, Page: &tui.Page{Key: "s", Command: "settings", Explain: textExplainOpen}, Open: func(tui.Target) (tui.Tab, tea.Cmd) {
-				p := &page{shell: s, files: files}
+				p := &page{shell: s, files: files, windows: windows}
 				p.load()
 				return p, nil
 			}}},
 			Actions: []tui.Action{
-				{Action: save, Command: "save settings", Does: kit.CommandDo, Priority: 1,
+				{Action: save, Command: "save settings", Does: kit.CommandDo, // the form has a button for it below its fields
 					Ready: func(t tui.Tab) kit.TextID {
 						if !t.Info().Changed {
 							return textNothing
@@ -53,34 +54,42 @@ func Area(files *store.Store) func(*tui.Shell) tui.Area {
 // report says at the start which file qfiles cannot use.
 func report(s *tui.Shell, files *store.Store) tea.Cmd {
 	if found := files.Check(); len(found) > 0 {
-		s.Notify(kit.MessageWarning, s.Text().Lookup(textBroken, found[0].Error()))
+		s.Warn(s.Text().Lookup(textBroken, found[0].Error()))
 	}
 	return nil
 }
 
 // state is everything the page shows.
 type state struct {
-	config store.Config
-	look   uiprefs.Prefs
+	config  store.Config
+	look    uiprefs.Prefs
+	updates store.Updates
 }
 
 // page is the open page.
 type page struct {
 	shell *tui.Shell
 	files *store.Store
-	form  *kit.Form
-	// shown is what the form opened with, and seen the revision of config.yaml it came from.
-	shown state
-	seen  store.Revision
+	// windows is that of Area.
+	windows bool
+	form    *kit.Form
+	// shown is what the form opened with, seen the revision of config.yaml it came from and seenUpdates that of
+	// the file of the update channel.
+	shown       state
+	seen        store.Revision
+	seenUpdates store.Revision
 	// look are the fields of this device as the form opened with them.
 	look []kit.FormField
+	// hidden says that the terminal has no room for the form, which then takes no input.
+	hidden bool
 	// broken is why the form cannot be built, which is a mistake in this package.
 	broken error
 }
 
-func (p *page) read() (state, store.Revision, error) {
-	config, rev, err := p.files.Config.Load()
-	return state{config, p.shell.Preferences()}, rev, err
+func (p *page) read() (now state, config, updates store.Revision, err error) {
+	c, config, err := p.files.Config.Load()
+	u, updates, uerr := p.files.Updates.Load()
+	return state{c, p.shell.Preferences(), u}, config, updates, errors.Join(err, uerr)
 }
 
 // load fills the form with what the files hold now.
@@ -90,7 +99,7 @@ func (p *page) load() {
 	if p.form != nil {
 		focus = p.form.Focused()
 	}
-	p.shown, p.seen, err = p.read()
+	p.shown, p.seen, p.seenUpdates, err = p.read()
 	p.build()
 	if p.form != nil {
 		p.form.Focus(focus)
@@ -114,7 +123,8 @@ func (p *page) follow() {
 	if p.form == nil || p.form.Changed() || p.form.Open() {
 		return
 	}
-	if now, rev, err := p.read(); rev != p.seen || err == nil && !reflect.DeepEqual(now, p.shown) {
+	now, rev, updates, err := p.read()
+	if rev != p.seen || updates != p.seenUpdates || err == nil && !reflect.DeepEqual(now, p.shown) {
 		p.load()
 	}
 }
@@ -127,30 +137,47 @@ func (p *page) save() tea.Cmd {
 	if !reflect.DeepEqual(next.config, p.shown.config) {
 		err := p.files.Config.UpdateFrom(p.seen, func(c *store.Config) error { *c = next.config; return nil })
 		if errors.Is(err, store.ErrChanged) {
-			return p.askReload()
+			return p.askReload(p.files.Config.Path())
 		}
 		if err != nil {
-			p.problem("", err.Error(), textFixFile)
+			p.unsaved(err)
 			return nil
 		}
 		p.shown.config = next.config
 		_, p.seen, _ = p.files.Config.Load()
 	}
+	if next.updates != p.shown.updates {
+		// Only the channel: qfiles itself writes the rest of this file.
+		err := p.files.Updates.UpdateFrom(p.seenUpdates, func(u *store.Updates) error { u.Channel = next.updates.Channel; return nil })
+		if errors.Is(err, store.ErrChanged) {
+			return p.askReload(p.files.Updates.Path())
+		}
+		if err != nil {
+			p.unsaved(err)
+			return nil
+		}
+	}
 	cmd, err := p.shell.SetPreferences(next.look)
 	p.load()
 	if err != nil {
-		p.problem("", err.Error(), textFixFile)
+		p.unsaved(err)
 		return cmd
 	}
 	p.shell.Notify(kit.MessageResult, p.shell.Text().Lookup(textSaved))
 	return cmd
 }
 
+// unsaved says on the page why nothing was saved, and keeps it in the messages for after the page.
+func (p *page) unsaved(err error) {
+	p.problem("", err.Error(), textFixFile)
+	p.shell.Report(kit.MessageError, err.Error())
+}
+
 // askReload is the answer to a file that changed while someone typed here: it never wins silently.
-func (p *page) askReload() tea.Cmd {
+func (p *page) askReload(path string) tea.Cmd {
 	text := p.shell.Text()
 	return p.shell.Confirm(tui.Prompt{
-		Screen: "settings/changed", Title: textConflictTitle, Question: text.Lookup(textConflict, p.files.Config.Path()),
+		Screen: "settings/changed", Title: textConflictTitle, Question: text.Lookup(textConflict, path),
 		Consequence: text.Lookup(textConflictThen), Yes: textReload, Danger: true,
 	}, func() tea.Cmd { p.load(); return nil })
 }
@@ -166,7 +193,9 @@ func (p *page) Draw(r tui.Room) (string, []kit.Target) {
 	if p.form == nil {
 		return kit.Escape(p.broken.Error()), nil
 	}
-	return p.form.View(r.Styles, r.Width, r.Height)
+	view, targets := p.form.View(r.Styles, r.Width, r.Height)
+	p.hidden = len(targets) == 0
+	return view, targets
 }
 
 func (p *page) Update(msg tea.Msg) tea.Cmd {
@@ -174,7 +203,7 @@ func (p *page) Update(msg tea.Msg) tea.Cmd {
 		p.translate()
 		return nil
 	}
-	if p.form == nil {
+	if p.form == nil || p.hidden {
 		return nil
 	}
 	p.follow()
@@ -189,10 +218,19 @@ func (p *page) Update(msg tea.Msg) tea.Cmd {
 		if msg.WheelSteps != 0 {
 			p.form.Wheel(msg.WheelSteps)
 		} else {
-			p.form.Click(msg)
+			act, _ := p.form.Click(msg)
+			return p.answer(act)
 		}
 	}
 	return nil
+}
+
+// answer does what a button of the form asks for.
+func (p *page) answer(act kit.ActionID) tea.Cmd {
+	if act != kit.ActionSave && act != kit.ActionBack {
+		return nil
+	}
+	return p.shell.Do(act)
 }
 
 // translate builds the form again and keeps what was typed.
@@ -225,7 +263,7 @@ func (p *page) Hints() []kit.Hint {
 	}
 	var out []kit.Hint
 	for _, h := range p.form.Hints() {
-		// The frame names the action to save itself.
+		// Both stand below the fields while something is changed, and else the frame names the way back.
 		if h.Action != kit.ActionSave && h.Action != kit.ActionBack {
 			h.Kind = kit.HintNavigation
 			out = append(out, h)
@@ -233,6 +271,9 @@ func (p *page) Hints() []kit.Hint {
 	}
 	return out
 }
+
+// Unfolded implements tui.Unfolder.
+func (p *page) Unfolded() bool { return p.form != nil && p.form.Unfolded() }
 
 func (p *page) Close() {}
 

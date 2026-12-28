@@ -1,12 +1,14 @@
 Qatlas Files                                                
   [▱ Dateien]  ⊡ Aufträge   ↺ Ungesichert   ✲ Einstellungen 
 ────────────────────────────────────────────────────────────
+ Öffnen • Neu • Umbenennen • Kopieren      Aktionen • Hilfe 
   [▱ srv · web1 ×]  ▾                                       
   web1 / srv                                                
-        NAME ▲  GRÖßE  GEÄNDERT          RECHTE     BESITZER
-        ────────────────────────────────────────────────────
-> [ ]   data/          2026-05-17 09:30  rwxr-xr-x  user    
-  [ ]   logs/          2026-05-17 09:30  rwxr-xr-x  user    
+        NAME ▲  GRÖßE  GEÄNDERT          RECHTE             
+        ──────────────────────────────────────────          
+> [ ]   data/          2026-05-17 09:30  rwxr-xr-x          
+  [ ]   logs/          2026-05-17 09:30  rwxr-xr-x          
+                                                            
                                                             
                                                             
                                                             
@@ -20,5 +22,3 @@ Qatlas Files
   ▲ Aufsteigend · [x] Ordner zuerst                         
   [ ] Versteckte Einträge · Spalten                         
   rwxr-xr-x user:user                                       
-[ n Neu ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ]     
-[ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]         

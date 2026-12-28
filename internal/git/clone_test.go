@@ -181,25 +181,30 @@ func TestCloneStops(t *testing.T) {
 	}
 }
 
-// TestCloneForgetsThePassword clones from a server that wants a password, and looks for it everywhere afterwards.
-func TestCloneForgetsThePassword(t *testing.T) {
-	home := remote(t)
-	run(t, filepath.Join(home, "tool"), "update-server-info")
+// passwordServer hands out the files in home to who logs in as me with the password p%40ss w, and returns its address.
+func passwordServer(t *testing.T, home string) string {
+	t.Helper()
 	files := http.FileServer(http.Dir(home))
-	const password = "p%40ss w"
 	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if user, pass, _ := r.BasicAuth(); user != "me" || pass != password {
+		if user, pass, _ := r.BasicAuth(); user != "me" || pass != "p%40ss w" {
 			w.Header().Set("WWW-Authenticate", `Basic realm="test"`)
 			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
 		files.ServeHTTP(w, r)
 	}))
-	defer server.Close()
+	t.Cleanup(server.Close)
 	run(t, home, "config", "--global", "http.sslVerify", "false")
+	return strings.TrimPrefix(server.URL, "https://")
+}
+
+// TestCloneForgetsThePassword clones from a server that wants a password, and looks for it everywhere afterwards.
+func TestCloneForgetsThePassword(t *testing.T) {
+	home := remote(t)
+	run(t, filepath.Join(home, "tool"), "update-server-info")
+	at := passwordServer(t, home)
 	kept := filepath.Join(home, "kept")
 	run(t, home, "config", "--global", "credential.helper", "store --file="+kept)
-	at := strings.TrimPrefix(server.URL, "https://")
 	clone := func(login, name string) error {
 		return git.Clone(t.Context(), local.New(), git.CloneSpec{From: source(t, fmt.Sprintf("https://%s@%s/tool", login, at)), Dir: home, Name: name})
 	}

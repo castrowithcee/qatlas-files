@@ -56,7 +56,7 @@ func TestAccountFromTheStart(t *testing.T) {
 	s.Has("Write down the recovery key")
 	s.Press("esc")
 	s.Has("Git host", "GitHub", "https://github.com", "Metadata: read")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("Token for github.com:", "Metadata: read")
 	answer(s, "st4le")
 	s.Has("does not accept this token")
@@ -79,7 +79,7 @@ func withAccount(t *testing.T) (*tuitest.Screen, *world) {
 	var asked []string
 	w.git = github(&asked)
 	s.Command("add git account")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	answer(s, "good")
 	s.WaitFor("Tokens for Git hosts")
 	return s, w
@@ -91,7 +91,7 @@ func TestLookAfterAnAccount(t *testing.T) {
 	s.Has("https://github.com")
 	s.Lacks("good")
 	s.Command("add git account")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("There is an account called github.com already.")
 	s.Press("esc")
 
@@ -142,12 +142,12 @@ func TestAccountOfAServerOfOnesOwn(t *testing.T) {
 		return &http.Response{StatusCode: http.StatusNotFound, Header: http.Header{}, Body: http.NoBody, Request: r}, nil
 	}
 	s.Command("add git account")
-	s.Press("right", "right", "right")
+	s.Choose(3)
 	s.Has("Forgejo", "read:repository")
 	s.Lacks("https://")
 	s.Press("tab")
 	s.Type("http://git.example.org")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Has("http is only for this device.")
 	for range len("http://git.example.org") {
 		s.Press("backspace")
@@ -155,7 +155,7 @@ func TestAccountOfAServerOfOnesOwn(t *testing.T) {
 	s.Type("git.example.org/code")
 	s.Press("tab")
 	s.Type("work")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	answer(s, "good")
 	// The form comes back as it was.
 	s.Has("There is no such Git host at this address.", "git.example.org/code", "work", "Forgejo")
@@ -187,7 +187,7 @@ func TestStopAsking(t *testing.T) {
 	s.WaitFor("Could not open this place")
 	s.Command("add git account")
 	s.WaitFor("Metadata: read")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	answer(s, "good")
 	s.WaitFor("Asking github.com")
 	s.Press("esc")
@@ -203,7 +203,7 @@ func TestGoldenAccounts(t *testing.T) {
 	w.git = github(&asked)
 	s.Command("add git account")
 	s.Golden("account-80-en")
-	s.Press("f2")
+	s.Press("ctrl+s")
 	s.Golden("token-80-en")
 	answer(s, "wide")
 	s.Golden("wide-80-en")

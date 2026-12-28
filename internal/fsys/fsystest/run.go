@@ -27,7 +27,8 @@ func (k *kit) run(cmd fsys.Command) (int, string, string) {
 func (k *kit) canRun() bool {
 	k.Helper()
 	if k.FS.Can(fsys.CanRun) {
-		return true
+		// These checks need the programs of Unix. The package of the way has its own for Windows.
+		return !k.FS.Can(fsys.WindowsNames)
 	}
 	_, err := k.FS.Run(k.ctx, fsys.Command{Args: []string{"true"}})
 	k.is(err, fsys.ErrUnsupported)
@@ -80,7 +81,8 @@ func checkRunFailing(k *kit) {
 	if !k.canRun() {
 		return
 	}
-	program := k.write("program", "x")
+	// Where every file may run, the zero byte still keeps a shell from taking it for a script.
+	program := k.write("program", "\x00")
 	for _, c := range []struct {
 		cmd  fsys.Command
 		want error

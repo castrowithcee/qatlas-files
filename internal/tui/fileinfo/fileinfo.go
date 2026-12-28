@@ -17,6 +17,7 @@ import (
 
 	"github.com/castrowithcee/qatlas-files/internal/fileops"
 	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	"github.com/castrowithcee/qatlas-files/internal/fsys/admin"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/archive"
 	"github.com/castrowithcee/qatlas-files/internal/fsys/sudo"
 	"github.com/castrowithcee/qatlas-files/internal/tui"
@@ -57,6 +58,12 @@ const (
 	textNoServer       kit.TextID = "file.sudo.noserver"
 	textSudoFailed     kit.TextID = "file.sudo.failed"
 	textNoAdmin        kit.TextID = "file.sudo.windows"
+
+	textNotAdmin     kit.TextID = "file.admin.account"
+	textNoWindow     kit.TextID = "file.admin.nowindow"
+	textNoProgram    kit.TextID = "file.admin.program"
+	textNoAnswer     kit.TextID = "file.admin.noanswer"
+	textWindowFailed kit.TextID = "file.admin.failed"
 )
 
 // Texts belong to every area that uses this package.
@@ -109,8 +116,10 @@ func Texts() i18n.Catalogs[kit.TextID] {
 			textSudoFailed:     "Dir fehlt dafür das Recht, und sudo ist gescheitert: %s",
 		},
 	}
-	for lang, more := range windowsTexts() {
-		maps.Copy(all[lang], more)
+	for _, more := range []i18n.Catalogs[kit.TextID]{windowsTexts(), accessTexts()} {
+		for lang, texts := range more {
+			maps.Copy(all[lang], texts)
+		}
 	}
 	return all
 }
@@ -125,7 +134,12 @@ func windowsTexts() i18n.Catalogs[kit.TextID] {
 			textNameEnd:       "On Windows a name must not end with a dot or a space.",
 			textNameCharacter: `On Windows a name must not hold < > : " / \ | ? * or control characters.`,
 			textNameLength:    "This name is too long for Windows.",
-			textNoAdmin:       "You have no permission for this, and qfiles cannot get the rights of an administrator on Windows yet.",
+			textNoAdmin:       "You have no permission for this, and qfiles cannot get administrator rights on another host with Windows yet.",
+			textNotAdmin:      "You have no permission for this, and Windows gave no administrator rights: the account that agreed has none, or Windows does not ask for them on this device.",
+			textNoWindow:      "You have no permission for this, and Windows cannot ask for administrator rights here: a session over SSH, for example, has no place for its window.",
+			textNoProgram:     "You have no permission for this, and the account that agreed in the window of Windows cannot open the program file of qfiles. Install qfiles on a drive of this device instead of one in the network.",
+			textNoAnswer:      "You have no permission for this, and the window of Windows got no answer in time. Try again.",
+			textWindowFailed:  "You have no permission for this, and qfiles could not get administrator rights: %s",
 		},
 		i18n.German: {
 			textInUse:         "Ein anderes Programm hat es offen und lässt sonst niemanden heran. Schließe es dort und versuche es noch einmal.",
@@ -134,7 +148,12 @@ func windowsTexts() i18n.Catalogs[kit.TextID] {
 			textNameEnd:       "Unter Windows darf ein Name nicht mit einem Punkt oder Leerzeichen enden.",
 			textNameCharacter: `Unter Windows darf ein Name weder < > : " / \ | ? * noch Steuerzeichen enthalten.`,
 			textNameLength:    "Dieser Name ist für Windows zu lang.",
-			textNoAdmin:       "Dir fehlt dafür das Recht, und unter Windows kann qfiles noch keine Administratorrechte holen.",
+			textNoAdmin:       "Dir fehlt dafür das Recht, und auf einem anderen Host mit Windows kann qfiles noch keine Administratorrechte holen.",
+			textNotAdmin:      "Dir fehlt dafür das Recht, und Windows hat keine Administratorrechte gegeben: Das Konto, das zugestimmt hat, hat keine, oder Windows fragt auf diesem Gerät nicht danach.",
+			textNoWindow:      "Dir fehlt dafür das Recht, und Windows kann hier nicht nach Administratorrechten fragen: In einer SSH-Sitzung etwa gibt es keinen Platz für sein Fenster.",
+			textNoProgram:     "Dir fehlt dafür das Recht, und das Konto, das im Fenster von Windows zugestimmt hat, kann die Programmdatei von qfiles nicht öffnen. Installiere qfiles auf einem Laufwerk dieses Geräts statt auf einem im Netz.",
+			textNoAnswer:      "Dir fehlt dafür das Recht, und das Fenster von Windows bekam nicht rechtzeitig eine Antwort. Versuche es noch einmal.",
+			textWindowFailed:  "Dir fehlt dafür das Recht, und qfiles konnte keine Administratorrechte bekommen: %s",
 		},
 	}
 }
@@ -179,17 +198,21 @@ func NameText(err error) kit.TextID {
 	return ""
 }
 
-// sudoReason says why sudo did not help, or "" where it was not tried.
+// sudoReason says why there are no more rights, or "" where nobody tried to get them.
 func sudoReason(text kit.Translator, err error) string {
 	var e *sudo.Error
 	if !errors.As(err, &e) {
 		return ""
 	}
 	for kind, id := range map[error]kit.TextID{sudo.ErrWrong: textSudoWrong, sudo.ErrNotAllowed: textSudoNotAllowed,
-		sudo.ErrNoSudo: textNoSudo, sudo.ErrNoServer: textNoServer, fsys.ErrNotOnWindows: textNoAdmin} {
+		sudo.ErrNoSudo: textNoSudo, sudo.ErrNoServer: textNoServer, fsys.ErrNotOnWindows: textNoAdmin,
+		admin.ErrNotAdmin: textNotAdmin, admin.ErrNoWindow: textNoWindow, admin.ErrNoProgram: textNoProgram, admin.ErrTimeout: textNoAnswer} {
 		if errors.Is(e, kind) {
 			return text.Lookup(id)
 		}
+	}
+	if errors.Is(e, admin.ErrFailed) {
+		return text.Lookup(textWindowFailed, e.Detail)
 	}
 	return text.Lookup(textSudoFailed, e.Detail)
 }
@@ -205,10 +228,18 @@ func Wrap(say string, width int) []string {
 
 // Draw lists what is known of an entry, with more behind its kind, in lines of at most width cells. A width under 12 has no room for it.
 func Draw(styles kit.Styles, text kit.Translator, info fsys.Info, readOnly bool, width int, more ...Fact) []string {
+	return DrawFacts(styles, text, facts(text, info, readOnly, more), width)
+}
+
+// DrawFacts writes facts as Draw does. A fact without a label goes under the one before.
+func DrawFacts(styles kit.Styles, text kit.Translator, list []Fact, width int) []string {
 	var lines []string
-	for _, f := range facts(text, info, readOnly, more) {
-		label := kit.Pad(text.Lookup(f.Label), 11)
-		lines = append(lines, styles.Render(kit.StyleHint, label)+" "+styles.Truncate(kit.Escape(f.Value), max(width-12, 0)))
+	for _, f := range list {
+		label := ""
+		if f.Label != "" {
+			label = text.Lookup(f.Label)
+		}
+		lines = append(lines, styles.Render(kit.StyleHint, kit.Pad(label, 11))+" "+styles.Truncate(kit.Escape(f.Value), max(width-12, 0)))
 	}
 	return lines
 }

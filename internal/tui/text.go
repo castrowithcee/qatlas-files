@@ -12,12 +12,13 @@ const (
 	textNoGit        kit.TextID = "files.git.none"
 	textRoot         kit.TextID = "files.root"
 	textThisDevice   kit.TextID = "files.thisdevice"
-	textNewer        kit.TextID = "files.newer"
 	textThemeNow     kit.TextID = "files.theme"
 	textFiles        kit.TextID = "files.area"
 	textExplainFiles kit.TextID = "files.explain.area"
 
 	textNotHere kit.TextID = "files.refuse.here"
+	// textEntryChanged says why an action of a context menu did not run.
+	textEntryChanged kit.TextID = "files.refuse.entry"
 	// TextArchive says why something does not work in an archive.
 	TextArchive kit.TextID = "files.refuse.archive"
 	// TextNotOnWindows says so of what qfiles cannot do there yet.
@@ -76,11 +77,11 @@ func frameEnglish() map[kit.TextID]string {
 		textEmpty:      "No tab is open. {tab.new} opens one, {quit} quits.",
 		textRoot:       "You are root",
 		textThisDevice: "this device",
-		textNewer:      "%s is out: {update}",
 		textThemeNow:   "Theme: %s",
 		textFiles:      "Files", textExplainFiles: "Shows the open tabs.",
-		textNotHere: "This does not work here.",
-		TextArchive: "This does not work in an archive, which is open for reading only.",
+		textNotHere:      "This does not work here.",
+		textEntryChanged: "The entry or the selection has changed. Nothing was done.",
+		TextArchive:      "This does not work in an archive, which is open for reading only.",
 
 		TextNotOnWindows: "qfiles cannot do this on Windows yet.",
 		textOneTab:       "Only one tab is open. Open another with {tab.new}.",
@@ -123,6 +124,8 @@ func frameEnglish() map[kit.TextID]string {
 		textExplainTabNext:  "Switches to the tab on the right.",
 		textExplainTabLeft:  "Moves the tab one place to the left.",
 		textExplainTabRight: "Moves the tab one place to the right.",
+
+		textRoot + WindowsEnding: "You are administrator",
 	}
 }
 
@@ -134,11 +137,11 @@ func frameGerman() map[kit.TextID]string {
 		textEmpty:      "Kein Tab offen. {tab.new} öffnet einen, {quit} beendet.",
 		textRoot:       "Du bist root",
 		textThisDevice: "dieses Gerät",
-		textNewer:      "%s ist da: {update}",
 		textThemeNow:   "Theme: %s",
 		textFiles:      "Dateien", textExplainFiles: "Zeigt die offenen Tabs.",
-		textNotHere: "Das geht hier nicht.",
-		TextArchive: "Das geht nicht in einem Archiv, es ist nur zum Lesen offen.",
+		textNotHere:      "Das geht hier nicht.",
+		textEntryChanged: "Der Eintrag oder die Auswahl hat sich geändert. Nichts wurde ausgeführt.",
+		TextArchive:      "Das geht nicht in einem Archiv, es ist nur zum Lesen offen.",
 
 		TextNotOnWindows: "Das kann qfiles unter Windows noch nicht.",
 		textOneTab:       "Nur ein Tab ist offen. Öffne einen weiteren mit {tab.new}.",
@@ -181,5 +184,7 @@ func frameGerman() map[kit.TextID]string {
 		textExplainTabNext:  "Wechselt zum Tab rechts davon.",
 		textExplainTabLeft:  "Verschiebt den Tab um einen Platz nach links.",
 		textExplainTabRight: "Verschiebt den Tab um einen Platz nach rechts.",
+
+		textRoot + WindowsEnding: "Du bist Administrator",
 	}
 }

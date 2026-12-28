@@ -112,7 +112,14 @@ func (s *Shell) openActions() tea.Cmd {
 		keys, close = table, kit.ActionActionsF4
 	}
 	here, everywhere := s.overviewRows(keys, typing)
-	o, err := kit.NewActionOverview(kit.ActionOverviewSpec{Screen: here, Everywhere: everywhere, CloseOutside: true, Keys: overviewKeys(close)}, keys, s.text)
+	if !typing {
+		with, rows, err := s.shortcutRows(keys)
+		if err != nil {
+			return s.show(nil, err)
+		}
+		keys, here = with, append(here, rows...)
+	}
+	o, err := kit.NewActionOverview(kit.ActionOverviewSpec{Screen: here, Everywhere: everywhere, Hints: s.hints(), CloseOutside: true, Keys: overviewKeys(close)}, keys, s.text)
 	return s.show(actionsOverlay{ActionOverview: o, s: s, keys: keys}, err)
 }
 
@@ -210,14 +217,16 @@ func (s *Shell) typingKeys() (*kit.Keymap, error) {
 
 func (o actionsOverlay) key(msg tea.KeyPressMsg) tea.Cmd { return o.take(o.Update(msg)) }
 func (o actionsOverlay) click(r kit.MouseResult) tea.Cmd { return o.take(o.Click(r)) }
-func (o actionsOverlay) paste(string) tea.Cmd            { return nil }
+func (o actionsOverlay) paste(text string) tea.Cmd       { o.Paste(text); return nil }
 func (o actionsOverlay) take(id kit.ActionID, _ bool) tea.Cmd {
 	if id == "" {
 		return nil
 	}
+	// The row for back does what that key does below, unlike the key itself.
+	closes := id == kit.ActionBack && !o.Chosen()
 	o.s.drop(o)
 	switch {
-	case id == kit.ActionBack || id == kit.ActionActions || id == kit.ActionActionsF4:
+	case closes || id == kit.ActionActions || id == kit.ActionActionsF4:
 		return nil
 	case o.over != nil && o.s.top() != o.over:
 		return nil // the window has gone meanwhile
@@ -231,13 +240,16 @@ func (o actionsOverlay) take(id kit.ActionID, _ bool) tea.Cmd {
 type commandsOverlay struct {
 	*kit.CommandLine
 	s *Shell
+	// runs are those of the entries of the areas.
+	runs map[kit.ActionID]func(Tab) tea.Cmd
 }
 
 func (s *Shell) openCommands() tea.Cmd {
-	c, err := kit.NewCommandLine(kit.CommandLineSpec{Commands: s.commands(), CloseOutside: true, Keys: kit.CommandLineKeys{
+	commands, runs := s.commands()
+	c, err := kit.NewCommandLine(kit.CommandLineSpec{Commands: commands, CloseOutside: true, Keys: kit.CommandLineKeys{
 		Up: ActUp, Down: ActDown, Next: ActNext, Prev: ActPrevious, Enter: ActEnter, Back: kit.ActionBack,
 	}}, s.pageKeys(), s.text)
-	return s.show(commandsOverlay{c, s}, err)
+	return s.show(&commandsOverlay{c, s, runs}, err)
 }
 
 func (o commandsOverlay) key(msg tea.KeyPressMsg) tea.Cmd { return o.take(o.Update(msg)) }
@@ -253,6 +265,9 @@ func (o commandsOverlay) take(c kit.Command, done bool) tea.Cmd {
 	o.s.over = nil
 	if c.Action == "" {
 		return nil
+	}
+	if run := o.runs[c.Action]; run != nil {
+		return run(o.s.Active())
 	}
 	return o.s.run(c.Action)
 }

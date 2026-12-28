@@ -1,0 +1,14 @@
+Qatlas Files                            
+  [Files]  Jobs   Unsaved   Settings    
+────────────────────────────────────────
+ choose • apply          actions • help 
+               ╔══════════════════════╗▕
+●> Entry       ║ allow full: HOST\… ▾ ║▕
+               ║ was: allow read: HO… ║▕
+               ╚══════════════════════╝▐
+               Stays as it is until you▕
+               choose something else.  ▕
+               ⚠ Now: allow read:      ▕
+               HOST\other.             ▕
+                                        
+                  [ cancel ]  [ apply ] 

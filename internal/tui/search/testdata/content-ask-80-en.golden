@@ -1,8 +1,9 @@
 Qatlas Files                                                                    
   [▱ Files]                                                                     
 ────────────────────────────────────────────────────────────────────────────────
+ info • search • hidden entries • ignored • reload • new tab     actions • help 
    ▱ app ×  [◉ text search ×]  ▾                                                
- this de╔═ Find text in files ═════════════════════════════════════════╗        
+ this de╔═ Find text in files ═════════════════════════════════════ × ═╗        
  Find:  ║                 ╔══════════════════════════════════════════╗ ║        
  nothing║ > Text          ║ _                                        ║ ║        
         ║                 ╚══════════════════════════════════════════╝ ║        
@@ -14,11 +15,10 @@ Qatlas Files
         ║                 │  [ ] whole words                         │ ║        
         ║                 ╰──────────────────────────────────────────╯ ║        
         ║                                                              ║        
-        ║ [ F2 search ]  [ esc cancel ]                                ║        
-        ║                                                              ║        
-        ║ F2 save             tab next field  shift+tab previous field ║        
+        ║                                       [ cancel ]  [ search ] ║        
         ╚══════════════════════════════════════════════════════════════╝        
                                                                                 
                                                                                 
-[ i info ] [ / search ] [ . hidden entries ] [ I ignored ] [ R reload ]         
-[ t new tab ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]     
+                                                                                
+                                                                                
+                                                                                

@@ -30,13 +30,13 @@ func packed(t *testing.T, c *client, s *scenario, p place, check func(name, unpa
 		term.send("M")
 		term.waitFor("Make an archive")
 		if i > 0 {
-			term.send("\t\x1b[C") // the form begins with the format of the last time
+			term.send("\t\r\x1b[B\r") // the next format in the list; the form begins with that of the last time
 		}
-		term.send(keyF2)
+		term.send(keySave)
 		testwait.Until(t, 4*stepTimeout, name, func() bool { _, err := p.sh(`test -e "$1/`+name+`"`, p.dir); return err == nil })
-		term.waitFor("Done: pack")
+		term.waitPacked()
 		term.send("X")
-		term.waitFor("Done: extract " + name)
+		term.waitToast("Done: extract " + name)
 		term.send("q")
 		term.exit(0)
 		if got, err := p.sh(listTree, p.dir+"/tree (2)/tree"); err != nil || got != want {
@@ -51,16 +51,24 @@ func packed(t *testing.T, c *client, s *scenario, p place, check func(name, unpa
 	}
 }
 
+// waitPacked waits until the new archive is the selected entry, which comes apart from the message. Only the preview of
+// a file says "Size", that of the packed folder does not.
+func (p *terminal) waitPacked() {
+	p.t.Helper()
+	p.waitToast("Done: pack")
+	p.waitFor("Size")
+}
+
 // takeFirst remembers the first entry of a folder to copy once it shows. Its name may be on the screen from before.
 func (p *terminal) takeFirst() {
 	p.t.Helper()
 	for range 30 {
 		p.send("c")
-		if p.term.WaitForText(testwait.Scaled(time.Second), "copies it into another folder") == nil {
+		if p.wait(time.Second, p.nextToast("copies it into another folder")) == nil {
 			return
 		}
 	}
-	p.t.Fatalf("nothing to copy shows\n%q", p.term.Output())
+	p.t.Fatalf("nothing to copy shows\n%s", p.report())
 }
 
 // browsed opens the archive name of p as a folder and copies the tree in it to this device.
@@ -76,7 +84,7 @@ func browsed(t *testing.T, c *client, s *scenario, p place, name, want string) {
 	term.send("g\x15" + to.at + "\r")
 	term.waitFor("arrived")
 	term.send("v")
-	term.waitFor("Done: copy")
+	term.waitToast("Done: copy")
 	if got := to.tree(t); got != want {
 		t.Errorf("%s holds\n%s\nwant\n%s", name, got, want)
 	}
@@ -179,9 +187,9 @@ func (h *host) archiveWithSudo(t *testing.T, c *client, s *scenario) {
 	term.answer("Your password for sudo on "+h.name, s.hosts.password+"\r")
 	see := `cd "$1" && test ! -e box.zip || unzip -p box.zip box/secret`
 	testwait.Until(t, 4*stepTimeout, "the archive", func() bool { return h.asRoot(t, "sh", "-c", see, "sh", dir) == "for root\n" })
-	term.waitFor("Done: pack")
+	term.waitPacked()
 	term.send("X")
-	term.waitFor("Done: extract")
+	term.waitToast("Done: extract")
 	term.send("q")
 	term.exit(0)
 	if got := h.asRoot(t, "sh", "-c", `cat "$1/box (2)/box/secret"; ls -A "$1"`, "sh", dir); got != "for root\nbox\nbox (2)\nbox.zip\n" {
@@ -205,7 +213,7 @@ func (h *host) archiveForRoot(t *testing.T, c *client, s *scenario) {
 	term.send("g\x15" + to.at + "\r")
 	term.waitFor("arrived")
 	term.send("v")
-	term.waitFor("Done: copy")
+	term.waitToast("Done: copy")
 	if got, err := to.sh(`cat "$1/secret"`, to.dir); err != nil || got != "for root\n" {
 		t.Errorf("the copy holds %q, %v", got, err)
 	}

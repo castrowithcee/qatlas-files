@@ -27,7 +27,7 @@ type screen struct {
 	window bool
 	// world, where not nil, changes the world before the start.
 	world func(*world)
-	// programs says that it takes a program of the person, which qfiles does not start on Windows yet.
+	// programs says that it takes a program of the person, which here is a script of Unix.
 	programs bool
 	// keys lead there from the start, see stage.open.
 	keys []string

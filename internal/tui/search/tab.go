@@ -282,10 +282,15 @@ func (t *Tab) key(msg tea.KeyPressMsg) tea.Cmd {
 		}
 		return nil
 	}
-	if before := t.query.String(); !t.query.key(msg) || t.query.String() == before {
-		return nil
+	before := t.query.String()
+	var cmds []tea.Cmd
+	if copied := t.query.key(msg, t.shell.Copied); copied != "" {
+		cmds = append(cmds, t.shell.Copy(copied))
 	}
-	return t.changed()
+	if t.query.String() != before {
+		cmds = append(cmds, t.changed())
+	}
+	return tea.Batch(cmds...)
 }
 
 func (t *Tab) act(id kit.ActionID) tea.Cmd {
@@ -336,6 +341,9 @@ func (t *Tab) openMarked() tea.Cmd {
 	})
 }
 
+// PointAt implements tui.EntryPointer.
+func (t *Tab) PointAt(r kit.MouseResult) (tui.Pointed, bool) { return t.list.pointAt(r, t.at) }
+
 func (t *Tab) mouse(r kit.MouseResult) tea.Cmd {
 	if r.WheelSteps != 0 {
 		t.list.move(r.WheelSteps)
@@ -349,10 +357,9 @@ func (t *Tab) mouse(r kit.MouseResult) tea.Cmd {
 	if !ok {
 		return nil
 	}
-	again := i == t.list.mark && !t.typing
 	t.typing = false
 	t.list.move(i - t.list.mark)
-	if again {
+	if r.Double {
 		return t.act(tui.ActEnter)
 	}
 	return nil
@@ -407,7 +414,7 @@ func (a *aside) beside(styles kit.Styles, s *tui.Shell, rows []string, list, wid
 	if width == 0 {
 		return rows
 	}
-	beside := a.Draw(styles, s.Text(), s.Hosts(), width-1, height)
+	beside := a.Draw(s, styles, s.Text(), s.Hosts(), width-1, height)
 	border := "│"
 	if styles.Charset() == kit.CharsetASCII {
 		border = "|"

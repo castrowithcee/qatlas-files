@@ -16,7 +16,7 @@ dd if=/dev/zero of=tree/hole bs=1 count=0 seek=90000000 2>/dev/null && mkdir 'tr
 func sectionUsage(t *testing.T, s *scenario) {
 	c := newClient(t, nil)
 	p := localPlace(t, c, c.home)
-	deletes := runtime.GOOS != "windows" // where no trash takes it
+	deletes := runtime.GOOS != "windows" // where it would stay in the Recycle Bin of the user
 	if deletes {
 		p.run(t, makeUsage+` && rm -r tree/closed`)
 	} else {
@@ -49,7 +49,7 @@ func sectionUsageHosts(t *testing.T, s *scenario) {
 			term.send("%")
 			term.waitNext("3.0 MiB")
 			term.waitNext("not readable")
-			term.waitNext("try sudo")
+			term.waitFor("try sudo") // in the action bar, above what was waited for
 			term.send("y")
 			term.answer("Your password for sudo on "+h.name, s.hosts.password+"\r")
 			term.waitNext("5.0 MiB")

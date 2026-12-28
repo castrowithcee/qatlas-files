@@ -4,7 +4,7 @@ keywords: [sudo, root, Passwort, Rechte, Berechtigung]
 ---
 # Wann qfiles fragt
 
-qfiles arbeitet mit deinen eigenen Rechten. Reichen sie nicht, bietet es an, mit sudo weiterzumachen, auf diesem Gerät wie auf jedem anderen Host. Was du nicht selbst angefordert hast, etwa eine Vorschau, löst die Frage nie aus.
+qfiles arbeitet mit deinen eigenen Rechten. Reichen sie nicht, bietet es an, mit sudo weiterzumachen, auf diesem Gerät wie auf jedem anderen Host. Unter Windows treten Administratorrechte an seine Stelle, die eine eigene Seite haben. Was du nicht selbst angefordert hast, etwa eine Vorschau, löst die Frage nie aus.
 
 - Die Frage nennt den Host und den Pfad, der verweigert wurde, und sagt, wie lange sudo dort offen bliebe: für diese eine Operation, für einige Minuten oder bis qfiles endet.
 - Will sudo ein Passwort, tippst du es verdeckt und {enter} sendet es. Nach einem falschen kommt die Frage erneut. Will sudo keines, fragt qfiles trotzdem, ob es sudo nutzen soll, und {confirm} sagt ja.

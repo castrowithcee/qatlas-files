@@ -1,6 +1,7 @@
 Qatlas Files                                                                                                            
   [▱ Files]  ↺ Unsaved                                                                                                  
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ open • compare • toggle • search • back • reload • project • shell • run • new tab • close tab          actions • help 
    ◆ shop ×  [↺ shop ×]  ▾                                                                                              
 (place)
       COMMIT    MESSAGE                          AUTHOR  TIME                                                           
@@ -20,5 +21,4 @@ Qatlas Files
                                                                                                                         
                                                                                                                         
                                                                                                                         
-[ enter choose ] [ = compare ] [ space toggle ] [ / search ] [ esc back ] [ R reload ] [ G project ] [ $ shell ]        
-[ ! run ] [ t new tab ] [ ctrl+] close tab ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]  ↑ up  ↓ down
+                                                                                                                        

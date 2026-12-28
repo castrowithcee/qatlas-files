@@ -78,7 +78,7 @@ func (t *Tab) build() {
 	}
 	t.list, t.broken = kit.NewList(kit.ListSpec{
 		Columns: []kit.Column{{Title: textColumnFile, Tone: tone}, {Title: textColumnWhere, Flex: true, Dimmed: true, Optional: true}},
-		Keys:    tickKeys(), Ticks: true, Outline: true, Empty: textAllCommitted,
+		Keys:    tickKeys(), Ticks: true, Outline: true, Menu: true, Empty: textAllCommitted,
 	}, t.area.shell.Keys(Kind), t.area.shell.Text())
 	if t.broken == nil {
 		t.list.SetGrouped(true)
@@ -167,9 +167,10 @@ func (t *Tab) repo() (repo, bool) {
 		return t.repos[e.repo], true
 	}
 	if key, ok := t.list.SelectedGroup(); ok {
-		n, _, _ := strings.Cut(key, " ")
-		if i := number(n); i < len(t.repos) {
-			return t.repos[i], true
+		for _, r := range t.repos {
+			if head := headOf(r); key == head || strings.HasPrefix(key, head+" ") {
+				return r, true
+			}
 		}
 	}
 	if len(t.repos) == 1 {
@@ -178,20 +179,12 @@ func (t *Tab) repo() (repo, bool) {
 	return repo{}, false
 }
 
-func number(s string) int {
-	n := 0
-	for _, r := range s {
-		n = n*10 + int(r-'0')
-	}
-	return n
-}
-
 // Workplace implements tui.Worker. Commands run in the repository of the mark.
 func (t *Tab) Workplace() (tui.Workplace, bool) {
 	if t.files == nil {
 		return tui.Workplace{}, false
 	}
-	out := tui.Workplace{Host: t.at.Host, Dir: t.at.Path}
+	out := tui.Workplace{Host: t.at.Host, Dir: t.at.Path, Windows: t.files.Can(fsys.WindowsNames)}
 	if t.shellAt != "" {
 		out.Dir = t.shellAt
 		return out, true
@@ -340,8 +333,8 @@ func (t *Tab) take(msg looked) tea.Cmd {
 		}
 		return nil
 	}
+	next := t.heirs() // of the entries before
 	t.files, t.repos = msg.files, msg.repos
-	next := t.heirs()
 	t.fill()
 	for _, id := range next {
 		if _, ok := t.entries[id]; ok && t.broken == nil {

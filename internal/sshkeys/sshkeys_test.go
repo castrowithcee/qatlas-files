@@ -12,12 +12,15 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/agent"
 
+	"github.com/castrowithcee/qatlas-files/internal/fsys"
+	files "github.com/castrowithcee/qatlas-files/internal/fsys/ssh"
 	"github.com/castrowithcee/qatlas-files/internal/store"
 	"github.com/castrowithcee/qatlas-files/internal/vault"
 )
@@ -38,15 +41,15 @@ type world struct {
 func newWorld(t *testing.T) *world {
 	t.Helper()
 	w := &world{T: t, dir: t.TempDir()}
-	files, err := store.Open(w.dir)
+	kept, err := store.Open(w.dir)
 	w.ok(err)
-	w.vault, err = vault.New(vault.Options{Dir: filepath.Join(files.Local(), "vault"), Idle: func() time.Duration { return 0 }, WorkFactor: 2})
+	w.vault, err = vault.New(vault.Options{Dir: filepath.Join(kept.Local(), "vault"), Idle: func() time.Duration { return 0 }, WorkFactor: 2})
 	w.ok(err)
 	_, err = w.vault.Create([]byte(pass))
 	w.ok(err)
 	t.Cleanup(w.vault.Lock)
 	w.answer = func() error { return w.vault.Unlock([]byte(pass)) }
-	w.keys = New(w.vault, files.Keys, func(context.Context) error {
+	w.keys = New(w.vault, kept.Keys, func(context.Context) error {
 		if w.vault.State() == vault.Open {
 			return nil
 		}
@@ -230,6 +233,84 @@ func TestLockedVaultOpensForTheKeyAHostTakes(t *testing.T) {
 	if w.asked != 2 {
 		t.Errorf("asked %d times, want 2", w.asked)
 	}
+}
+
+// TestNobodyIsAskedForAKey covers a login in the background and one that has asked before.
+func TestNobodyIsAskedForAKey(t *testing.T) {
+	w := newWorld(t)
+	key := w.generate("web", "web1")
+	w.vault.Lock()
+	refuses := func(l files.Login) {
+		t.Helper()
+		if _, err := (&served{login: l.(*login)}).Sign(public(t, key), nil); !errors.Is(err, fsys.ErrUnasked) {
+			t.Errorf("error %v", err)
+		}
+	}
+	refuses(w.keys.For(fsys.Quiet(t.Context()), []string{"web1"}, ""))
+	if w.asked != 0 {
+		t.Errorf("asked %d times, want 0", w.asked)
+	}
+
+	l := w.keys.For(t.Context(), []string{"web1"}, "")
+	l.Prepare()
+	if w.asked != 1 || w.vault.State() != vault.Open {
+		t.Errorf("asked %d times, want 1", w.asked)
+	}
+	w.signs(&served{login: l.(*login)}, public(t, key))
+	w.vault.Lock()
+	refuses(l)
+	if w.asked != 1 {
+		t.Errorf("asked %d times, want 1", w.asked)
+	}
+}
+
+// TestNoCountsForTheOperation says no once for all logins of an operation, also for those at the same time.
+func TestNoCountsForTheOperation(t *testing.T) {
+	w := newWorld(t)
+	key := w.generate("web", "web1", "web2")
+	w.vault.Lock()
+	yes := w.answer
+	no := errors.New("no")
+	w.answer = func() error { return no }
+	sign := func(ctx context.Context, host string) error {
+		_, err := (&served{login: w.keys.For(ctx, []string{host}, "").(*login)}).Sign(public(t, key), nil)
+		return err
+	}
+	wantAsked := func(n int) {
+		t.Helper()
+		if w.asked != n {
+			t.Errorf("asked %d times, want %d", w.asked, n)
+		}
+	}
+
+	one, end := fsys.AsOne(t.Context())
+	var all sync.WaitGroup
+	for _, host := range []string{"web1", "web1", "web2"} {
+		all.Go(func() {
+			if err := sign(one, host); !errors.Is(err, no) {
+				t.Errorf("error %v", err)
+			}
+		})
+	}
+	all.Wait()
+	wantAsked(1)
+	w.ok(w.vault.Unlock([]byte(pass)))
+	w.ok(sign(one, "web1"))
+	w.vault.Lock()
+	end()
+
+	// A login that ends during the question leaves it open.
+	one, end = fsys.AsOne(t.Context())
+	defer end()
+	given, cancel := context.WithCancel(one)
+	w.answer = func() error { cancel(); return given.Err() }
+	if err := sign(given, "web1"); !errors.Is(err, context.Canceled) {
+		t.Errorf("error %v", err)
+	}
+	wantAsked(2)
+	w.answer = yes
+	w.ok(sign(one, "web1"))
+	wantAsked(3)
 }
 
 func TestAgentTakesNoOrders(t *testing.T) {

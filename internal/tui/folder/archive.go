@@ -35,9 +35,9 @@ func archiveActions() []tui.Action {
 		return ""
 	}
 	return []tui.Action{
-		{Action: pack, Command: "make archive", Aliases: []string{"pack", "zip", "tar"}, Does: kit.CommandDo, Ready: chosen,
+		{Action: pack, Command: "make archive", Aliases: []string{"pack", "zip", "tar"}, Does: kit.CommandDo, Ready: chosen, OnEntry: tui.EachEntry,
 			Run: func(t tui.Tab) tea.Cmd { return t.(*Tab).askArchive() }},
-		{Action: unpack, Command: "extract", Aliases: []string{"unpack", "unzip", "untar"}, Does: kit.CommandDo,
+		{Action: unpack, Command: "extract", Aliases: []string{"unpack", "unzip", "untar"}, Does: kit.CommandDo, OnEntry: tui.EachEntry,
 			Ready: func(t tui.Tab) kit.TextID {
 				if reason := chosen(t); reason != "" {
 					return reason

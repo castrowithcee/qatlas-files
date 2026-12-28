@@ -36,14 +36,14 @@ const (
 func attributeActions() []tui.Action {
 	return []tui.Action{{
 		Action:  kit.Action{ID: actAttributes, Level: kit.LevelLetter, DefaultKeys: []string{"a"}, Help: textAttributes, Explain: textExplainAttributes, Pages: []string{string(Kind)}},
-		Command: "attributes", Aliases: []string{"permissions", "chmod", "chown"}, Does: kit.CommandDo, Priority: 7,
+		Command: "attributes", Aliases: []string{"permissions", "chmod", "chown"}, Does: kit.CommandDo, Priority: 7, OnEntry: tui.EachEntry,
 		Run: func(t tui.Tab) tea.Cmd { return t.(*Tab).askAttributes() },
 		Ready: func(t tui.Tab) kit.TextID {
 			p := t.(*Tab).here()
 			if len(p.chosen()) == 0 {
 				return p.unmarkedText(textNoEntry)
 			}
-			if !p.files.Can(fsys.CanRights) {
+			if !p.files.Can(fsys.CanRights) && !p.files.Can(fsys.CanSecurity) {
 				return tui.TextNotOnWindows
 			}
 			return ""
@@ -84,6 +84,9 @@ type attributes struct {
 // askAttributes looks at the chosen entries and the accounts of the host and then opens the dialog.
 func (t *Tab) askAttributes() tea.Cmd {
 	p := t.here()
+	if p.files.Can(fsys.CanSecurity) {
+		return t.askSecurity()
+	}
 	files, paths := p.files, p.chosen()
 	a := &attributes{tab: t, host: p.at.host, folders: rights{prefix: "folder."}, files: rights{prefix: "file."},
 		user: owner{field: fieldUser}, group: owner{field: fieldUserGroup}}
@@ -131,7 +134,7 @@ func (a *attributes) open(paths []string, infos []fsys.Info) tea.Cmd {
 	a.user.was, a.group.was = same(users), same(groups)
 	a.user.typed, a.group.typed = a.user.was, a.group.was
 	a.look()
-	form := tui.FormPrompt{Screen: "folder/attributes", Title: textAttributesTitle, Yes: textApply, Complete: a.complete, Follow: a.follow, Check: a.check, Note: a.notes, Done: a.done}
+	form := tui.FormPrompt{Screen: "folder/attributes", Edits: true, Title: textAttributesTitle, Yes: textApply, Complete: a.complete, Follow: a.follow, Check: a.check, Note: a.notes, Done: a.done}
 	account := func(o owner, label kit.TextID) kit.FormField {
 		return kit.FormField{ID: o.field, Section: sectionOwner, Kind: kit.FieldPath, Label: label, Hint: textOwnerHint, Value: kit.FormValue{Text: o.was}, Path: kit.PathSpec{Kind: kit.PathFiles}}
 	}

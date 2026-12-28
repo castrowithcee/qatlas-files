@@ -1,6 +1,7 @@
 Qatlas Files                                                                    
   [▱ Files]  ⊡ Jobs   ↺ Unsaved   ✲ Settings                                    
 ────────────────────────────────────────────────────────────────────────────────
+ new • rename • copy • delete • choose • new folder • cut        actions • help 
   [▱ data ×]  ▾                                                                 
   this device / srv / data                                                      
       COLUMNS                                                                   
@@ -18,7 +19,6 @@ Qatlas Files
                                                                                 
                                                                                 
                                                                                 
+                                                                                
   done                                                                          
   rwxr-xr-x user:user                                                           
-[ n new ] [ r rename ] [ c copy ] [ d delete ] [ N new folder ] [ x cut ]       
-[ C duplicate ] [ m menu ] [ k actions ] [ : commands ] [ ? help ] [ q quit ]   

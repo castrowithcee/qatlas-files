@@ -83,13 +83,16 @@ func changeActions() []tui.Action {
 	edit.Explain = textExplainEdit
 	create := add(file, "new file", 1, ready, func(p *pane) tea.Cmd { return p.askNew("folder/newfile", textNewFile, fileops.Host.CreateFile) })
 	create.Short = kit.TextKeyNew
+	change := add(edit, "edit", 1, needsFile, func(p *pane) tea.Cmd { return p.act(tui.ActEnter) })
+	change.OnEntry = tui.OneEntry
+	name := add(rename, "rename", 1, toRename, (*pane).askRename)
+	name.OnEntry = func(t tui.Tab, several bool) bool { return !several || t.(*Tab).here().renamesMany() }
 	return []tui.Action{
-		create,
-		add(edit, "edit", 1, needsFile, func(p *pane) tea.Cmd { return p.act(tui.ActEnter) }),
+		create, change,
 		add(letter(actNewFolder, "N", textNewFolder, textExplainNewFolder), "new folder", 4, ready,
 			func(p *pane) tea.Cmd { return p.askNew("folder/newfolder", textNewFolder, fileops.Host.CreateFolder) }),
 		add(letter(actNewLink, "l", textNewLink, textExplainNewLink), "new link", 0, link, (*pane).askLink),
-		add(rename, "rename", 1, toRename, (*pane).askRename),
+		name,
 	}
 }
 
@@ -170,7 +173,7 @@ func (p *pane) askRename() tea.Cmd {
 		stem = fileops.Stem(shown)
 	}
 	return p.tab.shell.AskForm(tui.FormPrompt{
-		Screen: "folder/rename", Title: kit.TextKeyRename, Yes: kit.TextKeyRename, Replace: len([]rune(shown[:stem])),
+		Screen: "folder/rename", Edits: true, Title: kit.TextKeyRename, Yes: kit.TextKeyRename, Replace: len([]rune(shown[:stem])),
 		Fields: []kit.FormField{{ID: fieldName, Kind: kit.FieldText, Label: textNameField, Hint: textRenameHint, Value: kit.FormValue{Text: shown}}},
 		Check: func(values map[kit.FieldID]kit.FormValue) map[kit.FieldID]string {
 			name := values[fieldName].Text

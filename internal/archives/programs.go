@@ -58,7 +58,7 @@ const askTools = `for p; do command -v "$p" >/dev/null 2>&1 && echo "$p"; done; 
 
 // of returns the programs of host, which files reaches.
 func (p *Programs) of(ctx context.Context, host string, files fsys.FS) (tools, error) {
-	if !files.Can(fsys.CanRun) {
+	if !files.Can(fsys.CanRun) || files.Can(fsys.WindowsNames) {
 		return tools{}, nil
 	}
 	var session any

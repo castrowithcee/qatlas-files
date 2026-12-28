@@ -3,7 +3,7 @@ package project
 import kit "github.com/castrowithcee/qatlas-kit/tui"
 
 const (
-	textCompare            kit.TextID = "project.compare"
+	textCompareStates      kit.TextID = "project.compare.states"
 	textExplainCompare     kit.TextID = "project.explain.compare"
 	textExplainCompareHere kit.TextID = "project.explain.compare.branch"
 	textSwap               kit.TextID = "project.swap"
@@ -30,7 +30,7 @@ const (
 
 func rangeEnglish() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textCompare:            "compare",
+		textCompareStates:      "compare",
 		textExplainCompare:     "Compares the ticked commits with each other, or the marked one with the current state.",
 		textExplainCompareHere: "Compares the marked branch with the one that is checked out.",
 		textSwap:               "swap sides",
@@ -58,7 +58,7 @@ func rangeEnglish() map[kit.TextID]string {
 
 func rangeGerman() map[kit.TextID]string {
 	return map[kit.TextID]string{
-		textCompare:            "Vergleichen",
+		textCompareStates:      "Vergleichen",
 		textExplainCompare:     "Vergleicht die angekreuzten Commits miteinander, oder den markierten mit dem aktuellen Stand.",
 		textExplainCompareHere: "Vergleicht den markierten Branch mit dem, der ausgecheckt ist.",
 		textSwap:               "Seiten tauschen",

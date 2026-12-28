@@ -1,12 +1,12 @@
 Qatlas Files                                                
   [▱ Dateien]  ⊡ Aufträge   ↺ Ungesichert   ✲ Einstellungen 
 ────────────────────────────────────────────────────────────
-  ╔═ Ansicht ════════════════════════════════════════════╗  
+ Ö╔═ Ansicht ════════════════════════════════════════ × ═╗e 
   ║ Zum Suchen tippen                                    ║  
   ║       OPTION                                         ║  
   ║       ───────────────────────                        ║  
-> ║   ▾ Sortieren nach                                   ║  
-  ║ >     (x) Name                                       ║  
+  ║   ▾ Sortieren nach                                   ║  
+> ║ >     (x) Name                                       ║  
   ║       ( ) Größe                                      ║  
   ║       ( ) Datum                                      ║  
   ║       ( ) Art                                        ║  
@@ -22,9 +22,9 @@ Qatlas Files
   ║       [x] Rechte                                     ║  
   ║       [x] Besitzer                                   ║  
   ║       [ ] Gruppe                                     ║  
-  ║                                                      ║me
-  ║ enter Auswählen  esc Zurück         ↑ Hoch  ↓ Runter ║  
-  ╚══════════════════════════════════════════════════════╝  
+  ║                                                      ║  
+  ║ enter Öffnen  esc Zurück                             ║  
+  ╚══════════════════════════════════════════════════════╝me
+  ▲ Aufsteigend · [x] Ordner zuerst                         
+  [ ] Versteckte Einträge · Spalten                         
   rwxr-xr-x user:user                                       
-[ n Neu ] [ r Umbenennen ] [ c Kopieren ] [ d Löschen ]     
-[ m Menü ] [ k Aktionen ] [ ? Hilfe ] [ q Beenden ]         

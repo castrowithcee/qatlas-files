@@ -69,6 +69,8 @@ type pane struct {
 	// opened are the archives on the host that were open here.
 	opened []string
 	picked picked
+	// sec is set on a host with Windows, which has no permissions of Unix.
+	sec *secure
 }
 
 // picked sums up the selected entries.
@@ -80,6 +82,7 @@ type picked struct {
 }
 
 func (p *pane) close() {
+	p.forget()
 	p.stopOpening()
 	if p.loading != nil {
 		p.loading()
@@ -149,6 +152,13 @@ func (p *pane) arrive(msg arrived) tea.Cmd {
 		p.picked, p.opened = picked{}, nil
 	}
 	p.files, p.me, p.at = msg.files, msg.me, msg.place
+	switch {
+	case !msg.files.Can(fsys.CanSecurity):
+		p.forget()
+		p.sec = nil
+	case p.sec == nil:
+		p.sec = newSecure()
+	}
 	return p.show(msg.place.dir, msg.place.mark)
 }
 
@@ -226,6 +236,10 @@ func (p *pane) start(load kit.FileLoad) tea.Cmd {
 	p.lost, p.entered, p.again, p.due, p.target = "", true, false, false, ""
 	p.around = around{}
 	p.at.dir, p.at.mark = join(load.Dir), ""
+	if p.sec != nil {
+		p.sec.stop()
+		p.sec = newSecure()
+	}
 	if p.at.archive != "" && !within(p.at.dir, p.at.archive) {
 		p.at.archive = ""
 	}
@@ -242,6 +256,7 @@ func (p *pane) read() tea.Cmd {
 	}
 	ctx, stop := context.WithCancel(context.Background())
 	p.loading, p.listed, p.looking, p.unmarked = stop, false, true, false
+	p.forget()
 	p.reads++
 	around := looked{pane: p, read: p.reads}
 	surround := look(ctx, p.files, p.at.dir, around)
@@ -299,6 +314,9 @@ func (p *pane) collect(msg part) tea.Cmd {
 
 // finish ends the list. The list takes marks only until then, so it stays open while git still works.
 func (p *pane) finish() tea.Cmd {
+	if p.sec != nil && p.sec.dirty {
+		p.sec.dirty, p.unmarked = false, true
+	}
 	if p.unmarked {
 		p.fill(p.spot().mark)
 	} else {

@@ -10,6 +10,8 @@ This area lists the hosts of your SSH configuration, also those of included file
 
 qfiles connects with the `ssh` of this device, so your configuration, jump hosts, keys and agent work as usual. All tabs of a host share one connection.
 
+On Windows `ssh` cannot share one, so qfiles logs in several times and keeps those logins open. With a password the host asks more often, with a key it does not: use one in the vault or in the `ssh-agent` of Windows. With a password, the names of owners and the state of Git in folders show only after a command you have run there. If `ssh` is missing, install the optional feature OpenSSH Client in the settings of Windows, under Optional features.
+
 # qfiles on a host
 
 On a host you often log in to, qfiles can be installed itself. For connected hosts the list shows the version there and whether a newer one is out.
@@ -28,6 +30,7 @@ On a host you often log in to, qfiles can be installed itself. For connected hos
 - A yes or no from `ssh`, such as allowing the use of a key, takes {confirm} for yes and {back} for no.
 - A password or passphrase is typed hidden. {enter} hands it to `ssh`, {back} gives up the login. After a wrong one the dialog asks again.
 - A notice says what `ssh` waits for, such as a touch on your security key. {back} closes it.
+- On Windows, a shell and a qfiles on a host log in themselves. `ssh` then asks right in the terminal.
 - A question that comes up while you type waits in the header until you press {answer}.
 - For a new host, compare the fingerprint before you trust it. qfiles never connects to a host whose key has changed.
 
